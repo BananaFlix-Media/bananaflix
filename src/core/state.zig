@@ -1111,7 +1111,7 @@ pub const AppState = struct {
         sched_view: bool = false, // false = browse grid, true = airing schedule
         sched_loading: std.atomic.Value(bool) = std.atomic.Value(bool).init(false),
         sched_loaded: bool = false,
-        sched: [60]anime_schedule_pure.Slot = std.mem.zeroes([60]anime_schedule_pure.Slot),
+        sched: [200]anime_schedule_pure.Slot = std.mem.zeroes([200]anime_schedule_pure.Slot),
         sched_count: usize = 0,
         // Window start + local tz offset the render needs for day-bucketing and
         // HH:MM formatting (both computed by the fetch worker).

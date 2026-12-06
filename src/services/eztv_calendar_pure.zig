@@ -56,13 +56,15 @@ pub fn buildPageUrl(api: []const u8, limit: u32, page: u32, buf: []u8) ?[]const 
 
 /// Should the backfill fetch another page after the one just parsed?
 ///
-/// The calendar needs everything back to yesterday's local midnight, and the
-/// feed only hands out small pages (page 1 = newest). This is the whole stop
-/// rule in one place so the worker is a loop with no policy in it.
+/// The calendar needs everything back to `stop_at` — the start of its 3-day
+/// window on a cold fetch, or the newest row already held on a refresh (see
+/// walkStopAt) — and the feed only hands out small pages (page 1 = newest).
+/// This is the whole stop rule in one place so the worker is a loop with no
+/// policy in it.
 ///
 /// Stops when ANY of these holds:
 ///   * the page came back empty   — the feed is exhausted; another page cannot help
-///   * its oldest row predates the window — everything the calendar shows is now in hand
+///   * its oldest row is at/before `stop_at` — everything needed is now in hand
 ///   * the store is full          — more rows would be dropped on the floor
 ///   * the page cap is reached    — a hard bound on how much a quiet feed can cost
 ///
@@ -71,17 +73,62 @@ pub fn buildPageUrl(api: []const u8, limit: u32, page: u32, buf: []u8) ?[]const 
 pub fn morePages(
     rows_in_page: usize,
     oldest_in_page: i64,
-    window_start: i64,
+    stop_at: i64,
     kept: usize,
     max_keep: usize,
     page: u32,
     max_pages: u32,
 ) bool {
     if (rows_in_page == 0) return false;
-    if (oldest_in_page <= window_start) return false;
+    if (oldest_in_page <= stop_at) return false;
     if (kept >= max_keep) return false;
     if (page >= max_pages) return false;
     return true;
+}
+
+/// Where a refresh's backfill may stop. An empty store, or one whose last walk
+/// was cut short by a failed page (`prev_truncated`), walks back to the window
+/// start; otherwise only the rows released since the newest one held are
+/// needed, which on a 15-minute cadence is usually one page. Without this every
+/// refresh re-walked every page of a 3-day window. (A store whose walk was
+/// ended by the page CAP before the window start still refreshes incrementally:
+/// a re-walk from the top under the same cap could only reach less far back.)
+pub fn walkStopAt(window_start: i64, prev_count: usize, prev_newest: i64, prev_truncated: bool) i64 {
+    if (prev_count == 0 or prev_truncated) return window_start;
+    return @max(window_start, prev_newest);
+}
+
+/// Append the previously held rows that are OLDER than the fresh walk reached
+/// (and still inside the window) after the `got` fresh rows in `out`, so a
+/// refresh that only fetched what is new keeps everything back to the window
+/// start. Only when the fresh walk BRIDGES to them (its oldest row is at/below
+/// the newest held row): otherwise there would be an unknown hole between the
+/// two and nothing is merged. A row at exactly the fresh walk's oldest second
+/// is kept unless the fresh rows already carry it (same second, same title).
+/// Returns the new count (bounded by out.len; rows past it are dropped
+/// oldest-first).
+pub fn mergeOlder(out: []Release, got: usize, prev: []const Release, window_start: i64) usize {
+    if (got == 0 or got > out.len) return @min(got, out.len);
+    const oldest_new = out[got - 1].released_epoch;
+    if (prev.len == 0 or prev[0].released_epoch < oldest_new) return got; // no bridge
+    var n = got;
+    for (prev) |*r| {
+        if (n >= out.len) break;
+        if (r.released_epoch < window_start or r.released_epoch > oldest_new) continue;
+        if (r.released_epoch == oldest_new) {
+            var dup = false;
+            for (out[0..got]) |*f| {
+                if (f.released_epoch == oldest_new and std.mem.eql(u8, f.title[0..f.title_len], r.title[0..r.title_len])) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (dup) continue;
+        }
+        out[n] = r.*;
+        n += 1;
+    }
+    return n;
 }
 
 // ── String-aware JSON scanning ──
@@ -333,36 +380,45 @@ pub fn episodeTag(season: i32, episode: i32, buf: []u8) []const u8 {
     }) catch "";
 }
 
-// ── 3-day calendar window (Yesterday / Today / Tomorrow) ──
+// ── 3-day calendar window (Today / Yesterday / the day before) ──
 //
-// The Watching page buckets releases into three LOCAL calendar days. Same
-// window/bucket math as anime_schedule_pure (which does a 7-day week), but
-// anchored at YESTERDAY's local midnight and 3 days wide. The tz shift happens
-// where the window is built; the bucket/weekday helpers stay pure integer math
-// (no clock read, no std.time.timestamp — banned in Zig 0.16).
+// The Watching page buckets releases into three LOCAL calendar days. All three
+// are in the PAST: `date_released_unix` is when a torrent was uploaded, so the
+// feed never holds a future row and a "Tomorrow" column could only ever be
+// empty. Same window/bucket math as anime_schedule_pure (which does a 7-day
+// week), anchored at the local midnight TWO days ago and 3 days wide (it ends at
+// tonight's midnight). The tz shift happens where the window is built; the
+// bucket/weekday helpers stay pure integer math (no clock read, no
+// std.time.timestamp — banned in Zig 0.16).
 
 pub const SECS_PER_DAY: i64 = 86400;
 
 pub const DayWindow = struct { start: i64, end: i64 };
 
-/// The [start, end) window covering yesterday, today and tomorrow (local).
-/// `start` is the UTC INSTANT of yesterday's local midnight, so day buckets
-/// (dayIndexOf) line up with the user's calendar. `now_s` is the current unix
-/// (UTC) time and `tz_offset_s` the local UTC offset. Mirrors
-/// anime_schedule_pure.weekWindow, anchored one day earlier and 3 days wide.
+/// Window day indexes, oldest first.
+pub const DAY_BEFORE: u8 = 0;
+pub const YESTERDAY: u8 = 1;
+pub const TODAY: u8 = 2;
+
+/// The [start, end) window covering the day before yesterday, yesterday and
+/// today (local). `start` is the UTC INSTANT of the local midnight two days ago,
+/// so day buckets (dayIndexOf) line up with the user's calendar; `end` is
+/// tonight's local midnight. `now_s` is the current unix (UTC) time and
+/// `tz_offset_s` the local UTC offset. Mirrors anime_schedule_pure.weekWindow,
+/// anchored two days earlier and 3 days wide.
 pub fn threeDayWindow(now_s: i64, tz_offset_s: i64) DayWindow {
     const local = now_s + tz_offset_s;
     const local_midnight = local - @mod(local, SECS_PER_DAY); // today's local midnight (local frame)
-    const start = local_midnight - SECS_PER_DAY - tz_offset_s; // yesterday's midnight, back to UTC
+    const start = local_midnight - 2 * SECS_PER_DAY - tz_offset_s; // two days ago, back to UTC
     return .{ .start = start, .end = start + 3 * SECS_PER_DAY };
 }
 
-/// Which of the 3 window days (0 = yesterday, 1 = today, 2 = tomorrow) a release
-/// falls in, or null outside the window. `window_start` is the UTC instant of
-/// yesterday's local midnight (see threeDayWindow), so days are exact 86400s
-/// steps from it and no tz shift is needed here. Boundaries: exactly
-/// window_start → day 0; the last second of day 0 → day 0; the first second of
-/// day 1 → day 1.
+/// Which of the 3 window days (DAY_BEFORE = 0, YESTERDAY = 1, TODAY = 2) a
+/// release falls in, or null outside the window. `window_start` is the UTC
+/// instant of the local midnight two days ago (see threeDayWindow), so days are
+/// exact 86400s steps from it and no tz shift is needed here. Boundaries:
+/// exactly window_start → day 0; the last second of day 0 → day 0; the first
+/// second of day 1 → day 1.
 pub fn dayIndexOf(released_epoch: i64, window_start: i64) ?u8 {
     if (released_epoch < window_start) return null;
     const idx = @divFloor(released_epoch - window_start, SECS_PER_DAY);
@@ -544,13 +600,15 @@ test "episodeTag" {
 // ══════════════════════════════════════════════════════════
 // Grouping releases into SHOW cards
 //
-// The feed is a flat list of torrent releases; the rail wants one card per SHOW,
-// carrying its newest episode. Two releases of the same episode (different
-// groups/qualities) must collapse to one card, or the rail is three rows of the
-// same show.
+// The feed is a flat list of torrent releases; each day's rail wants one card
+// per SHOW released that day, carrying its newest episode. Two releases of the
+// same episode (different groups/qualities) must collapse to one card, or the
+// rail is three rows of the same show. A show that released on two days gets a
+// card on each day.
 // ══════════════════════════════════════════════════════════
 
-pub const MAX_SHOW_CARDS = 40;
+/// Cards across all three day rails.
+pub const MAX_SHOW_CARDS = 180;
 
 pub const ShowCard = struct {
     /// Show name parsed out of the release title ("Rick and Morty").
@@ -561,29 +619,43 @@ pub const ShowCard = struct {
     episode: i32 = 0,
     released_epoch: i64 = 0,
     seeds: u32 = 0,
+    /// Window day this card belongs to (see dayIndexOf).
+    day: u8 = 0,
 
     pub fn nameSlice(self: *const ShowCard) []const u8 {
         return self.name[0..@min(self.name_len, self.name.len)];
     }
 };
 
-/// Case-insensitive show-name equality — "Rick and Morty" and "rick.and.morty"
-/// are the same show, and the feed is not consistent about either.
-fn sameShow(a: []const u8, b: []const u8) bool {
-    if (a.len != b.len) return false;
-    for (a, b) |x, y| {
-        if (std.ascii.toLower(x) != std.ascii.toLower(y)) return false;
+/// Show-name equality that ignores case and separators — "Rick and Morty",
+/// "rick.and.morty" and "Rick_and_Morty" are the same show, and the feed is not
+/// consistent about any of them. Only letters and digits are compared (so
+/// "S.W.A.T." == "SWAT" too); an empty name matches nothing.
+pub fn sameShow(a: []const u8, b: []const u8) bool {
+    var i: usize = 0;
+    var j: usize = 0;
+    var any = false;
+    while (true) {
+        while (i < a.len and !std.ascii.isAlphanumeric(a[i])) i += 1;
+        while (j < b.len and !std.ascii.isAlphanumeric(b[j])) j += 1;
+        if (i >= a.len or j >= b.len) return any and i >= a.len and j >= b.len;
+        if (std.ascii.toLower(a[i]) != std.ascii.toLower(b[j])) return false;
+        any = true;
+        i += 1;
+        j += 1;
     }
-    return true;
 }
 
-/// Collapse `releases` into one card per show, keeping each show's NEWEST episode
-/// (and the best seed count seen for it). Returns the number of cards written.
+/// Collapse `releases` into one card per (show, window day), keeping that day's
+/// NEWEST episode of the show (and the best seed count seen for it). Releases
+/// outside the window (`window_start`, see threeDayWindow) are skipped. Returns
+/// the number of cards written; cards come out in feed order (newest first).
 ///
 /// `showNameOf` is injected so this stays pure: the caller passes the tested
 /// `subtitles_pure.parse` show extractor rather than this file re-rolling one.
 pub fn groupShows(
     releases: []const Release,
+    window_start: i64,
     out: []ShowCard,
     comptime showNameOf: fn (title: []const u8, buf: []u8) []const u8,
 ) usize {
@@ -592,6 +664,7 @@ pub fn groupShows(
     for (releases) |*r| {
         const title = r.title[0..@min(r.title_len, r.title.len)];
         if (title.len == 0) continue;
+        const day = dayIndexOf(r.released_epoch, window_start) orelse continue;
 
         var nbuf: [96]u8 = undefined;
         const show = showNameOf(title, &nbuf);
@@ -600,10 +673,10 @@ pub fn groupShows(
         // than make a card titled after a raw torrent filename.
         if (r.season <= 0 or r.episode <= 0) continue;
 
-        // Already have this show? Keep the NEWER episode.
+        // Already have this show on this day? Keep the NEWER episode.
         var found = false;
         for (out[0..n]) |*c| {
-            if (!sameShow(c.nameSlice(), show)) continue;
+            if (c.day != day or !sameShow(c.nameSlice(), show)) continue;
             found = true;
             const newer = r.season > c.season or
                 (r.season == c.season and r.episode > c.episode);
@@ -627,6 +700,7 @@ pub fn groupShows(
         c.episode = r.episode;
         c.released_epoch = r.released_epoch;
         c.seeds = r.seeds;
+        c.day = day;
         n += 1;
     }
 
@@ -666,7 +740,7 @@ test "groupShows: one card per show, keeping the newest episode" {
         mkRelease("The.Boys.S04E01.1080p.WEB.mkv", 4, 1, 10, 50),
     };
     var out: [MAX_SHOW_CARDS]ShowCard = undefined;
-    const n = groupShows(&rels, &out, testShowName);
+    const n = groupShows(&rels, 0, &out, testShowName);
 
     try std.testing.expectEqual(@as(usize, 2), n);
     try std.testing.expectEqualStrings("Rick and Morty", out[0].nameSlice());
@@ -682,7 +756,7 @@ test "groupShows: case-insensitive show matching" {
         mkRelease("rick.and.morty.S09E02.mkv", 9, 2, 5, 20),
     };
     var out: [MAX_SHOW_CARDS]ShowCard = undefined;
-    try std.testing.expectEqual(@as(usize, 1), groupShows(&rels, &out, testShowName));
+    try std.testing.expectEqual(@as(usize, 1), groupShows(&rels, 0, &out, testShowName));
     try std.testing.expectEqual(@as(i32, 2), out[0].episode);
 }
 
@@ -692,7 +766,7 @@ test "groupShows: a release with no SxxEyy is skipped, not titled after a filena
         mkRelease("The.Boys.S04E01.mkv", 4, 1, 10, 20),
     };
     var out: [MAX_SHOW_CARDS]ShowCard = undefined;
-    const n = groupShows(&rels, &out, testShowName);
+    const n = groupShows(&rels, 0, &out, testShowName);
     try std.testing.expectEqual(@as(usize, 1), n);
     try std.testing.expectEqualStrings("The Boys", out[0].nameSlice());
 }
@@ -705,7 +779,7 @@ test "groupShows: never overruns the output buffer" {
         r.* = mkRelease(t, 1, 1, 1, @intCast(i));
     }
     var out: [4]ShowCard = undefined;
-    try std.testing.expectEqual(@as(usize, 4), groupShows(&rels, &out, testShowName));
+    try std.testing.expectEqual(@as(usize, 4), groupShows(&rels, 0, &out, testShowName));
 }
 
 // ══════════════════════════════════════════════════════════
@@ -916,28 +990,33 @@ test "morePages: every other stop condition" {
     try std.testing.expect(morePages(30, win + 60, win, 30, 60, 5, 6));
 }
 
-test "threeDayWindow: start is yesterday's local midnight, 3 days wide" {
+test "threeDayWindow: start is the local midnight two days ago, ends tonight" {
     const d = SECS_PER_DAY;
     // Noon on day 2, UTC (tz = 0).
-    const w = threeDayWindow(2 * d + 12 * 3600, 0);
-    try std.testing.expectEqual(1 * d, w.start); // yesterday's midnight
-    try std.testing.expectEqual(4 * d, w.end);
+    const now = 2 * d + 12 * 3600;
+    const w = threeDayWindow(now, 0);
+    try std.testing.expectEqual(0 * d, w.start); // day before yesterday's midnight
+    try std.testing.expectEqual(3 * d, w.end); // tonight's midnight
+    // The window is entirely in the past/present: a release "now" is today.
+    try std.testing.expectEqual(TODAY, dayIndexOf(now, w.start).?);
+    try std.testing.expectEqual(YESTERDAY, dayIndexOf(now - d, w.start).?);
+    try std.testing.expectEqual(DAY_BEFORE, dayIndexOf(now - 2 * d, w.start).?);
     // A +2h tz shift moves the UTC start so the LOCAL day boundary holds.
-    const w2 = threeDayWindow(2 * d + 12 * 3600, 2 * 3600);
-    try std.testing.expectEqual(1 * d - 2 * 3600, w2.start);
+    const w2 = threeDayWindow(now, 2 * 3600);
+    try std.testing.expectEqual(0 * d - 2 * 3600, w2.start);
 }
 
-test "dayIndexOf: buckets into yesterday/today/tomorrow, null outside" {
+test "dayIndexOf: buckets into day-before/yesterday/today, null outside" {
     const d = SECS_PER_DAY;
-    const start = 10 * d; // yesterday's midnight
-    try std.testing.expectEqual(@as(u8, 0), dayIndexOf(10 * d, start).?); // start of yesterday
-    try std.testing.expectEqual(@as(u8, 0), dayIndexOf(10 * d + 86399, start).?); // last sec of yesterday
-    try std.testing.expectEqual(@as(u8, 1), dayIndexOf(11 * d, start).?); // today
-    try std.testing.expectEqual(@as(u8, 1), dayIndexOf(11 * d + 3600, start).?);
-    try std.testing.expectEqual(@as(u8, 2), dayIndexOf(12 * d, start).?); // tomorrow
-    try std.testing.expectEqual(@as(u8, 2), dayIndexOf(13 * d - 1, start).?); // last sec of tomorrow
-    try std.testing.expect(dayIndexOf(10 * d - 1, start) == null); // before yesterday
-    try std.testing.expect(dayIndexOf(13 * d, start) == null); // after tomorrow
+    const start = 10 * d; // midnight two days ago
+    try std.testing.expectEqual(DAY_BEFORE, dayIndexOf(10 * d, start).?);
+    try std.testing.expectEqual(DAY_BEFORE, dayIndexOf(10 * d + 86399, start).?); // last sec of day 0
+    try std.testing.expectEqual(YESTERDAY, dayIndexOf(11 * d, start).?);
+    try std.testing.expectEqual(YESTERDAY, dayIndexOf(11 * d + 3600, start).?);
+    try std.testing.expectEqual(TODAY, dayIndexOf(12 * d, start).?);
+    try std.testing.expectEqual(TODAY, dayIndexOf(13 * d - 1, start).?); // last sec of today
+    try std.testing.expect(dayIndexOf(10 * d - 1, start) == null); // older than the window
+    try std.testing.expect(dayIndexOf(13 * d, start) == null); // after tonight
 }
 
 test "weekdayMon0 / weekdayName: known dates" {
@@ -953,16 +1032,16 @@ test "weekdayMon0 / weekdayName: known dates" {
     try std.testing.expectEqualStrings("Sunday", weekdayName(weekdayMon0(3 * d)));
 }
 
-test "calendar day labels: yesterday/today/tomorrow weekday names" {
+test "calendar day labels: day-before/yesterday/today weekday names" {
     const d = SECS_PER_DAY;
     // now = day 0 (1970-01-01, Thursday) noon UTC, tz 0.
     const now = 0 * d + 12 * 3600;
     const w = threeDayWindow(now, 0);
-    // start = yesterday's midnight = day -1 (Wednesday).
-    try std.testing.expectEqual(-1 * d, w.start);
-    try std.testing.expectEqualStrings("Wednesday", weekdayName(weekdayMon0(w.start + 0 * d)));
-    try std.testing.expectEqualStrings("Thursday", weekdayName(weekdayMon0(w.start + 1 * d)));
-    try std.testing.expectEqualStrings("Friday", weekdayName(weekdayMon0(w.start + 2 * d)));
+    // start = midnight two days ago = day -2 (Tuesday).
+    try std.testing.expectEqual(-2 * d, w.start);
+    try std.testing.expectEqualStrings("Tuesday", weekdayName(weekdayMon0(w.start + DAY_BEFORE * d)));
+    try std.testing.expectEqualStrings("Wednesday", weekdayName(weekdayMon0(w.start + YESTERDAY * d)));
+    try std.testing.expectEqualStrings("Thursday", weekdayName(weekdayMon0(w.start + TODAY * d)));
 }
 
 test "calendar day labels hold across a tz offset" {
@@ -971,7 +1050,79 @@ test "calendar day labels hold across a tz offset" {
     const now = 0 * d + 23 * 3600;
     const tz: i64 = 5 * 3600;
     const w = threeDayWindow(now, tz);
-    try std.testing.expectEqualStrings("Thursday", weekdayName(weekdayMon0(w.start + 0 * d + tz)));
-    try std.testing.expectEqualStrings("Friday", weekdayName(weekdayMon0(w.start + 1 * d + tz)));
-    try std.testing.expectEqualStrings("Saturday", weekdayName(weekdayMon0(w.start + 2 * d + tz)));
+    try std.testing.expectEqualStrings("Wednesday", weekdayName(weekdayMon0(w.start + 0 * d + tz)));
+    try std.testing.expectEqualStrings("Thursday", weekdayName(weekdayMon0(w.start + 1 * d + tz)));
+    try std.testing.expectEqualStrings("Friday", weekdayName(weekdayMon0(w.start + 2 * d + tz)));
+    // A release at "now" lands in Today (Friday local), not in a later column.
+    try std.testing.expectEqual(TODAY, dayIndexOf(now, w.start).?);
+}
+
+test "walkStopAt: empty or truncated store walks the window, else only what is new" {
+    const win: i64 = 1_000_000;
+    try std.testing.expectEqual(win, walkStopAt(win, 0, win + 500, false)); // empty store
+    try std.testing.expectEqual(win, walkStopAt(win, 40, win + 500, true)); // last walk died mid-way
+    try std.testing.expectEqual(win + 500, walkStopAt(win, 40, win + 500, false)); // stop at newest held
+    // Newest held row predates the window (app slept): the window start is the bound.
+    try std.testing.expectEqual(win, walkStopAt(win, 40, win - 50, false));
+}
+
+test "mergeOlder: keeps held rows older than the fresh walk, drops dupes and expired rows" {
+    const win: i64 = 1000;
+    var out: [8]Release = undefined;
+    out[0] = mkRelease("New.S01E03", 1, 3, 1, 3000);
+    out[1] = mkRelease("Edge.S01E01", 1, 1, 1, 2000);
+    const prev = [_]Release{
+        mkRelease("Old.Top.S01E09", 1, 9, 1, 2500), // newer than the fresh walk's oldest → already re-fetched
+        mkRelease("Edge.S01E01", 1, 1, 1, 2000), // same second + same title → duplicate
+        mkRelease("Edge.Twin.S01E01", 1, 1, 1, 2000), // same second, different title → keep
+        mkRelease("Mid.S02E01", 2, 1, 1, 1500),
+        mkRelease("Expired.S01E01", 1, 1, 1, 999), // before the window
+    };
+    const n = mergeOlder(&out, 2, &prev, win);
+    try std.testing.expectEqual(@as(usize, 4), n);
+    try std.testing.expectEqualStrings("Edge.Twin.S01E01", out[2].title[0..out[2].title_len]);
+    try std.testing.expectEqualStrings("Mid.S02E01", out[3].title[0..out[3].title_len]);
+    // Bounded by the output buffer.
+    var small: [3]Release = undefined;
+    small[0] = out[0];
+    small[1] = out[1];
+    try std.testing.expectEqual(@as(usize, 3), mergeOlder(&small, 2, &prev, win));
+    try std.testing.expectEqual(@as(usize, 0), mergeOlder(&small, 0, &prev, win));
+    // No bridge: the fresh walk stopped above the newest held row, so the rows
+    // between are unknown and nothing is merged.
+    var gap: [8]Release = undefined;
+    gap[0] = mkRelease("Newer.S01E01", 1, 1, 1, 9000);
+    gap[1] = mkRelease("Newer.S01E02", 1, 2, 1, 8000);
+    try std.testing.expectEqual(@as(usize, 2), mergeOlder(&gap, 2, &prev, win));
+}
+
+test "sameShow: case and separators are equivalent" {
+    try std.testing.expect(sameShow("rick.and.morty", "Rick and Morty"));
+    try std.testing.expect(sameShow("Rick_and_Morty", "rick AND morty"));
+    try std.testing.expect(sameShow("S.W.A.T.", "SWAT"));
+    try std.testing.expect(!sameShow("Rick and Morty", "Rick and Morty Extras"));
+    try std.testing.expect(!sameShow("", ""));
+    try std.testing.expect(!sameShow("...", "..."));
+}
+
+test "groupShows: one card per show PER DAY, outside-window releases skipped" {
+    const d = SECS_PER_DAY;
+    const start: i64 = 10 * d;
+    const rels = [_]Release{
+        mkRelease("Rick.and.Morty.S09E08.mkv", 9, 8, 5, start + 2 * d + 100), // today
+        mkRelease("rick_and_morty.S09E08.mkv", 9, 8, 9, start + 2 * d + 50), // same show+day, other separators
+        mkRelease("Rick.and.Morty.S09E07.mkv", 9, 7, 5, start + d + 100), // yesterday
+        mkRelease("The.Boys.S04E01.mkv", 4, 1, 5, start + 100), // day before
+        mkRelease("The.Boys.S03E08.mkv", 3, 8, 5, start - 100), // older than the window
+    };
+    var out: [MAX_SHOW_CARDS]ShowCard = undefined;
+    const n = groupShows(&rels, start, &out, testShowName);
+    try std.testing.expectEqual(@as(usize, 3), n);
+    try std.testing.expectEqual(TODAY, out[0].day);
+    try std.testing.expectEqual(@as(i32, 8), out[0].episode);
+    try std.testing.expectEqual(@as(u32, 9), out[0].seeds);
+    try std.testing.expectEqual(YESTERDAY, out[1].day);
+    try std.testing.expectEqual(@as(i32, 7), out[1].episode);
+    try std.testing.expectEqual(DAY_BEFORE, out[2].day);
+    try std.testing.expectEqualStrings("The Boys", out[2].nameSlice());
 }

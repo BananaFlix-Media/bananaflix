@@ -57,7 +57,17 @@ def test_anime_schedule():
         "click routes to submitQuery": "clickSlot" in svc and 'submitQuery(' in svc and "navigateToTab(.Search)" in svc,
         # ── State: additive fields inside the existing anime struct, NO new tab ──
         "state view flag": "sched_view: bool" in st,
-        "state schedule buffers": "sched: [60]anime_schedule_pure.Slot" in st and "sched_count: usize" in st,
+        # 200 = 4 AniList pages of 50; one page cut a busy week off midweek.
+        "state schedule buffers": "sched: [200]anime_schedule_pure.Slot" in st and "sched_count: usize" in st,
+        "pages through the week": "pure.hasNextPage(" in svc and "pub const MAX_PAGES" in pure,
+        # Render walks a mutex-taken snapshot, never the worker's buffers.
+        "render reads a snapshot": ("anime_schedule.snapshot()" in anime
+                                    and "state.app.anime.sched[" not in anime),
+        # busy is shared across threads; a failure backs off instead of
+        # respawning every frame; tz is read on the UI thread.
+        "busy is atomic": "var busy = std.atomic.Value(bool)" in svc,
+        "failure backs off": "RETRY_AFTER_FAIL_MS" in svc and "retry_after_ms" in svc,
+        "tz off the worker": "localOffsetAt(" in svc and "db.prepare(" not in svc,
         "state loading atomic": "sched_loading: std.atomic.Value(bool)" in st,
         "no new DrawerTab value": "AiringSchedule" not in st and "AnimeSchedule" not in st,
         # ── Anime tab: view-mode toggle + schedule render branch (no DrawerTab) ──

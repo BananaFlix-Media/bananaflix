@@ -115,8 +115,9 @@ fn strOf(obj: std.json.ObjectMap, key: []const u8) ?[]const u8 {
 }
 
 /// Parse a Cinemeta `meta/series/{imdb}.json` document. `now_s` decides what has
-/// aired: an episode counts as aired once its release date (UTC midnight) is not
-/// in the future, the same rule the detail page uses.
+/// aired: an episode with a full release timestamp has aired once that instant
+/// passes; a date-only release counts as aired only after its whole UTC day
+/// (tv_calendar_pure.airedBy), so tonight's episode is not "aired" from 00:00 UTC.
 pub fn parseCinemetaSeries(allocator: std.mem.Allocator, body: []const u8, now_s: i64) !Facts {
     const doc = try std.json.parseFromSlice(std.json.Value, allocator, body, .{});
     defer doc.deinit();
@@ -167,9 +168,13 @@ pub fn parseCinemetaSeries(allocator: std.mem.Allocator, body: []const u8, now_s
         f.has_episodes = true;
 
         const date = strOf(o, "released") orelse strOf(o, "firstAired") orelse continue;
-        const epoch = cal.dateToEpoch(date) orelse continue;
+        // Full stamp when it parses; a stamp in some other shape still yields
+        // its date (then date-only rules apply).
+        const air = cal.parseAirStamp(date) orelse
+            (if (date.len >= 10) cal.parseAirStamp(date[0..10]) else null) orelse continue;
+        const epoch = air.epoch;
         const here: tp.Ep = .{ .season = season, .episode = episode };
-        if (epoch <= now_s) {
+        if (cal.airedBy(air, now_s)) {
             if (here.after(f.last)) f.last = here;
         } else if (!next_found or f.next.after(here)) {
             next_found = true;
@@ -199,15 +204,21 @@ pub fn tvmazeEnded(body: []const u8) bool {
     return std.mem.startsWith(u8, rest, "Ended");
 }
 
-/// Prefer TVmaze's scheduled next episode when it is in the future. Cinemeta's
+/// Prefer TVmaze's scheduled next episode when it has not aired yet. Cinemeta's
 /// own future episode (if any) is kept when TVmaze has none.
+///
+/// The PRECISE airstamp is kept: truncating it to its date and then dropping
+/// the episode once that date's 00:00 UTC passed hid tonight's episode for the
+/// whole air day (and stored a midnight epoch the countdown could only call
+/// "today"). A date-only stamp (the `airdate` fallback) stays upcoming until
+/// its UTC day is over.
 pub fn applyTvmazeNext(f: *Facts, next: tvmaze.NextEp, now_s: i64) void {
     const stamp = next.airstamp[0..@min(next.airstamp_len, next.airstamp.len)];
     if (next.season < 1 or next.number < 1 or stamp.len < 10) return;
-    const epoch = cal.dateToEpoch(stamp[0..10]) orelse return;
-    if (epoch <= now_s) return;
+    const air = cal.parseAirStamp(stamp) orelse cal.parseAirStamp(stamp[0..10]) orelse return;
+    if (cal.airedBy(air, now_s)) return;
     f.next = .{ .season = next.season, .episode = next.number };
-    f.next_air_epoch = epoch;
+    f.next_air_epoch = air.epoch;
     f.next_name_len = 0;
 }
 
@@ -471,7 +482,7 @@ test "series facts: season map, aired frontier, next episode" {
     try t.expectEqual(@as(u16, 1), f.seasons[2].episode_count);
     try t.expectEqual(tp.Ep{ .season = 1, .episode = 3 }, f.last);
     try t.expectEqual(tp.Ep{ .season = 1, .episode = 4 }, f.next);
-    try t.expectEqual(cal.dateToEpoch("2026-01-16").?, f.next_air_epoch);
+    try t.expectEqual(cal.dateToEpoch("2026-01-16").? + 5 * 3600, f.next_air_epoch);
     try t.expectEqualStrings("Four, \"quoted\"", f.nextName());
     try t.expect(!f.ended and f.has_episodes);
     try t.expectEqualStrings("https://images.metahub.space/poster/small/tt1/img.jpg", f.posterSlice());
@@ -515,7 +526,8 @@ test "tvmaze overlay: future next episode wins, past or malformed is ignored" {
     @memcpy(ne.airstamp[0..stamp.len], stamp);
     ne.airstamp_len = stamp.len;
     applyTvmazeNext(&f, ne, NOW);
-    try t.expectEqual(cal.dateToEpoch("2026-01-17").?, f.next_air_epoch);
+    // The precise airstamp, not its date's midnight.
+    try t.expectEqual(cal.dateToEpoch("2026-01-17").? + 2 * 3600, f.next_air_epoch);
 
     var g = Facts{};
     var past = tvmaze.NextEp{ .season = 2, .number = 1 };
@@ -622,4 +634,52 @@ test "Trakt live scrobble payload by id, never by title" {
     try t.expectEqualStrings("{\"movie\":{\"ids\":{\"tmdb\":278}},\"progress\":0.0}", liveScrobblePayload(278, "", -1, -1, std.math.nan(f64), &b).?);
     try t.expect(liveScrobblePayload(0, "", -1, -1, 10, &b) == null);
     try t.expect(liveScrobblePayload(1399, "", 1, 0, 10, &b) == null);
+}
+
+test "tvmaze overlay: tonight's episode stays upcoming all air day" {
+    // now = 2026-01-10 12:00 UTC; the episode airs 2026-01-10 21:00 UTC.
+    const now = NOW + 12 * 3600;
+    var f = Facts{};
+    var ne = tvmaze.NextEp{ .season = 3, .number = 5 };
+    const stamp = "2026-01-10T21:00:00+00:00";
+    @memcpy(ne.airstamp[0..stamp.len], stamp);
+    ne.airstamp_len = stamp.len;
+    applyTvmazeNext(&f, ne, now);
+    try t.expectEqual(tp.Ep{ .season = 3, .episode = 5 }, f.next);
+    try t.expectEqual(NOW + 21 * 3600, f.next_air_epoch);
+    // After it airs it is no longer "next".
+    var g = Facts{};
+    applyTvmazeNext(&g, ne, NOW + 22 * 3600);
+    try t.expectEqual(@as(i32, 0), g.next.season);
+    // A date-only stamp for today is still upcoming until the UTC day ends.
+    var h = Facts{};
+    var nd = tvmaze.NextEp{ .season = 3, .number = 5 };
+    @memcpy(nd.airstamp[0..10], "2026-01-10");
+    nd.airstamp_len = 10;
+    applyTvmazeNext(&h, nd, now);
+    try t.expectEqual(NOW, h.next_air_epoch);
+    var k = Facts{};
+    applyTvmazeNext(&k, nd, NOW + 86400);
+    try t.expectEqual(@as(i32, 0), k.next.season);
+}
+
+test "series facts: precise release stamps decide aired vs next on the air day" {
+    // Episode 2 releases 2026-01-10T05:00Z, episode 3 is date-only 2026-01-10.
+    const body =
+        \\{"meta":{"videos":[
+        \\ {"season":1,"episode":1,"released":"2026-01-03T05:00:00.000Z"},
+        \\ {"season":1,"episode":2,"released":"2026-01-10T05:00:00.000Z"},
+        \\ {"season":1,"episode":3,"released":"2026-01-10"}]}}
+    ;
+    // 04:00 UTC: episode 2 has not aired yet.
+    const early = try parseCinemetaSeries(t.allocator, body, NOW + 4 * 3600);
+    try t.expectEqual(tp.Ep{ .season = 1, .episode = 1 }, early.last);
+    try t.expectEqual(tp.Ep{ .season = 1, .episode = 2 }, early.next);
+    try t.expectEqual(NOW + 5 * 3600, early.next_air_epoch);
+    // 06:00 UTC: episode 2 aired; date-only episode 3 is not aired until the day ends.
+    const later = try parseCinemetaSeries(t.allocator, body, NOW + 6 * 3600);
+    try t.expectEqual(tp.Ep{ .season = 1, .episode = 2 }, later.last);
+    try t.expectEqual(tp.Ep{ .season = 1, .episode = 3 }, later.next);
+    const next_day = try parseCinemetaSeries(t.allocator, body, NOW + 86400);
+    try t.expectEqual(tp.Ep{ .season = 1, .episode = 3 }, next_day.last);
 }

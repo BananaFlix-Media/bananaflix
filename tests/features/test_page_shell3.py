@@ -566,13 +566,16 @@ def test_eztv_calendar():
     return "pass", "neutral (source_config-gated), 15-min refresh, per-frame countdown"
 
 
-@test("EZTV calendar buckets into Yesterday/Today/Tomorrow", "Page Shell")
+@test("EZTV calendar buckets into Today/Yesterday/day before", "Page Shell")
 def test_eztv_three_day_calendar():
-    # The Watching page's EZTV section is a 3-day release calendar (Yesterday /
-    # Today / Tomorrow), each day headed by its weekday name — "Today
-    # (Wednesday)". The day-window / bucket / weekday math is pure + unit-tested;
-    # this pins that the render routes through those helpers (tested logic IS the
-    # shipped logic) and that all three day rails are present.
+    # The Watching page's EZTV section is a 3-day release calendar of PAST days
+    # (Today / Yesterday / the day before), newest first, each headed by its
+    # weekday name — "Today (Saturday)", "Yesterday (Friday)", "Thursday".
+    # date_released_unix is the torrent upload time, so the feed never holds a
+    # future row: the old "Tomorrow" column could only ever be empty. The
+    # day-window / bucket / weekday math is pure + unit-tested; this pins that
+    # the render routes through those helpers (tested logic IS the shipped
+    # logic) and that all three day rails are present.
     svc = _src("src/services/eztv_calendar.zig")
     pur = _src("src/services/eztv_calendar_pure.zig")
     if not svc or not pur:
@@ -587,21 +590,36 @@ def test_eztv_three_day_calendar():
         "render uses window":    "pure.threeDayWindow(" in svc,
         "render buckets":        "pure.dayIndexOf(" in svc,
         "render names weekday":  "pure.weekdayName(" in svc and "pure.weekdayMon0(" in svc,
-        # All three day rails are present.
-        "three day labels":      all(s in svc for s in ('"Yesterday"', '"Today"', '"Tomorrow"')),
-        # Local-day boundaries need the tz offset (SQLite localtime; Zig 0.16
-        # std.time is UTC-only).
-        "tz-aware day bounds":   "localTzOffset()" in svc and "localtime" in svc,
+        # All three day rails are present, newest first, and none is a future
+        # day the feed can never fill.
+        "three past day rails":  (all(s in svc for s in ('"Yesterday"', '"Today"'))
+                                  and '"Tomorrow"' not in svc
+                                  and "pure.TODAY, pure.YESTERDAY, pure.DAY_BEFORE" in svc),
+        # Local-day boundaries need the tz offset (SQLite localtime; Zig's
+        # std.time is UTC-only), re-read per instant rather than cached for the
+        # life of the process (a DST switch moved every day boundary an hour).
+        "tz-aware day bounds":   ("localTzOffset()" in svc and "localtime" in svc
+                                  and "localOffsetAt(" in svc and "tz_loaded" not in svc),
+        # Yesterday must actually fill: the backfill is not capped at a couple
+        # of pages, and refreshes merge what they already hold.
+        "backfill covers window": ("pure.walkStopAt(" in svc and "pure.mergeOlder(" in svc
+                                   and "MAX_ENTRIES: usize = 60;" not in svc),
+        # A show releasing on two days gets a card on each day.
+        "grouped per day":       "pure.groupShows(bufs[back][0..got], S.window_start," in svc,
+        # Poster slots are compared by name (no hash sharing) and recycled.
+        "poster slots recycled": ("pure.sameShow(" in svc and "deinitPoster(" in svc
+                                  and "poster_fetching" in svc),
         # A quiet day still shows its header — the 3-day structure is stable and
         # never silently collapses.
         "empty day placeholder": '"No releases"' in svc,
         # The window math is unit-tested on the pure side.
-        "window math tested":    'test "threeDayWindow' in pur and 'test "dayIndexOf' in pur,
+        "window math tested":    ('test "threeDayWindow' in pur and 'test "dayIndexOf' in pur
+                                  and 'test "mergeOlder' in pur and 'test "sameShow' in pur),
     }
     missing = [k for k, v in checks.items() if not v]
     if missing:
         return "fail", "3-day calendar wiring broken: " + ", ".join(missing[:4])
-    return "pass", "Yesterday/Today/Tomorrow rails, tz-aware bucketing via tested pure fns"
+    return "pass", "Today/Yesterday/day-before rails, tz-aware bucketing via tested pure fns"
 
 @test("Restart restores UI position (page, search, Settings, TV detail, scroll)", "Page Shell")
 def test_ui_restore_wiring():

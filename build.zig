@@ -2589,6 +2589,14 @@ fn buildSupported(b: *std.Build) void {
         }),
     });
     test_step.dependOn(&b.addRunArtifact(test_tv_calendar_pure).step);
+    const test_release_calendar_pure = addBoundTest(b, .{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/services/release_calendar_pure.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    test_step.dependOn(&b.addRunArtifact(test_release_calendar_pure).step);
 
     // TVmaze keyless enrichment: show-id extraction, next-episode + episode
     // air-date parsing (nested _links objects), airs-label formatting,

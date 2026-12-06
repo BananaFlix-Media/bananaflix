@@ -89,10 +89,6 @@ var eztv_on: bool = false;
 var eztv_api_buf: [256]u8 = std.mem.zeroes([256]u8);
 var eztv_api_len: usize = 0;
 
-pub fn beginStage() void {
-    beginStageExpected(null);
-}
-
 pub fn beginStageExpected(expected: ?usize) void {
     const source_config = @import("../core/source_config.zig");
     projection.begin(expected);
@@ -109,8 +105,10 @@ pub fn beginStageExpected(expected: ?usize) void {
 
 /// One show's card, built without touching the shared projection. The sync
 /// worker prepares shows concurrently (each is several sequential HTTP calls),
-/// then `commitOrdered` adds them in library order, so which shows win the 12
-/// rail slots and their order are exactly what a sequential pass produced.
+/// then `commitOrdered` adds them in library order; the projection ranks them
+/// (soonest upcoming air date first, unwatched backlog last, ties in library
+/// order) before keeping 12, so the rail is the same whatever order the
+/// fan-out finished in.
 pub const Prepared = struct {
     entry: Entry = .{},
     have_last: bool = false,
