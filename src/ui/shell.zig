@@ -622,9 +622,8 @@ fn renderTopNav(compact: bool, narrow: bool) void {
     var trailing = dvui.box(@src(), .{ .dir = .horizontal }, .{ .gravity_y = 0.5 });
     titlebar.markNoDrag(trailing.data().borderRectScale().r);
     if (state.app.router.current == .search) search_mod.renderShellSearchControls(compact);
-    if (!compact and anyHasMedia()) {
-        if (chromeIconButton(@src(), icons.tvg.lucide.play, "Now playing", false, true)) state.app.router.navigate(.player);
-    }
+    // Live now-playing pill + hover preview card (ui/now_playing.zig).
+    if (anyHasMedia()) @import("now_playing.zig").render(compact);
     if (!in_band) renderProfileAndMore(compact);
     trailing.deinit();
 }

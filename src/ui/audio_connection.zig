@@ -183,22 +183,35 @@ pub fn render() void {
 
 fn renderPrompt() void {
     const device = pending orelse return;
-    var open = true;
-    const size = theme.fitWindowSize(.{ .w = 360, .h = 220 }, .{ .w = 280, .h = 220 });
-    var win = dvui.floatingWindow(@src(), .{ .modal = true, .modal_alpha = components.backdropAlpha(), .open_flag = &open, .resize = .none }, components.dialogOptions(.{
-        .min_size_content = size,
+    // Action toast, bottom-right (sonner-style): no modal backdrop, the rest of
+    // the app stays interactive. It sits above the player bar when media is
+    // loaded so it never covers transport controls.
+    const win = dvui.windowRectScale();
+    const s = win.s;
+    const bottom_pt: f32 = if (hasLoadedMedia()) 104 else theme.spacing.xl;
+    const anchor: dvui.Point.Physical = .{
+        .x = win.r.x + win.r.w - theme.spacing.xl * s,
+        .y = win.r.y + win.r.h - bottom_pt * s,
+    };
+    const width = @min(@as(f32, 360), win.r.w / s - 2 * theme.spacing.xl);
+    var fw: dvui.FloatingWidget = undefined;
+    fw.init(@src(), .{ .from = anchor, .from_gravity_x = 0.0, .from_gravity_y = 0.0 }, .{
+        .min_size_content = .{ .w = width },
+        .max_size_content = .{ .w = width, .h = std.math.floatMax(f32) },
+    });
+    defer fw.deinit();
+    // The surface lives on an inner box: the floating widget is positioned
+    // after its first layout pass, and a shadow on it would flash at 0,0.
+    var card = dvui.box(@src(), .{ .dir = .vertical }, .{
+        .expand = .horizontal,
+        .background = true,
         .color_fill = @import("color_compat.zig").wrap(theme.colors.bg_elevated),
-        .corners = theme.dims.rad_lg,
-    }));
-    defer win.deinit();
-    components.sheet(win);
-    win.autoPosition();
-    win.autoSize();
-    win.dragAreaSet(components.dialogHeader("Audio output", &open));
-    if (!open) {
-        pending = null;
-        return;
-    }
+        .color_border = @import("color_compat.zig").wrap(theme.colors.border_subtle),
+        .border = dvui.Rect.all(1),
+        .corners = dvui.CornerRect.all(theme.radius.lg),
+        .box_shadow = .{ .color = theme.colors.shadow, .offset = .{ .x = 0, .y = 4 }, .fade = 20 },
+    });
+    defer card.deinit();
     var entrance = dvui.animate(@src(), .{
         .kind = .alpha,
         .duration = theme.motionDuration(theme.motion.base),
@@ -210,43 +223,87 @@ fn renderPrompt() void {
             if (value > 0 and value < 1) saw_entrance_for_test = true;
         }
     }
-    var body_font = dvui.themeGet().font_body;
-    body_font.size = theme.font_size.body;
+
     var body = dvui.box(@src(), .{ .dir = .vertical }, .{
-        .font = body_font,
-        .expand = .both,
-        .padding = theme.dims.pad_md,
+        .expand = .horizontal,
+        .padding = .{ .x = theme.spacing.md, .y = theme.spacing.md, .w = theme.spacing.sm, .h = theme.spacing.md },
     });
     defer body.deinit();
-    components.bodyText(@src(), "Switch to this connected device?", theme.colors.text_secondary);
     {
-        var device_card = dvui.box(@src(), .{ .dir = .horizontal }, .{
-            .expand = .horizontal,
-            .background = true,
-            .color_fill = @import("color_compat.zig").wrap(theme.colors.bg_surface),
-            .corners = dvui.CornerRect.all(theme.radius.md),
-            .padding = theme.dims.pad_sm,
-            .margin = .{ .y = theme.spacing.sm, .h = theme.spacing.sm },
-        });
-        defer device_card.deinit();
-        dvui.icon(@src(), "Audio output", icons.tvg.lucide.speaker, .{}, .{
-            .min_size_content = theme.iconSize(.sm),
-            .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
-            .gravity_y = 0.5,
-            .margin = .{ .w = theme.spacing.md },
-        });
-        var details = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .horizontal });
-        defer details.deinit();
-        components.bodyText(@src(), @import("../core/text.zig").safeUtf8(device.label()), theme.colors.text_primary);
+        var head = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal });
+        defer head.deinit();
+        {
+            var badge = dvui.box(@src(), .{}, .{
+                .min_size_content = .{ .w = 30, .h = 30 },
+                .max_size_content = .{ .w = 30, .h = 30 },
+                .background = true,
+                .color_fill = @import("color_compat.zig").wrap(theme.colors.accent_dim),
+                .corners = dvui.CornerRect.all(15),
+                .gravity_y = 0.0,
+                .margin = .{ .w = theme.spacing.md },
+            });
+            defer badge.deinit();
+            dvui.icon(@src(), "Audio output", icons.tvg.lucide.headphones, .{}, .{
+                .min_size_content = .{ .w = 15, .h = 15 },
+                .color_text = @import("color_compat.zig").wrap(theme.colors.accent),
+                .gravity_x = 0.5,
+                .gravity_y = 0.5,
+            });
+        }
+        {
+            var text_col = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .horizontal, .gravity_y = 0.5 });
+            defer text_col.deinit();
+            _ = dvui.label(@src(), "Audio device connected", .{}, .{
+                .font = dvui.themeGet().font_body.withSize(theme.font_size.body).withWeight(.bold),
+                .color_text = @import("color_compat.zig").wrap(theme.colors.text_primary),
+            });
+            // Fit text to the column (badge, close button and padding ~120):
+            // a label's min width is its full text, which would push the close
+            // button out of the card.
+            const text_w = width - 96;
+            const small = dvui.themeGet().font_body.withSize(theme.font_size.small);
+            var nb: [160]u8 = undefined;
+            var fit_buf: [160]u8 = undefined;
+            _ = dvui.label(@src(), "{s}", .{fitText(small, @import("../core/text.zig").safeUtf8Buf(device.label(), &nb), text_w, &fit_buf)}, .{
+                .font = small,
+                .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
+            });
+            var hint_buf: [96]u8 = undefined;
+            _ = dvui.label(@src(), "{s}", .{fitText(small, "Paused. Switch to listen here.", text_w, &hint_buf)}, .{
+                .font = small,
+                .color_text = @import("color_compat.zig").wrap(theme.colors.text_tertiary),
+            });
+        }
+        var wd: dvui.WidgetData = undefined;
+        if (dvui.buttonIcon(@src(), "audio-toast-close", icons.tvg.lucide.x, .{}, .{}, .{
+            .data_out = &wd,
+            .gravity_y = 0.0,
+            .margin = dvui.Rect.all(0),
+            .padding = dvui.Rect.all(4),
+            .min_size_content = .{ .w = 13, .h = 13 },
+            .max_size_content = .{ .w = 13, .h = 13 },
+            .corners = dvui.CornerRect.all(theme.radius.sm),
+            .border = dvui.Rect.all(0),
+            .color_fill = @import("color_compat.zig").wrap(theme.transparent),
+            .color_fill_hover = @import("color_compat.zig").wrap(theme.colors.bg_hover),
+            .color_text = @import("color_compat.zig").wrap(theme.colors.text_tertiary),
+        })) {
+            pending = null;
+            return;
+        }
+        components.tip(@src(), wd, "Dismiss");
     }
-    components.bodyText(@src(), "Press play to resume after switching.", theme.colors.text_tertiary);
-    var actions = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal, .margin = .{ .y = theme.spacing.sm } });
+    var actions = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal, .margin = .{ .y = theme.spacing.sm, .w = theme.spacing.xs } });
+    defer actions.deinit();
     var action_spacer = dvui.box(@src(), .{}, .{ .expand = .horizontal });
     action_spacer.deinit();
     {
-        var dismiss = dvui.box(@src(), .{}, .{ .margin = .{ .w = theme.spacing.sm, .h = theme.spacing.sm } });
+        var dismiss = dvui.box(@src(), .{}, .{ .margin = .{ .w = theme.spacing.sm } });
         defer dismiss.deinit();
-        if (components.actionButton(@src(), "Not now", .secondary, 1)) pending = null;
+        if (components.actionButton(@src(), "Not now", .secondary, 1)) {
+            pending = null;
+            return;
+        }
     }
     if (components.actionButton(@src(), "Switch output", .primary, 0)) {
         var name: [pure.name_cap + 1]u8 = @splat(0);
@@ -264,7 +321,21 @@ fn renderPrompt() void {
             state.showToast("Audio output switched. Press play to resume.");
         } else state.showToast("Could not switch audio output. Check the device and retry.");
     }
-    actions.deinit();
+}
+
+/// `txt` cut with an ellipsis to fit `max_w` in `font`.
+fn fitText(font: dvui.Font, txt: []const u8, max_w: f32, buf: []u8) []const u8 {
+    if (font.textSizeEx(txt, .{}).w <= max_w) return txt;
+    var end: usize = txt.len;
+    _ = font.textSizeEx(txt, .{ .max_width = @max(0, max_w - font.textSizeEx("…", .{}).w), .end_idx = &end });
+    return @import("footer_pure.zig").compactTitle(buf, txt, end);
+}
+
+fn hasLoadedMedia() bool {
+    for (state.app.players.items) |p| {
+        if (p.current_url_len > 0 or p.current_torrent_id >= 0) return true;
+    }
+    return false;
 }
 
 fn drawPromptFixture() !void {
