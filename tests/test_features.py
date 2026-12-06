@@ -106,6 +106,7 @@ from features import (  # noqa: F401
     test_plugins_logs_ui,
     test_dpi_bypass,
     test_browse_rail_groups,
+    test_home_calendar,
     test_iptv,
     test_suwayomi,
     test_mihon,

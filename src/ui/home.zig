@@ -131,8 +131,10 @@ pub fn render() void {
     const width_card: f32 = if (live_w < 600)
         std.math.clamp((live_w - page_pad * 2) / 3.25, 92.0, 116.0)
     else
-        std.math.clamp(live_w / 11.0, 118.0, 176.0);
-    const height_cap: f32 = if (live_h < 680) 94 else if (live_h < 840) 106 else if (live_h < 1080) 124 else 150;
+        std.math.clamp(live_w / 13.0, 104.0, 150.0);
+    // Compact Home: shelves sized so Continue, This week and Trending share
+    // the first screen instead of one rail filling it.
+    const height_cap: f32 = if (live_h < 680) 86 else if (live_h < 840) 96 else if (live_h < 1080) 110 else 132;
     const card_w = @max(92.0, @min(width_card, height_cap));
 
     // One cross-media Continue rail: films, files, podcasts, audiobooks,
@@ -142,6 +144,9 @@ pub fn render() void {
     // repeats the same intent across several "Continue" rows.
     const has_continue = renderLibraryContinueRail(card_w);
     if (@import("builtin").is_test) continue_visible_for_test = has_continue;
+    // "This week" — every notable episode and release, day by day, with the
+    // viewer's own shows first (TVmaze schedule + TMDB).
+    if (state.app.init_history_loaded) _ = @import("home_calendar.zig").render();
     _ = renderTrendingRail(card_w);
     // "Coming up" — poster cards (like Trending) with next-episode countdowns
     // + EZTV availability for the shows the user watches.
@@ -198,29 +203,39 @@ pub fn renderComingUpRail(card_w: f32) bool {
     const cal = @import("../services/tv_calendar.zig");
     var upcoming: [12]cal.Entry = undefined;
     const calendar = cal.snapshotCopy(&upcoming);
-    if (calendar.failed or calendar.partial or calendar.stale) {
-        _ = dvui.label(@src(), "{s}", .{if (calendar.count == 0)
-            "Coming up is unavailable. Retry the calendar."
-        else if (calendar.partial)
-            "Some calendar updates are unavailable."
-        else
-            "Showing the last available calendar."}, .{
-            .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
-            .font = dvui.themeGet().font_body,
-        });
-        if (!calendar.loading and components.actionButton(@src(), "Retry calendar", .secondary, 52103))
-            @import("../services/tv_library.zig").resync();
-    }
-    if (calendar.count == 0) return calendar.failed;
+    const degraded = calendar.failed or calendar.partial or calendar.stale;
+    // Nothing to show and nothing wrong: no section at all.
+    if (calendar.count == 0 and !calendar.failed) return false;
     const text_mod = @import("../core/text.zig");
     const poster = @import("../core/poster.zig");
     const poster_h = card_w * 1.5;
 
-    // Section header (icon + title) — same grammar as posterStrip's.
+    // Section header (icon + title) — same grammar as posterStrip's. Any
+    // degraded-state note and Retry sit in the header row, inside the section.
     {
         const hdr = railHeader("Coming up", icons.tvg.lucide.@"calendar-clock", 47990);
-        hdr.deinit();
+        defer hdr.deinit();
+        if (degraded) {
+            _ = dvui.label(@src(), "{s}", .{if (calendar.count == 0)
+                "unavailable right now"
+            else if (calendar.partial)
+                "some shows didn't update"
+            else
+                "showing the last update"}, .{
+                .color_text = @import("color_compat.zig").wrap(theme.colors.text_tertiary),
+                .font = dvui.themeGet().font_body.withSize(theme.font_size.small),
+                .gravity_y = 0.5,
+                .margin = .{ .x = theme.spacing.sm },
+            });
+            {
+                var sp = dvui.box(@src(), .{}, .{ .expand = .horizontal });
+                sp.deinit();
+            }
+            if (!calendar.loading and components.actionButton(@src(), "Retry", .secondary, 52103))
+                @import("../services/tv_library.zig").resync();
+        }
     }
+    if (calendar.count == 0) return true;
 
     const footer: media_card.Footer = .{ .title_lines = 1, .meta_lines = 1 };
     const strip_h = poster_h + media_card.footerHeight(footer) + 2 * media_card.pure.MARGIN;
@@ -293,7 +308,7 @@ pub fn renderComingUpRail(card_w: f32) bool {
         const line: []const u8 = if (e.available)
             (std.fmt.bufPrint(&line_buf, "S{d:0>2}E{d:0>2} · {d} seeds", .{ @as(u32, @intCast(@max(0, e.last_season))), @as(u32, @intCast(@max(0, e.last_episode))), e.seeds }) catch "available")
         else if (e.next_season > 0)
-            (std.fmt.bufPrint(&line_buf, "S{d:0>2}E{d:0>2} {s}", .{ @as(u32, @intCast(@max(0, e.next_season))), @as(u32, @intCast(@max(0, e.next_episode))), pure.countdownLabel(now_s, e.next_air_epoch, &cd_buf) }) catch "soon")
+            (std.fmt.bufPrint(&line_buf, "S{d:0>2}E{d:0>2} {s}", .{ @as(u32, @intCast(@max(0, e.next_season))), @as(u32, @intCast(@max(0, e.next_episode))), pure.countdownLabelLocal(now_s, e.next_air_epoch, @import("../services/epg.zig").localOffsetAt(now_s), &cd_buf) }) catch "soon")
         else
             (std.fmt.bufPrint(&line_buf, "S{d:0>2}E{d:0>2} unwatched", .{ @as(u32, @intCast(@max(0, e.last_season))), @as(u32, @intCast(@max(0, e.last_episode))) }) catch "unwatched");
         media_card.meta(line, i, if (e.available) .success else .tertiary);
@@ -1270,7 +1285,7 @@ fn railHeader(title: []const u8, icon: []const u8, id: usize) *dvui.BoxWidget {
     const hdr = dvui.box(@src(), .{ .dir = .horizontal }, .{
         .id_extra = id,
         .expand = .horizontal,
-        .padding = .{ .x = theme.spacing.xs, .y = theme.spacing.xl, .w = theme.spacing.xs, .h = theme.spacing.sm },
+        .padding = .{ .x = theme.spacing.xs, .y = theme.spacing.md, .w = theme.spacing.xs, .h = theme.spacing.xs },
     });
     dvui.icon(@src(), title, icon, .{}, .{
         .id_extra = id,

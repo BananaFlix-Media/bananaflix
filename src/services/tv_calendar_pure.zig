@@ -31,21 +31,120 @@ pub fn dateToEpoch(date: []const u8) ?i64 {
     return daysFromCivil(y, m, d) * 86400;
 }
 
-/// Human countdown to an air date: "in 3d", "in 5h", "today", "aired".
-/// Air dates are day-granular (00:00 UTC), so "today" covers the airing day.
+/// A parsed air time. `date_only` means the provider gave a calendar date with
+/// no clock time ("2026-07-15"); `epoch` is then 00:00 UTC of that date, which is
+/// NOT when the episode airs — see `airedBy`.
+pub const AirTime = struct { epoch: i64, date_only: bool };
+
+fn twoDigits(s: []const u8, i: usize) ?i64 {
+    if (i + 2 > s.len) return null;
+    if (!std.ascii.isDigit(s[i]) or !std.ascii.isDigit(s[i + 1])) return null;
+    return @as(i64, s[i] - '0') * 10 + @as(i64, s[i + 1] - '0');
+}
+
+/// Parse an ISO-8601 air stamp into a UTC instant:
+///   "2026-07-15"                         -> date only (00:00 UTC, date_only)
+///   "2026-07-15T21:00:00+00:00"          -> TVmaze airstamp
+///   "2026-07-15T05:00:00.000Z"           -> Cinemeta released
+///   "2026-07-15T21:00-05:00", "...+0530" -> offsets with or without a colon
+/// A clock time with no zone is read as UTC. Null on anything malformed (bad
+/// date, out-of-range clock, trailing junk), so a garbled stamp can never move
+/// an episode's aired state.
+pub fn parseAirStamp(raw: []const u8) ?AirTime {
+    const s = std.mem.trim(u8, raw, " \t\r\n");
+    const day = dateToEpoch(s) orelse return null;
+    if (s.len == 10) return .{ .epoch = day, .date_only = true };
+    if (s[10] != 'T' and s[10] != 't' and s[10] != ' ') return null;
+    var i: usize = 11;
+    const hh = twoDigits(s, i) orelse return null;
+    i += 2;
+    if (i >= s.len or s[i] != ':') return null;
+    i += 1;
+    const mm = twoDigits(s, i) orelse return null;
+    i += 2;
+    var ss: i64 = 0;
+    if (i < s.len and s[i] == ':') {
+        i += 1;
+        ss = twoDigits(s, i) orelse return null;
+        i += 2;
+        if (i < s.len and (s[i] == '.' or s[i] == ',')) {
+            i += 1;
+            const frac_start = i;
+            while (i < s.len and std.ascii.isDigit(s[i])) i += 1;
+            if (i == frac_start) return null;
+        }
+    }
+    if (hh > 23 or mm > 59 or ss > 60) return null;
+    var offset: i64 = 0;
+    if (i < s.len) {
+        switch (s[i]) {
+            'Z', 'z' => i += 1,
+            '+', '-' => {
+                const sign: i64 = if (s[i] == '-') -1 else 1;
+                i += 1;
+                const oh = twoDigits(s, i) orelse return null;
+                i += 2;
+                if (i < s.len and s[i] == ':') i += 1;
+                const om = twoDigits(s, i) orelse return null;
+                i += 2;
+                if (oh > 23 or om > 59) return null;
+                offset = sign * (oh * 3600 + om * 60);
+            },
+            else => return null,
+        }
+    }
+    if (i != s.len) return null;
+    return .{ .epoch = day + hh * 3600 + mm * 60 + ss - offset, .date_only = false };
+}
+
+/// Has an episode with air time `t` aired by `now_s`? A precise stamp has aired
+/// once its instant passes. A DATE-ONLY air date says nothing about the hour, and
+/// 00:00 UTC is hours before almost any broadcast (a US prime-time episode dated
+/// the 15th airs ~01:00-04:00 UTC on the 16th), so it counts as aired only once
+/// that whole UTC day is over. Otherwise tonight's episode flips to "aired" —
+/// and drops off "Coming up" — the moment the UTC date ticks over.
+pub fn airedBy(t: AirTime, now_s: i64) bool {
+    return if (t.date_only) now_s >= t.epoch + 86400 else now_s >= t.epoch;
+}
+
+/// Human countdown to an air time, in UTC calendar days. Kept for callers that
+/// have no local offset; prefer `countdownLabelLocal`.
 pub fn countdownLabel(now_s: i64, air_s: i64, buf: []u8) []const u8 {
+    return countdownLabelLocal(now_s, air_s, 0, buf);
+}
+
+/// Human countdown to an air time: "in 3d", "tomorrow", "in 5h", "in 20m",
+/// "today", "aired". "today"/"tomorrow" are the viewer's LOCAL days
+/// (`tz_offset_s` = local UTC offset), not UTC midnights.
+///
+/// Stored air epochs come in two kinds and this tells them apart by shape: a
+/// date-only provider air date is stored as an exact UTC midnight, and is read
+/// as a calendar DATE ("today" all of that date, never shifted by the offset —
+/// a show dated the 15th is on the 15th everywhere). Any other epoch is a
+/// precise instant, counted down in hours/minutes and placed on the local day
+/// it falls in. (A precise stamp at exactly 00:00:00 UTC reads as its date;
+/// the label is then day-granular, never wrong by more than that.)
+pub fn countdownLabelLocal(now_s: i64, air_s: i64, tz_offset_s: i64, buf: []u8) []const u8 {
+    const today = @divFloor(now_s + tz_offset_s, 86400);
+    if (@mod(air_s, 86400) == 0) {
+        const day = @divFloor(air_s, 86400);
+        if (day < today) return "aired";
+        if (day == today) return "today";
+        if (day == today + 1) return "tomorrow";
+        return std.fmt.bufPrint(buf, "in {d}d", .{day - today}) catch "soon";
+    }
     const diff = air_s - now_s;
-    if (diff <= -86400) return "aired";
-    if (diff <= 0) return "today";
-    const days = @divFloor(diff, 86400);
-    if (days >= 1) {
-        return std.fmt.bufPrint(buf, "in {d}d", .{days}) catch "soon";
+    if (diff <= 0) return "aired";
+    const day = @divFloor(air_s + tz_offset_s, 86400);
+    // Same local day, or close enough that hours read better than "tomorrow".
+    if (day == today or diff < 6 * 3600) {
+        const hours = @divFloor(diff, 3600);
+        if (hours >= 1) return std.fmt.bufPrint(buf, "in {d}h", .{hours}) catch "soon";
+        const mins = @max(1, @divFloor(diff, 60));
+        return std.fmt.bufPrint(buf, "in {d}m", .{mins}) catch "soon";
     }
-    const hours = @divFloor(diff, 3600);
-    if (hours >= 1) {
-        return std.fmt.bufPrint(buf, "in {d}h", .{hours}) catch "soon";
-    }
-    return "today";
+    if (day == today + 1) return "tomorrow";
+    return std.fmt.bufPrint(buf, "in {d}d", .{day - today}) catch "soon";
 }
 
 // ── TMDB /tv/{id} episode-to-air objects ──
@@ -236,9 +335,64 @@ test "countdownLabel tiers" {
     const day = 86400;
     try std.testing.expectEqualStrings("in 3d", countdownLabel(0, 3 * day + 3600, &b));
     try std.testing.expectEqualStrings("in 5h", countdownLabel(0, 5 * 3600, &b));
-    try std.testing.expectEqualStrings("today", countdownLabel(0, 100, &b));
-    try std.testing.expectEqualStrings("today", countdownLabel(100, 0, &b)); // airing day
+    try std.testing.expectEqualStrings("in 1m", countdownLabel(0, 100, &b)); // precise instant
+    try std.testing.expectEqualStrings("today", countdownLabel(100, 0, &b)); // date-only airing day
     try std.testing.expectEqualStrings("aired", countdownLabel(2 * day, 0, &b));
+    try std.testing.expectEqualStrings("tomorrow", countdownLabel(0, day, &b)); // date-only next day
+    try std.testing.expectEqualStrings("aired", countdownLabel(5 * 3600, 3600, &b)); // precise, passed
+}
+
+test "countdownLabelLocal: today/tomorrow follow the LOCAL day" {
+    var b: [24]u8 = undefined;
+    const day: i64 = 86400;
+    const tz: i64 = -5 * 3600; // UTC-5
+    // now = day 10, 03:00 UTC = day 9, 22:00 local.
+    const now = 10 * day + 3 * 3600;
+    // A date-only air date of day 10: UTC says "today", but locally it is still
+    // day 9, so the 10th is tomorrow.
+    try std.testing.expectEqualStrings("today", countdownLabelLocal(now, 10 * day, 0, &b));
+    try std.testing.expectEqualStrings("tomorrow", countdownLabelLocal(now, 10 * day, tz, &b));
+    // Date-only day 9 is still "today" locally (UTC would call it aired).
+    try std.testing.expectEqualStrings("aired", countdownLabelLocal(now, 9 * day, 0, &b));
+    try std.testing.expectEqualStrings("today", countdownLabelLocal(now, 9 * day, tz, &b));
+    // A precise instant tomorrow-local, more than 6h away.
+    const air = 11 * day + 2 * 3600; // day 10, 21:00 local
+    try std.testing.expectEqualStrings("tomorrow", countdownLabelLocal(now, air, tz, &b));
+    // Precise, under 6h away → hours, even across local midnight.
+    try std.testing.expectEqualStrings("in 4h", countdownLabelLocal(now, now + 4 * 3600 + 60, tz, &b));
+    try std.testing.expectEqualStrings("in 3d", countdownLabelLocal(now, now + 3 * day, tz, &b));
+}
+
+test "parseAirStamp: dates, offsets, fractions, junk" {
+    const d = dateToEpoch("2026-07-15").?;
+    const a = parseAirStamp("2026-07-15").?;
+    try std.testing.expect(a.date_only);
+    try std.testing.expectEqual(d, a.epoch);
+    const b = parseAirStamp("2026-07-15T21:00:00+00:00").?;
+    try std.testing.expect(!b.date_only);
+    try std.testing.expectEqual(d + 21 * 3600, b.epoch);
+    try std.testing.expectEqual(d + 5 * 3600, parseAirStamp("2026-07-15T05:00:00.000Z").?.epoch);
+    // 21:00 at UTC-05:00 is 02:00 UTC the next day.
+    try std.testing.expectEqual(d + 26 * 3600, parseAirStamp("2026-07-15T21:00-05:00").?.epoch);
+    try std.testing.expectEqual(d + 21 * 3600 - (5 * 3600 + 1800), parseAirStamp("2026-07-15T21:00:00+0530").?.epoch);
+    try std.testing.expectEqual(d + 3600, parseAirStamp("2026-07-15 01:00:00").?.epoch); // no zone = UTC
+    try std.testing.expect(parseAirStamp("2026-07-15T25:00:00Z") == null);
+    try std.testing.expect(parseAirStamp("2026-07-15T21") == null);
+    try std.testing.expect(parseAirStamp("2026-07-15T21:00:00+00:00junk") == null);
+    try std.testing.expect(parseAirStamp("2026-07-15X") == null);
+    try std.testing.expect(parseAirStamp("2026-07") == null);
+    try std.testing.expect(parseAirStamp("") == null);
+}
+
+test "airedBy: date-only counts as aired only after its UTC day ends" {
+    const d = dateToEpoch("2026-07-15").?;
+    const date_only = parseAirStamp("2026-07-15").?;
+    try std.testing.expect(!airedBy(date_only, d)); // 00:00 UTC on the day: not yet
+    try std.testing.expect(!airedBy(date_only, d + 20 * 3600));
+    try std.testing.expect(airedBy(date_only, d + 86400));
+    const precise = parseAirStamp("2026-07-15T21:00:00Z").?;
+    try std.testing.expect(!airedBy(precise, d + 20 * 3600));
+    try std.testing.expect(airedBy(precise, d + 21 * 3600));
 }
 
 test "parseEpisodeToAir: object, null, and absent" {
@@ -301,9 +455,29 @@ pub const CalendarEntry = struct {
 
 /// Single writer stages privately; external synchronization protects finish and
 /// copy. An incomplete refresh preserves its last coherent publication.
+/// Rail priority of a card: lower sorts first. Shows with a dated upcoming
+/// episode come first (soonest air date first), then upcoming episodes with no
+/// date yet, then shows that only have an unwatched backlog.
+const RailKey = struct {
+    rank: u8,
+    air: i64,
+
+    fn of(e: *const CalendarEntry) RailKey {
+        if (e.next_season > 0 and e.next_air_epoch > 0) return .{ .rank = 0, .air = e.next_air_epoch };
+        if (e.next_season > 0) return .{ .rank = 1, .air = 0 };
+        return .{ .rank = 2, .air = 0 };
+    }
+    fn before(a: RailKey, b: RailKey) bool {
+        if (a.rank != b.rank) return a.rank < b.rank;
+        return a.air < b.air;
+    }
+};
+
 pub const CalendarProjection = struct {
     published: [12]CalendarEntry = undefined,
     staged: [12]CalendarEntry = undefined,
+    /// Index into the caller's items of each staged slot (stageOrdered only).
+    staged_src: [12]usize = undefined,
     count: usize = 0,
     staged_count: usize = 0,
     succeeded: usize = 0,
@@ -318,26 +492,46 @@ pub const CalendarProjection = struct {
         self.expected = expected;
     }
     pub fn add(self: *CalendarProjection, entry: CalendarEntry) void {
+        self.addFrom(entry, 0);
+    }
+    /// Keep the 12 best cards by RailKey, ties in arrival (library) order. The
+    /// rail is sorted BEFORE it is truncated: taking the first 12 in library
+    /// order let a backlog-only show push out an episode airing tonight.
+    fn addFrom(self: *CalendarProjection, entry: CalendarEntry, src: usize) void {
         self.succeeded += 1;
         // A valid caught-up show contributes to success even without a card.
         if (entry.next_season <= 0 and !entry.unseen) return;
-        if (self.staged_count == self.staged.len) return;
-        self.staged[self.staged_count] = entry;
-        self.staged_count += 1;
+        const key = RailKey.of(&entry);
+        // Insertion point: after every staged card that sorts before-or-equal.
+        var pos: usize = self.staged_count;
+        while (pos > 0 and key.before(RailKey.of(&self.staged[pos - 1]))) pos -= 1;
+        if (pos == self.staged.len) return; // worse than a full rail
+        const last = @min(self.staged_count, self.staged.len - 1);
+        var j = last;
+        while (j > pos) : (j -= 1) {
+            self.staged[j] = self.staged[j - 1];
+            self.staged_src[j] = self.staged_src[j - 1];
+        }
+        self.staged[pos] = entry;
+        self.staged_src[pos] = src;
+        if (self.staged_count < self.staged.len) self.staged_count += 1;
     }
-    /// Stage `items` in order (null = that show failed) and report which
-    /// newly-slotted items want an EZTV lookup: `slots[i]`/`indexes[i]` pair the
-    /// staged slot with its item. Library order decides which shows win the 12
-    /// rail slots, whatever order the fan-out finished them in.
+    /// Stage `items` (null = that show failed) and report which slotted items
+    /// want an EZTV lookup: `slots[i]`/`indexes[i]` pair the staged slot with
+    /// its item. The rail is ordered by RailKey (soonest upcoming first,
+    /// backlog last); equal keys keep library order, whatever order the fan-out
+    /// finished them in.
     pub fn stageOrdered(self: *CalendarProjection, comptime T: type, items: []const ?T, entryOf: fn (*const T) CalendarEntry, wantsLookup: fn (*const T) bool, slots: []usize, indexes: []usize) usize {
-        var n: usize = 0;
         for (items, 0..) |*maybe, i| {
             const item = if (maybe.*) |*v| v else continue;
-            const before = self.staged_count;
-            self.add(entryOf(item));
-            if (self.staged_count == before) continue; // caught up, or rail full
-            if (!wantsLookup(item) or n == @min(slots.len, indexes.len)) continue;
-            slots[n] = before;
+            self.addFrom(entryOf(item), i);
+        }
+        var n: usize = 0;
+        for (0..self.staged_count) |slot| {
+            if (n == @min(slots.len, indexes.len)) break;
+            const i = self.staged_src[slot];
+            if (!wantsLookup(&items[i].?)) continue;
+            slots[n] = slot;
             indexes[n] = i;
             n += 1;
         }
@@ -453,4 +647,24 @@ test "calendar stages shows in library order and looks up only slotted unseen ca
         try std.testing.expectEqual(@as(i32, @intCast(4 + 2 * j)), projection.staged[slots[j]].tmdb_id);
         try std.testing.expectEqual(@as(i32, @intCast(4 + 2 * j)), items[indexes[j]].?.entry.tmdb_id);
     }
+}
+
+test "calendar rail: soonest upcoming first, backlog last, sorted before truncation" {
+    var projection: CalendarProjection = .{};
+    projection.begin(null);
+    // 12 backlog-only shows arrive first in library order...
+    for (0..12) |i| projection.add(.{ .tmdb_id = @intCast(100 + i), .unseen = true });
+    // ...then two shows with dated upcoming episodes and one with no date yet.
+    projection.add(.{ .tmdb_id = 2, .next_season = 1, .next_episode = 2, .next_air_epoch = 2000 });
+    projection.add(.{ .tmdb_id = 3, .next_season = 1, .next_episode = 1 });
+    projection.add(.{ .tmdb_id = 1, .next_season = 4, .next_episode = 1, .next_air_epoch = 1000 });
+    projection.finish();
+    var out: [12]CalendarEntry = undefined;
+    try std.testing.expectEqual(@as(usize, 12), projection.copy(&out));
+    // Upcoming episodes are never truncated away by backlog that came first.
+    try std.testing.expectEqual(@as(i32, 1), out[0].tmdb_id);
+    try std.testing.expectEqual(@as(i32, 2), out[1].tmdb_id);
+    try std.testing.expectEqual(@as(i32, 3), out[2].tmdb_id);
+    // Backlog keeps library order; the last three lost their slots.
+    for (out[3..12], 0..) |e, i| try std.testing.expectEqual(@as(i32, @intCast(100 + i)), e.tmdb_id);
 }

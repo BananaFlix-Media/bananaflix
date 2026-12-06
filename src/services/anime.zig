@@ -3341,8 +3341,12 @@ fn renderEpisodeCard(sel_idx: usize, ep_i: usize, card_w: f32, next: usize, tint
 /// anime_schedule_pure (tested). Clicking a row kicks a universal search.
 fn renderScheduleView() void {
     const asp = anime_schedule_pure;
-    const loading = state.app.anime.sched_loading.load(.acquire);
-    const count = state.app.anime.sched_count;
+    // A UI-owned copy taken under the service's mutex — the worker publishes
+    // into the shared buffers concurrently, so the render never walks them.
+    const snap = anime_schedule.snapshot();
+    const loading = snap.loading;
+    const sched = snap.slots;
+    const count = sched.len;
 
     if (loading and count == 0) {
         _ = dvui.label(@src(), "Loading airing schedule…", .{}, .{
@@ -3361,8 +3365,8 @@ fn renderScheduleView() void {
         return;
     }
 
-    const win_start = state.app.anime.sched_window_start;
-    const tz = state.app.anime.sched_tz_offset_s;
+    const win_start = snap.window_start;
+    const tz = snap.tz_offset_s;
 
     var scroll = dvui.scrollArea(@src(), .{}, .{ .expand = .both, .background = true, .color_fill = .{ .color = theme.colors.bg_surface } });
     defer scroll.deinit();
@@ -3375,7 +3379,7 @@ fn renderScheduleView() void {
         var has_any = false;
         var s: usize = 0;
         while (s < count) : (s += 1) {
-            if (asp.dayIndexOf(state.app.anime.sched[s].airing_at, win_start)) |di| {
+            if (asp.dayIndexOf(sched[s].airing_at, win_start)) |di| {
                 if (di == day) {
                     has_any = true;
                     break;
@@ -3398,7 +3402,7 @@ fn renderScheduleView() void {
         // Rows for this day (already in air-time order).
         var i: usize = 0;
         while (i < count) : (i += 1) {
-            const slot = &state.app.anime.sched[i];
+            const slot = &sched[i];
             const di = asp.dayIndexOf(slot.airing_at, win_start) orelse continue;
             if (di != day) continue;
 

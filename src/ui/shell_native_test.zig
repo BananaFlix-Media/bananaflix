@@ -8,7 +8,7 @@ const alloc = @import("../core/alloc.zig").allocator;
 const search = @import("../services/search.zig");
 const resolver = @import("../services/resolver.zig");
 const capture = @import("native_capture.zig");
-const Case = struct { name: []const u8, route: router.Route, tab: state.DrawerTab = .TMDB, settings: state.SettingsTab = .General, plugin: router.PluginTab = .sources, sidebar: ?bool = null, navigate_anime: bool = false, hover_sidebar: bool = false, fullscreen_comics: bool = false, toggle_sidebar: bool = false, ui_scale: f32 = 1, scope: ?search.scope_model.Scope = null, remove_scope: bool = false, clear_query: bool = false, clear_query_click: bool = false, submit_query: bool = false, navigate_movies: bool = false, nav_api: bool = false, ranking_fixture: bool = false, comic_reader: bool = false, comic_sources: bool = false, novels_empty: bool = false, anime_episodes: bool = false, wallpaper_performance: bool = false, reading_mode: bool = false, continue_fixture: enum { empty, populated, hidden, filtered } = .empty };
+const Case = struct { name: []const u8, route: router.Route, tab: state.DrawerTab = .TMDB, settings: state.SettingsTab = .General, plugin: router.PluginTab = .sources, sidebar: ?bool = null, navigate_anime: bool = false, hover_sidebar: bool = false, fullscreen_comics: bool = false, toggle_sidebar: bool = false, ui_scale: f32 = 1, scope: ?search.scope_model.Scope = null, remove_scope: bool = false, clear_query: bool = false, clear_query_click: bool = false, submit_query: bool = false, navigate_movies: bool = false, nav_api: bool = false, ranking_fixture: bool = false, comic_reader: bool = false, comic_sources: bool = false, novels_empty: bool = false, anime_episodes: bool = false, wallpaper_performance: bool = false, reading_mode: bool = false, continue_fixture: enum { empty, populated, hidden, filtered } = .empty, calendar_fixture: bool = false };
 var current: Case = undefined;
 var first_frame = true;
 var preset: theme.ThemePreset = .midnight;
@@ -37,7 +37,14 @@ fn field(buffer: []u8, len: *usize, value: []const u8) void {
     len.* = @min(buffer.len, value.len);
     @memcpy(buffer[0..len.*], value[0..len.*]);
 }
+var calendar_saved_history_loaded = false;
+
 fn setup() !void {
+    if (current.calendar_fixture) {
+        calendar_saved_history_loaded = state.app.init_history_loaded;
+        state.app.init_history_loaded = true;
+        @import("../services/release_calendar.zig").setFixtureForTest(true);
+    }
     @import("connections.zig").resetEditorForTest();
     if (std.mem.eql(u8, current.name, "wallpaper-accounts")) @import("connections.zig").editWallpapers();
     if (std.mem.startsWith(u8, current.name, "jackett-")) {
@@ -602,6 +609,10 @@ fn seedContinueFixture() void {
 }
 
 fn cleanup() void {
+    if (current.calendar_fixture) {
+        @import("../services/release_calendar.zig").setFixtureForTest(false);
+        state.app.init_history_loaded = calendar_saved_history_loaded;
+    }
     if (std.mem.eql(u8, current.name, "podcast-episode-back")) {
         @import("../services/podcasts.zig").closeEpisodes();
         @import("../services/podcasts.zig").setLoadingFixtureForTest(false);
@@ -683,6 +694,7 @@ test "Native shell offline route pixel capture" {
         .{ .name = "reading-hides-chrome", .route = .browse, .tab = .Wallpapers, .reading_mode = true },
         .{ .name = "home", .route = .home },
         .{ .name = "home-continue", .route = .home, .continue_fixture = .populated },
+        .{ .name = "home-calendar", .route = .home, .calendar_fixture = true },
         .{ .name = "home-continue-hidden", .route = .home, .continue_fixture = .hidden },
         .{ .name = "home-continue-filtered", .route = .home, .continue_fixture = .filtered },
         .{ .name = "search", .route = .search },

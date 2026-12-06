@@ -44,10 +44,15 @@ const pure = @import("eztv_calendar_pure.zig");
 /// Re-fetch once the data is older than this. Live, not once-per-session.
 pub const REFRESH_INTERVAL_MS: i64 = 15 * 60 * 1000; // 15 minutes
 
-/// Cap on stored releases. Sized to span the whole 3-day calendar window
-/// (yesterday → tomorrow): a busy release day can eat a small budget before
-/// reaching yesterday, leaving the Yesterday column empty.
-const MAX_ENTRIES: usize = 60;
+/// Cap on stored releases. Sized to span the whole 3-day calendar window (the
+/// day before yesterday → now). It used to be 60, which together with the
+/// "store full" stop rule ended the backfill after two pages — a few hours of a
+/// busy feed — so the Yesterday column was usually empty. The feed runs at
+/// very roughly 150-200 releases a day (estimated from torrent id spacing, not
+/// measured over a day); refreshes only fetch what is new and merge
+/// the older rows they already hold (pure.mergeOlder), so the store can hold
+/// the whole window without re-walking it every 15 minutes.
+const MAX_ENTRIES: usize = 640;
 
 /// Rows per request. Deliberately small and NOT equal to MAX_ENTRIES.
 ///
@@ -59,10 +64,13 @@ const MAX_ENTRIES: usize = 60;
 /// until yesterday is actually covered instead of hoping one limit was enough.
 const PAGE_LIMIT: usize = 30;
 
-/// Hard bound on the backfill. Without it a feed whose rows are all newer than
-/// the window (or a host that ignores `page` and keeps returning page 1) would
-/// page forever. 6 x 30 = 180 rows scanned, which is far past a normal day.
-const MAX_PAGES: u32 = 6;
+/// Hard bound on one backfill walk. Without it a feed whose rows are all newer
+/// than the window (or a host that ignores `page` and keeps returning page 1)
+/// would page forever. 16 x 30 = 480 rows reaches back roughly two and a half
+/// days on a normal feed; it is only walked in full on a cold start (or after a
+/// gap) — a warm refresh stops at the newest row it already holds, usually
+/// after one page (pure.walkStopAt).
+const MAX_PAGES: u32 = 16;
 
 /// Response bodies run ~16 KB at limit=20; 256 KB is generous headroom. Heap,
 /// never the spawned thread's stack (macOS threads get 512 KB).
@@ -81,6 +89,10 @@ const ID_BASE: usize = 51_200; // dvui .id_extra namespace for this section
 
 var bufs: [2][MAX_ENTRIES]pure.Release = std.mem.zeroes([2][MAX_ENTRIES]pure.Release);
 var counts: [2]usize = .{ 0, 0 };
+/// Per buffer: its walk was cut short by a failed page before reaching what it
+/// needed, so the next refresh re-walks the window instead of only fetching
+/// what is new (pure.walkStopAt). Written by the worker before the publish.
+var truncated: [2]bool = .{ false, false };
 var front = std.atomic.Value(u8).init(0);
 
 // ── Show cards ──
@@ -93,24 +105,53 @@ var card_bufs: [2][pure.MAX_SHOW_CARDS]pure.ShowCard = std.mem.zeroes([2][pure.M
 var card_hits: [2][pure.MAX_SHOW_CARDS]pure.TvHit = std.mem.zeroes([2][pure.MAX_SHOW_CARDS]pure.TvHit);
 var card_counts: [2]usize = .{ 0, 0 };
 
-/// Poster slots, keyed by show name and NEVER recycled. Emphatically not indexed
-/// by card position: the card list is rebuilt every 15 minutes and shows move
-/// around, and a detached poster worker holds a pointer into whichever slot it
-/// was given — reusing that slot would hand its pixel write to the wrong show.
-var poster_items: [pure.MAX_SHOW_CARDS]state.TmdbItem = std.mem.zeroes([pure.MAX_SHOW_CARDS]state.TmdbItem);
+/// Poster slots, keyed by show NAME (stored in the slot's title and compared
+/// with pure.sameShow — never by a hash, so two shows can't share one). Not
+/// indexed by card position: the card list is rebuilt every 15 minutes and
+/// shows move around, and a detached poster worker holds a pointer into
+/// whichever slot it was given — reusing that slot would hand its pixel write
+/// to the wrong show.
+///
+/// Slots ARE recycled once every slot is taken (shows rotate out of the window
+/// over days), least-recently-drawn first, but only a slot that (a) was not
+/// drawn this frame and (b) has no poster worker in flight. Its texture and
+/// pixels are freed through poster.deinitPoster before reuse. One slot per
+/// card is enough for every card on screen to keep its own, and a show on
+/// several day rails shares one slot.
+const POSTER_SLOTS = pure.MAX_SHOW_CARDS;
+var poster_items: [POSTER_SLOTS]state.TmdbItem = std.mem.zeroes([POSTER_SLOTS]state.TmdbItem);
+/// Frame stamp of each slot's last use (UI thread only).
+var poster_used: [POSTER_SLOTS]u64 = std.mem.zeroes([POSTER_SLOTS]u64);
+/// Bumped once per renderSection frame.
+var poster_frame: u64 = 0;
+/// Shared fallback when no slot can be recycled this frame. Drawn with an
+/// empty poster URL, so nothing is ever fetched into it.
+var no_poster: state.TmdbItem = .{};
 
 fn posterFor(show: []const u8) *state.TmdbItem {
-    const key: i32 = @bitCast(@as(u32, @truncate(std.hash.Wyhash.hash(0xE2D7, show))) | 1);
-    for (&poster_items) |*it| {
-        if (it.id == key) return it;
+    for (&poster_items, 0..) |*it, i| {
+        if (it.id == 0 or !pure.sameShow(it.title[0..@min(it.title_len, it.title.len)], show)) continue;
+        poster_used[i] = poster_frame;
+        return it;
     }
-    for (&poster_items) |*it| {
+    var victim: ?usize = null;
+    for (&poster_items, 0..) |*it, i| {
         if (it.id == 0) {
-            it.id = key;
-            return it;
+            victim = i;
+            break;
         }
+        if (it.poster_fetching or poster_used[i] == poster_frame) continue;
+        if (victim == null or poster_used[i] < poster_used[victim.?]) victim = i;
     }
-    return &poster_items[0];
+    const v = victim orelse return &no_poster;
+    const it = &poster_items[v];
+    @import("../core/poster.zig").deinitPoster(&it.poster_pixels, &it.poster_tex);
+    it.* = .{};
+    it.id = 1; // in use
+    it.title_len = @min(show.len, it.title.len);
+    @memcpy(it.title[0..it.title_len], show[0..it.title_len]);
+    poster_used[v] = poster_frame;
+    return it;
 }
 
 /// Show name out of a release title, via the tested SxxEyy filename parser rather
@@ -159,19 +200,14 @@ fn endpoint(field: []const u8) ?[]const u8 {
     return source_config.get("eztv", field);
 }
 
-/// Local UTC offset in seconds, cached after the first read. Via SQLite's
-/// localtime — Zig 0.16 std.time is UTC-only (same trick as
-/// anime_schedule.localTzOffset). Called on the UI thread only, so a plain var
-/// needs no atomic.
-var tz_offset_s: i64 = 0;
-var tz_loaded = false;
+/// Local UTC offset in seconds right now, via SQLite's localtime (Zig's
+/// std.time is UTC-only) — epg.localOffsetAt asks per instant and caches per
+/// hour, so a DST change or a system timezone change is picked up within the
+/// hour. It used to be read once and cached for the life of the process, which
+/// left the day columns an hour off after a DST switch until restart. UI thread
+/// only (refreshTick / renderSection).
 fn localTzOffset() i64 {
-    if (tz_loaded) return tz_offset_s;
-    tz_loaded = true;
-    const stmt = db.prepare("SELECT strftime('%s','now','localtime') - strftime('%s','now')") orelse return 0;
-    defer db.finalize(stmt);
-    if (db.step(stmt) == db.c.SQLITE_ROW) tz_offset_s = db.columnInt64(stmt, 0);
-    return tz_offset_s;
+    return @import("epg.zig").localOffsetAt(io.timestamp());
 }
 
 // ── Fetch ──
@@ -193,8 +229,8 @@ fn curlInto(url: []const u8, buf: []u8) usize {
 const Fetch = struct {
     var api: [640]u8 = std.mem.zeroes([640]u8);
     var api_len: usize = 0;
-    /// UTC instant of yesterday's local midnight — the oldest release the
-    /// calendar can display, and therefore where the backfill stops.
+    /// UTC instant of the local midnight two days ago — the oldest release the
+    /// calendar can display, and therefore the furthest the backfill goes.
     var window_start: i64 = 0;
 
     fn worker() void {
@@ -209,14 +245,21 @@ const Fetch = struct {
         const body = alloc.alloc(u8, BODY_CAP) catch return;
         defer alloc.free(body);
 
-        const back: u8 = 1 - front.load(.acquire);
+        const prev_f: u8 = front.load(.acquire);
+        const back: u8 = 1 - prev_f;
+        // The front buffer is read-only while it is the front, so the worker
+        // may read it too (the UI only ever reads it).
+        const prev = bufs[prev_f][0..counts[prev_f]];
+        const prev_newest: i64 = if (prev.len > 0) prev[0].released_epoch else 0;
+        const stop_at = pure.walkStopAt(S.window_start, prev.len, prev_newest, truncated[prev_f]);
+        const incremental = stop_at > S.window_start;
 
-        // ── Backfill: page backwards until yesterday is covered ──
+        // ── Backfill: page backwards until the window (or what we hold) is covered ──
         //
         // Page 1 is the newest. Rows are appended in feed order, so the store
         // stays newest-first and the render's day buckets do not care where a
         // page boundary fell. A page that comes back empty, or whose oldest row
-        // predates the window, ends the walk — see pure.morePages for the whole
+        // reaches `stop_at`, ends the walk — see pure.morePages for the whole
         // stop rule.
         //
         // A mid-walk failure (curl 35 / DPI reset) keeps the pages already in
@@ -224,6 +267,8 @@ const Fetch = struct {
         // armNext still schedules the short retry.
         var got: usize = 0;
         var page: u32 = 1;
+        var reached = false;
+        var failed_page = false;
         while (page <= MAX_PAGES) : (page += 1) {
             var url_buf: [704]u8 = undefined;
             const url = pure.buildPageUrl(S.api[0..S.api_len], PAGE_LIMIT, page, &url_buf) orelse break;
@@ -231,7 +276,10 @@ const Fetch = struct {
             const n = curlInto(url, body);
             // 0 bytes = the TLS connection died with no HTTP response (curl 35),
             // the common DPI failure. Stop the walk; retry in seconds.
-            if (n == 0) break;
+            if (n == 0) {
+                failed_page = true;
+                break;
+            }
 
             // Parse straight into the tail of the store — no per-page scratch
             // array on a thread stack (Release is large and macOS gives threads
@@ -243,15 +291,30 @@ const Fetch = struct {
             // one this page carried.
             const oldest = bufs[back][got + rows - 1].released_epoch;
             got += rows;
+            reached = oldest <= stop_at;
 
-            if (!pure.morePages(rows, oldest, S.window_start, got, MAX_ENTRIES, page, MAX_PAGES)) break;
+            if (!pure.morePages(rows, oldest, stop_at, got, MAX_ENTRIES, page, MAX_PAGES)) break;
         }
 
         if (got == 0) return; // keep whatever we already had on screen
+        // An incremental refresh that died before reaching the rows already
+        // held would publish only its few fresh rows (the older ones can't be
+        // merged across the unknown hole) — keep the previous calendar and
+        // retry soon instead.
+        if (incremental and failed_page and !reached) return;
         ok = true;
+        const fresh = got;
 
-        // One card per show, newest episode each.
-        const cards = pure.groupShows(bufs[back][0..got], &card_bufs[back], showNameOf);
+        // Keep the older rows we already held that are still in the window
+        // (only when this walk bridged to them — see pure.mergeOlder).
+        got = pure.mergeOlder(&bufs[back], got, prev, S.window_start);
+        // Coverage is short only when a page FAILED before the walk reached its
+        // stop point; then the next refresh re-walks the window. (Ending at the
+        // page cap is not "short": a re-walk from the top could only get less.)
+        truncated[back] = failed_page and !reached;
+
+        // One card per show per day, newest episode each.
+        const cards = pure.groupShows(bufs[back][0..got], S.window_start, &card_bufs[back], showNameOf);
 
         // Resolve artwork. The feed has none, so each show is looked up once. A
         // failed lookup leaves the card with an empty poster frame rather than
@@ -262,6 +325,18 @@ const Fetch = struct {
         const tmdb_api = @import("tmdb_api.zig");
         for (card_bufs[back][0..cards], 0..) |*cd, i| {
             card_hits[back][i] = .{};
+            // One lookup per show, not per card and not per refresh: reuse a
+            // hit from this show's card on another day, or from the previous
+            // publication. Without this every 15-minute refresh re-searched
+            // every show in a 3-day window.
+            if (reuseHit(cd.nameSlice(), card_bufs[back][0..i], card_hits[back][0..i])) |hit| {
+                card_hits[back][i] = hit;
+                continue;
+            }
+            if (reuseHit(cd.nameSlice(), card_bufs[prev_f][0..card_counts[prev_f]], card_hits[prev_f][0..card_counts[prev_f]])) |hit| {
+                card_hits[back][i] = hit;
+                continue;
+            }
             if (key.len > 0) {
                 var qbuf: [192]u8 = undefined;
                 const q = pure.encodeQuery(cd.nameSlice(), &qbuf);
@@ -281,11 +356,19 @@ const Fetch = struct {
         counts[back] = got;
         front.store(back, .release); // publish LAST
 
-        var lb: [80]u8 = undefined;
-        logs.pushLog("info", "eztv", std.fmt.bufPrint(&lb, "Release calendar: {d} entries over {d} page(s)", .{ got, page }) catch "Release calendar ready", false);
+        var lb: [96]u8 = undefined;
+        logs.pushLog("info", "eztv", std.fmt.bufPrint(&lb, "Release calendar: {d} entries ({d} new) over {d} page(s)", .{ got, fresh, @min(page, MAX_PAGES) }) catch "Release calendar ready", false);
         state.wakeUi();
     }
 };
+
+/// A resolved artwork hit for `name` among `cards`/`hits`, or null.
+fn reuseHit(name: []const u8, cards: []const pure.ShowCard, hits: []const pure.TvHit) ?pure.TvHit {
+    for (cards, hits) |*c, *h| {
+        if (h.tmdb_id != 0 and pure.sameShow(c.nameSlice(), name)) return h.*;
+    }
+    return null;
+}
 
 /// Cinemeta lookup of one show by exact title. The hit's id is the same keyless
 /// catalog id the browse pages use (and its IMDb id is remembered), so opening
@@ -346,8 +429,10 @@ pub fn refreshTick() void {
 
 // ── Render ──
 
-/// Renders the EZTV release calendar as three local-day rails — Yesterday,
-/// Today and Tomorrow — each headed by its weekday name ("Today (Wednesday)").
+/// Renders the EZTV release calendar as three local-day rails, newest first —
+/// "Today (Saturday)", "Yesterday (Friday)" and the day before by its weekday
+/// ("Thursday"). All three are past days: the feed's timestamps are upload
+/// times, so a rail for tomorrow could never hold anything.
 /// Renders NOTHING when the eztv source plugin isn't installed, or when no
 /// releases have landed yet.
 pub fn renderSection() void {
@@ -373,18 +458,24 @@ pub fn renderSection() void {
     renderHeader();
 
     const media_card = @import("../ui/media_card.zig");
-    const day_labels = [_][]const u8{ "Yesterday", "Today", "Tomorrow" };
+    poster_frame +%= 1;
 
-    var day: u8 = 0;
-    while (day < 3) : (day += 1) {
-        // Day header: "Today (Wednesday)". The weekday is derived from the
-        // window's UTC start shifted into the local frame, every frame — so it
-        // rolls over at local midnight without a refetch.
+    // Newest day first. Index = pure.TODAY / YESTERDAY / DAY_BEFORE.
+    const day_order = [_]u8{ pure.TODAY, pure.YESTERDAY, pure.DAY_BEFORE };
+    const day_labels = [_][]const u8{ "", "Yesterday", "Today" };
+
+    for (day_order) |day| {
+        // Day header: "Today (Saturday)", "Yesterday (Friday)", "Thursday".
+        // The weekday is derived from the window's UTC start shifted into the
+        // local frame, every frame — so it rolls over at local midnight without
+        // a refetch.
         const day_start_local = win.start + @as(i64, @intCast(day)) * pure.SECS_PER_DAY + tz;
+        const weekday = pure.weekdayName(pure.weekdayMon0(day_start_local));
         var hbuf: [48]u8 = undefined;
-        const header = std.fmt.bufPrint(&hbuf, "{s} ({s})", .{
-            day_labels[day], pure.weekdayName(pure.weekdayMon0(day_start_local)),
-        }) catch day_labels[day];
+        const header = if (day_labels[day].len == 0)
+            weekday
+        else
+            std.fmt.bufPrint(&hbuf, "{s} ({s})", .{ day_labels[day], weekday }) catch day_labels[day];
 
         _ = dvui.label(@src(), "{s}", .{header}, .{
             .id_extra = ID_BASE + 60 + day,
@@ -419,6 +510,8 @@ pub fn renderSection() void {
 
         var any = false;
         for (cards, 0..) |*cd, i| {
+            // Bucket by the CURRENT window every frame (not the card's stored
+            // fetch-time day), so the rails roll over at local midnight.
             const di = pure.dayIndexOf(cd.released_epoch, win.start) orelse continue;
             if (di != day) continue;
             any = true;
@@ -503,8 +596,10 @@ fn renderReleaseCard(cd: *pure.ShowCard, hit: *pure.TvHit, idx: usize, now_s: i6
     // UTF-8 rather than rendering tofu.
     const safe_name = text.safeUtf8(show);
 
-    const click = media_card.render(@src(), ID_BASE + idx, posterFor(show), .{
-        .poster_url = poster_url,
+    const slot = posterFor(show);
+    const click = media_card.render(@src(), ID_BASE + idx, slot, .{
+        // The shared fallback slot never fetches (it would be every card's).
+        .poster_url = if (slot == &no_poster) "" else poster_url,
         .title = safe_name,
         .subtitle = subtitle,
         .subtitle_accent = true,

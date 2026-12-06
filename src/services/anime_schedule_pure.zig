@@ -40,13 +40,35 @@ pub fn weekWindow(now_s: i64, tz_offset_s: i64) Window {
     return .{ .start = start, .end = start + 7 * SECS_PER_DAY };
 }
 
-/// Build the AniList `airingSchedules` GraphQL request body (JSON) for `w` into
-/// `out`. `sort: TIME` gives chronological order, so the render just walks it.
-/// Returns the formatted slice, or "" on a bufPrint overflow (caller aborts).
-pub fn buildQuery(w: Window, out: []u8) []const u8 {
+/// AniList's per-page maximum.
+pub const PER_PAGE: u32 = 50;
+
+/// Pages fetched at most per refresh. A season week runs ~100-150 episodes, so
+/// one 50-row page silently cut the week off around midweek; 4 pages (200 rows,
+/// the published buffer's size) covers a busy week with headroom and still
+/// bounds a host that always claims another page.
+pub const MAX_PAGES: u32 = 4;
+
+/// Build the AniList `airingSchedules` GraphQL request body (JSON) for `w`, page
+/// `page` (1-based), into `out`. `sort: TIME` gives chronological order, so the
+/// pages concatenate in order and the render just walks them; `pageInfo
+/// { hasNextPage }` says whether another page exists (see hasNextPage). Returns
+/// the formatted slice, or "" on page 0 / a bufPrint overflow (caller aborts).
+pub fn buildQuery(w: Window, page: u32, out: []u8) []const u8 {
+    if (page == 0) return "";
     return std.fmt.bufPrint(out,
-        \\{{"query":"query {{ Page(perPage: 50) {{ airingSchedules(airingAt_greater: {d}, airingAt_lesser: {d}, sort: TIME) {{ episode airingAt media {{ isAdult genres title {{ romaji english }} coverImage {{ medium }} }} }} }} }}"}}
-    , .{ w.start, w.end }) catch "";
+        \\{{"query":"query {{ Page(page: {d}, perPage: {d}) {{ pageInfo {{ hasNextPage }} airingSchedules(airingAt_greater: {d}, airingAt_lesser: {d}, sort: TIME) {{ episode airingAt media {{ isAdult genres title {{ romaji english }} coverImage {{ medium }} }} }} }} }}"}}
+    , .{ page, PER_PAGE, w.start, w.end }) catch "";
+}
+
+/// True when the response's `pageInfo.hasNextPage` is true. Absent / false /
+/// malformed → false, so a broken body ends the paging instead of looping.
+pub fn hasNextPage(json: []const u8) bool {
+    const key = "\"hasNextPage\":";
+    const at = std.mem.indexOf(u8, json, key) orelse return false;
+    var i = at + key.len;
+    while (i < json.len and json[i] == ' ') i += 1;
+    return std.mem.startsWith(u8, json[i..], "true");
 }
 
 // ══════════════════════════════════════════════════════════
@@ -87,19 +109,6 @@ pub fn dayIndexOf(airing_at: i64, window_start: i64) ?u8 {
     const idx = @divFloor(airing_at - window_start, SECS_PER_DAY);
     if (idx < 0 or idx > 6) return null;
     return @intCast(idx);
-}
-
-/// Per-weekday (Mon=0) counts across `slots[0..count]`, using each slot's LOCAL
-/// airing time. Testable summary of the group-by-weekday bucketing the render
-/// walks. `tz_offset_s` shifts UTC airing times into the local frame.
-pub fn bucketCounts(slots: []const Slot, count: usize, tz_offset_s: i64, out: *[7]usize) void {
-    out.* = .{ 0, 0, 0, 0, 0, 0, 0 };
-    const n = @min(count, slots.len);
-    var i: usize = 0;
-    while (i < n) : (i += 1) {
-        const b = weekdayMon0(slots[i].airing_at + tz_offset_s);
-        if (b < 7) out[b] += 1;
-    }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -265,8 +274,11 @@ test "weekWindow floors to local midnight and spans 7 days" {
 }
 
 test "buildQuery embeds the window bounds and is valid-ish JSON" {
-    var buf: [512]u8 = undefined;
-    const q = buildQuery(.{ .start = 100, .end = 200 }, &buf);
+    var buf: [640]u8 = undefined;
+    const q = buildQuery(.{ .start = 100, .end = 200 }, 3, &buf);
+    try std.testing.expect(std.mem.indexOf(u8, q, "Page(page: 3, perPage: 50)") != null);
+    try std.testing.expect(std.mem.indexOf(u8, q, "pageInfo { hasNextPage }") != null);
+    try std.testing.expectEqualStrings("", buildQuery(.{ .start = 100, .end = 200 }, 0, &buf));
     try std.testing.expect(std.mem.indexOf(u8, q, "airingAt_greater: 100") != null);
     try std.testing.expect(std.mem.indexOf(u8, q, "airingAt_lesser: 200") != null);
     try std.testing.expect(std.mem.indexOf(u8, q, "airingSchedules") != null);
@@ -364,16 +376,24 @@ test "parseIntoFiltered drops adult and ecchi schedule entries" {
     try std.testing.expectEqual(@as(usize, 3), parseIntoFiltered(json, false, &slots));
 }
 
-test "bucketCounts groups by local weekday" {
-    var slots: [3]Slot = std.mem.zeroes([3]Slot);
-    slots[0].airing_at = 4 * 86400; // Mon
-    slots[1].airing_at = 4 * 86400 + 3600; // Mon
-    slots[2].airing_at = 5 * 86400; // Tue
-    var counts: [7]usize = undefined;
-    bucketCounts(&slots, 3, 0, &counts);
-    try std.testing.expectEqual(@as(usize, 2), counts[0]); // Mon
-    try std.testing.expectEqual(@as(usize, 1), counts[1]); // Tue
-    try std.testing.expectEqual(@as(usize, 0), counts[2]);
+test "hasNextPage reads pageInfo, defaults to false" {
+    try std.testing.expect(hasNextPage("{\"data\":{\"Page\":{\"pageInfo\":{\"hasNextPage\":true},\"airingSchedules\":[]}}}"));
+    try std.testing.expect(hasNextPage("{\"pageInfo\":{\"hasNextPage\": true}}"));
+    try std.testing.expect(!hasNextPage("{\"data\":{\"Page\":{\"pageInfo\":{\"hasNextPage\":false}}}}"));
+    try std.testing.expect(!hasNextPage("{\"errors\":[]}"));
+    try std.testing.expect(!hasNextPage(""));
+    try std.testing.expect(!hasNextPage("{\"hasNextPage\":"));
+}
+
+test "paged response: pageInfo never parses as an entry" {
+    const json =
+        \\{"data":{"Page":{"pageInfo":{"hasNextPage":true},"airingSchedules":[
+        \\{"episode":5,"airingAt":1721000000,"media":{"title":{"romaji":"Foo","english":null}}}
+        \\]}}}
+    ;
+    var slots: [4]Slot = undefined;
+    try std.testing.expectEqual(@as(usize, 1), parseInto(json, &slots));
+    try std.testing.expect(hasNextPage(json));
 }
 
 test "parse regression: truncated / malformed JSON never panics" {

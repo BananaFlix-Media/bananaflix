@@ -42,7 +42,9 @@ fn intAfter(s: []const u8, key: []const u8) ?i64 {
     var v: i64 = 0;
     var any = false;
     while (i < s.len and s[i] >= '0' and s[i] <= '9') : (i += 1) {
-        v = v * 10 + (s[i] - '0');
+        // Saturating: an absurd digit run from an untrusted body must not
+        // overflow-panic the worker.
+        v = v *| 10 +| (s[i] - '0');
         any = true;
     }
     if (!any) return null;
@@ -122,8 +124,9 @@ pub fn parseNextEpisode(json: []const u8) ?NextEp {
     if (i >= scope.len or scope[i] != '{') return null;
 
     var out = NextEp{};
-    out.season = @intCast(intAfter(scope, "\"season\":") orelse return null);
-    out.number = @intCast(intAfter(scope, "\"number\":") orelse return null);
+    // Untrusted input: a value outside i32 is malformed, not a panic.
+    out.season = std.math.cast(i32, intAfter(scope, "\"season\":") orelse return null) orelse return null;
+    out.number = std.math.cast(i32, intAfter(scope, "\"number\":") orelse return null) orelse return null;
     if (strAfter(scope, "\"airstamp\":\"")) |st| {
         const n = @min(st.len, out.airstamp.len);
         @memcpy(out.airstamp[0..n], st[0..n]);
@@ -150,7 +153,10 @@ pub fn parseEpisodesInto(json: []const u8, out: []AirEntry) usize {
 
         const season = intAfter(obj, "\"season\":") orelse continue;
         const number = intAfter(obj, "\"number\":") orelse continue;
-        var e = AirEntry{ .season = @intCast(season), .number = @intCast(number) };
+        var e = AirEntry{
+            .season = std.math.cast(i32, season) orelse continue,
+            .number = std.math.cast(i32, number) orelse continue,
+        };
         if (strAfter(obj, "\"airdate\":\"")) |dt| {
             const n = @min(dt.len, e.airdate.len);
             @memcpy(e.airdate[0..n], dt[0..n]);
@@ -174,17 +180,19 @@ pub fn findAirdate(entries: []const AirEntry, season: i32, number: i32) ?[]const
 }
 
 /// Build the show-level "Next: S{s}E{n} · airs {date} · {countdown}" line into
-/// `buf`. `date_or_stamp` may be an airstamp ("2026-07-15T21:00:00+00:00") or a
-/// bare "YYYY-MM-DD"; only the leading 10 chars (the date) are shown. Countdown
-/// is reused from tv_calendar_pure so it matches the "Coming up" rail. Null when
-/// the date is malformed.
-pub fn formatNextLabel(now_s: i64, next: NextEp, buf: []u8) ?[]const u8 {
+/// `buf`. The stamp may be an airstamp ("2026-07-15T21:00:00+00:00") or a bare
+/// "YYYY-MM-DD"; only the leading 10 chars (the date) are shown. The countdown
+/// uses the PRECISE airstamp when there is one (so "in 5h" on the day, not
+/// "today" from 00:00 UTC) and the viewer's local day (`tz_offset_s`) for
+/// today/tomorrow — reused from tv_calendar_pure so it matches the "Coming up"
+/// rail. Null when the stamp is malformed.
+pub fn formatNextLabel(now_s: i64, tz_offset_s: i64, next: NextEp, buf: []u8) ?[]const u8 {
     const stamp = next.airstamp[0..@min(next.airstamp_len, next.airstamp.len)];
     if (stamp.len < 10) return null;
     const date = stamp[0..10];
-    const epoch = cal.dateToEpoch(date) orelse return null;
+    const air = cal.parseAirStamp(stamp) orelse cal.parseAirStamp(date) orelse return null;
     var cd_buf: [24]u8 = undefined;
-    const cd = cal.countdownLabel(now_s, epoch, &cd_buf);
+    const cd = cal.countdownLabelLocal(now_s, air.epoch, tz_offset_s, &cd_buf);
     return std.fmt.bufPrint(buf, "Next: S{d}E{d} · airs {s} · {s}", .{ next.season, next.number, date, cd }) catch null;
 }
 
@@ -244,19 +252,24 @@ test "formatNextLabel: airstamp + bare date + malformed" {
     ne.airstamp_len = stamp.len;
     // now = 2026-07-12 → 3 days out (see tv_calendar_pure.dateToEpoch cross-check).
     const now = cal.dateToEpoch("2026-07-12").?;
-    try std.testing.expectEqualStrings("Next: S3E4 · airs 2026-07-15 · in 3d", formatNextLabel(now, ne, &buf).?);
+    try std.testing.expectEqualStrings("Next: S3E4 · airs 2026-07-15 · in 3d", formatNextLabel(now, 0, ne, &buf).?);
+    // On the air day itself the precise stamp counts down in hours.
+    const morning = cal.dateToEpoch("2026-07-15").? + 9 * 3600;
+    try std.testing.expectEqualStrings("Next: S3E4 · airs 2026-07-15 · in 12h", formatNextLabel(morning, 0, ne, &buf).?);
+    // ...and once it has aired it says so, instead of "today" until 00:00 UTC.
+    try std.testing.expectEqualStrings("Next: S3E4 · airs 2026-07-15 · aired", formatNextLabel(morning + 13 * 3600, 0, ne, &buf).?);
 
     // Bare "YYYY-MM-DD" airstamp works too.
     var nd = NextEp{ .season = 1, .number = 1 };
     @memcpy(nd.airstamp[0..10], "2026-07-15");
     nd.airstamp_len = 10;
-    try std.testing.expectEqualStrings("Next: S1E1 · airs 2026-07-15 · in 3d", formatNextLabel(now, nd, &buf).?);
+    try std.testing.expectEqualStrings("Next: S1E1 · airs 2026-07-15 · in 3d", formatNextLabel(now, 0, nd, &buf).?);
 
     // Malformed / too-short stamp → null (regression: must not slice-panic).
     var bad = NextEp{ .season = 1, .number = 1 };
     @memcpy(bad.airstamp[0..4], "2026");
     bad.airstamp_len = 4;
-    try std.testing.expect(formatNextLabel(now, bad, &buf) == null);
+    try std.testing.expect(formatNextLabel(now, 0, bad, &buf) == null);
 }
 
 test "malformed JSON never panics" {
@@ -267,6 +280,20 @@ test "malformed JSON never panics" {
     _ = parseShowId("\"id\":");
     _ = parseNextEpisode("{\"nextepisode\":{");
     var buf: [64]u8 = undefined;
-    _ = formatNextLabel(0, NextEp{}, &buf);
+    _ = formatNextLabel(0, 0, NextEp{}, &buf);
     try std.testing.expect(true);
+}
+
+test "parseNextEpisode / parseEpisodesInto: out-of-range numbers never panic" {
+    // Values past i32 (and past i64) from an untrusted body are malformed, not
+    // a @intCast panic on the worker thread.
+    try std.testing.expect(parseNextEpisode("{\"nextepisode\":{\"season\":3000000000,\"number\":1}}") == null);
+    try std.testing.expect(parseNextEpisode("{\"nextepisode\":{\"season\":1,\"number\":-3000000000}}") == null);
+    try std.testing.expect(parseNextEpisode("{\"nextepisode\":{\"season\":99999999999999999999999,\"number\":1}}") == null);
+    const ok = parseNextEpisode("{\"nextepisode\":{\"season\":2147483647,\"number\":1}}").?;
+    try std.testing.expectEqual(@as(i32, std.math.maxInt(i32)), ok.season);
+    var entries: [4]AirEntry = undefined;
+    const n = parseEpisodesInto("[{\"season\":5000000000,\"number\":1},{\"season\":1,\"number\":2,\"airdate\":\"2020-01-01\"}]", &entries);
+    try std.testing.expectEqual(@as(usize, 1), n);
+    try std.testing.expectEqual(@as(i32, 2), entries[0].number);
 }

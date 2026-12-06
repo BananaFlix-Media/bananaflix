@@ -155,7 +155,10 @@ pub fn nextLabel(tmdb_id: i32, buf: []u8) ?[]const u8 {
     const snap = next_ep;
     data_mutex.unlock();
     if (!ok) return null;
-    return pure.formatNextLabel(io.timestamp(), snap, buf);
+    const now = io.timestamp();
+    // Local offset (DST-aware, cached hourly) so "today"/"tomorrow" are the
+    // viewer's days, not UTC's. UI thread, where the DB read is fine.
+    return pure.formatNextLabel(now, @import("epg.zig").localOffsetAt(now), snap, buf);
 }
 
 /// UI-thread read: TVmaze air-date ("YYYY-MM-DD") for (season, number) of the
