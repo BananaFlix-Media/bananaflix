@@ -66,12 +66,19 @@ pub const Input = struct {
     /// Left edge of the window-control buttons inside the band (fraction).
     /// null = the band has no controls to keep clickable.
     controls_fraction: ?f32 = null,
-    /// Extra drag handles (e.g. the header's title cluster).
+    /// Extra drag handles (e.g. the header's title cluster, or the whole
+    /// browsing top row when the window controls live inside it).
     drag_rects: []const FracRect = &.{},
+    /// Interactive widgets inside a drag region (buttons, the search field,
+    /// window controls). They stay clickable; resize edges still win.
+    no_drag_rects: []const FracRect = &.{},
+    /// Real (exclusive or desktop) fullscreen: there is no caption to drag and
+    /// no frame to resize, so the whole window is plain client area.
+    fullscreen: bool = false,
 };
 
 pub fn classify(in: Input) Hit {
-    if (in.window_w <= 0 or in.window_h <= 0) return .normal;
+    if (in.window_w <= 0 or in.window_h <= 0 or in.fullscreen) return .normal;
     const x = in.x;
     const y = in.y;
     if (x < 0 or y < 0 or x >= in.window_w or y >= in.window_h) return .normal;
@@ -95,6 +102,9 @@ pub fn classify(in: Input) Hit {
     const xf: f32 = @as(f32, @floatFromInt(x)) / @as(f32, @floatFromInt(in.window_w));
     const yf: f32 = @as(f32, @floatFromInt(y)) / @as(f32, @floatFromInt(in.window_h));
 
+    for (in.no_drag_rects) |r| {
+        if (r.contains(xf, yf)) return .normal;
+    }
     if (in.band_fraction > 0 and yf < in.band_fraction) {
         if (in.controls_fraction) |cf| {
             if (xf >= cf) return .normal;
@@ -105,6 +115,47 @@ pub fn classify(in: Input) Hit {
         if (r.contains(xf, yf)) return .draggable;
     }
     return .normal;
+}
+
+/// Double-click detector for caption drags on platforms whose window system
+/// does not maximize on a caption double-click for a client-side move
+/// (X11 _NET_WM_MOVERESIZE, Wayland xdg_toplevel.move). SDL reports each press
+/// on a draggable region (SDL_WINDOWEVENT_HIT_TEST) but the OS then owns the
+/// pointer, so presses are counted here instead of in the UI event stream.
+pub const DoubleClick = struct {
+    pub const interval_ms: u32 = 400;
+    pub const slop_px: i32 = 8;
+
+    has_last: bool = false,
+    last_ms: u32 = 0,
+    last_x: i32 = 0,
+    last_y: i32 = 0,
+
+    /// Register a press; true when it completes a double-click. A completed
+    /// double-click resets, so a triple click is not two toggles.
+    pub fn press(self: *DoubleClick, now_ms: u32, x: i32, y: i32) bool {
+        if (self.has_last) {
+            const dt = now_ms -% self.last_ms; // wraps like SDL's Uint32 ticks
+            const dx = @abs(x - self.last_x);
+            const dy = @abs(y - self.last_y);
+            if (dt <= interval_ms and dx <= slop_px and dy <= slop_px) {
+                self.has_last = false;
+                return true;
+            }
+        }
+        self.has_last = true;
+        self.last_ms = now_ms;
+        self.last_x = x;
+        self.last_y = y;
+        return false;
+    }
+};
+
+/// Whether the player's top row (and so its drag band) is on screen. Mirrors
+/// shell.zig: the row is built only when chrome is not immersive, so the band
+/// follows it and a hidden row leaves the video fully interactive.
+pub fn playerBandVisible(immersive: bool) bool {
+    return !immersive;
 }
 
 /// Whether this OS gets the SDL hit-test drag handle. Mobile hosts have no
@@ -178,6 +229,30 @@ test "header title cluster is a drag handle with native decorations" {
     try std.testing.expectEqual(Hit.normal, classify(in));
 }
 
+test "merged top row drags from its gaps but keeps its controls clickable" {
+    // 1000x600 window; a 40-high top row with a search field in the middle
+    // and window controls at the right edge.
+    const row = [_]FracRect{fracRect(0, 0, 1000, 40, 1000, 600)};
+    const controls = [_]FracRect{
+        fracRect(300, 5, 400, 30, 1000, 600), // search field
+        fracRect(868, 0, 132, 40, 1000, 600), // minimize / maximize / close
+    };
+    const base: Input = .{ .x = 150, .y = 20, .window_w = 1000, .window_h = 600, .resize_border = 6, .drag_rects = &row, .no_drag_rects = &controls };
+    try std.testing.expectEqual(Hit.draggable, classify(base)); // gap left of search
+    var in = base;
+    in.x = 500;
+    try std.testing.expectEqual(Hit.normal, classify(in)); // search field
+    in.x = 760;
+    try std.testing.expectEqual(Hit.draggable, classify(in)); // gap right of search
+    in.x = 950;
+    try std.testing.expectEqual(Hit.normal, classify(in)); // close button
+    in.y = 2;
+    try std.testing.expectEqual(Hit.resize_top, classify(in)); // edge beats controls
+    in = base;
+    in.y = 100;
+    try std.testing.expectEqual(Hit.normal, classify(in)); // page content below the row
+}
+
 test "fracRect is DPI invariant and clamps to the window" {
     const px = fracRect(20, 40, 200, 60, 2000, 1200);
     const pt = fracRect(10, 20, 100, 30, 1000, 600);
@@ -204,4 +279,38 @@ test "drag handle is desktop-only" {
     try std.testing.expect(platformSupported(.linux, .gnu));
     try std.testing.expect(!platformSupported(.linux, .android));
     try std.testing.expect(!platformSupported(.ios, .none));
+}
+
+test "fullscreen window has no drag band or resize edges" {
+    const rects = [_]FracRect{.{ .x0 = 0, .y0 = 0, .x1 = 1, .y1 = 0.1 }};
+    try std.testing.expectEqual(Hit.normal, classify(.{ .x = 100, .y = 2, .window_w = 800, .window_h = 600, .resize_border = 6, .drag_rects = &rects, .fullscreen = true }));
+    try std.testing.expectEqual(Hit.draggable, classify(.{ .x = 100, .y = 20, .window_w = 800, .window_h = 600, .resize_border = 6, .drag_rects = &rects }));
+}
+
+test "double-click needs two close presses inside the interval" {
+    var d: DoubleClick = .{};
+    try std.testing.expect(!d.press(1000, 100, 20));
+    try std.testing.expect(d.press(1250, 103, 21));
+    // consumed: a third click starts a fresh sequence
+    try std.testing.expect(!d.press(1400, 103, 21));
+    try std.testing.expect(d.press(1500, 104, 20));
+}
+
+test "slow or distant second press is not a double-click" {
+    var d: DoubleClick = .{};
+    try std.testing.expect(!d.press(1000, 100, 20));
+    try std.testing.expect(!d.press(1500, 100, 20)); // too slow, becomes the new first press
+    try std.testing.expect(!d.press(1600, 300, 20)); // too far
+    try std.testing.expect(d.press(1700, 300, 22));
+}
+
+test "double-click survives tick wraparound" {
+    var d: DoubleClick = .{};
+    try std.testing.expect(!d.press(0xFFFFFF00, 5, 5));
+    try std.testing.expect(d.press(0x00000040, 5, 5));
+}
+
+test "player drag band follows the top row visibility" {
+    try std.testing.expect(playerBandVisible(false));
+    try std.testing.expect(!playerBandVisible(true));
 }
