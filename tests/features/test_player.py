@@ -2204,3 +2204,42 @@ def test_load_after_eof_unpauses():
     if bad:
         return "fail", "missing: " + ", ".join(bad)
     return "pass", "every load clears mpv's EOF pause except a restored session"
+
+@test("Title-bar now playing: live pill, hover preview card", "Player")
+def test_now_playing_pill():
+    np = _src("src/ui/now_playing.zig")
+    shell = _src("src/ui/shell.zig")
+    grid = _src("src/ui/grid.zig")
+    checks = {
+        "pill replaces the static play button": '@import("now_playing.zig").render(compact)' in shell
+            and '"Now playing", false, true' not in shell,
+        "playing state is animated": "fn eqBars(" in np and "components.animatedRefresh(" in np,
+        "right-click toggles pause": "e.evt.mouse.button == .right" in np and "p.togglePause()" in np,
+        "left-click opens the player": "state.app.router.navigate(.player)" in np,
+        "hover opens after a dwell and closes with grace": "OPEN_DELAY_MS" in np and "CLOSE_GRACE_MS" in np,
+        "card drives live frames off the player page": "pub fn pumpFrame(" in grid and "grid.zig\").pumpFrame(p" in np,
+        "grid shares the same pump": "_ = pumpFrame(p, cell_wrapper.data().contentRectScale().r, frame_mode);" in grid,
+        "close stops playback": "state.app.pending_remove_player_idx = @intCast(idx);" in np,
+        "no card on the player page": "if (on_player) {" in np,
+    }
+    failed = [k for k, ok in checks.items() if not ok]
+    if failed:
+        return "fail", "missing: " + ", ".join(failed)
+    return "pass", "status pill (bars / pause / loading) + hover card with live frame, transport and stop"
+
+
+@test("Audio device prompt is a non-blocking bottom-right toast", "Player")
+def test_audio_prompt_toast():
+    ac = _src("src/ui/audio_connection.zig")
+    start = ac.find("fn renderPrompt(")
+    body = ac[start:ac.find("fn drawPromptFixture(", start)]
+    checks = {
+        "no modal window": "floatingWindow" not in body and ".modal = true" not in body,
+        "floats bottom-right": "dvui.FloatingWidget" in body and ".from_gravity_x = 0.0, .from_gravity_y = 0.0" in body,
+        "clears the player bar": "hasLoadedMedia()" in body,
+        "actions kept": '"Switch output"' in body and '"Not now"' in body and "audio-toast-close" in body,
+    }
+    failed = [k for k, ok in checks.items() if not ok]
+    if failed:
+        return "fail", "missing: " + ", ".join(failed)
+    return "pass", "device-connected prompt is an action toast; the app stays interactive"

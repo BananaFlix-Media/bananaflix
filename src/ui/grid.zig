@@ -529,6 +529,58 @@ fn renderAudioNowPlaying(i: usize, p: *player.MediaPlayer) void {
     }
 }
 
+/// Size the render worker's target to `viewport_px` and upload/present the
+/// newest frame. Shared by the player grid and any off-page live preview (the
+/// title bar's now-playing card), which must drive frames itself because the
+/// grid isn't drawn on other pages. Returns true when a new frame landed.
+pub fn pumpFrame(p: *player.MediaPlayer, viewport_px: dvui.Rect.Physical, frame_mode: @import("../player/playback_snapshot_pure.zig").FrameMode) bool {
+    const framing = @import("../player/playback_snapshot_pure.zig");
+    // Render only the pixels this physical viewport can show,
+    // capped to the source and reusable 1080p buffer. This is
+    // especially valuable in multi-player layouts: a quarter-
+    // size 4K pane no longer software-scales and uploads a full
+    // 8.3 MB 1080p texture on every frame. Target dimensions are
+    // bucketed in the pure sizing policy to avoid texture churn
+    // while the window is being resized.
+    const playback = p.playbackSnapshot();
+
+    // The GPU path scales on the GPU, so it renders up to 4K
+    // instead of the software path's reusable 1080p buffer.
+    const gpu_path = p.gpu != null;
+    const render_size = framing.renderSizeForViewport(
+        playback.video_width,
+        playback.video_height,
+        if (gpu_path) player.gpu_video_max_w else player.video_w,
+        if (gpu_path) player.gpu_video_max_h else player.video_h,
+        state.app.video_aspect_buf[0..state.app.video_aspect_len],
+        .{ .width = viewport_px.w, .height = viewport_px.h },
+        frame_mode,
+    );
+    chooseSwFormat();
+    p.want_w.store(render_size.width, .release);
+    p.want_h.store(render_size.height, .release);
+
+    if (player.perf.enabled) {
+        player.perf.ui_frames += 1;
+        player.perfReport(p);
+    }
+    const new_frame = if (gpu_path)
+        p.presentGpuFrame(render_size.width, render_size.height)
+    else
+        uploadFrame(p);
+    if (new_frame) {
+        // First frame rendered — clear loading state
+        p.is_loading = false;
+        // Try to resume from saved position on first frame
+        p.tryResumePosition();
+        // The render worker woke this UI frame specifically for
+        // the published pixels. SDL presents the updated texture
+        // when this frame ends; scheduling another refresh here
+        // redraws the entire UI once more with identical pixels.
+    }
+    return new_frame;
+}
+
 pub fn renderGrid() !void {
     if (@import("../services/tmdb.zig").episode_play_pending.load(.acquire)) {
         var waiting = dvui.box(@src(), .{ .dir = .vertical }, .{
@@ -623,49 +675,7 @@ pub fn renderGrid() !void {
                 // it after deletion has cleared the logical media identity.
                 // Headless players have no render context or GPU texture.
                 if (p.mpv_gl != null and (p.current_url_len > 0 or p.current_torrent_id >= 0 or p.is_loading)) {
-                    // Render only the pixels this physical viewport can show,
-                    // capped to the source and reusable 1080p buffer. This is
-                    // especially valuable in multi-player layouts: a quarter-
-                    // size 4K pane no longer software-scales and uploads a full
-                    // 8.3 MB 1080p texture on every frame. Target dimensions are
-                    // bucketed in the pure sizing policy to avoid texture churn
-                    // while the window is being resized.
-                    const playback = p.playbackSnapshot();
-                    const viewport_px = cell_wrapper.data().contentRectScale().r;
-                    // The GPU path scales on the GPU, so it renders up to 4K
-                    // instead of the software path's reusable 1080p buffer.
-                    const gpu_path = p.gpu != null;
-                    const render_size = framing.renderSizeForViewport(
-                        playback.video_width,
-                        playback.video_height,
-                        if (gpu_path) player.gpu_video_max_w else player.video_w,
-                        if (gpu_path) player.gpu_video_max_h else player.video_h,
-                        state.app.video_aspect_buf[0..state.app.video_aspect_len],
-                        .{ .width = viewport_px.w, .height = viewport_px.h },
-                        frame_mode,
-                    );
-                    chooseSwFormat();
-                    p.want_w.store(render_size.width, .release);
-                    p.want_h.store(render_size.height, .release);
-
-                    if (player.perf.enabled) {
-                        player.perf.ui_frames += 1;
-                        player.perfReport(p);
-                    }
-                    const new_frame = if (gpu_path)
-                        p.presentGpuFrame(render_size.width, render_size.height)
-                    else
-                        uploadFrame(p);
-                    if (new_frame) {
-                        // First frame rendered — clear loading state
-                        p.is_loading = false;
-                        // Try to resume from saved position on first frame
-                        p.tryResumePosition();
-                        // The render worker woke this UI frame specifically for
-                        // the published pixels. SDL presents the updated texture
-                        // when this frame ends; scheduling another refresh here
-                        // redraws the entire UI once more with identical pixels.
-                    }
+                    _ = pumpFrame(p, cell_wrapper.data().contentRectScale().r, frame_mode);
                 }
 
                 if (p.load_error_len > 0) {

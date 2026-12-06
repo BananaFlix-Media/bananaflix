@@ -48,7 +48,7 @@ test "Native media offline SDL fixture: wallpaper preview reuses its decoder acr
 }
 var fixture_player: ?*player.MediaPlayer = null;
 var draw_count: usize = 0;
-var mode: enum { dock, player, more, playlist, torrent, torrent_loading, file_loading, torrent_playing, torrent_playing_unified, youtube, podcast_missing, dead_torrent, live_tv } = .dock;
+var mode: enum { dock, player, more, playlist, torrent, torrent_loading, file_loading, torrent_playing, torrent_playing_unified, youtube, podcast_missing, dead_torrent, live_tv, now_playing } = .dock;
 
 fn torrentPlayingFixture() bool {
     return mode == .torrent_playing or mode == .torrent_playing_unified;
@@ -56,7 +56,7 @@ fn torrentPlayingFixture() bool {
 
 /// Fixtures that draw the full shell over a (black) video texture.
 fn videoFixture() bool {
-    return torrentPlayingFixture() or mode == .live_tv;
+    return torrentPlayingFixture() or mode == .live_tv or mode == .now_playing;
 }
 
 fn field(buffer: []u8, len: *usize, value: []const u8) void {
@@ -256,7 +256,13 @@ fn setup() !void {
     @import("shell.zig").mac_titlebar_inset = if (mode == .torrent_playing_unified) 78 else 0;
     state.app.active_player_idx = 0;
     state.app.show_cell_overlay = !loading_fixture;
-    state.app.router.navigate(if (mode == .dock) .home else .player);
+    if (mode == .now_playing) {
+        // Playing video, viewed from Home: the title-bar pill + hover card.
+        p.cached_vid_no = false;
+        p.cached_paused = false;
+        p.np_title_len = 0;
+    }
+    state.app.router.navigate(if (mode == .dock or mode == .now_playing) .home else .player);
     try state.app.players.append(allocator, p);
     fixture_player = p;
     footer.closePickers();
@@ -286,6 +292,12 @@ fn draw() !void {
     draw_count += 1;
     if (videoFixture()) {
         const p = fixture_player.?;
+        if (p.texture == null and mode == .now_playing) {
+            // A visible gradient "frame" so the card's preview is checkable.
+            var px: [16 * 9]dvui.Color.PMA = undefined;
+            for (&px, 0..) |*q, k| q.* = .{ .r = @intCast(40 + (k % 16) * 10), .g = 60, .b = @intCast(120 + (k / 16) * 12), .a = 255 };
+            p.texture = try dvui.textureCreate(&px, .{ .width = 16, .height = 9, .format = .rgba_32, .interpolation = .linear, .wrap_u = .clamp, .wrap_v = .clamp });
+        }
         if (p.texture == null) {
             const black: [16]dvui.Color.PMA = @splat(.{ .r = 0, .g = 0, .b = 0, .a = 255 });
             p.texture = try dvui.textureCreate(&black, .{ .width = 4, .height = 4, .format = .rgba_32, .interpolation = .linear, .wrap_u = .clamp, .wrap_v = .clamp });
@@ -293,6 +305,7 @@ fn draw() !void {
     }
     if (mode == .torrent_loading or mode == .file_loading or videoFixture()) {
         @import("components.zig").beginFrame();
+        if (mode == .now_playing) @import("now_playing.zig").openCardForTest();
         return @import("shell.zig").render();
     }
     if (mode == .podcast_missing) {
@@ -352,7 +365,7 @@ test "Native media offline SDL fixture" {
         return;
     }
     for ([_][2]u32{ .{ 1360, 850 }, .{ 640, 800 } }) |size| {
-        for ([_]@TypeOf(mode){ .dock, .player, .more, .playlist, .torrent, .torrent_loading, .file_loading, .torrent_playing, .torrent_playing_unified, .youtube, .podcast_missing, .live_tv }) |view| {
+        for ([_]@TypeOf(mode){ .dock, .player, .more, .playlist, .torrent, .torrent_loading, .file_loading, .torrent_playing, .torrent_playing_unified, .youtube, .podcast_missing, .live_tv, .now_playing }) |view| {
             if (clock.getenv("OPAL_MEDIA_CASE")) |only| {
                 var cases = std.mem.splitScalar(u8, only, ',');
                 var selected = false;
