@@ -75,12 +75,26 @@ pub fn buildLikePattern(query: []const u8, out: []u8) ?[]const u8 {
     return out[0..w];
 }
 
+/// Query-time content gate: flagged rows are hidden unless allowed; when
+/// allowed, `flagged_only` restricts to them. null = no clause.
+pub fn contentGate(allowed: bool, flagged_only: bool) ?[]const u8 {
+    if (!allowed) return "nsfw = 0";
+    return if (flagged_only) "nsfw = 1" else null;
+}
+
+test "content gate: hidden by default, mixed in when allowed, alone when restricted" {
+    try std.testing.expectEqualStrings("nsfw = 0", contentGate(false, false).?);
+    try std.testing.expect(contentGate(true, false) == null);
+    try std.testing.expectEqualStrings("nsfw = 1", contentGate(true, true).?);
+    // The restriction never overrides the setting.
+    try std.testing.expectEqualStrings("nsfw = 0", contentGate(false, true).?);
+}
+
 /// Adult `group-title` denylist for the INGEST path. The GitHub m3u sources vary
 /// wildly in provenance and the only adult signal many carry is the group name,
 /// so — on top of iptv_pure.isNsfw over name+url — a channel whose group matches
-/// any of these is dropped before it ever reaches the table. Live TV must NEVER
-/// surface adult channels, unconditionally (CLAUDE.md), so this gate has no
-/// nsfw_allowed escape hatch: it is always on.
+/// any of these is stored flagged (nsfw=1). Visibility is decided at query time
+/// by contentGate.
 ///
 /// Substring, case-insensitive. Kept explicit (not "adult", which false-positives
 /// on "Adult Swim") — mirrors iptv_pure.isNsfw's conservative token choice.

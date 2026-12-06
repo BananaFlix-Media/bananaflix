@@ -207,7 +207,7 @@ def test_iptv_catalog():
         "atomic per-source ingest": "pub fn clearSource" in cat and "pub fn ingestChannels" in cat,
         # Adult channels stored flagged (not dropped) + gated by the setting at query.
         "ingest flags adult, keeps it": "cpure.ingestIsAdult(" in cat and "if (is_adult) 1 else 0" in cat,
-        "query gates nsfw on setting": "nsfw_allowed: bool" in cat and '"nsfw = 0"' in cat,
+        "query gates nsfw on setting": "nsfw_allowed: bool" in cat and "cpure.contentGate(q.nsfw_allowed" in cat and 'if (!allowed) return "nsfw = 0";' in _src("src/services/iptv_catalog_pure.zig"),
         # A user can declare a custom playlist adult → every channel flagged nsfw
         # (for adult sources whose channels don't self-identify).
         "custom source can be flagged adult": "force_adult" in cat

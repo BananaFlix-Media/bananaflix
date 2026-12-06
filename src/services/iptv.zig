@@ -398,7 +398,8 @@ fn currentQuery() catalog.Query {
     return .{
         .text = q,
         .country = state.app.iptv.filter_country[0..state.app.iptv.filter_country_len],
-        .category = state.app.iptv.filter_category[0..state.app.iptv.filter_category_len],
+        .category = if (flaggedSelected()) "" else state.app.iptv.filter_category[0..state.app.iptv.filter_category_len],
+        .flagged_only = flaggedSelected() and !state.app.nsfw_filter_enabled,
         .qmin = qb.min,
         .qmax = qb.max,
         // sort_mode indexes SORT_LABELS: 0 Best (health-ranked), 1 Name, 2 Country.
@@ -425,7 +426,7 @@ fn refillWindow(base: usize) void {
     win_base = base;
     state.app.iptv.result_count = n;
     total_matches = catalog.count(q);
-    state.app.iptv.showing_popular = (q.text.len == 0 and q.country.len == 0 and q.category.len == 0);
+    state.app.iptv.showing_popular = (q.text.len == 0 and q.country.len == 0 and q.category.len == 0 and !q.flagged_only);
 }
 
 /// Reset the window to the top of the list (a search/filter/quick-view change).
@@ -1059,6 +1060,15 @@ fn themedSelect(id: usize, labels: []const []const u8, cur: usize, width: f32) ?
 // matched (case-insensitively) against the channels.json join. Index 0 = "All".
 const CAT_LABELS = [_][]const u8{ "All categories", "News", "Sports", "Movies", "Music", "Entertainment", "General", "Kids", "Documentary", "Education", "Lifestyle", "Comedy", "Business", "Culture", "Series", "Science", "Religious", "Weather" };
 const CAT_CODES = [_][]const u8{ "", "news", "sports", "movies", "music", "entertainment", "general", "kids", "documentary", "education", "lifestyle", "comedy", "business", "culture", "series", "science", "religious", "weather" };
+/// Extra category offered only while the content filter setting is off. Its
+/// code is not a real category: currentQuery turns it into `flagged_only`.
+const FLAGGED_CODE = "@flagged";
+const CAT_LABELS_ALL = CAT_LABELS ++ [_][]const u8{"18+"};
+const CAT_CODES_ALL = CAT_CODES ++ [_][]const u8{FLAGGED_CODE};
+
+fn flaggedSelected() bool {
+    return std.mem.eql(u8, state.app.iptv.filter_category[0..state.app.iptv.filter_category_len], FLAGGED_CODE);
+}
 
 /// Quality dropdown labels, indexed like iptv_pure QualityFilter.
 const QUALITY_MENU_LABELS = [_][]const u8{ "Any quality", "SD", "HD", "Full HD" };
@@ -1171,9 +1181,16 @@ fn renderToolbar() void {
             applyFilters();
         }
 
-        const cat_idx = codeIndex(&CAT_CODES, state.app.iptv.filter_category[0..state.app.iptv.filter_category_len]);
-        if (themedSelect(1, &CAT_LABELS, cat_idx, 120)) |sel| {
-            setFixedBuf(state.app.iptv.filter_category[0..], &state.app.iptv.filter_category_len, CAT_CODES[sel]);
+        const extended = !state.app.nsfw_filter_enabled;
+        if (!extended and flaggedSelected()) {
+            state.app.iptv.filter_category_len = 0;
+            applyFilters();
+        }
+        const cat_labels: []const []const u8 = if (extended) &CAT_LABELS_ALL else &CAT_LABELS;
+        const cat_codes: []const []const u8 = if (extended) &CAT_CODES_ALL else &CAT_CODES;
+        const cat_idx = codeIndex(cat_codes, state.app.iptv.filter_category[0..state.app.iptv.filter_category_len]);
+        if (themedSelect(1, cat_labels, cat_idx, 120)) |sel| {
+            setFixedBuf(state.app.iptv.filter_category[0..], &state.app.iptv.filter_category_len, cat_codes[sel]);
             applyFilters();
         }
 
