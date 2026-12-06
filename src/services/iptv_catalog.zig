@@ -39,6 +39,8 @@ pub const Query = struct {
     // Whether adult (nsfw=1) channels are included. false (the default, matching
     // the NSFW-filter-on default) adds `AND nsfw = 0`; true shows everything.
     nsfw_allowed: bool = false,
+    // Restrict to flagged (nsfw=1) rows. Only meaningful with nsfw_allowed.
+    flagged_only: bool = false,
 };
 
 /// Remove every row a source contributed. Called before re-ingesting it so a
@@ -295,9 +297,9 @@ fn buildWhere(base: []const u8, q: Query, out: []u8) ?[]const u8 {
     }
     // Adult gate — hide nsfw rows unless the setting allows them. Integer literal,
     // no bound param.
-    if (!q.nsfw_allowed) {
+    if (cpure.contentGate(q.nsfw_allowed, q.flagged_only)) |clause| {
         appendClause(out, &w, &first) orelse return null;
-        appendStr(out, &w, "nsfw = 0") orelse return null;
+        appendStr(out, &w, clause) orelse return null;
     }
     return out[0..w];
 }
