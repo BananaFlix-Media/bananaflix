@@ -1047,6 +1047,7 @@ pub fn appDeinit() void {
     @import("services/anime.zig").deinitEpisodeRequests();
     @import("services/episode_art.zig").deinit();
     @import("services/wallpapers.zig").deinit();
+    @import("ui/live_tv_previews.zig").deinit(); // hover live-preview decoder
     @import("ui/wallpaper_image.zig").deinit();
     @import("ui/anime_images.zig").deinit();
     @import("ui/home.zig").deinitLibraryArt();
@@ -1103,6 +1104,7 @@ pub fn appDeinit() void {
     @import("services/plugins.zig").deinitSignedUi();
     @import("services/link_health.zig").deinit();
     @import("services/epg.zig").deinit();
+    @import("services/live_tv_session.zig").deinit();
     @import("core/db.zig").deinit();
 
     // Release the process-global keep-alive HTTP client (pooled connections)
@@ -1804,6 +1806,7 @@ fn appFrame() !dvui.App.Result {
                 {
                     var grid_inner = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .both });
                     try ui.renderGrid();
+                    @import("ui/live_tv_osd.zig").render();
                     ui.renderLiquidGlassOverlay();
                     ui.renderStatsOverlay();
                     @import("ui/skip_overlay.zig").render();

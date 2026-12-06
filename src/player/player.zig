@@ -93,14 +93,14 @@ const MpvPlaybackSink = struct {
         // through mpv_command_node. This avoids comma/string escaping and,
         // crucially, stores HTTP identity on the playlist entry instead of
         // changing the options of media that is already playing.
-        var option_values: [9 + playback_load.untrusted_file_options.len]c.mpv.mpv_node = undefined;
+        var option_values: [9 + playback_load.untrusted_file_options.len + playback_load.live_file_options.len]c.mpv.mpv_node = undefined;
         option_values[0..4].* = .{
             stringNode(user_agent_z.ptr),
             stringNode(header_fields_z.ptr),
             stringNode(options.cache_pause_initial.ptr),
             stringNode(options.network_timeout.ptr),
         };
-        var option_keys: [9 + playback_load.untrusted_file_options.len][*c]u8 = undefined;
+        var option_keys: [9 + playback_load.untrusted_file_options.len + playback_load.live_file_options.len][*c]u8 = undefined;
         option_keys[0..4].* = .{
             @constCast("user-agent"),
             @constCast("http-header-fields"),
@@ -133,6 +133,11 @@ const MpvPlaybackSink = struct {
             option_values[option_count] = stringNode("reconnect=1,reconnect_streamed=1,reconnect_delay_max=5,reconnect_on_network_error=1,reconnect_on_http_error=%11%408,429,5xx");
             option_count += 1;
         }
+        if (options.live) for (playback_load.live_file_options) |kv| {
+            option_values[option_count] = stringNode(kv[1].ptr);
+            option_keys[option_count] = @constCast(kv[0].ptr);
+            option_count += 1;
+        };
         if (options.untrusted or options.direct_episode) for (playback_load.untrusted_file_options) |kv| {
             option_values[option_count] = stringNode(kv[1].ptr);
             option_keys[option_count] = @constCast(kv[0].ptr);
@@ -1960,7 +1965,9 @@ pub const MediaPlayer = struct {
         var prepared = request;
         if (request.mode == .replace) {
             prepared.audio_only = self.audio_only_intent;
-            if (self.playback_origin == .podcast) prepared.origin = .podcast;
+            // Podcast and Live TV loads keep their origin through resolver /
+            // recovery commits — it selects their per-file mpv options.
+            if (self.playback_origin == .podcast or self.playback_origin == .live) prepared.origin = self.playback_origin;
         }
         _ = playback_load.dispatch(&sink, prepared);
     }

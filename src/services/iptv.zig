@@ -60,7 +60,12 @@ const agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/2010010
 // public iptv-org default so the tab still works (like lists.zig's default).
 const IPTV_DEFAULT_BASE = "https://iptv-org.github.io/api";
 
+/// Native UI fixture: render as if the source were installed (toolbar shown)
+/// without touching source_config or the network. Test builds only.
+var fixture_installed = false;
+
 fn iptvBase() ?[]const u8 {
+    if (@import("builtin").is_test and fixture_installed) return IPTV_DEFAULT_BASE;
     const b = source_config.get("iptv-org", "base") orelse return null; // not installed → inert
     if (b.len > 0) return b;
     return IPTV_DEFAULT_BASE; // installed but blank → public default
@@ -396,9 +401,12 @@ fn currentQuery() catalog.Query {
         .category = state.app.iptv.filter_category[0..state.app.iptv.filter_category_len],
         .qmin = qb.min,
         .qmax = qb.max,
-        // SortMode index 2 = country (see iptv_pure.SortMode.fromIndex); name and
-        // relevance both fall through to name order.
-        .sort_country = state.app.iptv.sort_mode == 2,
+        // sort_mode indexes SORT_LABELS: 0 Best (health-ranked), 1 Name, 2 Country.
+        .order = switch (state.app.iptv.sort_mode) {
+            1 => .name,
+            2 => .country,
+            else => .best,
+        },
         // Adult channels show only when the NSFW filter is OFF (setting governs
         // Live TV adult content, per the user's request).
         .nsfw_allowed = !state.app.nsfw_filter_enabled,
@@ -793,7 +801,18 @@ pub fn playRecord(snap: pure.IptvChannel) void {
         .{ .name = "Origin", .value = origin },
     };
 
-    @import("browser.zig").loadContentDirectMetaHeaders(url_buf[0..ulen], "", name_buf[0..nlen], sub, ua_buf[0..ualen], &hdrs);
+    // `.live` origin: the player applies the timeshift-friendly cache profile
+    // (playback_load_pure.live_file_options) and the session below turns on
+    // channel zapping + the channel banner for this load.
+    @import("browser.zig").playDirect(.{
+        .url = url_buf[0..ulen],
+        .title = name_buf[0..nlen],
+        .subtitle = sub,
+        .user_agent = ua_buf[0..ualen],
+        .headers = &hdrs,
+        .origin = .live,
+    });
+    @import("live_tv_session.zig").onTuned(ch);
     // Record into recents (a display snapshot incl. play hints, so it replays
     // with the right headers). `snap` is already a by-value copy, so
     // recordRecent never reads a live results[] row a re-fetch could rewrite.
@@ -953,6 +972,35 @@ pub fn renderContent(comptime preview: type) void {
     if (recordings_view) |render_recordings| render_recordings();
 
     renderResults(preview);
+    // After the visible cards have claimed probe slots, spend what is left
+    // checking the top of the list so "Best first" has data to rank by.
+    if (state.app.iptv.quick_filter == 0) sweepProbes();
+}
+
+/// Rows from the top of the list the background sweep keeps checked. Beyond
+/// this, cards are probed as they scroll into view.
+const SWEEP_ROWS: usize = 240;
+/// Probe requests per frame. link_health.probe already drops fresh, in-flight
+/// and already-attempted URLs and caps live workers, so this only bounds the
+/// per-frame mutex work.
+const SWEEP_PER_FRAME: usize = 6;
+var sweep_cursor: usize = 0;
+
+fn sweepProbes() void {
+    const limit = @min(state.app.iptv.result_count, SWEEP_ROWS);
+    if (limit == 0) return;
+    var n: usize = 0;
+    while (n < SWEEP_PER_FRAME) : (n += 1) {
+        if (sweep_cursor >= limit) sweep_cursor = 0;
+        var url_buf: [512]u8 = undefined;
+        parse_mutex.lock();
+        const row = &state.app.iptv.results[sweep_cursor];
+        const len = @min(row.url_len, url_buf.len);
+        @memcpy(url_buf[0..len], row.url[0..len]);
+        parse_mutex.unlock();
+        sweep_cursor += 1;
+        if (len > 0) maybeProbe(url_buf[0..len]);
+    }
 }
 
 /// A theme-matched dropdown. dvui.dropdown's popup renders on a WHITE default
@@ -966,7 +1014,7 @@ fn themedSelect(id: usize, labels: []const []const u8, cur: usize, width: f32) ?
         .id_extra = id,
         .color_fill = .{ .color = theme.transparent },
         .gravity_y = 0.5,
-        .margin = .{ .x = 0, .y = 0, .w = 6, .h = 0 },
+        .margin = .{ .x = 4, .y = 0, .w = 2, .h = 0 },
     });
     defer m.deinit();
 
@@ -1012,8 +1060,9 @@ fn themedSelect(id: usize, labels: []const []const u8, cur: usize, width: f32) ?
 const CAT_LABELS = [_][]const u8{ "All categories", "News", "Sports", "Movies", "Music", "Entertainment", "General", "Kids", "Documentary", "Education", "Lifestyle", "Comedy", "Business", "Culture", "Series", "Science", "Religious", "Weather" };
 const CAT_CODES = [_][]const u8{ "", "news", "sports", "movies", "music", "entertainment", "general", "kids", "documentary", "education", "lifestyle", "comedy", "business", "culture", "series", "science", "religious", "weather" };
 
-const QUALITY_LABELS = [_][]const u8{ "Any", "SD", "HD", "FHD" };
-const SORT_LABELS = [_][]const u8{ "Relevance", "Name", "Country" };
+/// Quality dropdown labels, indexed like iptv_pure QualityFilter.
+const QUALITY_MENU_LABELS = [_][]const u8{ "Any quality", "SD", "HD", "Full HD" };
+const SORT_LABELS = [_][]const u8{ "Best first", "Name", "Country" };
 
 /// Index of the option whose code matches `current` (case-insensitive), else 0.
 fn codeIndex(codes: []const []const u8, current: []const u8) usize {
@@ -1032,9 +1081,10 @@ fn codeIndex(codes: []const []const u8, current: []const u8) usize {
 }
 
 // ── Toolbar: EVERYTHING in one row ──
-// [tv][search (fills)][Go] [All|Fav|Recent] [cat][country][Any/SD/HD/FHD][sort]
-// [Working][Test]. The search entry expands to eat the slack, so it stays roomy
-// while the controls pack to the right — one line instead of three.
+// [search?] [All|Favorites|Recent|Guide] | [country][category][sort][Any/SD/HD/FHD]
+// [reset] ··· [Working only][recheck]. Views are named tabs; filters sit inline
+// (sort + quality fold behind a sliders button on narrow windows); stream
+// health controls hug the right edge.
 var show_extra_filters = false;
 
 fn renderToolbar() void {
@@ -1095,63 +1145,83 @@ fn renderToolbar() void {
         _ = dvui.label(@src(), "...", .{}, .{ .color_text = .{ .color = theme.colors.text_tertiary }, .gravity_y = 0.5, .margin = .{ .x = 0, .y = 0, .w = theme.spacing.sm, .h = 0 } });
     }
 
-    // Quick-filter chips.
+    // ── Views: named tabs. Wide windows spell every view out (an icon row
+    // hid Favorites/Recent/Guide behind hover tooltips); narrow ones fall back
+    // to icons, with the active view still labelled by browse_filters.
+    const view_style: @FieldType(browse_filters.Item, "presentation") = if (row.compact) .icon else .icon_label;
     const chips = [_]browse_filters.Item{
-        .{ .id = 0, .label = "All", .icon = icons.tvg.lucide.tv },
-        .{ .id = 1, .label = "Favorites", .icon = icons.tvg.lucide.star },
-        .{ .id = 2, .label = "Recent", .icon = icons.tvg.lucide.history },
-        .{ .id = GUIDE_VIEW, .label = "Guide", .icon = icons.tvg.lucide.@"calendar-clock" },
+        .{ .id = 0, .label = "All", .icon = icons.tvg.lucide.tv, .presentation = view_style },
+        .{ .id = 1, .label = "Favorites", .icon = icons.tvg.lucide.star, .presentation = view_style },
+        .{ .id = 2, .label = "Recent", .icon = icons.tvg.lucide.history, .presentation = view_style },
+        .{ .id = GUIDE_VIEW, .label = "Guide", .icon = icons.tvg.lucide.@"calendar-clock", .presentation = view_style },
     };
     if (row.menu(@src(), .{ .items = &chips, .selected = state.app.iptv.quick_filter })) |id| {
         if (id != state.app.iptv.quick_filter) selectQuickFilter(@intCast(id));
     }
 
+    // ── Filters (All view): country · category · sort · quality, inline. On
+    // narrow windows sort + quality fold behind the sliders button.
     if (state.app.iptv.quick_filter == 0) {
+        browse_filters.divider(@src(), 28020);
+
         const countries = @import("countries_pure.zig");
         const selected = countries.index(state.app.iptv.filter_country[0..state.app.iptv.filter_country_len]);
         if (@import("../ui/country_filter.zig").render(@src(), selected)) |country| {
             setFixedBuf(&state.app.iptv.filter_country, &state.app.iptv.filter_country_len, countries.at(country).code);
             applyFilters();
         }
-    }
 
-    // Category/country/quality/sort — All view only (Favorites/Recent don't filter).
-    if (state.app.iptv.quick_filter == 0 and browse_filters.item(@src(), .{
-        .id = 28010,
-        .label = "Channel filters",
-        .icon = icons.tvg.lucide.@"sliders-horizontal",
-        .active = show_extra_filters or state.app.iptv.filter_category_len > 0 or state.app.iptv.filter_country_len > 0 or state.app.iptv.filter_quality != 0 or state.app.iptv.sort_mode != 0,
-    })) show_extra_filters = !show_extra_filters;
-    if (state.app.iptv.quick_filter == 0 and show_extra_filters) {
         const cat_idx = codeIndex(&CAT_CODES, state.app.iptv.filter_category[0..state.app.iptv.filter_category_len]);
-        if (themedSelect(1, &CAT_LABELS, cat_idx, 128)) |sel| {
+        if (themedSelect(1, &CAT_LABELS, cat_idx, 120)) |sel| {
             setFixedBuf(state.app.iptv.filter_category[0..], &state.app.iptv.filter_category_len, CAT_CODES[sel]);
             applyFilters();
         }
 
-        if (components.segment(@src(), &QUALITY_LABELS, @as(usize, state.app.iptv.filter_quality))) |clicked| {
-            state.app.iptv.filter_quality = @intCast(clicked);
-            applyFilters();
+        if (!row.compact or show_extra_filters) {
+            if (themedSelect(3, &SORT_LABELS, state.app.iptv.sort_mode, 96)) |sel| {
+                state.app.iptv.sort_mode = @intCast(sel);
+                applyFilters();
+            }
+            // Same dropdown as its neighbours — a segmented control sat taller
+            // and off-baseline in this row.
+            if (themedSelect(2, &QUALITY_MENU_LABELS, state.app.iptv.filter_quality, 92)) |sel| {
+                state.app.iptv.filter_quality = @intCast(sel);
+                applyFilters();
+            }
         }
+        if (row.compact and browse_filters.item(@src(), .{
+            .id = 28010,
+            .label = "More filters",
+            .icon = icons.tvg.lucide.@"sliders-horizontal",
+            .active = show_extra_filters or state.app.iptv.filter_quality != 0 or state.app.iptv.sort_mode != 0,
+        })) show_extra_filters = !show_extra_filters;
 
-        if (themedSelect(3, &SORT_LABELS, state.app.iptv.sort_mode, 110)) |sel| {
-            state.app.iptv.sort_mode = @intCast(sel);
+        // One-click reset, only while something is narrowing the list.
+        const filtered = state.app.iptv.filter_category_len > 0 or state.app.iptv.filter_country_len > 0 or state.app.iptv.filter_quality != 0 or state.app.iptv.sort_mode != 0;
+        if (filtered and browse_filters.item(@src(), .{ .id = 28013, .label = "Reset filters", .icon = icons.tvg.lucide.x })) {
+            state.app.iptv.filter_category_len = 0;
+            state.app.iptv.filter_country_len = 0;
+            state.app.iptv.filter_quality = 0;
+            state.app.iptv.sort_mode = 0;
             applyFilters();
         }
     }
 
-    // Working-only toggle (hides dead-probed channels) — active = green fill.
-    if (browse_filters.item(@src(), .{ .id = 28011, .label = "Working channels only", .icon = icons.tvg.lucide.@"circle-check", .active = working_only })) {
+    // ── Stream health, pushed to the right edge.
+    _ = dvui.spacer(@src(), .{ .expand = .horizontal, .min_size_content = .{ .w = theme.spacing.sm, .h = 0 } });
+    // Working-only toggle (hides dead-probed channels) — active = accent fill.
+    if (browse_filters.item(@src(), .{ .id = 28011, .label = "Working only", .icon = icons.tvg.lucide.@"circle-check", .active = working_only, .presentation = view_style })) {
         working_only = !working_only;
     }
 
-    // Test: re-probe the visible window now (clears the session guard).
-    if (browse_filters.item(@src(), .{ .id = 28012, .label = "Check channel availability", .icon = icons.tvg.lucide.activity, .active = false })) {
+    // Recheck: re-probe the visible window now (clears the session guard).
+    if (browse_filters.item(@src(), .{ .id = 28012, .label = "Recheck channels", .icon = icons.tvg.lucide.@"refresh-cw" })) {
         // Wipe the session guard AND the cached rows so the reload can't
         // re-block probing; the (now empty) map reload makes cards re-probe.
         link_health.clear(IPTV_KIND);
         link_health.clearKind(IPTV_KIND);
         iptv_store.clearHealth(); // legacy iptv_health rows too
+        sweep_cursor = 0;
     }
 }
 
@@ -1259,8 +1329,13 @@ fn renderCard(comptime preview: type, i: usize, card_w: f32) void {
         maybeProbe(url);
         const health = healthOf(url);
         const substantial = clipped.w * clipped.h >= 0.5 * cover.w * cover.h;
-        const still = if (health == .dead) null else preview.visible(ch, substantial);
-        if (still) |texture| media_card.art(texture, .{}) else renderLogo(i, ch);
+        // Hovered long enough → the channel plays live, muted, in its card.
+        const hovered = health != .dead and clipped.contains(dvui.currentWindow().mouse_pt);
+        const area = card.cover.stack.data().contentRect();
+        if (!preview.hoverLive(ch, hovered, area.w, area.h)) {
+            const still = if (health == .dead) null else preview.visible(ch, substantial);
+            if (still) |texture| media_card.art(texture, .{}) else renderLogo(i, ch);
+        }
         renderHealthDot(i, health);
     }
     const open_cover = card.endCover();
@@ -1356,6 +1431,7 @@ pub fn setNativeFixtureForTest(textures: []const dvui.Texture) void {
     fav_set.clearRetainingCapacity();
     const n = @min(textures.len, s.results.len);
     s.result_count = n;
+    fixture_installed = n > 0;
     win_base = 0;
     total_matches = n;
     working_only = false;

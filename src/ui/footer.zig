@@ -1938,6 +1938,26 @@ pub fn renderLiquidGlassOverlay() void {
             components.tip(@src(), wd, i18n.t(.player_prev_track));
         }
 
+        // ── Live TV: Ch− (before the transport) / Ch+ (after it) ──
+        const live_tv = @import("../services/live_tv_session.zig");
+        const zapping = live_tv.active() and live_tv.listLen() > 1;
+        if (zapping) {
+            if (playerButtonIcon(@src(), "ch-down", icons.tvg.lucide.@"chevron-down", .{}, .{}, .{
+                .data_out = &wd,
+                .color_fill = @import("color_compat.zig").wrap(playerControlFill(false)),
+                .color_fill_hover = @import("color_compat.zig").wrap(playerControlHover()),
+                .color_fill_press = @import("color_compat.zig").wrap(playerControlFill(true)),
+                .color_text = @import("color_compat.zig").wrap(player_text),
+                .border = dvui.Rect.all(0),
+                .corners = dvui.CornerRect.all(theme.radius.sm),
+                .gravity_y = 0.5,
+                .padding = .{ .x = 6, .y = 6, .w = 6, .h = 6 },
+                .min_size_content = .{ .w = 20, .h = 20 },
+                .max_size_content = .{ .w = 20, .h = 20 },
+            })) live_tv.zap(.prev);
+            components.tip(@src(), wd, "Previous channel (PgDn)");
+        }
+
         // Rewind 10s — 32px square. Sheds with the rest of the skip group.
         if (fit.skip_buttons) if (playerButtonIcon(@src(), "rewind10", icons.tvg.lucide.rewind, .{}, .{}, .{
             .data_out = &wd,
@@ -2011,6 +2031,23 @@ pub fn renderLiquidGlassOverlay() void {
                 _ = c.mpv.mpv_command_string(active_p.mpv_ctx, "playlist-next");
             }
             components.tip(@src(), wd, i18n.t(.player_next_track));
+        }
+
+        if (zapping) {
+            if (playerButtonIcon(@src(), "ch-up", icons.tvg.lucide.@"chevron-up", .{}, .{}, .{
+                .data_out = &wd,
+                .color_fill = @import("color_compat.zig").wrap(playerControlFill(false)),
+                .color_fill_hover = @import("color_compat.zig").wrap(playerControlHover()),
+                .color_fill_press = @import("color_compat.zig").wrap(playerControlFill(true)),
+                .color_text = @import("color_compat.zig").wrap(player_text),
+                .border = dvui.Rect.all(0),
+                .corners = dvui.CornerRect.all(theme.radius.sm),
+                .gravity_y = 0.5,
+                .padding = .{ .x = 6, .y = 6, .w = 6, .h = 6 },
+                .min_size_content = .{ .w = 20, .h = 20 },
+                .max_size_content = .{ .w = 20, .h = 20 },
+            })) live_tv.zap(.next);
+            components.tip(@src(), wd, "Next channel (PgUp)");
         }
 
         // ── Next episode ──

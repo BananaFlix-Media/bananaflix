@@ -27,7 +27,9 @@ pub const Mode = enum {
 /// Logical owner of a replace load. This prevents a direct file opened after a
 /// playlist/torrent/queue item from inheriting the previous owner's advance
 /// behavior while allowing resolver/recovery commits to retain it.
-pub const Origin = enum(u8) { direct, playlist, queue, torrent, podcast };
+/// `live` is a Live TV channel: it gets the timeshift-friendly cache profile
+/// (live_file_options) and turns on channel zapping in the player.
+pub const Origin = enum(u8) { direct, playlist, queue, torrent, podcast, live };
 
 pub const browser_user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " ++
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -195,6 +197,8 @@ test "loadfile index argument only on mpv 0.38+ (client API 2.3+)" {
 /// inherit whatever happens to be configured on the player context.
 pub const FileOptions = struct {
     direct_episode: bool = false,
+    /// Live TV channel — attach live_file_options (seekable, pause-friendly cache).
+    live: bool = false,
     audio_only: bool = false,
     user_agent: []const u8,
     header_fields: []const u8,
@@ -226,6 +230,19 @@ pub const untrusted_file_options = [_][2][:0]const u8{
 pub const remote_safe_file_options = [_][2][:0]const u8{
     .{ "load-unsafe-playlists", "no" },
     .{ "access-references", "no" },
+};
+
+/// Per-file mpv options for a Live TV channel. A live HLS/TS stream is not
+/// seekable on its own, so mpv refuses every seek. Making the demuxer cache
+/// seekable turns what has already been downloaded into a timeshift window:
+/// pause keeps downloading (up to `cache-secs`), Left/Right scrub inside it,
+/// and the player's "Go live" jumps back to the edge. Startup is unaffected —
+/// cache-pause-initial stays "no", so a zap still shows the first frame as
+/// soon as it decodes.
+pub const live_file_options = [_][2][:0]const u8{
+    .{ "demuxer-seekable-cache", "yes" },
+    .{ "cache-secs", "300" },
+    .{ "demuxer-readahead-secs", "300" },
 };
 
 pub fn untrustedContent(origin: Origin) bool {
@@ -314,6 +331,7 @@ pub fn dispatch(sink: anytype, request: Request) bool {
 
     sink.loadFile(request.url, request.mode, .{
         .direct_episode = request.origin == .podcast and !std.mem.startsWith(u8, request.url, "https://www.youtube.com/watch?"),
+        .live = request.origin == .live,
         .audio_only = request.audio_only,
         .user_agent = effectiveUserAgent(request),
         .header_fields = fields,
@@ -331,6 +349,7 @@ const EventKind = enum { set_option, load_file };
 
 const FakeEvent = struct {
     audio_only: bool = false,
+    live: bool = false,
     kind: EventKind,
     name: [32]u8 = undefined,
     name_len: usize = 0,
@@ -380,7 +399,7 @@ const FakeSink = struct {
     }
 
     fn loadFile(self: *FakeSink, url: []const u8, mode: Mode, options: FileOptions) void {
-        var event: FakeEvent = .{ .kind = .load_file, .mode = mode, .audio_only = options.audio_only };
+        var event: FakeEvent = .{ .kind = .load_file, .mode = mode, .audio_only = options.audio_only, .live = options.live };
         event.value_len = @min(url.len, event.value.len);
         @memcpy(event.value[0..event.value_len], url[0..event.value_len]);
         event.user_agent_len = @min(options.user_agent.len, event.user_agent.len);
@@ -631,4 +650,19 @@ test "isAllowedRemoteLoadUrl allows only http(s) and magnet without control char
     try std.testing.expect(!isAllowedRemoteLoadUrl("lavfi://testsrc"));
     try std.testing.expect(!isAllowedRemoteLoadUrl("ytdl://https://evil.example/x"));
     try std.testing.expect(!isAllowedRemoteLoadUrl("https://example.com/a\nb"));
+}
+
+test "only Live TV loads carry the live cache profile" {
+    var sink: FakeSink = .{};
+    try std.testing.expect(dispatch(&sink, .{ .url = "https://cdn.example/ch.m3u8", .origin = .live }));
+    try std.testing.expect(sink.events[sink.len - 1].live);
+    var plain: FakeSink = .{};
+    try std.testing.expect(dispatch(&plain, .{ .url = "https://cdn.example/movie.m3u8" }));
+    try std.testing.expect(!plain.events[plain.len - 1].live);
+    // The profile must make the cache seekable — that is the whole timeshift.
+    var seekable = false;
+    for (live_file_options) |kv| {
+        if (std.mem.eql(u8, kv[0], "demuxer-seekable-cache")) seekable = std.mem.eql(u8, kv[1], "yes");
+    }
+    try std.testing.expect(seekable);
 }

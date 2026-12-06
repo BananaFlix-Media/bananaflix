@@ -92,7 +92,7 @@ def test_iptv_tab():
         "iptv routes through link_health": 'link_health.statusOf("iptv"' in svc.replace("IPTV_KIND", '"iptv"') or "link_health.statusOf(IPTV_KIND" in svc,
         "radio wired to link_health": "link_health.probe(RADIO_KIND" in _src("src/services/radio.zig"),
         "working-only filter": "working_only" in svc,
-        "test-channels button": '"Check channel availability"' in svc,
+        "recheck-channels button": '"Recheck channels"' in svc and "sweepProbes()" in svc,
 
         # ── Service: gate + async worker + thread-safety + play path ──
         # Production routes through the pure fns (tested logic == shipped logic).
@@ -119,11 +119,11 @@ def test_iptv_tab():
         "popular one-shot": "pub fn loadPopularOnce" in svc,
         "search entry": "pub fn searchIptv" in svc,
         "infinite scroll": "fn ensureWindow(" in svc,
-        "play hands url to mpv": "pub fn playChannel" in svc and "loadContentDirectMetaHeaders(" in svc,
+        "play hands url to mpv": "pub fn playChannel" in svc and "browser.zig\").playDirect(.{" in svc and ".origin = .live," in svc,
         # Per-stream HTTP hints (user_agent/referrer) captured + sent to mpv, so
         # CDNs that 400/403 the default UA / need a Referer still play.
         "captures play hints": "user_agent" in pure and "referrer" in pure,
-        "sends hints to mpv": ("loadContentDirectMetaHeaders(" in svc
+        "sends hints to mpv": (".headers = &hdrs," in svc and ".user_agent = ua_buf[0..ualen]," in svc
                                 and "playback_load.dispatch" in _src("src/player/player.zig")
                                 and "user-agent" in playback_load),
         "render entry": "pub fn renderContent" in svc,
@@ -239,7 +239,7 @@ def test_iptv_catalog():
         # Quality filter + sort now run IN the catalog query (were deferred).
         "quality tier stored": "quality_tier" in dbz and "qualityTier(" in cat,
         "quality bounds pure": "pub fn qualityBounds" in cpure and "pub fn qualityTier" in cpure,
-        "query applies quality + sort": "qmin" in cat and "sort_country" in cat,
+        "query applies quality + sort": "qmin" in cat and "cpure.orderBy(q.order)" in cat,
         "filter bar feeds quality/sort": "qualityBounds(state.app.iptv.filter_quality)" in svc,
         # Live incremental search: results track typing AND clearing, no Enter
         # needed; a clear (x) button restores the full directory dynamically.
@@ -374,7 +374,7 @@ def test_iptv_programme_guide():
         "EXTINF/EXTHTTP headers": "#EXTHTTP:" in playlist and '"http-referrer"' in playlist,
         "remote play re-reads catalog": "findByUrl(url)" in api and "pushLiveTv(" in api
             and "findByUrl(url)" in fwd and "playRecord(row)" in fwd,
-        "native play keeps headers": "pub fn playRecord" in iptv and "loadContentDirectMetaHeaders(" in iptv,
+        "native play keeps headers": "pub fn playRecord" in iptv and ".headers = &hdrs," in iptv,
         # Dead streams surfaced, not silently played.
         "dead stream feedback": "channel is offline" in api and '\\"health\\":\\"{s}\\"' in remote and "tv-dead" in web,
         # Native Live TV view (not settings.zig).
@@ -513,3 +513,75 @@ def test_livetv_recording_api_repeat():
     if bad:
         return "fail", "missing: " + ", ".join(bad)
     return "pass", "daily/weekly series; GET/POST /api/livetv/recordings (writes host-admin); headless tick; web Record form"
+
+
+@test("Live TV zapping, channel banner and live timeshift", "Video")
+def test_live_tv_zapping():
+    pure = _src("src/services/live_tv_session_pure.zig")
+    svc = _src("src/services/live_tv_session.zig")
+    osd = _src("src/ui/live_tv_osd.zig")
+    iptv = _src("src/services/iptv.zig")
+    inp = _src("src/ui/input.zig")
+    shell = _src("src/ui/shell.zig")
+    footer = _src("src/ui/footer.zig")
+    load = _src("src/player/playback_load_pure.zig")
+    player = _src("src/player/player.zig")
+    build = _src("build.zig")
+    checks = {
+        # Tested logic == shipped logic.
+        "pure module registered": 'b.path("src/services/live_tv_session_pure.zig")' in build,
+        "wrap + skip dead tested": "pub fn step(" in pure and 'test "step skips dead channels and counts them"' in pure,
+        "typed numbers tested": "pub const DigitEntry" in pure and 'test "digit entry commits after the pause"' in pure,
+        "live-edge lag tested": "pub const LagTracker" in pure and 'test "lag tracker treats the smallest gap as live"' in pure,
+        # Every play path starts a session; the zap list is a snapshot.
+        "tune starts session": 'live_tv_session.zig").onTuned(ch)' in iptv,
+        "zap list is a snapshot": "fn replaceList(" in svc and "@memcpy(fresh, src)" in svc,
+        "session follows the live load": "p.playback_origin == .live" in svc,
+        # Keys only on the player page, ahead of chapters/cells/speed.
+        "keys gated to player": "router.current == .player" in svc,
+        "input hook": 'live_tv_session.zig").handleKey(key, mod)' in inp
+            and inp.index('live_tv_session.zig").handleKey') < inp.index(".one, .two, .three"),
+        # Player chrome.
+        "banner drawn on player page": 'live_tv_osd.zig").render()' in shell,
+        "go-live pill": "session.goLive()" in osd,
+        "ch buttons": "live_tv.zap(.prev)" in footer and "live_tv.zap(.next)" in footer,
+        # Live cache profile: seekable demuxer cache = pause/rewind on live.
+        "live origin": "podcast, live }" in load and ".live = request.origin == .live" in load,
+        "live options applied": "playback_load.live_file_options" in player
+            and '"demuxer-seekable-cache", "yes"' in load,
+        "live origin survives retries": "self.playback_origin == .live" in player,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    if bad:
+        return "fail", "missing: " + ", ".join(bad)
+    return "pass", "PgUp/PgDn/digits/Backspace/L zap a snapshot list; banner + Go live; seekable live cache"
+
+
+@test("Live TV best-first order, hover live previews and toolbar", "Video")
+def test_live_tv_best_first_and_previews():
+    cpure = _src("src/services/iptv_catalog_pure.zig")
+    cat = _src("src/services/iptv_catalog.zig")
+    svc = _src("src/services/iptv.zig")
+    prev = _src("src/ui/live_tv_previews.zig")
+    mp = _src("src/ui/media_preview.zig")
+    checks = {
+        # Best first: working → slow → unchecked → dead, then HD, logo, name.
+        "health-ranked order": "pub const HEALTH_RANK" in cpure and "WHEN 3 THEN 3" in cpure
+            and "h.kind = 'iptv'" in cpure and ".best =>" in cpure,
+        "order is the default": "order: cpure.Order = .best," in cat,
+        "sort labelled": '"Best first"' in svc,
+        "top of list kept probed": "fn sweepProbes(" in svc and "SWEEP_ROWS" in svc,
+        # Live thumbnails: stills keep coming during playback; hover streams live.
+        "stills slow down instead of stopping": "playback_busy = true" in prev and "fn refreshMs(" in prev,
+        "hover plays live": "pub fn hoverLive(" in prev and "preview.hoverLive(ch, hovered" in svc
+            and "startStream(url, ref, ua)" in prev,
+        "hover stops when it ends": "fn endHoverFrame(" in prev and "hover_player.stop()" in prev,
+        "preview sends channel UA": "pub fn startStream(" in mp and ".user_agent = user_agent" in mp,
+        # Toolbar: named view tabs, inline filters, reset.
+        "named view tabs": ".presentation = view_style" in svc and "else .icon_label" in svc,
+        "reset filters": '"Reset filters"' in svc,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    if bad:
+        return "fail", "missing: " + ", ".join(bad)
+    return "pass", "health-ranked catalog order + probe sweep; hover live preview; named tabs + inline filters"

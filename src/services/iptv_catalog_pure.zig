@@ -23,6 +23,25 @@ pub const COL_COUNT = 9;
 /// whichever filters are active). `order` is appended verbatim by the caller.
 pub const SELECT_PAGE = "SELECT " ++ COLS ++ " FROM iptv_catalog";
 
+/// Grid order. `best` is the default: channels the health prober saw working
+/// first (fast before slow), never-checked next, dead last — then HD before
+/// SD, channels with a logo before blank tiles, then name. Health comes from
+/// the shared `link_health` table (kind 'iptv'), keyed by the same FNV-1a URL
+/// hash the catalog stores, so the rank is one primary-key lookup per row.
+/// Status ints: 0 unknown, 1 live, 2 slow, 3 dead (link_health_pure.Status).
+pub const Order = enum { best, name, country };
+
+pub const HEALTH_RANK = "COALESCE((SELECT CASE h.status WHEN 1 THEN 0 WHEN 2 THEN 1 WHEN 3 THEN 3 ELSE 2 END " ++
+    "FROM link_health h WHERE h.url_hash = iptv_catalog.url_hash AND h.kind = 'iptv'), 2)";
+
+pub fn orderBy(order: Order) []const u8 {
+    return switch (order) {
+        .best => HEALTH_RANK ++ ", (COALESCE(logo, '') = ''), quality_tier DESC, name_lc",
+        .name => "name_lc",
+        .country => "country, name_lc",
+    };
+}
+
 /// Escape a user query for a `LIKE ? ESCAPE '\'` match. `%`, `_` and the escape
 /// char itself are LIKE metacharacters; unescaped, a query containing `_` would
 /// match any single char and `%` would match anything — surprising and, for a

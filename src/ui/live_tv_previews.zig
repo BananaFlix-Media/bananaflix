@@ -35,6 +35,9 @@ var settle_at: i64 = 0;
 var now: i64 = 0;
 var next_start: i64 = 0;
 var battery = false;
+/// Something is playing in a player: keep stills coming, but slowly, so the
+/// capture decodes never compete with the stream being watched.
+var playback_busy = false;
 var check_power_at: i64 = 0;
 var active: ?usize = null;
 var cancelled = false;
@@ -51,8 +54,9 @@ pub fn beginGrid(y: f32) void {
     const window = state.app.dvui_win orelse return;
     const flags = sdl.SDL_GetWindowFlags(@ptrCast(window.backend.impl.window));
     if (flags & sdl.SDL_WINDOW_INPUT_FOCUS == 0 or flags & (sdl.SDL_WINDOW_MINIMIZED | sdl.SDL_WINDOW_HIDDEN) != 0) return;
+    playback_busy = false;
     for (state.app.players.items) |player| {
-        if (player.current_url_len > 0 and !player.cached_paused) return;
+        if (player.current_url_len > 0 and !player.cached_paused) playback_busy = true;
     }
     now = io.monotonicMilliTimestamp();
     if (now >= check_power_at) {
@@ -75,6 +79,27 @@ fn safeHint(hint: []const u8) bool {
     return true;
 }
 
+fn keyOf(url: []const u8, ua: []const u8, ref: []const u8) u64 {
+    var hash = std.hash.Wyhash.init(0);
+    for ([_][]const u8{ url, ua, ref }) |part| {
+        hash.update(part);
+        hash.update(&.{0});
+    }
+    return hash.final();
+}
+
+/// The still the grid already captured for `ch`, if any. Read-only: never
+/// admits a slot or starts a capture, so the player can use it as a zap
+/// placeholder while the stream connects.
+pub fn cachedStill(ch: *const Channel) ?dvui.Texture {
+    if (ch.nsfw or ch.url_len > ch.url.len or ch.user_agent_len > ch.user_agent.len or ch.referrer_len > ch.referrer.len) return null;
+    const key = keyOf(ch.url[0..ch.url_len], ch.user_agent[0..ch.user_agent_len], ch.referrer[0..ch.referrer_len]);
+    for (&slots) |*slot| {
+        if (slot.key == key) return slot.texture;
+    }
+    return null;
+}
+
 /// Called only after the cover intersects DVUI's effective clip rectangle.
 pub fn visible(ch: *const Channel, admit: bool) ?dvui.Texture {
     if (!visiting or ch.nsfw or ch.url_len > ch.url.len or ch.user_agent_len > ch.user_agent.len or ch.referrer_len > ch.referrer.len) return null;
@@ -82,12 +107,7 @@ pub fn visible(ch: *const Channel, admit: bool) ?dvui.Texture {
     const ua = ch.user_agent[0..ch.user_agent_len];
     const ref = ch.referrer[0..ch.referrer_len];
     if (!@import("../services/iptv_playlist_pure.zig").isAllowedStreamUrl(url) or !safeHint(ua) or !safeHint(ref)) return null;
-    var hash = std.hash.Wyhash.init(0);
-    for ([_][]const u8{ url, ua, ref }) |part| {
-        hash.update(part);
-        hash.update(&.{0});
-    }
-    const key = hash.final();
+    const key = keyOf(url, ua, ref);
     var oldest: ?usize = null;
     for (&slots, 0..) |*slot, i| {
         if (slot.key == key) {
@@ -144,7 +164,7 @@ fn finishActive() void {
     const tex = if (result == .none) dvui.Texture.fromImageSource(.{ .pixels = .{ .rgba = &pixels, .width = width, .height = height, .interpolation = .linear } }) catch null else null;
     if (slot.texture) |old| dvui.textureDestroyLater(old);
     slot.texture = tex;
-    slot.due = now + if (tex == null) @as(i64, retry_ms) else if (battery) @as(i64, 300_000) else @as(i64, 90_000);
+    slot.due = now + if (tex == null) @as(i64, retry_ms) else refreshMs();
     if (result == .spawn) next_start = now + retry_ms;
     dvui.refresh(null, @src(), null);
 }
@@ -157,12 +177,23 @@ fn nextVisible() ?usize {
     return best;
 }
 
+/// How long a captured still stays before the card grabs a fresh one.
+fn refreshMs() i64 {
+    if (battery) return 300_000;
+    if (playback_busy) return 180_000;
+    return 45_000;
+}
+
+/// Gap between captures (one ffmpeg decode at a time).
 fn pauseMs() i64 {
-    return if (battery) 4000 else 1500;
+    if (battery) return 4000;
+    if (playback_busy) return 6000;
+    return 700;
 }
 
 /// Also runs on frames where another route, a modal or playback hid the grid.
 pub fn endFrame() void {
+    endHoverFrame();
     finishActive();
     if (!visiting) {
         if (cached) for (&slots) |*slot| slot.clear();
@@ -270,4 +301,69 @@ test "Native shell offline route pixel capture visible channel preview schedulin
         cancelled = false;
     }
     try @import("native_capture.zig").capture(320, 180, "channel-preview-policy", null, Fixture.draw, null);
+}
+
+// ══════════════════════════════════════════════════════════
+// Hover live preview — the channel plays, muted, inside its card
+// ══════════════════════════════════════════════════════════
+
+/// Hover this long before the card starts streaming (a pointer passing over
+/// the grid must not open a stream per card).
+const hover_delay_ms = 400;
+var hover_player: @import("media_preview.zig").Player = .{};
+var hover_key: ?u64 = null;
+var hover_since: i64 = 0;
+var live_key: ?u64 = null;
+var hovered_this_frame = false;
+
+/// Call for every visible card. When the pointer has rested on it long
+/// enough, streams the channel muted and draws it at `w`×`h` into the current
+/// parent; returns true once live video is drawn (the caller then skips the
+/// still / logo). Honours the Channel previews setting and power policy.
+pub fn hoverLive(ch: *const Channel, hovered: bool, w: f32, h: f32) bool {
+    if (!hovered) return false;
+    if (!state.app.channel_previews or !@import("../core/power.zig").previewsAllowed()) return false;
+    if (ch.nsfw or ch.url_len > ch.url.len or ch.user_agent_len > ch.user_agent.len or ch.referrer_len > ch.referrer.len) return false;
+    const url = ch.url[0..ch.url_len];
+    const ua = ch.user_agent[0..ch.user_agent_len];
+    const ref = ch.referrer[0..ch.referrer_len];
+    if (!@import("../services/iptv_playlist_pure.zig").isAllowedStreamUrl(url) or !safeHint(ua) or !safeHint(ref)) return false;
+    hovered_this_frame = true;
+    const key = keyOf(url, ua, ref);
+    const t = io.milliTimestamp();
+    if (hover_key == null or hover_key.? != key) {
+        hover_key = key;
+        hover_since = t;
+    }
+    if (t - hover_since < hover_delay_ms) {
+        dvui.timer(dvui.Id.extendId(null, @src(), 0), @intCast((hover_delay_ms - (t - hover_since)) * 1000));
+        return false;
+    }
+    if (live_key == null or live_key.? != key) {
+        live_key = key;
+        if (!hover_player.startStream(url, ref, ua)) return false;
+    }
+    if (hover_player.failed) return false;
+    return hover_player.draw(w, h);
+}
+
+/// True while the hovered card is connecting (for a spinner / "Live" hint).
+pub fn hoverConnecting(ch: *const Channel) bool {
+    const key = live_key orelse return false;
+    if (ch.url_len > ch.url.len or ch.user_agent_len > ch.user_agent.len or ch.referrer_len > ch.referrer.len) return false;
+    return key == keyOf(ch.url[0..ch.url_len], ch.user_agent[0..ch.user_agent_len], ch.referrer[0..ch.referrer_len]) and !hover_player.ready and !hover_player.failed;
+}
+
+fn endHoverFrame() void {
+    if (!hovered_this_frame and (hover_key != null or live_key != null)) {
+        hover_player.stop();
+        hover_key = null;
+        live_key = null;
+    }
+    hovered_this_frame = false;
+}
+
+/// App shutdown: release the hover decoder.
+pub fn deinit() void {
+    hover_player.deinit();
 }
