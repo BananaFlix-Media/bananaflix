@@ -23,6 +23,7 @@ test "Browse regression modules" {
     _ = @import("services/wallpapers.zig");
     _ = @import("services/youtube.zig");
     _ = @import("services/comics.zig");
+    _ = @import("services/comic_source_health.zig");
     _ = @import("core/latest_request.zig");
     _ = @import("services/tmdb_api.zig");
     _ = @import("services/tmdb_parse.zig");
@@ -540,7 +541,7 @@ pub fn coreInit() !void {
             // Build/refresh the recursive local-media index off the startup and
             // search hot paths. Queries use the previous durable snapshot now.
             @import("services/local_library.zig").scanAsync();
-            // Load installed source endpoints (opal-plugins). No file → every
+            // Load installed source endpoints (OpalPlayer/plugins). No file → every
             // gated source stays inert until the user installs it.
             @import("core/source_config.zig").reload();
             @import("services/plugin_repo.zig").init(); // load saved GitHub token

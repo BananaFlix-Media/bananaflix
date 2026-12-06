@@ -1491,7 +1491,7 @@ fn resolveComics(query_buf: [256]u8, qlen: usize) void {
         }
     }
 
-    // Endpoint migrated to opal-plugins — inert until the user installs "readallcomics".
+    // Endpoint migrated to OpalPlayer/plugins — inert until the user installs "readallcomics".
     _ = @import("../core/source_config.zig").get("readallcomics", "base") orelse {
         noteWorkerOutcome(.unavailable);
         return;
@@ -2799,7 +2799,7 @@ fn resolveYts(query_buf: [256]u8, qlen: usize) void {
     var enc: [512]u8 = undefined;
     const enc_q = @import("../core/http.zig").urlEncode(query, &enc);
 
-    // Endpoint migrated to opal-plugins — inert until the user installs "yts".
+    // Endpoint migrated to OpalPlayer/plugins — inert until the user installs "yts".
     const api = @import("../core/source_config.zig").get("yts", "api") orelse {
         noteWorkerOutcome(.unavailable);
         return;
@@ -3709,7 +3709,7 @@ fn resolveAnime(query_buf: [256]u8, qlen: usize) void {
 
     const query = query_buf[0..qlen];
 
-    // Endpoint migrated to opal-plugins — inert until the user installs "allanime".
+    // Endpoint migrated to OpalPlayer/plugins — inert until the user installs "allanime".
     // AllAnime is a scrape-class streaming source, the same class as AnimePahe and
     // the torrent engines, so it ships gated rather than hardcoded in the binary
     // (unlike the Jikan/AniList metadata APIs). No install → no allanime results.

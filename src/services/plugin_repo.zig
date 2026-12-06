@@ -1,5 +1,5 @@
 //! Source-endpoint plugin manager (qBittorrent-style). Fetches a manifest from
-//! the `opal-plugins` repo and Installs/Uninstalls *endpoints* for Opal's built-in
+//! the `OpalPlayer/plugins` repo and Installs/Uninstalls *endpoints* for Opal's built-in
 //! connectors. Installing writes `~/.config/opal/plugins/sources/<id>.json`
 //! (read by core/source_config); the app holds the connector CODE, the plugin
 //! supplies only the URL/creds. Nothing is active until the user installs it.
@@ -191,7 +191,7 @@ fn setMsg(comptime fmt: []const u8, args: anytype) void {
 }
 
 pub fn repo() []const u8 {
-    return if (repo_len > 0) repo_buf[0..repo_len] else "debpalash/opal-plugins";
+    return if (repo_len > 0) repo_buf[0..repo_len] else "OpalPlayer/plugins";
 }
 
 fn tokenPath(buf: []u8) []const u8 {
