@@ -1274,6 +1274,9 @@ pub fn renderPage(r: Route) !void {
             // legacy layout calls this right after the grid (main.zig); the page
             // shell must too, or the player has no controls. Gated internally by
             // show_cell_overlay (mouse-activity auto-hide) + provider == .mpv.
+            // The Live TV banner / Go-live pill goes first (no-op unless a Live
+            // TV channel is playing) so the transport's menus stay on top.
+            @import("live_tv_osd.zig").render();
             @import("footer.zig").renderLiquidGlassOverlay();
             @import("footer.zig").renderStatsOverlay();
             @import("skip_overlay.zig").render();

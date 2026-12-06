@@ -165,6 +165,7 @@ fn renderPlayer(viewport: layout.Viewport, video: layout.Insets, edges: layout.I
         @import("footer.zig").mobile_side_inset = .{ .left = edges.left, .right = edges.right };
         var controls = dvui.overlay(@src(), .{ .expand = .both, .margin = .{ .x = 0, .y = 0, .w = 0, .h = edges.bottom } });
         defer controls.deinit();
+        @import("live_tv_osd.zig").render();
         @import("footer.zig").renderLiquidGlassOverlay();
         @import("footer.zig").renderStatsOverlay();
         @import("skip_overlay.zig").render();

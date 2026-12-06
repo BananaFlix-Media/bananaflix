@@ -23,13 +23,17 @@ pub const Player = struct {
     const width: u32 = 1280;
     const height: u32 = 720;
     pub fn start(self: *Player, url: []const u8, referer: []const u8) bool {
+        return self.startStream(url, referer, "");
+    }
+    /// `start` plus a per-stream User-Agent (Live TV CDNs often require one).
+    pub fn startStream(self: *Player, url: []const u8, referer: []const u8, user_agent: []const u8) bool {
         if (comptime @import("build_options").headless) return false;
         if (self.handle != null and self.renderer != null and self.pixels != null) {
             self.stop();
             var ref: [2049]u8 = undefined;
             const value = @import("opal-fmt").bufPrintZ(&ref, "{s}", .{referer}) catch return false;
             _ = c.mpv_set_property_string(self.handle.?, "options/referrer", value);
-            return @import("../player/player.zig").loadDetached(self.handle.?, .{ .url = url });
+            return @import("../player/player.zig").loadDetached(self.handle.?, .{ .url = url, .user_agent = user_agent });
         }
         self.deinit();
         self.handle = c.mpv_create() orelse {
@@ -68,7 +72,7 @@ pub const Player = struct {
             self.failed = true;
             return false;
         };
-        if (!@import("../player/player.zig").loadDetached(handle, .{ .url = url })) {
+        if (!@import("../player/player.zig").loadDetached(handle, .{ .url = url, .user_agent = user_agent })) {
             self.failed = true;
             return false;
         }

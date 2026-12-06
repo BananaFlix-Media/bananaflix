@@ -33,8 +33,9 @@ pub const Query = struct {
     // 0 = no quality constraint; qmax 0 with qmin > 0 = "at least qmin".
     qmin: u32 = 0,
     qmax: u32 = 0,
-    // Secondary sort. false → ORDER BY name_lc; true → country then name_lc.
-    sort_country: bool = false,
+    // Grid order (cpure.orderBy). Default `best`: working channels first, dead
+    // last, then HD and logo'd channels — see iptv_catalog_pure.Order.
+    order: cpure.Order = .best,
     // Whether adult (nsfw=1) channels are included. false (the default, matching
     // the NSFW-filter-on default) adds `AND nsfw = 0`; true shows everything.
     nsfw_allowed: bool = false,
@@ -162,10 +163,10 @@ pub fn queryPage(out: []pure.IptvChannel, offset: usize, q: Query) usize {
     const base = buildWhere(cpure.SELECT_PAGE, q, &sql_buf) orelse return 0;
 
     // The ORDER BY / LIMIT / OFFSET tail is fixed text (no user data), appended
-    // after the WHERE the filters composed. Sort mode picks the leading key:
-    // country-first groups a region together, otherwise plain name order.
-    const order = if (q.sort_country) "country, name_lc" else "name_lc";
-    var tail_buf: [640]u8 = undefined;
+    // after the WHERE the filters composed. Sort mode picks the keys (pure,
+    // tested): health rank first by default, or plain name / country order.
+    const order = cpure.orderBy(q.order);
+    var tail_buf: [1024]u8 = undefined;
     const full = std.fmt.bufPrint(&tail_buf, "{s} ORDER BY {s} LIMIT {d} OFFSET {d}", .{ base, order, out.len, offset }) catch return 0;
 
     const stmt = db.prepare(full) orelse return 0;

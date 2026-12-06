@@ -163,6 +163,16 @@ pub fn processGlobalInputs() void {
                 continue;
             }
 
+            // Live TV zapping: PageUp/PageDown, channel digits, Backspace
+            // (previous channel), L (go live), Tab (banner). Claimed only while
+            // a Live TV channel is on screen, so chapters, cell selection and
+            // speed reset keep their keys everywhere else.
+            if (@import("../services/live_tv_session.zig").handleKey(key, mod)) {
+                e.handled = true;
+                dvui.refresh(null, @src(), null);
+                continue;
+            }
+
             // Shift+I = keyboard-shortcuts cheat sheet. Must live OUTSIDE the
             // no-modifier switch below — the old placement (`if (mod.shift())`
             // inside a `!mod.shift()` guard) was dead code, leaving the cheat

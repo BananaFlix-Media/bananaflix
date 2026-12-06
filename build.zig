@@ -1872,6 +1872,17 @@ fn buildSupported(b: *std.Build) void {
     });
     test_step.dependOn(&b.addRunArtifact(test_iptv_pure).step);
 
+    // Live TV zapping: channel step/skip-dead, typed channel numbers, the
+    // live-edge lag tracker and the channel-banner fade.
+    const test_live_tv_session_pure = addBoundTest(b, .{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/services/live_tv_session_pure.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    test_step.dependOn(&b.addRunArtifact(test_live_tv_session_pure).step);
+
     // App-wide stream health: the probe classifier shared by Live TV and Radio
     // (iptv_pure.zig re-exports these names; services/link_health.zig routes
     // every probe worker through classify()).

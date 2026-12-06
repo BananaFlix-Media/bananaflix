@@ -48,10 +48,15 @@ test "Native media offline SDL fixture: wallpaper preview reuses its decoder acr
 }
 var fixture_player: ?*player.MediaPlayer = null;
 var draw_count: usize = 0;
-var mode: enum { dock, player, more, playlist, torrent, torrent_loading, file_loading, torrent_playing, torrent_playing_unified, youtube, podcast_missing, dead_torrent } = .dock;
+var mode: enum { dock, player, more, playlist, torrent, torrent_loading, file_loading, torrent_playing, torrent_playing_unified, youtube, podcast_missing, dead_torrent, live_tv } = .dock;
 
 fn torrentPlayingFixture() bool {
     return mode == .torrent_playing or mode == .torrent_playing_unified;
+}
+
+/// Fixtures that draw the full shell over a (black) video texture.
+fn videoFixture() bool {
+    return torrentPlayingFixture() or mode == .live_tv;
 }
 
 fn field(buffer: []u8, len: *usize, value: []const u8) void {
@@ -230,6 +235,23 @@ fn setup() !void {
         p.missing_episode_http_status = 404;
         field(&p.load_error, &p.load_error_len, "The publisher’s audio file is missing (HTTP 404).");
     }
+    if (mode == .live_tv) {
+        // Live TV channel 42 of a 3-channel zap list: banner, LIVE badge and
+        // the Ch−/Ch+ transport buttons. No guide loaded → category · country.
+        p.playback_origin = .live;
+        p.cached_vid_no = false;
+        const Ch = @import("../services/iptv_pure.zig").IptvChannel;
+        var channels: [3]Ch = @splat(.{});
+        for (&channels, [_][]const u8{ "Opal News HD", "Harbour Weather", "Night Owl Cinema" }, 0..) |*ch, name, i| {
+            field(&ch.name, &ch.name_len, name);
+            var url: [64]u8 = undefined;
+            field(&ch.url, &ch.url_len, std.fmt.bufPrint(&url, "https://tv.example/{d}.m3u8", .{i}) catch unreachable);
+            field(&ch.quality, &ch.quality_len, "1080p");
+            field(&ch.category, &ch.category_len, "News");
+            field(&ch.country, &ch.country_len, "United Kingdom");
+        }
+        @import("../services/live_tv_session.zig").setFixtureForTest(&channels, 0);
+    }
     state.app.ui_scale = 1;
     @import("shell.zig").mac_titlebar_inset = if (mode == .torrent_playing_unified) 78 else 0;
     state.app.active_player_idx = 0;
@@ -245,13 +267,14 @@ fn cleanup() void {
     footer.setTorrentFixtureForTest(null);
     @import("shell.zig").mac_titlebar_inset = 0;
     if (fixture_player) |p| {
-        if (torrentPlayingFixture()) {
+        if (videoFixture()) {
             if (p.texture) |texture| dvui.textureDestroyLater(texture);
         }
         c.mpv_terminate_destroy(p.mpv_ctx);
         allocator.destroy(p);
     }
     fixture_player = null;
+    if (mode == .live_tv) @import("../services/live_tv_session.zig").deinit();
     if (workspace) |*w| w.cleanup();
     workspace = null;
     state.app.players.clearRetainingCapacity();
@@ -261,14 +284,14 @@ fn cleanup() void {
 
 fn draw() !void {
     draw_count += 1;
-    if (torrentPlayingFixture()) {
+    if (videoFixture()) {
         const p = fixture_player.?;
         if (p.texture == null) {
             const black: [16]dvui.Color.PMA = @splat(.{ .r = 0, .g = 0, .b = 0, .a = 255 });
             p.texture = try dvui.textureCreate(&black, .{ .width = 4, .height = 4, .format = .rgba_32, .interpolation = .linear, .wrap_u = .clamp, .wrap_v = .clamp });
         }
     }
-    if (mode == .torrent_loading or mode == .file_loading or torrentPlayingFixture()) {
+    if (mode == .torrent_loading or mode == .file_loading or videoFixture()) {
         @import("components.zig").beginFrame();
         return @import("shell.zig").render();
     }
@@ -329,7 +352,7 @@ test "Native media offline SDL fixture" {
         return;
     }
     for ([_][2]u32{ .{ 1360, 850 }, .{ 640, 800 } }) |size| {
-        for ([_]@TypeOf(mode){ .dock, .player, .more, .playlist, .torrent, .torrent_loading, .file_loading, .torrent_playing, .torrent_playing_unified, .youtube, .podcast_missing }) |view| {
+        for ([_]@TypeOf(mode){ .dock, .player, .more, .playlist, .torrent, .torrent_loading, .file_loading, .torrent_playing, .torrent_playing_unified, .youtube, .podcast_missing, .live_tv }) |view| {
             if (clock.getenv("OPAL_MEDIA_CASE")) |only| {
                 var cases = std.mem.splitScalar(u8, only, ',');
                 var selected = false;
