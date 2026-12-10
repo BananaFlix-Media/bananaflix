@@ -50,3 +50,11 @@ suportado.
 Nenhuma release pública completa foi publicada. A matriz não declara suporte
 simultâneo nem validação em hardware sem evidência. Consulte
 `docs/release/RELEASE_MATRIX.md` e `docs/release/WORKFLOW_REPORT.md`.
+
+
+## Release v0.10.0
+
+Publicada como **pre-release** em
+<https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0> com 35
+assets. macOS Intel não está incluído; Android/iOS/TVs permanecem unsigned. A
+release não deve ser apresentada como estável ou como publicação em lojas.

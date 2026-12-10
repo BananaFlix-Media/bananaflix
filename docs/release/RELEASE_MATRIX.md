@@ -68,3 +68,15 @@ validação, não como suporte de loja.
 Esses hashes são de runs de validação. A Release oficial deve ser reconstruída a
 partir da tag final e ter seus próprios checksums; não reutilize hashes de um
 commit diferente sem declarar a proveniência.
+
+
+## Publicação v0.10.0
+
+- Tag: `v0.10.0` (commit `4f50aaab`).
+- Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
+- Estado: **pre-release** (unsigned validation release), 35 assets.
+- `SHA256SUMS.txt` publicado e verificado: hash do manifesto
+  `022139ed02e68cf439746b1b97fa57624795dbb56ab9cbb7de317d7c1e80fefb`.
+- Todos os 35 assets responderam HTTP 200 no teste de download público.
+- macOS Intel ausente e documentado; o workflow experimental permanece.
+- Android/iOS/TVs continuam unsigned; lojas não publicadas.

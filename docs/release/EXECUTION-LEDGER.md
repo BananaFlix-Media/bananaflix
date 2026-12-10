@@ -31,9 +31,9 @@ simulated.
 | W5 | iOS | Unsigned IPA | Testado | run `48616616313` success; SHA-256 recorded | release/tag rebuild |
 | W6 | TV | Tizen/webOS/Roku/tvOS | Testado | run `48598536744` success | release/tag rebuild |
 | W7 | macOS | Apple Silicon | Testado | release run `48605740408` macos-arm64 success | release/tag rebuild |
-| W8 | macOS | Intel | Em andamento | run `48616622878`, install deps since 18:29 UTC | wait/timeout, then decide |
+| W8 | macOS | Intel | Bloqueado de ambiente | runner timed out in native dependency install; no artifact claimed | owner/runner follow-up |
 | W9 | Site | GitHub Pages | Testado | run `48612747366` success; https://bananaflix-media.github.io/bananaflix/ | validate after release |
-| R1 | Release | Tag and GitHub Release | Pendente | no tag v0.10.0; release environment created | tag after final CI/Intel gate |
+| R1 | Release | Tag and GitHub Release | Concluído | tag `v0.10.0`; pre-release with 35 assets; all URLs HTTP 200 | verify site/checksums |
 | S1 | Signing | Apple/Android/TV/Roku certificates | Bloqueado externo | no secrets/certs | owner action |
 | S2 | Stores | Store publication | Bloqueado externo | accounts/approvals absent | owner action |
 

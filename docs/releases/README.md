@@ -8,9 +8,12 @@ proveniência upstream. A release oficial do BananaFlix será publicada em
 
 ## Estado
 
-- Nenhuma release pública completa foi publicada nesta migração.
-- Tags existentes foram preservadas.
-- Pacotes de CI e artefatos de validação não são uma release oficial.
+- **v0.10.0** foi publicada como **pre-release de validação** em
+  <https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0>.
+- 35 assets reais, incluindo desktop, Android/iOS, TVs, ARM64, checksums e
+  extensão; macOS Intel não foi incluído porque o runner expirou ao instalar
+  dependências.
+- Assinatura/notarização e lojas continuam externas.
 - A matriz de artefatos e bloqueios está em
   [`docs/release/RELEASE_MATRIX.md`](../release/RELEASE_MATRIX.md).
 

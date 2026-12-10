@@ -73,3 +73,15 @@ any release is published.
 
 The final tag must rebuild artifacts from its own commit; validation hashes are
 not a substitute for release checksums.
+
+
+## Publicação v0.10.0
+
+- Tag `v0.10.0` no commit `4f50aaab`.
+- Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
+- **Pre-release**, 35 assets, 1,167,233,452 bytes.
+- `SHA256SUMS.txt` público verificado contra o manifesto local.
+- Todos os 35 assets responderam HTTP 200.
+- Downloads públicos conferidos por hash: Android APK, macOS DMG, iOS IPA, Roku.
+- macOS Intel não incluído; runner expirou na instalação de dependências.
+- Assinatura/lojas externas permanecem pendentes.

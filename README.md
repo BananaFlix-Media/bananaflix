@@ -83,7 +83,8 @@ means it was exercised on the target platform. Plans are never listed as shipped
 | Android, iOS and TV clients | **Implemented; unsigned/preview packages; device validation external** | `mobile/`, `clients/` |
 
 > **Pre-release honesty.** This repository is the foundation release of a new
-> product. The inherited media surface is broad, but BananaFlix has not yet
+> product and v0.10.0 is marked as a pre-release because signing/store/hardware
+> validation remains external. The inherited media surface is broad, but BananaFlix has not yet
 > validated every platform, signed every package, or completed an external
 > security review. Read
 > [docs/release/RELEASE_READINESS.md](docs/release/RELEASE_READINESS.md) before
@@ -152,8 +153,8 @@ separate step from a GitHub Release asset.
 
 ## Install
 
-No stable public release is published yet. When a release exists, download the
-asset for your platform from
+A **v0.10.0 unsigned validation pre-release** is published with the platform
+artifacts built in this cycle. Download the asset for your platform from
 [GitHub Releases](https://github.com/BananaFlix-Media/bananaflix/releases) and
 verify it against `SHA256SUMS.txt`.
 

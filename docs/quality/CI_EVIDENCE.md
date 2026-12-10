@@ -144,3 +144,14 @@ These hashes are evidence for validation, not a published Release. The official 
 - Run `48616616313` (commit `db01a29f`), workflow `iOS IPA`: **success**.
 - IPA: `BananaFlix-0.10.0-ios.ipa` — `2c4ccffd7fdf7bd8d0c7627619f973764873187e85d6c266d31bc263eb99631c`.
 - Bundle id `app.bananaflix.ios`, version `0.10.0`, unsigned.
+
+
+## Published v0.10.0 pre-release
+
+- Tag: `v0.10.0` on commit `4f50aaab`.
+- Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
+- Mode: **pre-release**, 35 uploaded assets.
+- Public `SHA256SUMS.txt` SHA-256:
+  `022139ed02e68cf439746b1b97fa57624795dbb56ab9cbb7de317d7c1e80fefb`.
+- Every public asset URL returned HTTP 200 in the download check.
+- Android/iOS/TV artifacts are unsigned; macOS Intel is absent and documented.
