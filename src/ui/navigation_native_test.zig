@@ -127,7 +127,7 @@ fn cleanup() void {
 
 pub fn run() !void {
     for (std.meta.tags(Case)) |case| {
-        if (io.getenv("OPAL_NAV_CASE")) |filter| if (!std.mem.eql(u8, filter, @tagName(case))) continue;
+        if (io.getenv("BANANAFLIX_NAV_CASE")) |filter| if (!std.mem.eql(u8, filter, @tagName(case))) continue;
         current = case;
         for ([_]u32{ 640, 1360 }) |width| {
             var name: [80]u8 = undefined;

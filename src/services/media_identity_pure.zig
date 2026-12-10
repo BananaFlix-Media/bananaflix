@@ -55,9 +55,9 @@ pub fn kindFromCatalog(text: []const u8) ?Kind {
 /// Fallback kind from the source that produced a row with no catalog kind.
 pub fn kindFromSource(source: []const u8) Kind {
     const table = [_]struct { []const u8, Kind }{
-        .{ "music", .audio },     .{ "radio", .audio },      .{ "podcast", .audio },
-        .{ "audiobooks", .audio }, .{ "comics", .book },     .{ "novels", .book },
-        .{ "opds", .book },       .{ "livetv", .live },      .{ "youtube", .video },
+        .{ "music", .audio },      .{ "radio", .audio }, .{ "podcast", .audio },
+        .{ "audiobooks", .audio }, .{ "comics", .book }, .{ "novels", .book },
+        .{ "opds", .book },        .{ "livetv", .live }, .{ "youtube", .video },
     };
     for (table) |entry| if (std.mem.eql(u8, source, entry[0])) return entry[1];
     return .other;
@@ -153,11 +153,11 @@ pub fn parseId(raw: []const u8) ?ParsedId {
     }
     const Prefix = struct { []const u8, Namespace, ?Family };
     const prefixes = [_]Prefix{
-        .{ "tmdb:movie:", .tmdb, .film },      .{ "tmdb:tv:", .tmdb, .series },
-        .{ "tmdb:series:", .tmdb, .series },   .{ "tmdb:", .tmdb, null },
-        .{ "tvdb:", .tvdb, .series },          .{ "anilist:", .anilist, .series },
-        .{ "mal:", .mal, .series },            .{ "themoviedb.org/movie/", .tmdb, .film },
-        .{ "themoviedb.org/tv/", .tmdb, .series }, .{ "thetvdb.com/dereferrer/series/", .tvdb, .series },
+        .{ "tmdb:movie:", .tmdb, .film },                   .{ "tmdb:tv:", .tmdb, .series },
+        .{ "tmdb:series:", .tmdb, .series },                .{ "tmdb:", .tmdb, null },
+        .{ "tvdb:", .tvdb, .series },                       .{ "anilist:", .anilist, .series },
+        .{ "mal:", .mal, .series },                         .{ "themoviedb.org/movie/", .tmdb, .film },
+        .{ "themoviedb.org/tv/", .tmdb, .series },          .{ "thetvdb.com/dereferrer/series/", .tvdb, .series },
         .{ "thetvdb.com/?tab=series&id=", .tvdb, .series }, .{ "anilist.co/anime/", .anilist, .series },
         .{ "myanimelist.net/anime/", .mal, .series },
     };
@@ -335,7 +335,7 @@ pub fn hereFor(name: []const u8) Here {
 pub const Targets = struct {
     here: Here = .none,
     /// The desktop/host player can open it.
-    opal: bool = false,
+    bananaflix: bool = false,
     /// A durable media target exists, so it can join the playback queue.
     queue: bool = false,
     download: bool = false,
@@ -347,7 +347,7 @@ pub const Targets = struct {
 
 pub const Action = enum {
     play_here,
-    play_on_opal,
+    play_on_bananaflix,
     queue,
     download,
     details,
@@ -358,7 +358,7 @@ pub const Action = enum {
     pub fn label(self: Action) []const u8 {
         return switch (self) {
             .play_here => "Play here",
-            .play_on_opal => "Play on BananaFlix",
+            .play_on_bananaflix => "Play on BananaFlix",
             .queue => "Queue",
             .download => "Download",
             .details => "View details",
@@ -373,12 +373,12 @@ pub const Action = enum {
 /// not "play"; everything else is a playback target on the host.
 pub fn primaryFor(source: []const u8) Action {
     const table = [_]struct { []const u8, Action }{
-        .{ "comics", .read },     .{ "novels", .read },        .{ "opds", .read },
-        .{ "vndb", .details },    .{ "tmdb", .details },       .{ "audiobooks", .open_audio },
-        .{ "podcast", .open },    .{ "anime", .open },
+        .{ "comics", .read },  .{ "novels", .read },  .{ "opds", .read },
+        .{ "vndb", .details }, .{ "tmdb", .details }, .{ "audiobooks", .open_audio },
+        .{ "podcast", .open }, .{ "anime", .open },
     };
     for (table) |entry| if (std.mem.eql(u8, source, entry[0])) return entry[1];
-    return .play_on_opal;
+    return .play_on_bananaflix;
 }
 
 pub const MAX_ACTIONS = 4;
@@ -388,13 +388,13 @@ pub const MAX_ACTIONS = 4;
 /// never folded into one toggle-dependent button. Queue follows playback.
 pub fn actions(primary: Action, targets: Targets, out: *[MAX_ACTIONS]Action) []const Action {
     var n: usize = 0;
-    if (primary == .play_on_opal or primary == .play_here) {
+    if (primary == .play_on_bananaflix or primary == .play_here) {
         if (targets.playHere()) {
             out[n] = .play_here;
             n += 1;
         }
-        if (targets.opal) {
-            out[n] = .play_on_opal;
+        if (targets.bananaflix) {
+            out[n] = .play_on_bananaflix;
             n += 1;
         }
     } else {
@@ -437,7 +437,7 @@ pub fn progressFrom(position: f64, duration: f64, marked_watched: bool) Progress
 
 pub const Card = struct {
     identity: Identity,
-    primary: Action = .play_on_opal,
+    primary: Action = .play_on_bananaflix,
     targets: Targets = .{},
     progress: Progress = .{},
 };
@@ -448,7 +448,7 @@ pub const Card = struct {
 ///  "season":1,"episode":1,"absolute":null,
 ///  "resume":0,"duration":0,"watched":false,
 ///  "targets":{"here":"none","bananaflix":true,"queue":true,"download":false},
-///  "actions":[{"id":"play_on_opal","label":"Play on BananaFlix"},{"id":"queue","label":"Queue"}]}
+///  "actions":[{"id":"play_on_bananaflix","label":"Play on BananaFlix"},{"id":"queue","label":"Queue"}]}
 pub fn writeJson(w: *std.Io.Writer, card: Card) !void {
     const id = card.identity;
     try w.writeAll("{\"key\":\"");
@@ -474,7 +474,7 @@ pub fn writeJson(w: *std.Io.Writer, card: Card) !void {
     try w.print(",\"resume\":{d:.0},\"duration\":{d:.0},\"watched\":{s}", .{ p.resume_at, p.duration, if (p.watched) "true" else "false" });
     const t = card.targets;
     try w.print(",\"targets\":{{\"here\":\"{s}\",\"bananaflix\":{s},\"queue\":{s},\"download\":{s}}},\"actions\":[", .{
-        @tagName(t.here), if (t.opal) "true" else "false", if (t.queue) "true" else "false", if (t.download) "true" else "false",
+        @tagName(t.here), if (t.bananaflix) "true" else "false", if (t.queue) "true" else "false", if (t.download) "true" else "false",
     });
     var list: [MAX_ACTIONS]Action = undefined;
     for (actions(card.primary, t, &list), 0..) |action, i| {
@@ -662,17 +662,17 @@ test "fromCatalog: TMDB row with IMDb text, non-TMDB numeric ids ignored" {
 
 test "actions: explicit Play here / Play on BananaFlix / Queue when targets coexist" {
     var out: [MAX_ACTIONS]Action = undefined;
-    const all = actions(.play_on_opal, .{ .here = .direct, .opal = true, .queue = true }, &out);
-    try testing.expectEqualSlices(Action, &.{ .play_here, .play_on_opal, .queue }, all);
+    const all = actions(.play_on_bananaflix, .{ .here = .direct, .bananaflix = true, .queue = true }, &out);
+    try testing.expectEqualSlices(Action, &.{ .play_here, .play_on_bananaflix, .queue }, all);
     try testing.expectEqualStrings("Play here", all[0].label());
     try testing.expectEqualStrings("Play on BananaFlix", all[1].label());
     try testing.expectEqualStrings("Queue", all[2].label());
     // A browser that cannot decode it gets no "Play here" at all.
-    try testing.expectEqualSlices(Action, &.{.play_on_opal}, actions(.play_on_opal, .{ .here = .unsupported, .opal = true }, &out));
+    try testing.expectEqualSlices(Action, &.{.play_on_bananaflix}, actions(.play_on_bananaflix, .{ .here = .unsupported, .bananaflix = true }, &out));
     // Headless: only the browser target.
-    try testing.expectEqualSlices(Action, &.{.play_here}, actions(.play_on_opal, .{ .here = .transcode }, &out));
+    try testing.expectEqualSlices(Action, &.{.play_here}, actions(.play_on_bananaflix, .{ .here = .transcode }, &out));
     // Reader and catalog verbs stay themselves.
-    try testing.expectEqualSlices(Action, &.{.read}, actions(primaryFor("comics"), .{ .opal = true }, &out));
+    try testing.expectEqualSlices(Action, &.{.read}, actions(primaryFor("comics"), .{ .bananaflix = true }, &out));
     try testing.expectEqualSlices(Action, &.{ .details, .queue }, actions(primaryFor("tmdb"), .{ .queue = true }, &out));
 }
 
@@ -681,8 +681,8 @@ test "primaryFor: one verb table for native and web" {
     try testing.expectEqual(Action.details, primaryFor("vndb"));
     try testing.expectEqual(Action.open_audio, primaryFor("audiobooks"));
     try testing.expectEqual(Action.open, primaryFor("anime"));
-    try testing.expectEqual(Action.play_on_opal, primaryFor("torrent"));
-    try testing.expectEqual(Action.play_on_opal, primaryFor("youtube"));
+    try testing.expectEqual(Action.play_on_bananaflix, primaryFor("torrent"));
+    try testing.expectEqual(Action.play_on_bananaflix, primaryFor("youtube"));
 }
 
 test "hereFor: follows the browser playability rules" {
@@ -712,14 +712,14 @@ test "writeJson: canonical wire shape" {
     var w = std.Io.Writer.fixed(&buf);
     try writeJson(&w, .{
         .identity = .{ .kind = .episode, .ids = .{ .tmdb = 1399, .imdb = 944947 }, .numbering = .{ .season = 1, .episode = 1 } },
-        .targets = .{ .opal = true, .queue = true },
+        .targets = .{ .bananaflix = true, .queue = true },
         .progress = progressFrom(120, 3600, false),
     });
     try testing.expectEqualStrings(
         "{\"key\":\"series:imdb:tt0944947:s1e1\",\"kind\":\"episode\",\"ids\":{\"imdb\":\"tt0944947\",\"tmdb\":1399}," ++
             "\"season\":1,\"episode\":1,\"absolute\":null,\"resume\":120,\"duration\":3600,\"watched\":false," ++
             "\"targets\":{\"here\":\"none\",\"bananaflix\":true,\"queue\":true,\"download\":false}," ++
-            "\"actions\":[{\"id\":\"play_on_opal\",\"label\":\"Play on BananaFlix\"},{\"id\":\"queue\",\"label\":\"Queue\"}]}",
+            "\"actions\":[{\"id\":\"play_on_bananaflix\",\"label\":\"Play on BananaFlix\"},{\"id\":\"queue\",\"label\":\"Queue\"}]}",
         buf[0..w.end],
     );
     const parsed = try std.json.parseFromSlice(std.json.Value, testing.allocator, buf[0..w.end], .{});

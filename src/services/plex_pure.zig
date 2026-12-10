@@ -212,11 +212,11 @@ pub fn parseSearchItems(allocator: std.mem.Allocator, body: []const u8, out: []S
 /// reporting while the media-part path reconstructs direct playback.
 pub fn buildDeepLink(rating_key: []const u8, part: []const u8, buf: []u8) ?[]const u8 {
     if (!validRatingKey(rating_key) or !validPartPath(part)) return null;
-    return std.fmt.bufPrint(buf, "opal://plex/item/{s}/part{s}", .{ rating_key, part }) catch null;
+    return std.fmt.bufPrint(buf, "bananaflix://plex/item/{s}/part{s}", .{ rating_key, part }) catch null;
 }
 
 pub fn parseDeepLink(link: []const u8) ?DeepLink {
-    const prefix = "opal://plex/item/";
+    const prefix = "bananaflix://plex/item/";
     if (!std.mem.startsWith(u8, link, prefix)) return null;
     const tail = link[prefix.len..];
     const marker = std.mem.indexOf(u8, tail, "/part/") orelse return null;
@@ -343,7 +343,7 @@ test "tracked Plex deep links round-trip rating key and media path" {
     const parsed = parseDeepLink(link).?;
     try std.testing.expectEqualStrings("12345", parsed.rating_key);
     try std.testing.expectEqualStrings("/library/parts/45/file.mkv", parsed.part);
-    try std.testing.expect(parseDeepLink("opal://plex/item/12x/part/library/parts/1/a.mkv") == null);
+    try std.testing.expect(parseDeepLink("bananaflix://plex/item/12x/part/library/parts/1/a.mkv") == null);
     try std.testing.expect(buildDeepLink("12", "/library/../secret", &buf) == null);
 }
 
@@ -359,7 +359,7 @@ test "Plex search projection keeps playable identity resume and alternate" {
     const count = parseSearchItems(std.testing.allocator, fixture, &rows).?;
     try std.testing.expectEqual(@as(usize, 2), count);
     try std.testing.expectEqualStrings("Lanterns · Pilot", rows[0].title[0..rows[0].title_len]);
-    try std.testing.expectEqualStrings("opal://plex/item/42/part/library/parts/1/pilot.mkv", rows[0].identity[0..rows[0].identity_len]);
+    try std.testing.expectEqualStrings("bananaflix://plex/item/42/part/library/parts/1/pilot.mkv", rows[0].identity[0..rows[0].identity_len]);
     try std.testing.expectEqualStrings("/library/parts/2/pilot.mp4", rows[0].fallback_part[0..rows[0].fallback_part_len]);
     try std.testing.expectEqual(@as(f32, 90), rows[0].resume_secs);
     try std.testing.expectEqual(@as(f32, 3600), rows[0].duration_secs);

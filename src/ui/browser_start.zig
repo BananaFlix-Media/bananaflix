@@ -151,8 +151,8 @@ pub fn render() void {
     glyph(@src(), icons.route);
     c.bodyText(@src(), switch (privacy.prefs.proxy_mode) {
         .system => "System connection",
-        .tor => if (privacy.api.opal_security_tor_status() == 2) "Connected through Tor" else "Tor: traffic blocked until connected",
-        .pool => if (privacy.api.opal_security_pool_count() > 0) "Verified proxy pool" else "Proxy pool: no verified exits",
+        .tor => if (privacy.api.bananaflix_security_tor_status() == 2) "Connected through Tor" else "Tor: traffic blocked until connected",
+        .pool => if (privacy.api.bananaflix_security_pool_count() > 0) "Verified proxy pool" else "Proxy pool: no verified exits",
         else => "Proxy connection",
     }, theme.colors.text_secondary);
     if (c.actionButton(@src(), "Connection", .secondary, 72100)) @import("browser_privacy.zig").openSection(2);

@@ -306,7 +306,7 @@ fn fetchChunk(selected: *const pure.Stream, streams: *const pure.Streams, audio:
             if (use_header) @memcpy(native_range[0..range_value.len], range_value);
             var code: c_int = 0;
             const headers = if (audio) &streams.audio_headers else &streams.video_headers;
-            const n = browser_context.api.opal_browser_media_fetch(streams.native_session, &native_url, headers, &native_range, buf.ptr, buf.len, &code);
+            const n = browser_context.api.bananaflix_browser_media_fetch(streams.native_session, &native_url, headers, &native_range, buf.ptr, buf.len, &code);
             if (n == length and (code == 200 or code == 206)) return buf[0..n];
             continue;
         };

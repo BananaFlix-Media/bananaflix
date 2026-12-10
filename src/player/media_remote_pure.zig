@@ -16,7 +16,7 @@ pub const Command = enum {
     seek_relative,
 };
 
-/// Decode the raw int polled from opal_media_remote_poll(). Unknown or
+/// Decode the raw int polled from bananaflix_media_remote_poll(). Unknown or
 /// out-of-range codes (version-skewed .m, garbage) map to .none so a bad
 /// code can never drive mpv.
 pub fn decode(code: i32) Command {

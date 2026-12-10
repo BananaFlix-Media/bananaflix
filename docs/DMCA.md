@@ -1,8 +1,8 @@
 # DMCA & Content Takedown Policy
 
-Opal is an open-source media **player and aggregator**. The project:
+BananaFlix is an open-source media **player and aggregator**. The project:
 
-- **hosts no media.** There is no Opal server, index, or CDN. The software runs
+- **hosts no media.** There is no BananaFlix server, index, or CDN. The software runs
   on the user's machine and connects only to sources the user configures.
 - **ships no scrapers in the core.** Content sources are external plugins the
   user chooses to install (see [`CONTENT_POLICY.md`](CONTENT_POLICY.md)).
@@ -25,7 +25,7 @@ faster than a formal takedown resolves.
 ### 2.1 Nothing is installed or enabled by default
 
 As distributed — whether built from source or downloaded as a release
-artifact — Opal ships with **no third-party content source installed,
+artifact — BananaFlix ships with **no third-party content source installed,
 enabled, or pre-configured**. The application contains general-purpose
 *connector* code (protocol clients for BitTorrent, HTTP, Stremio-compatible
 add-ons, and similar open protocols); a connector without an endpoint reaches
@@ -43,7 +43,7 @@ per-plugin action:
    specific entry;
 2. only then is that entry's endpoint descriptor retrieved, at the user's
    direction, and written to the **user's own configuration directory**
-   (`~/.config/opal/plugins/`) on the user's machine;
+   (`~/.config/bananaflix/plugins/`) on the user's machine;
 3. the action is individually reversible (**Uninstall**), and no plugin is
    bundled, selected by default, recommended by the software, or silently
    installed, re-enabled, or updated into an enabled state by any automatic
@@ -104,7 +104,7 @@ notices containing personal information.
 
 ## What this policy is not
 
-Opal cannot police what users do with a general-purpose player, and this policy
+BananaFlix cannot police what users do with a general-purpose player, and this policy
 creates no duty to monitor. Users are responsible for complying with the law in
 their jurisdiction — see [`CONTENT_POLICY.md`](CONTENT_POLICY.md) and the
 disclaimer in [`README.md`](README.md).

@@ -1,7 +1,7 @@
-export const SITE_URL = "https://salemnopturn.github.io/bananaflix";
+export const SITE_URL = "https://bananaflix-media.github.io/bananaflix";
 export const SITE_NAME = "BananaFlix Media Player";
-export const REPO = "https://github.com/OpalPlayer/OpalPlayer";
-export const AUTHOR_URL = "https://x.com/idebpalash";
+export const REPO = "https://github.com/BananaFlix-Media/bananaflix";
+export const AUTHOR_URL = "https://github.com/BananaFlix-Media/bananaflix";
 export const SOCIAL_IMAGE = "/assets/social-preview.png";
 
 export type SitePage = {

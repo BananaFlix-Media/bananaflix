@@ -2,7 +2,7 @@
 //!
 //!   GET  /operator                 jobs, the switch, today's spend
 //! Host-admin only (see access_pure). There is deliberately NO HTTP route to approve
-//! or reject a proposal: the machine token that opal-mcp and any agent with a shell
+//! or reject a proposal: the machine token that bananaflix-mcp and any agent with a shell
 //! can read would then be enough to approve its own proposals. Decisions are made
 //! in the desktop UI, which calls operator.approve / operator.reject in-process.
 

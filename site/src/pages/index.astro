@@ -65,8 +65,8 @@ const jsonld = {
   applicationCategory: "MultimediaApplication",
   operatingSystem: "macOS, Linux, Windows",
   description: page.description,
-  url: "https://salemnopturn.github.io/bananaflix/",
-  downloadUrl: "https://salemnopturn.github.io/bananaflix/download/",
+  url: "https://bananaflix-media.github.io/bananaflix/",
+  downloadUrl: "https://bananaflix-media.github.io/bananaflix/download/",
   softwareVersion: latestVersion,
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   isAccessibleForFree: true,
@@ -110,8 +110,8 @@ const jsonld = {
 
         <div class="shot">
           <img
-            src="/assets/home.jpg"
-            alt="BananaFlix's Browse view: a wall of trending movie posters with source tabs, search and genre filters"
+            src="/assets/bananaflix2.jpg"
+            alt="BananaFlix official mascot artwork"
             width="2400"
             height="1324"
             fetchpriority="high"
@@ -152,8 +152,8 @@ const jsonld = {
           </div>
           <div class="shot" data-bg="glow">
             <img
-              src="/assets/search.jpg"
-              alt="One query fanned out across every source, ranked, each row with a play button"
+              src="/assets/bananaflix2.jpg"
+              alt="BananaFlix official mascot artwork"
               width="2400"
               height="1324"
               loading="lazy"
@@ -165,8 +165,8 @@ const jsonld = {
         <div class="split flip">
           <div class="shot" data-bg="glow">
             <img
-              src="/assets/player.jpg"
-              alt="Big Buck Bunny playing in BananaFlix's player with seek bar, quality, audio, subtitle and translation controls"
+              src="/assets/bananaflix.jpg"
+              alt="BananaFlix official mascot artwork"
               width="2400"
               height="1324"
               loading="lazy"
@@ -194,8 +194,8 @@ const jsonld = {
           </div>
           <div class="shot" data-bg="glow">
             <img
-              src="/assets/ask-the-ai.gif"
-              alt="A suggestion chip answered by the local AI with a rail of playable posters"
+              src="/assets/bananaflix2.jpg"
+              alt="BananaFlix official mascot artwork"
               width="840"
               height="542"
               loading="lazy"
@@ -221,8 +221,8 @@ const jsonld = {
           </div>
           <div class="shot" data-bg="glow">
             <img
-              src="/assets/extension-sidebar.png"
-              alt="The BananaFlix Connect side panel: connection status, page actions, transport controls and a live cross-source search"
+              src="/assets/extension-icon.png"
+              alt="BananaFlix Connect icon"
               width="1280"
               height="720"
               loading="lazy"
@@ -303,21 +303,19 @@ const jsonld = {
     <section class="support">
       <div class="wrap">
         <div class="col">
-          <p class="eyebrow">Support</p>
-          <h2>BananaFlix is free. Keeping it that way costs something.</h2>
+          <p class="eyebrow">Open source</p>
+          <h2>BananaFlix is free, and stays free.</h2>
           <p class="sub">
-            No ads, no accounts, no telemetry, nothing to upsell you — so there
-            is no revenue behind it either. If BananaFlix saved you a subscription,
-            put a bit of it back.
+            GPL-3.0, no ads, no accounts, no telemetry. The project grows through
+            code, testing, documentation and good bug reports.
           </p>
           <div class="cta">
-            <a class="btn primary" href="https://ko-fi.com/debpalash">Buy me a coffee</a>
-            <a class="btn" href="https://paypal.me/palashCoder">PayPal</a>
+            <a class="btn primary" href={`${REPO}/issues`}>Report an issue</a>
             <StarButton client:idle />
           </div>
           <p class="foot">
-            Skint? Starring the repo, filing a good bug report or telling one
-            person about it all help too.
+            Starring the repository, filing a reproducible bug or improving the
+            documentation all help.
           </p>
         </div>
       </div>

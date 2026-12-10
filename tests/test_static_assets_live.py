@@ -61,13 +61,13 @@ def asset_table() -> list[tuple[str, str, str, str, str]]:
 class StaticAssetsLiveTest(unittest.TestCase):
     def setUp(self) -> None:
         if BINARY is None:
-            self.skipTest("pass --binary or set OPAL_HEADLESS_BIN")
+            self.skipTest("pass --binary or set BANANAFLIX_HEADLESS_BIN")
         if not BINARY.is_file():
             self.fail(f"headless binary does not exist: {BINARY}")
         harness.PORT = PORT
-        self.opal = harness.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
-        config = self.opal.config_root / "bananaflix"
+        self.bananaflix = harness.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
+        config = self.bananaflix.config_root / "bananaflix"
         config.mkdir(parents=True)
         with sqlite3.connect(config / "bananaflix.db") as connection:
             connection.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
@@ -86,7 +86,7 @@ class StaticAssetsLiveTest(unittest.TestCase):
         if packaged:
             if os.name != "posix":
                 self.skipTest("packaged resource probe fixture uses a POSIX exec launcher")
-            package = self.opal.root / "package"
+            package = self.bananaflix.root / "package"
             self.package_root = package
             (package / "bin").mkdir(parents=True)
             (package / "engines").mkdir()
@@ -104,13 +104,13 @@ class StaticAssetsLiveTest(unittest.TestCase):
                 frameworks = package / "Frameworks"
                 frameworks.mkdir()
                 shutil.copy2(wrapper, frameworks / wrapper.name)
-            empty_cwd = self.opal.root / "empty-working-directory"
+            empty_cwd = self.bananaflix.root / "empty-working-directory"
             empty_cwd.mkdir()
             # macOS can retain a bare dylib install name instead of @rpath.
             # Supply that copied dependency in the isolated CWD as well.
             if wrapper.is_file():
                 shutil.copy2(wrapper, empty_cwd / wrapper.name)
-            launcher = self.opal.root / "launch-packaged.sh"
+            launcher = self.bananaflix.root / "launch-packaged.sh"
             launcher.write_text(
                 "#!/bin/sh\nset -eu\ncd " + shlex.quote(str(empty_cwd))
                 + "\nexec " + shlex.quote(str(executable)) + "\n",
@@ -119,15 +119,15 @@ class StaticAssetsLiveTest(unittest.TestCase):
             launcher.chmod(0o700)
             executable = launcher
         harness.BINARY = executable
-        self.opal.start(require_setup=False)
+        self.bananaflix.start(require_setup=False)
         self.assert_alive()
 
     def get(self, route: str, **kwargs: object) -> harness.Response:
-        return harness.request("GET", route, host=self.opal.loopback_authority, **kwargs)
+        return harness.request("GET", route, host=self.bananaflix.loopback_authority, **kwargs)
 
     def assert_alive(self) -> None:
-        assert self.opal.process is not None
-        self.assertIsNone(self.opal.process.poll(), "Opal exited while serving public assets")
+        assert self.bananaflix.process is not None
+        self.assertIsNone(self.bananaflix.process.poll(), "BananaFlix exited while serving public assets")
         self.assertEqual(self.get("/health").status, 200)
 
     def assert_asset(self, route: str, mime: str, policy: str, *, packaged: bool) -> harness.Response:
@@ -224,7 +224,7 @@ class StaticAssetsLiveTest(unittest.TestCase):
 
 def parse_args() -> tuple[argparse.Namespace, list[str]]:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", default=os.environ.get("OPAL_HEADLESS_BIN"))
+    parser.add_argument("--binary", default=os.environ.get("BANANAFLIX_HEADLESS_BIN"))
     parser.add_argument("--port", type=int, default=41699)
     return parser.parse_known_args()
 

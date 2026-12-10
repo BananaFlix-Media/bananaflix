@@ -32,9 +32,9 @@ class GitHubReadingLiveTest(unittest.TestCase):
         self.assertNotEqual(first["chapters"][0], following["chapters"][0])
 
     def setUp(self):
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root / "bananaflix"
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
+        profile = self.bananaflix.config_root / "bananaflix"
         sources = profile / "plugins" / "sources"
         sources.mkdir(parents=True)
         for provider, base in (("standardebooks", "https://standardebooks.org"),
@@ -47,14 +47,14 @@ class GitHubReadingLiveTest(unittest.TestCase):
                 ("search_sources", str(1 << 12)), ("auto_download_subs", "0"),
                 ("content_cache_enabled", "0"),
             ])
-        token = self.opal.start()
-        account = live.register("github-reading-fixture", host=self.opal.loopback_authority, setup_token=token)
+        token = self.bananaflix.start()
+        account = live.register("github-reading-fixture", host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200, account.body)
         self.headers = (("Cookie", account.session_cookie()),)
         self.until("setup", lambda data: data.get("has_sources") is True, timeout=20)
 
     def api(self, path, *, method="GET"):
-        reply = live.request(method, "/api/" + path, host=self.opal.loopback_authority,
+        reply = live.request(method, "/api/" + path, host=self.bananaflix.loopback_authority,
                              extra_headers=self.headers)
         self.assertEqual(reply.status, 200, reply.body[:1024])
         return reply.json()
@@ -76,7 +76,7 @@ class GitHubReadingLiveTest(unittest.TestCase):
         finally:
             # unittest does not call cleanups after KeyboardInterrupt; always
             # terminate this owned profile even when a long live probe stops.
-            self.opal.stop()
+            self.bananaflix.stop()
 
     def check_universal_reading_flow(self):
         untouched = self.api("novels")

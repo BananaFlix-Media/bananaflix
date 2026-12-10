@@ -82,7 +82,8 @@ pub fn sources(film: *const state.TmdbItem, count: usize, loading: bool, progres
     var buf: [96]u8 = undefined;
     const heading = if (count > 0)
         std.fmt.bufPrint(&buf, "{d} matching source{s}", .{ count, if (count == 1) "" else "s" }) catch "Matching sources"
-    else "Sources";
+    else
+        "Sources";
     _ = dvui.label(@src(), "{s}", .{heading}, .{ .font = dvui.themeGet().font_heading, .color_text = .{ .color = theme.colors.text_primary }, .padding = .{ .y = theme.spacing.sm, .h = theme.spacing.sm } });
     if (loading) {
         var line: [96]u8 = undefined;

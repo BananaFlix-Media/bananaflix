@@ -714,7 +714,7 @@ pub fn displayDuration(raw: []const u8, out: []u8) []const u8 {
     return std.fmt.bufPrint(out, "{d} hr {d} min", .{ total / 3600, minutes }) catch "";
 }
 
-pub const feed_route_prefix = "opal://podcast/";
+pub const feed_route_prefix = "bananaflix://podcast/";
 pub const max_feed_route = feed_route_prefix.len + 32 + 1 + 300;
 pub const FeedRoute = struct { fingerprint: [32]u8, feed: []const u8 };
 
@@ -1164,7 +1164,7 @@ test "RSS enclosures decode XML entities and accept single quoted attributes" {
 test "RSS pages count usable items beyond 200 and have a truthful end" {
     const item = "<item><title>Episode</title><enclosure url='https://cdn.test/a.mp3'/></item>";
     const invalid = "<item><title>No enclosure</title></item>";
-    const xml = "<rss><channel>" ++ @import("opal-repeat").bytes(item ++ invalid, 205) ++ "</channel></rss>";
+    const xml = "<rss><channel>" ++ @import("bananaflix-repeat").bytes(item ++ invalid, 205) ++ "</channel></rss>";
     const rows = try std.testing.allocator.alloc(Episode, 200);
     defer std.testing.allocator.free(rows);
     const first = parseRssEpisodePage(xml, rows, 0);

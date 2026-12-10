@@ -41,7 +41,7 @@ const columns: [string, [string, string][]][] = [
       <div class="about">
         <a class="ascii-brand" href="/" aria-label="BananaFlix home"><pre aria-hidden="true">{asciiLogo}</pre></a>
         <p>A free, open-source, local-first media player. One app for movies, TV, anime, live TV, torrents, manga — and your Jellyfin &amp; Plex.</p>
-        <p class="follow"><a href="https://ko-fi.com/debpalash">Support on Ko-fi</a> · <a href={AUTHOR_URL} rel="me">Follow the build</a></p>
+        <p class="follow"><a href={REPO}>Star on GitHub</a> · <a href={`${REPO}/issues`}>Report a bug</a></p>
       </div>
       {
         columns.map(([title, links]) => (
@@ -56,7 +56,7 @@ const columns: [string, [string, string][]][] = [
     </div>
     <p class="legal">
       GPL-3.0. BananaFlix hosts no content and ships with no sources enabled.<br />
-      Photographs by Nareeta Martin and FLY:D, via Unsplash.
+      Built on OpalPlayer by Palash Deb and contributors. Official BananaFlix artwork from the project brand assets.
     </p>
   </div>
 </footer>

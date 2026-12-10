@@ -1,6 +1,6 @@
 # Embedded UI fonts
 
-Opal embeds the regular and bold faces of Noto Sans so DVUI renders the same
+BananaFlix embeds the regular and bold faces of Noto Sans so DVUI renders the same
 hinted typeface on every desktop instead of falling back to Bitstream Vera.
 
 The files were sourced from Arch Linux's `noto-fonts` package

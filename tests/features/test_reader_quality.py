@@ -27,7 +27,7 @@ def test_cbz_fixtures_reproducible():
     committed = os.path.join(PROJECT_DIR, "src", "services", "testdata")
     if not os.path.isfile(gen):
         return "fail", "tests/fixtures/gen_cbz_fixtures.py missing"
-    out = tempfile.mkdtemp(prefix="opal-cbz-fixtures-")
+    out = tempfile.mkdtemp(prefix="bananaflix-cbz-fixtures-")
     try:
         run = subprocess.run([sys.executable, "-I", gen, out], capture_output=True, text=True, timeout=60)
         if run.returncode != 0:

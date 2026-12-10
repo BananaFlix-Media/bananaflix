@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "checked_at": "2026-10-03",
-  "implementation_license": "GPL-3.0 (original Opal adapters; zero upstream code copied)",
+  "implementation_license": "GPL-3.0 (original BananaFlix adapters; zero upstream code copied)",
   "sources": [
     {
       "id": "dmhy",
@@ -84,7 +84,7 @@
         "seconds": 1.01,
         "response_bytes": 88603,
         "bounds": "4MiB response,max100 releases,max8 variants per release,max100 output rows",
-        "limitations": "Existing Opal plugin gets universal Nova search; not counted as a new provider. Sizes from magnet xl; swarm counts unavailable."
+        "limitations": "Existing BananaFlix plugin gets universal Nova search; not counted as a new provider. Sizes from magnet xl; swarm counts unavailable."
       }
     },
     {"id": "anirena", "new_plugin": true, "implementation": "engines/engines/anirena.py", "origins": [], "discovery": "Provider's own public RSS, observed directly 2026-11-18; no third-party code consulted", "contract": "https://www.anirena.com/rss?s={query}", "live": {"query": "one piece", "status": "HTTP 200; shipped adapter returned 100 on-site .torrent enclosures", "seconds": 1.3, "bounds": "4MiB response, first 100 items", "limitations": "Size from the feed description; no swarm counts (-1)."}},

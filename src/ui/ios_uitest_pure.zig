@@ -14,7 +14,7 @@ test "ui walk waits to settle, passes when ready, fails only after its timeout" 
     try std.testing.expectEqual(Verdict.fail, decide(false, 2500, 1000, 1500));
 }
 
-/// OPAL_UITEST_ONLY="tv_play,movie_torrent" runs just those steps (plus the
+/// BANANAFLIX_UITEST_ONLY="tv_play,movie_torrent" runs just those steps (plus the
 /// onboarding step that installs the sources everything else needs).
 pub fn selected(name: []const u8, only: []const u8) bool {
     if (only.len == 0 or std.mem.eql(u8, name, "onboarding")) return true;

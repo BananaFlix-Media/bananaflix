@@ -94,7 +94,7 @@ pub fn reveal(stored: []const u8, out: []u8) ?[]const u8 {
 }
 
 test "secret envelope round-trips and never resembles plaintext on Windows" {
-    const secret = "opal-test-secret-42";
+    const secret = "bananaflix-test-secret-42";
     var sealed_buf: [512]u8 = undefined;
     const sealed = seal(secret, &sealed_buf).?;
     if (builtin.os.tag == .windows) {

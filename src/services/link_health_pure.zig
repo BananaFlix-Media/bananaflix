@@ -122,11 +122,11 @@ test "classify: SLOW_MS is an exclusive boundary" {
 }
 
 test "Status int values are the persisted encoding" {
-    try std.testing.expectEqual(@as(u8, 0), @intFromEnum(Status.unknown));
-    try std.testing.expectEqual(@as(u8, 1), @intFromEnum(Status.live));
-    try std.testing.expectEqual(@as(u8, 2), @intFromEnum(Status.slow));
-    try std.testing.expectEqual(@as(u8, 3), @intFromEnum(Status.dead));
-    try std.testing.expectEqual(Status.dead, @as(Status, @enumFromInt(@as(u8, 3))));
+    try std.testing.expectEqual(@as(u8, 0), @backingInt(Status.unknown));
+    try std.testing.expectEqual(@as(u8, 1), @backingInt(Status.live));
+    try std.testing.expectEqual(@as(u8, 2), @backingInt(Status.slow));
+    try std.testing.expectEqual(@as(u8, 3), @backingInt(Status.dead));
+    try std.testing.expectEqual(Status.dead, @as(Status, @fromBackingInt(@intCast(@as(u8, 3)))));
 }
 
 test "playback health covers remote streams without probing pages or loopback" {

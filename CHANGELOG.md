@@ -1,5 +1,9 @@
 # Changelog
 
+> Entries before **v0.10.0** describe the upstream OpalPlayer history preserved by
+> this fork. From v0.10.0 onward, "BananaFlix" is the product identity and
+> OpalPlayer is the credited native core.
+
 What changed in each release, in the terms a user would notice.
 
 Every section here becomes the **Highlights** block of the matching GitHub

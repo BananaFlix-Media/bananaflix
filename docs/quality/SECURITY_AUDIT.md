@@ -21,7 +21,7 @@ Date: 2026-12-10 · Scope: BananaFlix product layer and rebranded core at 0.10.0
 | --- | --- | --- | --- |
 | S1 | Medium | Executable plugins are not OS-sandboxed; documented limitation. | Accepted, documented |
 | S2 | Medium | Registry production key not provisioned; development index is unsigned. | Blocked on owner |
-| S3 | Low | Legacy `OPAL_*` env aliases remain accepted for migration. | Accepted |
+| S3 | Low | Legacy `BANANAFLIX_*` env aliases remain accepted for migration. | Accepted |
 | S4 | Low | Some source comments retain upstream `OpalPlayer` references. | Accepted (provenance) |
 | S5 | Medium | Release artifacts are not signed by BananaFlix keys yet. | Blocked on owner |
 | S6 | Info | v1 facade reuses the core permission matrix; no bypass introduced. | Verified by test |

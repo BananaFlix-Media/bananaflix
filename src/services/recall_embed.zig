@@ -7,7 +7,7 @@
 //! and recall runs on FTS alone. A failure parks the endpoint for a minute so
 //! a dead server does not add a timeout to every search.
 //!
-//! OPAL_EMBED_URL overrides the endpoint (tests point it at a fixture).
+//! BANANAFLIX_EMBED_URL overrides the endpoint (tests point it at a fixture).
 
 const std = @import("std");
 const io = @import("../core/io_global.zig");
@@ -23,7 +23,7 @@ const RESPONSE_CAP: usize = 1024 * 1024;
 var parked_until_ms = std.atomic.Value(i64).init(0);
 
 pub fn url() []const u8 {
-    const override = io.getenv("OPAL_EMBED_URL") orelse return DEFAULT_URL;
+    const override = io.getenv("BANANAFLIX_EMBED_URL") orelse return DEFAULT_URL;
     // Loopback only: embeddings carry the user's library and subtitle text.
     if (std.mem.startsWith(u8, override, "http://127.0.0.1:") or std.mem.startsWith(u8, override, "http://localhost:")) return override;
     return DEFAULT_URL;

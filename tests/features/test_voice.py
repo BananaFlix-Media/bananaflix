@@ -6,7 +6,7 @@ import glob, os, sys, subprocess, sqlite3, socket, tempfile, time, json  # noqa:
 
 @test("Voice Server Socket", "Voice")
 def test_voice_socket():
-    sockets = glob.glob(os.path.join(tempfile.gettempdir(), "opal-voice-runtime-*", "voice.sock"))
+    sockets = glob.glob(os.path.join(tempfile.gettempdir(), "bananaflix-voice-runtime-*", "voice.sock"))
     if sockets:
         try:
             s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -23,12 +23,12 @@ def test_voice_socket():
 def test_voice_private_runtime_paths():
     voice = _src("src/services/ai_voice.zig")
     helpers = "\n".join(_src(f"bin/{name}") for name in (
-        "opal-stt-server.py", "opal-tts-server.py", "opal-voice-server.py"))
+        "bananaflix-stt-server.py", "bananaflix-tts-server.py", "bananaflix-voice-server.py"))
     checks = {
         "Zig uses secure workspace": "Workspace.create(\"voice-runtime\")" in voice,
         "managed socket args": voice.count('"--socket"') >= 3,
         "managed output arg": '"--output"' in voice,
-        "no fixed voice tmp path": "/tmp/opal" not in voice,
+        "no fixed voice tmp path": "/tmp/bananaflix" not in voice,
         "helpers accept explicit path": "sys.argv.index(\"--socket\")" in helpers,
         "helpers lock socket mode": helpers.count("os.chmod(SOCK_PATH, 0o600)") == 3,
     }
@@ -122,9 +122,9 @@ def test_voice_server_echo_and_partials():
     # server must (a) stream live PARTIAL: interim transcripts and (b) apply a
     # semantic echo guard so full-duplex barge-in fires on a real interruption
     # but NOT on the assistant's own TTS heard back through open speakers.
-    server = os.path.join(PROJECT_DIR, "bin", "opal-voice-server.py")
+    server = os.path.join(PROJECT_DIR, "bin", "bananaflix-voice-server.py")
     if not os.path.exists(server):
-        return "fail", "opal-voice-server.py missing"
+        return "fail", "bananaflix-voice-server.py missing"
     # Behavioral: import with heavy deps stubbed, drive the pure decision logic.
     probe = (
         "import importlib.util, types, sys\n"
@@ -162,7 +162,7 @@ def test_voice_server_echo_and_partials():
         last = (r.stderr.strip().splitlines() or ["import/assert failed"])[-1]
         return "fail", last[:100]
     # Structural: server streams partials + routes barge-in through the guard.
-    src = _src("bin/opal-voice-server.py")
+    src = _src("bin/bananaflix-voice-server.py")
     if 'self.send("PARTIAL:"' not in src:
         return "fail", "server no longer streams PARTIAL:"
     if "_is_echo" not in src or "bargein_frames_buf" not in src:
@@ -194,10 +194,10 @@ def test_conversational_wiring():
 
 
 VOICE_SCRIPTS = [
-    "opal-stt.py",
-    "opal-stt-server.py",
-    "opal-tts-server.py",
-    "opal-voice-server.py",
+    "bananaflix-stt.py",
+    "bananaflix-stt-server.py",
+    "bananaflix-tts-server.py",
+    "bananaflix-voice-server.py",
 ]
 
 
@@ -243,7 +243,7 @@ def _make_check_test(script):
     return _fn
 
 
-for _s in ("opal-stt-server.py", "opal-tts-server.py", "opal-voice-server.py"):
+for _s in ("bananaflix-stt-server.py", "bananaflix-tts-server.py", "bananaflix-voice-server.py"):
     globals()[f"test_check_{_s.replace('-', '_').replace('.', '_')}"] = _make_check_test(_s)
 
 

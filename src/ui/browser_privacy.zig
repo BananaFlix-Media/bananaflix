@@ -20,9 +20,9 @@ var extension_icons: [8]struct { revision: u64 = 0, bytes: [8192]u8 = undefined,
 fn extensionAction(slot: usize, title: []const u8) void {
     if (comptime !privacy.supported) return;
     const cache = &extension_icons[slot];
-    const revision = privacy.api.opal_extension_icon_revision();
+    const revision = privacy.api.bananaflix_extension_icon_revision();
     if (cache.revision != revision) {
-        cache.len = privacy.api.opal_extension_icon_copy(@intCast(slot), &cache.bytes, cache.bytes.len);
+        cache.len = privacy.api.bananaflix_extension_icon_copy(@intCast(slot), &cache.bytes, cache.bytes.len);
         cache.revision = revision;
     }
     var button: dvui.ButtonWidget = undefined;
@@ -36,7 +36,7 @@ fn extensionAction(slot: usize, title: []const u8) void {
         open = false;
         const rect = button.data().borderRectScale().r;
         const window = dvui.windowRectPixels();
-        privacy.api.opal_extension_action_at(@intCast(slot), (rect.x - window.x) / window.w, (rect.y - window.y) / window.h, rect.w / window.w, rect.h / window.h);
+        privacy.api.bananaflix_extension_action_at(@intCast(slot), (rect.x - window.x) / window.w, (rect.y - window.y) / window.h, rect.w / window.w, rect.h / window.h);
     }
     button.deinit();
 }
@@ -169,7 +169,7 @@ fn extensions() void {
         box.deinit();
     }
     var add = dvui.box(@src(), .{ .dir = .horizontal }, .{ .margin = .{ .y = 8 }, .expand = .horizontal });
-    if (privacy.prefs.extension_count < 7 and c.iconButton(@src(), icons.plus, "Add extension…", false)) privacy.api.opal_extension_pick();
+    if (privacy.prefs.extension_count < 7 and c.iconButton(@src(), icons.plus, "Add extension…", false)) privacy.api.bananaflix_extension_pick();
     note(@src(), "Add extension");
     add.deinit();
     note(@src(), "Add a WebKit-compatible extension ZIP or unpacked folder. Firefox and Chrome-only extensions may use unsupported APIs.");
@@ -199,8 +199,8 @@ fn extensionControls(slot: usize, title: []const u8, enabled: *bool, private: *b
         privacy.changed();
     }
     if (status.code == 2) {
-        if (c.iconButton(@src(), icons.@"sliders-horizontal", "Open controls", false)) privacy.api.opal_extension_action(@intCast(slot), 0);
-        if (c.iconButton(@src(), icons.settings, "Settings", false)) privacy.api.opal_extension_action(@intCast(slot), 1);
+        if (c.iconButton(@src(), icons.@"sliders-horizontal", "Open controls", false)) privacy.api.bananaflix_extension_action(@intCast(slot), 0);
+        if (c.iconButton(@src(), icons.settings, "Settings", false)) privacy.api.bananaflix_extension_action(@intCast(slot), 1);
     }
     if (c.iconButton(@src(), icons.@"rotate-cw", "Reload extension", false)) privacy.reloadExtension(slot);
     if (status.code < 0 and status.message[0] != 0) note(@src(), std.mem.sliceTo(&status.message, 0));
@@ -285,8 +285,8 @@ fn beginEdit(index: ?usize) void {
 var editing = false;
 fn connectionStatus() void {
     const mode = privacy.prefs.proxy_mode;
-    const tor_state = privacy.api.opal_security_tor_status();
-    const verified = privacy.api.opal_security_pool_count();
+    const tor_state = privacy.api.bananaflix_security_tor_status();
+    const verified = privacy.api.bananaflix_security_pool_count();
     var card = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .horizontal, .background = true, .color_fill = .{ .color = theme.colors.bg_elevated }, .corners = theme.dims.rad_sm, .padding = dvui.Rect.all(10) });
     defer card.deinit();
     if (@import("builtin").is_test) connection_layout_for_test.status = card.data().borderRectScale().r;
@@ -308,11 +308,11 @@ fn connectionStatus() void {
         .system => note(@src(), "Uses your Mac’s network settings."),
         .tor => {
             var buffer: [256]u8 = undefined;
-            if (tor_state == 1) note(@src(), std.fmt.bufPrint(&buffer, "Connecting to Tor · {d}%", .{privacy.api.opal_security_tor_progress()}) catch "Connecting…") else {
-                const n = privacy.api.opal_security_tor_message(&buffer, buffer.len);
+            if (tor_state == 1) note(@src(), std.fmt.bufPrint(&buffer, "Connecting to Tor · {d}%", .{privacy.api.bananaflix_security_tor_progress()}) catch "Connecting…") else {
+                const n = privacy.api.bananaflix_security_tor_message(&buffer, buffer.len);
                 note(@src(), buffer[0..n]);
             }
-            if (tor_state != 1 and c.iconActionButton(@src(), icons.@"rotate-cw", "Reconnect", .secondary, 71903)) privacy.api.opal_security_tor_retry();
+            if (tor_state != 1 and c.iconActionButton(@src(), icons.@"rotate-cw", "Reconnect", .secondary, 71903)) privacy.api.bananaflix_security_tor_retry();
         },
         .pool => {
             var buffer: [96]u8 = undefined;
@@ -320,15 +320,15 @@ fn connectionStatus() void {
             var actions = dvui.box(@src(), .{ .dir = .horizontal }, .{});
             if (privacy.prefs.profile_count == 0) {
                 if (c.iconActionButton(@src(), icons.plus, "Add proxy", .primary, 71904)) beginEdit(null);
-            } else if (c.iconActionButton(@src(), icons.@"scan-line", "Verify", if (verified == 0) .primary else .secondary, 71905)) privacy.api.opal_security_pool_scan();
-            if (c.iconButtonEx(@src(), icons.shuffle, "Rotate verified exit", false, verified > 1)) privacy.api.opal_security_pool_rotate();
+            } else if (c.iconActionButton(@src(), icons.@"scan-line", "Verify", if (verified == 0) .primary else .secondary, 71905)) privacy.api.bananaflix_security_pool_scan();
+            if (c.iconButtonEx(@src(), icons.shuffle, "Rotate verified exit", false, verified > 1)) privacy.api.bananaflix_security_pool_rotate();
             actions.deinit();
         },
         else => note(@src(), "This proxy applies to browser traffic only."),
     }
 }
 fn proxies() void {
-    if (privacy.api.opal_browser_proxy_supported() == 0) {
+    if (privacy.api.bananaflix_browser_proxy_supported() == 0) {
         note(@src(), "Browser proxy profiles require macOS 14 or later.");
         return;
     }
@@ -376,7 +376,7 @@ fn proxies() void {
         _ = dvui.label(@src(), "{s}", .{p.name.text()}, .{ .expand = .horizontal, .color_text = .{ .color = theme.colors.text_primary }, .padding = dvui.Rect.all(0) });
         _ = dvui.label(@src(), "{s}:{d}", .{ p.host.text(), p.port }, .{ .expand = .horizontal, .font = dvui.themeGet().font_body.withSize(theme.font_size.small), .color_text = .{ .color = theme.colors.text_tertiary }, .padding = dvui.Rect.all(0) });
         name.deinit();
-        const health = privacy.api.opal_security_pool_health(@intCast(i));
+        const health = privacy.api.bananaflix_security_pool_health(@intCast(i));
         if (health == 1) dvui.spinner(@src(), .{ .min_size_content = .{ .w = 14, .h = 14 }, .gravity_y = 0.5, .color_text = .{ .color = theme.colors.accent } }) else if (health == 2 or health == -1) dvui.icon(@src(), "", if (health == 2) icons.@"shield-check" else icons.@"circle-alert", .{}, .{ .min_size_content = .{ .w = 16, .h = 16 }, .gravity_y = 0.5, .color_text = .{ .color = if (health == 2) theme.colors.success else theme.colors.warning } });
         if (c.iconButton(@src(), icons.pencil, "Edit proxy", editing and edit_index == i)) beginEdit(i);
         if (c.iconButton(@src(), icons.@"trash-2", "Remove proxy", false)) remove = i;

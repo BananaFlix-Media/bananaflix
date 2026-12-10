@@ -144,7 +144,7 @@ fn applyDebrid(tmpl: []const u8, provider: []const u8, key: []const u8, out: []u
 }
 
 /// Neutral: populate installed_addons ONLY from user-installed Stremio plugins
-/// (~/.config/opal/plugins/sources/<id>.json files that carry a "stremio" field
+/// (~/.config/bananaflix/plugins/sources/<id>.json files that carry a "stremio" field
 /// = the addon manifest URL, written by the plugin manager). No addon is active
 /// until the user installs it. The universal resolver reads installed_addons.
 pub fn loadInstalledAddons() void {

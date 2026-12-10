@@ -21,7 +21,7 @@ const plugin_trust = @import("plugins_trust.zig");
 // scraping/piracy code. Plugins are language-agnostic
 // executables that communicate via JSON over stdin/stdout.
 //
-// Plugin directory: ~/.config/opal/plugins/<name>/
+// Plugin directory: ~/.config/bananaflix/plugins/<name>/
 // Each plugin has:
 //   manifest.json — metadata + capabilities
 //   search        — executable: search <query> → JSON results
@@ -190,7 +190,7 @@ fn endLoading() void {
 
 pub fn getPluginDir(buf: *[512]u8) []const u8 {
     // configDir(), not homeDir() + "/.config": on Windows the former is
-    // %APPDATA%\opal, so plugins land beside config.tsv instead of in a
+    // %APPDATA%\bananaflix, so plugins land beside config.tsv instead of in a
     // second, half-invented tree.
     var cfg_buf: [512]u8 = undefined;
     const cfg = paths.configDir(&cfg_buf);
@@ -229,7 +229,7 @@ pub fn scanPlugins() void {
         plugin_count += 1;
 
         var log_buf: [128]u8 = undefined;
-        const lm = @import("opal-fmt").bufPrintZ(&log_buf, "Plugin loaded: {s}", .{p.name[0..p.name_len]}) catch "Plugin loaded";
+        const lm = @import("bananaflix-fmt").bufPrintZ(&log_buf, "Plugin loaded: {s}", .{p.name[0..p.name_len]}) catch "Plugin loaded";
         logs.pushLog("info", "plugin", lm, false);
     }
 
@@ -257,7 +257,7 @@ fn loadPluginAt(plugin_dir: []const u8, id: []const u8) ?Plugin {
     plugin.allow_unsafe = @import("plugins_pure.zig").manifestUnsafe(c_alloc, json) catch return null;
     plugin.requires = @import("plugin_permissions_pure.zig").parseRequires(c_alloc, json) catch {
         var log_buf: [160]u8 = undefined;
-        const msg = @import("opal-fmt").bufPrintZ(&log_buf, "Plugin {s} rejected: invalid \"require\" list", .{id}) catch "Plugin rejected: invalid require list";
+        const msg = @import("bananaflix-fmt").bufPrintZ(&log_buf, "Plugin {s} rejected: invalid \"require\" list", .{id}) catch "Plugin rejected: invalid require list";
         logs.pushLog("error", "plugins", msg, true);
         return null;
     };
@@ -531,7 +531,7 @@ fn logDenied(p: *const Plugin, gate: LaunchGate) void {
     var what_buf: [512]u8 = undefined;
     const what = perms.describe(&p.requires, p.allow_unsafe, &what_buf);
     var buf: [800]u8 = undefined;
-    const msg = @import("opal-fmt").bufPrintZ(
+    const msg = @import("bananaflix-fmt").bufPrintZ(
         &buf,
         "Plugin {s} needs permission ({s}). Grant it once from the host: POST /plugins action=grant-perms id={s} confirm=1",
         .{ p.name[0..p.name_len], what, p.id[0..p.id_len] },
@@ -541,13 +541,13 @@ fn logDenied(p: *const Plugin, gate: LaunchGate) void {
 
 fn logSandboxed(name: []const u8) void {
     var buf: [128]u8 = undefined;
-    const msg = @import("opal-fmt").bufPrintZ(&buf, "Sandboxed: {s}", .{name}) catch "Sandboxed";
+    const msg = @import("bananaflix-fmt").bufPrintZ(&buf, "Sandboxed: {s}", .{name}) catch "Sandboxed";
     logs.pushLog("info", "plugins", msg, false);
 }
 
 fn logUnsafeWarn(name: []const u8) void {
     var buf: [160]u8 = undefined;
-    const msg = @import("opal-fmt").bufPrintZ(&buf, "Lua sandbox skipped (allow_unsafe + user-trusted): {s}", .{name}) catch "Lua sandbox skipped";
+    const msg = @import("bananaflix-fmt").bufPrintZ(&buf, "Lua sandbox skipped (allow_unsafe + user-trusted): {s}", .{name}) catch "Lua sandbox skipped";
     logs.pushLog("warn", "plugins", msg, false);
 }
 
@@ -555,7 +555,7 @@ fn logUntrustedNative(p: *const Plugin) void {
     var marker_buf: [800]u8 = undefined;
     const marker = approvalMarkerPath(p, &marker_buf) orelse "the app-owned plugin trust directory";
     var buf: [1100]u8 = undefined;
-    const msg = @import("opal-fmt").bufPrintZ(
+    const msg = @import("bananaflix-fmt").bufPrintZ(
         &buf,
         "Blocked unapproved executable plugin: {s}. Review it, then create {s} to approve this exact version.",
         .{ p.name[0..p.name_len], marker },
@@ -566,7 +566,7 @@ fn logUntrustedNative(p: *const Plugin) void {
 fn logPluginProcessFailure(name: []const u8, result: bounded_process.Result) void {
     var buf: [256]u8 = undefined;
     const detail = if (result.truncated) "output limit exceeded" else @tagName(result.failure);
-    const msg = @import("opal-fmt").bufPrintZ(&buf, "Plugin {s} stopped: {s}", .{ name, detail }) catch "Plugin process failed";
+    const msg = @import("bananaflix-fmt").bufPrintZ(&buf, "Plugin {s} stopped: {s}", .{ name, detail }) catch "Plugin process failed";
     logs.pushLog("error", "plugin", msg, true);
 }
 
@@ -2468,7 +2468,7 @@ fn renderPluginCard(item: *PluginResult, idx: usize) void {
 
                 if (item.episodes > 0) {
                     var ep_buf: [16]u8 = undefined;
-                    if (@import("opal-fmt").bufPrintZ(&ep_buf, "{d} eps", .{item.episodes})) |eps| {
+                    if (@import("bananaflix-fmt").bufPrintZ(&ep_buf, "{d} eps", .{item.episodes})) |eps| {
                         _ = dvui.label(@src(), "{s}", .{eps}, .{ .id_extra = idx + 620, .color_text = .{ .color = theme.colors.text_secondary } });
                     } else |_| {}
                 }
@@ -2478,7 +2478,7 @@ fn renderPluginCard(item: *PluginResult, idx: usize) void {
                     const pct = @as(u8, @intFromFloat(std.math.clamp(item.score * 10.0, 0.0, 100.0)));
                     const sc = if (pct >= 70) theme.colors.success else if (pct >= 50) theme.colors.warning else theme.colors.danger;
                     var pb: [8]u8 = undefined;
-                    if (@import("opal-fmt").bufPrintZ(&pb, "{d}%", .{pct})) |ps| {
+                    if (@import("bananaflix-fmt").bufPrintZ(&pb, "{d}%", .{pct})) |ps| {
                         _ = dvui.label(@src(), "{s}", .{ps}, .{ .id_extra = idx + 630, .color_text = .{ .color = sc } });
                     } else |_| {}
                 }
@@ -2489,7 +2489,7 @@ fn renderPluginCard(item: *PluginResult, idx: usize) void {
                 const snip_len = @min(item.overview_len, 60);
                 const suffix: []const u8 = if (item.overview_len > 60) "..." else "";
                 var btn_buf: [128]u8 = undefined;
-                if (@import("opal-fmt").bufPrintZ(&btn_buf, "{s}{s}", .{ item.overview[0..snip_len], suffix })) |snip| {
+                if (@import("bananaflix-fmt").bufPrintZ(&btn_buf, "{s}{s}", .{ item.overview[0..snip_len], suffix })) |snip| {
                     _ = dvui.label(@src(), "{s}", .{@import("../core/text.zig").safeUtf8(snip)}, .{
                         .id_extra = idx + 650,
                         .color_text = .{ .color = theme.colors.text_tertiary },
@@ -2540,7 +2540,7 @@ fn renderPluginCard(item: *PluginResult, idx: usize) void {
             for (row_start..row_end) |ep_i| {
                 const ep_num = ep_i + 1;
                 var lbl: [8]u8 = undefined;
-                if (@import("opal-fmt").bufPrintZ(&lbl, "{d}", .{ep_num})) |ep_str| {
+                if (@import("bananaflix-fmt").bufPrintZ(&lbl, "{d}", .{ep_num})) |ep_str| {
                     if (dvui.button(@src(), @import("../core/text.zig").safeUtf8(ep_str), .{}, .{
                         .id_extra = idx * 300 + ep_i + 3000,
                         .color_fill = .{ .color = theme.colors.bg_elevated },
@@ -2555,7 +2555,7 @@ fn renderPluginCard(item: *PluginResult, idx: usize) void {
                         // Resolve this specific episode
                         if (item.id_len > 0) {
                             var ep_arg: [8]u8 = undefined;
-                            if (@import("opal-fmt").bufPrintZ(&ep_arg, "{d}", .{ep_num})) |ea| {
+                            if (@import("bananaflix-fmt").bufPrintZ(&ep_arg, "{d}", .{ep_num})) |ea| {
                                 runPluginResolve(item.id[0..item.id_len], ea);
                             } else |_| {}
                         }

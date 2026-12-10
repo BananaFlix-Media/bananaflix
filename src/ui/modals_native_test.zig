@@ -64,7 +64,7 @@ test "Native global modals offline SDL pixel capture" {
     defer workers.finishShutdown();
     for (std.meta.tags(Case)) |case| {
         const name = @tagName(case);
-        if (io.getenv("OPAL_MODAL_CASE")) |filter| if (!std.mem.eql(u8, name, filter)) continue;
+        if (io.getenv("BANANAFLIX_MODAL_CASE")) |filter| if (!std.mem.eql(u8, name, filter)) continue;
         current = case;
         for ([_][2]u32{ .{ 1360, 1000 }, .{ 640, 800 } }) |size| {
             try capture.capture(size[0], size[1], name, setup, draw, cleanup);

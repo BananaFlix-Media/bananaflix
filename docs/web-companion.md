@@ -1,6 +1,6 @@
-# Opal web client architecture
+# BananaFlix web client architecture
 
-The browser is a first-class Opal client. Product scope, parity levels, and the
+The browser is a first-class BananaFlix client. Product scope, parity levels, and the
 remaining operation ledger live in [`WEB-UI-PARITY.md`](WEB-UI-PARITY.md); this
 document records the runtime shape and security boundaries.
 
@@ -8,7 +8,7 @@ document records the runtime shape and security boundaries.
 
 `remote.zig` owns the listener, authentication, and top-level dispatch.
 Feature-owned modules handle static assets, Now Playing status, library state,
-and transfers. Installed builds read `web/` from Opal's resource root; source
+and transfers. Installed builds read `web/` from BananaFlix's resource root; source
 checkouts fall back to the repository files. There is no separate web build or
 package manager.
 
@@ -40,7 +40,7 @@ new browser can bootstrap. User data and mutations require an authenticated
 account session in `Authorization: Bearer …`.
 
 First-admin registration additionally requires the one-time owner-only setup
-capability created on the Opal host. Credentials are sent in POST bodies, never
+capability created on the BananaFlix host. Credentials are sent in POST bodies, never
 query strings. Session and setup tokens are not injected into HTML, serialized
 by status APIs, or logged.
 

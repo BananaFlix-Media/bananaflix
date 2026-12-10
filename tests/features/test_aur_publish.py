@@ -21,9 +21,9 @@ def test_aur_pkg_list_regression():
     sh = _read("packaging/aur/push-to-aur.sh")
     if not sh:
         return "fail", "packaging/aur/push-to-aur.sh missing"
-    # THE v0.5.0 BUG: PKGS=("${@:-opal opal-bin}") expands, with no args, to a
-    # SINGLE element "opal opal-bin" — the job then tried to clone
-    # aur:"opal opal-bin".git and failed. Check CODE only; the script documents
+    # THE v0.5.0 BUG: PKGS=("${@:-bananaflix bananaflix-bin}") expands, with no args, to a
+    # SINGLE element "bananaflix bananaflix-bin" — the job then tried to clone
+    # aur:"bananaflix bananaflix-bin".git and failed. Check CODE only; the script documents
     # the old form in a comment so nobody reintroduces it.
     code = [ln for ln in sh.splitlines() if not ln.lstrip().startswith("#")]
     if any('PKGS=("${@:-' in ln for ln in code):
@@ -37,14 +37,15 @@ def test_aur_pkg_list_regression():
     if not m:
         return "fail", "could not locate the package-list block to execute"
     snippet = m.group(0) + '\nprintf "%s\\n" "${PKGS[@]}"'
-    shell = _posix_shell()
+    import shutil
+    shell = shutil.which("bash") or _posix_shell()
     if shell is None:
-        return "skip", "package-list source guard passes; no POSIX shell for expansion probe"
+        return "skip", "package-list source guard passes; no shell for expansion probe"
     out = subprocess.run([shell, "-c", snippet, "_"], capture_output=True, text=True)
     got = out.stdout.split()
     if got != ["bananaflix", "bananaflix-bin"]:
-        return "fail", f"default package list expands to {got!r}, want the two Opal media packages"
-    return "pass", "default expands to the two uniquely named Opal media packages"
+        return "fail", f"default package list expands to {got!r}, want the two BananaFlix media packages"
+    return "pass", "default expands to the two uniquely named BananaFlix media packages"
 
 
 @test("AUR publish runs where makepkg exists", "Packaging")
@@ -145,7 +146,7 @@ def test_aur_packages_runtime_contract():
 @test("Release updates the Homebrew formula from the published checksums", "Packaging")
 def test_homebrew_tap_release():
     # REGRESSION: the tap served v0.8.7 until v0.9.10 because no release step
-    # updated Formula/opal.rb; it was only synced by hand.
+    # updated Formula/bananaflix.rb; it was only synced by hand.
     import importlib.util as _iu
     spec = _iu.spec_from_file_location("update_formula", _os.path.join(PROJECT_DIR, "scripts/update-formula.py"))
     uf = _iu.module_from_spec(spec)
@@ -164,7 +165,7 @@ def test_homebrew_tap_release():
     job = rel[rel.find("\n  homebrew-tap:"):]
     tap = _src("packaging/homebrew-tap/push-tap.sh")
     checks = {
-        "url points at the release zip": 'url "https://github.com/salemnopturn/bananaflix/releases/download/v1.2.3/BananaFlix-1.2.3-macos-arm64.app.zip"' in out,
+        "url points at the release zip": 'url "https://github.com/BananaFlix-Media/bananaflix/releases/download/v1.2.3/BananaFlix-1.2.3-macos-arm64.app.zip"' in out,
         "sha256 from SHA256SUMS": f'sha256 "{digest}"' in out,
         "unlisted, prerelease and malformed checksums rejected": len(rejected) == 3,
         "release job runs after publish": "needs: publish" in job and "update-formula.py" in job and "push-tap.sh" in job,

@@ -8,7 +8,7 @@
 
 ## Update flow
 
-1. Fetch release metadata from `api.github.com/repos/salemnopturn/bananaflix`.
+1. Fetch release metadata from `api.github.com/repos/BananaFlix-Media/bananaflix`.
 2. Reject tags that do not match the semantic version and platform.
 3. Select an asset by exact expected name and origin.
 4. Download, verify size and SHA-256 from `SHA256SUMS.txt`.

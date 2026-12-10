@@ -16,7 +16,7 @@ import test_setup_token_live as h
 
 def run(binary, port):
     h.BINARY = Path(binary).resolve(); h.PORT = port
-    app = h.IsolatedOpal(unittest.TestCase())
+    app = h.IsolatedBananaFlix(unittest.TestCase())
     server = None
     try:
         # OpenSSL signs fixtures; production verification is Zig Ed25519.
@@ -96,5 +96,5 @@ def run(binary, port):
         app.stop()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--binary',default='/tmp/opal-wave2-live/bin/opal'); p.add_argument('--port',type=int,default=42988)
+    p=argparse.ArgumentParser(); p.add_argument('--binary',default='/tmp/bananaflix-wave2-live/bin/bananaflix'); p.add_argument('--port',type=int,default=42988)
     a=p.parse_args();run(a.binary,a.port)

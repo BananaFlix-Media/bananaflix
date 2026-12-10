@@ -1,17 +1,17 @@
 # Privacy Policy
 
-**Opal — Play everything** (config dir: `opal`)
+**BananaFlix — Play everything** (config dir: `bananaflix`)
 
 _Last updated: 2026-11-04_
 
-Opal is a **local-first** desktop media runtime. It is built so that your data
+BananaFlix is a **local-first** desktop media runtime. It is built so that your data
 stays on your machine. **There is no telemetry, no analytics, no crash
 reporting, no advertising SDK, and no phone-home to the maintainers.** No usage
 data, no identifiers, and no content of any kind is ever sent to the people who
-make Opal. We do not operate a server that receives your data, because there
+make BananaFlix. We do not operate a server that receives your data, because there
 isn't one.
 
-This document explains exactly what Opal stores, where it stores it, what
+This document explains exactly what BananaFlix stores, where it stores it, what
 network requests it makes (and only when), and how to delete everything.
 
 ---
@@ -19,29 +19,29 @@ network requests it makes (and only when), and how to delete everything.
 ## TL;DR
 
 - **No telemetry / analytics / tracking.** Audited; none is present.
-- **Your data lives on your disk** under `~/.config/opal` and
-  `~/.cache/opal` (plus your chosen downloads folder).
+- **Your data lives on your disk** under `~/.config/bananaflix` and
+  `~/.cache/bananaflix` (plus your chosen downloads folder).
 - **Network requests happen only for features you use** — TMDB, Jellyfin,
   YouTube, torrent trackers/indexers, scraper sites, and optional AI/voice
   backends. When you talk to those services, **their** privacy policies apply,
   not ours.
 - **The remote API and web UI run locally** on your machine/LAN, not on any
   cloud we control.
-- **Nothing is sent to the Opal maintainers, ever.**
+- **Nothing is sent to the BananaFlix maintainers, ever.**
 
 ---
 
-## What Opal stores, and where
+## What BananaFlix stores, and where
 
-Persistent data lives under `%APPDATA%/opal` and `%LOCALAPPDATA%/opal/cache`
-on Windows, or the XDG config/cache directories on other systems. Opal never
+Persistent data lives under `%APPDATA%/bananaflix` and `%LOCALAPPDATA%/bananaflix/cache`
+on Windows, or the XDG config/cache directories on other systems. BananaFlix never
 writes it to hidden cloud locations.
 
-### Configuration — `~/.config/opal/`
+### Configuration — `~/.config/bananaflix/`
 
 | File / item | Contents |
 | --- | --- |
-| `opal.db` | Your app settings, local history, caches and configured integration credentials |
+| `bananaflix.db` | Your app settings, local history, caches and configured integration credentials |
 | `plex.json` | Plex server metadata and protected account/server tokens |
 | `api.token` (mode `0600`) | Bearer token for the local remote JSON API |
 | `plugins/<name>/` | Any third-party content-source plugins you install |
@@ -52,7 +52,7 @@ content-cache encryption key are encrypted with current-user Windows DPAPI.
 Legacy plaintext values are migrated in place after they are successfully
 read. They can be decrypted only in the same Windows user context, so this
 protects backups and casual disk inspection, not malicious software already
-running as you. On non-Windows systems, Opal currently relies on the user's
+running as you. On non-Windows systems, BananaFlix currently relies on the user's
 profile/file permissions and does not claim keychain encryption.
 
 Installed source maps also protect recognized key/token/user/password fields
@@ -60,7 +60,7 @@ on Windows while leaving ordinary endpoint metadata editable. The local remote
 API and one-time setup token files intentionally remain owner-readable text so
 external automation can consume them; treat those files like passwords.
 
-### Local database — `~/.config/opal/opal.db` (SQLite)
+### Local database — `~/.config/bananaflix/bananaflix.db` (SQLite)
 
 A single local SQLite database holds:
 
@@ -73,36 +73,36 @@ A single local SQLite database holds:
 - `user_preferences` — taste vectors / recommendation signals
 
 Token-bearing and signed media URLs are not retained in these history records.
-Opal stores a credential-free media identity instead; Jellyfin, Plex and
+BananaFlix stores a credential-free media identity instead; Jellyfin, Plex and
 Audiobookshelf links are reconstructed from current account credentials only
 when playback begins. Existing affected rows are scrubbed by schema v3.
 
 This database is **local-only**. It is never uploaded.
 
-### Cache — `~/.cache/opal/`
+### Cache — `~/.cache/bananaflix/`
 
 Transient data: poster images, thumbnails, and other regenerable caches. Safe
 to delete at any time.
 
-### Downloads — `~/Downloads/opal` (default, configurable)
+### Downloads — `~/Downloads/bananaflix` (default, configurable)
 
 Media you download or stream via torrents/other sources is written here.
 
 ---
 
-## Network requests Opal makes
+## Network requests BananaFlix makes
 
-Opal is offline-friendly. With one minor exception noted below, network
+BananaFlix is offline-friendly. With one minor exception noted below, network
 requests are **user-initiated** — they happen only because you used a feature
-that needs them. When Opal contacts a third-party service, that request goes
-**directly from your machine to that service**; Opal does not proxy it through
+that needs them. When BananaFlix contacts a third-party service, that request goes
+**directly from your machine to that service**; BananaFlix does not proxy it through
 us, and the service's own privacy policy governs that interaction.
 
 ### Requests that fire automatically on launch
 
 Two outbound requests can occur at startup without an explicit per-use action.
 
-1. **Update check** — a request to GitHub Releases to see if a newer Opal
+1. **Update check** — a request to GitHub Releases to see if a newer BananaFlix
    version exists. In v0.9.3 and later, automatic checks begin after startup and
    run at most daily during a session. Turn them off in **Settings → About**.
    Downloads start only after you choose **Update**; installation starts only
@@ -120,7 +120,7 @@ GitHub, whose privacy policy applies.
 - **Jellyfin** — your own configured Jellyfin server.
 - **YouTube** — Piped instances and/or `yt-dlp`/Google for search and playback.
   Normal extraction runs with isolated configuration and does not read browser
-  cookies. Opal sends the requested video URL and the explicitly configured
+  cookies. BananaFlix sends the requested video URL and the explicitly configured
   proxy, if any, to its local `yt-dlp` helper.
 - **OpenSubtitles** — subtitle search/download.
 - **Torrent indexers / scraper sites** — the bundled search engines and content
@@ -171,7 +171,7 @@ hosting on untrusted networks.
 - We do **not** embed advertising or third-party tracking SDKs.
 - We do **not** operate any account system or backend that receives your data.
 - We do **not** sell, share, or transmit your data to anyone — there is no
-  mechanism in Opal to do so.
+  mechanism in BananaFlix to do so.
 
 ---
 
@@ -182,42 +182,42 @@ Because everything is local, deleting your data is straightforward.
 - **Clear caches** (safe, regenerable):
 
   ```sh
-  rm -rf ~/.cache/opal
+  rm -rf ~/.cache/bananaflix
   ```
 
 - **Delete history, AI memory, and the local database:**
 
   ```sh
-  rm -f ~/.config/opal/opal.db
+  rm -f ~/.config/bananaflix/bananaflix.db
   ```
 
 - **Remove all configuration, tokens, keys, and plugins:**
 
   ```sh
-  rm -rf ~/.config/opal
+  rm -rf ~/.config/bananaflix
   ```
 
-- **Remove everything Opal stored, including downloads:**
+- **Remove everything BananaFlix stored, including downloads:**
 
   ```sh
-  rm -rf ~/.config/opal ~/.cache/opal ~/Downloads/opal
+  rm -rf ~/.config/bananaflix ~/.cache/bananaflix ~/Downloads/bananaflix
   ```
 
   (Adjust the downloads path if you configured a custom location.)
 
-After deletion, Opal will start fresh on next launch as if newly installed.
+After deletion, BananaFlix will start fresh on next launch as if newly installed.
 
 You may also delete individual tokens/keys by removing the corresponding files
-in `~/.config/opal/`, or clear specific tables in `opal.db` with any SQLite
+in `~/.config/bananaflix/`, or clear specific tables in `bananaflix.db` with any SQLite
 tool if you want fine-grained control.
 
 ---
 
 ## Third-party services and plugins
 
-When you use Opal to reach a third-party service (TMDB, Jellyfin, YouTube,
+When you use BananaFlix to reach a third-party service (TMDB, Jellyfin, YouTube,
 torrent sites, AI/voice endpoints, Stremio add-ons, etc.), your data is handled
-according to **that service's** privacy policy. Opal cannot control what those
+according to **that service's** privacy policy. BananaFlix cannot control what those
 services log or retain.
 
 Installed plugins are executables that run on your machine and may make their
@@ -229,10 +229,10 @@ without sandboxing, and a Lua plugin can request unsandboxed execution via
 
 ## Changes to this policy
 
-This policy may be updated as Opal evolves. The authoritative version lives in
-the project repository: <https://github.com/OpalPlayer/OpalPlayer>.
+This policy may be updated as BananaFlix evolves. The authoritative version lives in
+the project repository: <https://github.com/BananaFlix-Media/bananaflix>.
 
 ## Contact
 
 Privacy questions or concerns: open an issue at
-<https://github.com/OpalPlayer/OpalPlayer/issues>.
+<https://github.com/BananaFlix-Media/bananaflix/issues>.

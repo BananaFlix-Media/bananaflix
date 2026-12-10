@@ -832,10 +832,10 @@
       "duration_ms": 0
     },
     {
-      "name": "WebP prefix auto-detects Homebrew without OPAL_WEBP_PREFIX",
+      "name": "WebP prefix auto-detects Homebrew without BANANAFLIX_WEBP_PREFIX",
       "category": "Build",
       "status": "pass",
-      "detail": "built with no env var and no ~/.local/opal-webp via /opt/homebrew",
+      "detail": "built with no env var and no ~/.local/bananaflix-webp via /opt/homebrew",
       "duration_ms": 1271
     },
     {
@@ -1031,7 +1031,7 @@
       "name": "Host API and application user agents use the canonical version",
       "category": "Build",
       "status": "pass",
-      "detail": "/api/host and Opal user agents derive from build.zig.zon",
+      "detail": "/api/host and BananaFlix user agents derive from build.zig.zon",
       "duration_ms": 136
     },
     {
@@ -1378,10 +1378,10 @@
       "duration_ms": 0
     },
     {
-      "name": "Android native compile gate (opt-in OPAL_ANDROID_CHECK=1)",
+      "name": "Android native compile gate (opt-in BANANAFLIX_ANDROID_CHECK=1)",
       "category": "Android",
       "status": "skip",
-      "detail": "set OPAL_ANDROID_CHECK=1 (needs NDK + deps prefix)",
+      "detail": "set BANANAFLIX_ANDROID_CHECK=1 (needs NDK + deps prefix)",
       "duration_ms": 0
     },
     {
@@ -1455,49 +1455,49 @@
       "duration_ms": 0
     },
     {
-      "name": "Compiles: opal-stt.py",
+      "name": "Compiles: bananaflix-stt.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "py_compile OK",
       "duration_ms": 27
     },
     {
-      "name": "Compiles: opal-stt-server.py",
+      "name": "Compiles: bananaflix-stt-server.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "py_compile OK",
       "duration_ms": 25
     },
     {
-      "name": "Compiles: opal-tts-server.py",
+      "name": "Compiles: bananaflix-tts-server.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "py_compile OK",
       "duration_ms": 25
     },
     {
-      "name": "Compiles: opal-voice-server.py",
+      "name": "Compiles: bananaflix-voice-server.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "py_compile OK",
       "duration_ms": 30
     },
     {
-      "name": "--check degrades: opal-stt-server.py",
+      "name": "--check degrades: bananaflix-stt-server.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "clean exit 4 (deps absent (fallback))",
       "duration_ms": 30
     },
     {
-      "name": "--check degrades: opal-tts-server.py",
+      "name": "--check degrades: bananaflix-tts-server.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "clean exit 4 (deps absent (fallback))",
       "duration_ms": 31
     },
     {
-      "name": "--check degrades: opal-voice-server.py",
+      "name": "--check degrades: bananaflix-voice-server.py",
       "category": "Voice Scripts",
       "status": "pass",
       "detail": "clean exit 4 (deps absent (fallback))",
@@ -1938,7 +1938,7 @@
       "duration_ms": 273
     },
     {
-      "name": "Playback stays in Opal without external player handoffs",
+      "name": "Playback stays in BananaFlix without external player handoffs",
       "category": "Player",
       "status": "pass",
       "detail": "Native and web playback have no external-player launch path",
@@ -2459,7 +2459,7 @@
       "name": "Stable semantic window title",
       "category": "Stability",
       "status": "pass",
-      "detail": "stable Opal/media title; no telemetry churn or sampler",
+      "detail": "stable BananaFlix/media title; no telemetry churn or sampler",
       "duration_ms": 0
     },
     {
@@ -2736,10 +2736,10 @@
       "duration_ms": 1
     },
     {
-      "name": "Brand Is Opal",
+      "name": "Brand Is BananaFlix",
       "category": "Page Shell",
       "status": "pass",
-      "detail": "display brand = Opal / Play everything",
+      "detail": "display brand = BananaFlix / Play everything",
       "duration_ms": 0
     },
     {
@@ -3156,42 +3156,42 @@
       "duration_ms": 0
     },
     {
-      "name": "Opal browser extension",
+      "name": "BananaFlix browser extension",
       "category": "Integration",
       "status": "pass",
       "detail": "MV3 manifest valid (perms + sidePanel + localhost hosts; side_panel + sidebar_action, no popup); background.ts hits /api/open, /api/ingest, /api/source/add, /api/playpause with Bearer + opens the side panel; content.ts detects Madara/MangaThemesia/HeanCMS/LightNovelWP/ReadWN; remote.zig has /source/add + /playpause + typed ingest; source_config.install",
       "duration_ms": 1
     },
     {
-      "name": "Opal Connect wears the real logo",
+      "name": "BananaFlix Connect wears the real logo",
       "category": "Integration",
       "status": "pass",
       "detail": "toolbar + panel + options all use images/icon-*.png (4 sizes declared)",
       "duration_ms": 1
     },
     {
-      "name": "Opal Connect's icon says whether Opal is connected",
+      "name": "BananaFlix Connect's icon says whether BananaFlix is connected",
       "category": "Integration",
       "status": "pass",
       "detail": "colour/grey icon + badge + tooltip for playing|connected|offline|unconfigured",
       "duration_ms": 0
     },
     {
-      "name": "Opal Connect sets itself up without a token hunt",
+      "name": "BananaFlix Connect sets itself up without a token hunt",
       "category": "Integration",
       "status": "pass",
       "detail": "discover /health \u2192 /api/auth/status \u2192 login|register; token entry kept for automation",
       "duration_ms": 1
     },
     {
-      "name": "Opal Connect exposes what Opal is doing",
+      "name": "BananaFlix Connect exposes what BananaFlix is doing",
       "category": "Integration",
       "status": "pass",
       "detail": "6 panel surfaces wired to real endpoints; 2 keyboard shortcuts",
       "duration_ms": 1
     },
     {
-      "name": "Opal Connect version has one source of truth",
+      "name": "BananaFlix Connect version has one source of truth",
       "category": "Integration",
       "status": "pass",
       "detail": "manifest == package.json == 0.4.0; About reads getManifest()",
@@ -3275,7 +3275,7 @@
       "duration_ms": 0
     },
     {
-      "name": "Plex favorites persist in Opal by stable identity",
+      "name": "Plex favorites persist in BananaFlix by stable identity",
       "category": "Plex",
       "status": "pass",
       "detail": "Plex favorites persist across browse rebuilds and join the unified Favorites rail",
@@ -3296,7 +3296,7 @@
       "duration_ms": 0
     },
     {
-      "name": "AllAnime source is gated via opal-plugins",
+      "name": "AllAnime source is gated via bananaflix-plugins",
       "category": "Player",
       "status": "pass",
       "detail": "allanime gated: resolver reads source_config base+referer, no host literal in source, decodeSourceURL base injected, manifest wired",
@@ -3670,7 +3670,7 @@
       "name": "Profiles: per-profile data isolation (db dir, household tables shared)",
       "category": "Profiles",
       "status": "pass",
-      "detail": "own opal.db per profile; web accounts/paired browsers in the household db",
+      "detail": "own bananaflix.db per profile; web accounts/paired browsers in the household db",
       "duration_ms": 0
     },
     {
@@ -4174,7 +4174,7 @@
       "name": "AUR push script: package list expands to two packages",
       "category": "Packaging",
       "status": "pass",
-      "detail": "default expands to the two uniquely named Opal media packages",
+      "detail": "default expands to the two uniquely named BananaFlix media packages",
       "duration_ms": 9
     },
     {
@@ -4321,7 +4321,7 @@
       "name": "packaging: Linux package ships the resource payload",
       "category": "Windows",
       "status": "pass",
-      "detail": "nfpm ships the resource payload under /usr/lib/opal",
+      "detail": "nfpm ships the resource payload under /usr/lib/bananaflix",
       "duration_ms": 0
     },
     {
@@ -4458,7 +4458,7 @@
       "duration_ms": 0
     },
     {
-      "name": "portability: no hand-built ~/.config/opal paths",
+      "name": "portability: no hand-built ~/.config/bananaflix paths",
       "category": "Windows",
       "status": "pass",
       "detail": "desktop and standalone MCP resolve the same config directory policy",
@@ -4734,7 +4734,7 @@
       "name": "nova2 app mode avoids nested multiprocessing",
       "category": "Torrents",
       "status": "pass",
-      "detail": "Opal --timeout mode uses network threads; the compatible no-deadline CLI retains multiprocessing",
+      "detail": "BananaFlix --timeout mode uses network threads; the compatible no-deadline CLI retains multiprocessing",
       "duration_ms": 0
     },
     {

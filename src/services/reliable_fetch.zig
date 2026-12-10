@@ -16,7 +16,7 @@ pub const Header = pure.Header;
 pub const FormField = pure.FormField;
 
 // lexiforest curl-impersonate wrapper (Chrome BoringSSL). Bundled into
-// Resources/ or downloaded to ~/.config/opal/bin (like yt-dlp); else plain curl.
+// Resources/ or downloaded to ~/.config/bananaflix/bin (like yt-dlp); else plain curl.
 const IMPERSONATE_BIN = "curl-impersonate-chrome";
 const IMPERSONATE_TOKEN = "chrome131";
 
@@ -176,7 +176,7 @@ pub const FetchResult = struct {
     }
 };
 
-const meta_marker = "OPAL_FETCH_META:";
+const meta_marker = "BANANAFLIX_FETCH_META:";
 const write_out = "\\n" ++ meta_marker ++ "%{http_code}:%{time_total}";
 
 /// Execute one reliable request and return transport metadata through the same

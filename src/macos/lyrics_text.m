@@ -4,7 +4,7 @@
 
 // AppKit supplies script-specific fallback fonts and shapes conjuncts and marks.
 // Returned pixels are premultiplied RGBA, owned by the caller.
-void *opal_lyrics_raster(const char *utf8, size_t length, float width,
+void *bananaflix_lyrics_raster(const char *utf8, size_t length, float width,
                         float size, float scale, uint32_t rgb,
                         uint32_t *out_w, uint32_t *out_h) {
     @autoreleasepool {
@@ -40,4 +40,4 @@ void *opal_lyrics_raster(const char *utf8, size_t length, float width,
         return pixels;
     }
 }
-void opal_lyrics_raster_free(void *pixels) { free(pixels); }
+void bananaflix_lyrics_raster_free(void *pixels) { free(pixels); }

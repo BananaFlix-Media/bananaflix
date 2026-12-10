@@ -7,7 +7,7 @@ const sync = @import("../core/sync.zig");
 
 // ══════════════════════════════════════════════════════════
 // MPV Script Manager
-// Scans ~/.config/mpv/scripts/ and ~/.config/opal/scripts/
+// Scans ~/.config/mpv/scripts/ and ~/.config/bananaflix/scripts/
 // Persists enable/disable state in SQLite
 // ══════════════════════════════════════════════════════════
 
@@ -17,11 +17,11 @@ pub fn scanScripts() void {
     state.app.script_count = 0;
 
     // Scan BananaFlix scripts dir first
-    var opal_dir_buf: [512]u8 = undefined;
+    var bananaflix_dir_buf: [512]u8 = undefined;
     var __cfg_buf_0: [512]u8 = undefined;
     const home = @import("../core/paths.zig").configDir(&__cfg_buf_0);
-    const opal_scripts = std.fmt.bufPrint(&opal_dir_buf, "{s}/scripts", .{home}) catch "";
-    if (opal_scripts.len > 0) scanDir(opal_scripts);
+    const bananaflix_scripts = std.fmt.bufPrint(&bananaflix_dir_buf, "{s}/scripts", .{home}) catch "";
+    if (bananaflix_scripts.len > 0) scanDir(bananaflix_scripts);
 
     // Scan mpv scripts dir
     var mpv_dir_buf: [512]u8 = undefined;

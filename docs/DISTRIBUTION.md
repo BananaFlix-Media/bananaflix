@@ -23,7 +23,7 @@ Rules of engagement:
       `CONTENT_POLICY.md` — going public with a blank takedown contact is
       asking for the wrong kind of first issue.
 - [ ] Confirm every artifact below is attached to the
-      [v0.1.0 release](https://github.com/OpalPlayer/OpalPlayer/releases) with a
+      [v0.1.0 release](https://github.com/BananaFlix-Media/bananaflix/releases) with a
       `SHA256SUMS` file alongside.
 - [ ] Load the README logged-out: badges, screenshots, GIFs all render.
 
@@ -31,18 +31,18 @@ Rules of engagement:
 
 These need a human with the right account; there is no API for them.
 
-- [ ] **Social preview image.** Upload `assets/social-preview.png` (1280×640,
+- [ ] **Social preview image.** Upload `site/public/assets/social-preview.png` (1280×640,
       already the right size) at Settings → General → Social preview. This is
       what every Discord/Slack/X link unfurl shows; without it they render a
       generic grey Octocat card. The REST API cannot set it — it is UI-only.
 - [ ] **GHCR package public.** The move to the OpalPlayer organization
-      created a new package, `ghcr.io/opalplayer/opal`, and new organization
+      created a new package, `ghcr.io/bananaflixplayer/bananaflix`, and new organization
       packages start private: an anonymous pull returns 403. Make it public at
-      Packages → opal → Package settings → Change visibility (needs
+      Packages → bananaflix → Package settings → Change visibility (needs
       `write:packages`; CI's `GITHUB_TOKEN` cannot). The old
-      `ghcr.io/debpalash/opal` stops at v0.9.9.
+      `ghcr.io/debpalash/bananaflix` stops at v0.9.9.
 - [x] **AUR SSH key.** Registered on the `debpalash` account; the v0.9.10
-      release job published `opal-media-player-bin 0.9.10-1`. If the job
+      release job published `bananaflix-media-player-bin 0.9.10-1`. If the job
       starts failing with `Permission denied (publickey)`, re-register the
       public half of the `AUR_SSH_PRIVATE_KEY` secret at
       <https://aur.archlinux.org/account/> → *SSH Public Key*.
@@ -71,16 +71,16 @@ What ships today, and who each file is for:
 
 ### 2.1 Homebrew (macOS) — do first, it's nearly done
 
-The binary formula lives at [`Formula/opal.rb`](../Formula/opal.rb) and is
+The binary formula lives at [`Formula/bananaflix.rb`](../Formula/bananaflix.rb) and is
 mirrored to the public `debpalash/homebrew-tap` repository.
 
 - [x] Create the public `debpalash/homebrew-tap` repository.
 - [x] Publish the prebuilt-binary formula with the release asset's verified
       SHA-256 (no Xcode/Zig source build).
-- [x] Remove the retired `apfel` dependency; Opal's current AI backends are
+- [x] Remove the retired `apfel` dependency; BananaFlix's current AI backends are
       selected and installed by the app.
-- [ ] Test on a clean machine: `brew install debpalash/tap/opal`.
-- [x] Document in the README: `brew install debpalash/tap/opal`.
+- [ ] Test on a clean machine: `brew install debpalash/tap/bananaflix`.
+- [x] Document in the README: `brew install debpalash/tap/bananaflix`.
 - [ ] Turn on the release job that updates the tap. It runs
       `scripts/update-formula.py` against the release's `SHA256SUMS.txt`, then
       `packaging/homebrew-tap/push-tap.sh`. Enable it by setting the repository
@@ -98,21 +98,21 @@ ideally let a user submit it.
 ### 2.2 AUR (Arch Linux)
 
 The maintained recipes are
-[`opal-media-player`](../packaging/aur/opal-media-player/PKGBUILD) (source) and
-[`opal-media-player-bin`](../packaging/aur/opal-media-player-bin/PKGBUILD)
+[`bananaflix-media-player`](../packaging/aur/bananaflix-media-player/PKGBUILD) (source) and
+[`bananaflix-media-player-bin`](../packaging/aur/bananaflix-media-player-bin/PKGBUILD)
 (prebuilt release). The release workflow derives `pkgver` from its tag,
 refreshes checksums and `.SRCINFO`, and publishes each package independently.
 
 - [x] Fetch tagged releases instead of a local working tree.
 - [x] Require the project's Zig 0.16 toolchain for the source package.
-- [x] Use unique AUR names; `opal` belongs to an unrelated telephony project.
+- [x] Use unique AUR names; `bananaflix` belongs to an unrelated telephony project.
 - [x] Provide separate source and prebuilt-binary recipes.
 - [ ] Add the workflow SSH public key to an AUR account, then claim the names:
-      `git clone ssh://aur@aur.archlinux.org/opal-media-player.git`
+      `git clone ssh://aur@aur.archlinux.org/bananaflix-media-player.git`
       (cloning an empty repo reserves it on first push).
 - [ ] Test in a clean chroot (`extra-x86_64-build` from `devtools`), then
       run the release job and verify both first pushes. The binary package is
-      published at `ssh://aur@aur.archlinux.org/opal-media-player-bin.git`.
+      published at `ssh://aur@aur.archlinux.org/bananaflix-media-player-bin.git`.
 
 ### 2.3 Debian / Ubuntu
 
@@ -136,9 +136,9 @@ That's a someday, not a now.
       SignWith: <your-gpg-key-id>
       EOF
       # per release
-      reprepro -b apt includedeb stable opal_0.1.0_amd64.deb
+      reprepro -b apt includedeb stable bananaflix_0.1.0_amd64.deb
       # publish apt/ on the gh-pages branch; users add:
-      #   deb [signed-by=/usr/share/keyrings/opal.gpg] https://debpalash.github.io/Opal/apt stable main
+      #   deb [signed-by=/usr/share/keyrings/bananaflix.gpg] https://debpalash.github.io/BananaFlix/apt stable main
       ```
 
       (`aptly` works identically if you prefer: `aptly repo create`,
@@ -150,16 +150,16 @@ That's a someday, not a now.
 
 - [ ] Create a Fedora account at <https://accounts.fedoraproject.org>, then
       sign in at <https://copr.fedorainfracloud.org>.
-- [ ] Produce a `opal.spec` (reuse whatever generated the release `.rpm`) and
-      build an SRPM: `rpmbuild -bs opal.spec`.
+- [ ] Produce a `bananaflix.spec` (reuse whatever generated the release `.rpm`) and
+      build an SRPM: `rpmbuild -bs bananaflix.spec`.
 - [ ] Create the project and build:
 
       ```sh
-      copr-cli create opal --chroot fedora-42-x86_64 --chroot fedora-41-x86_64
-      copr-cli build opal opal-0.1.0-1.src.rpm
+      copr-cli create bananaflix --chroot fedora-42-x86_64 --chroot fedora-41-x86_64
+      copr-cli build bananaflix bananaflix-0.1.0-1.src.rpm
       ```
 
-- [ ] Document for users: `dnf copr enable debpalash/opal && dnf install opal`.
+- [ ] Document for users: `dnf copr enable debpalash/bananaflix && dnf install bananaflix`.
 - [ ] **Later milestone:** official Fedora needs a package review on
       Bugzilla and a sponsor for your first package — same energy as Debian,
       slightly faster queue.
@@ -168,7 +168,7 @@ That's a someday, not a now.
 
 - [ ] Prerequisite: the AppImage is attached to a **public** release.
 - [ ] Fork <https://github.com/AppImage/appimage.github.io>, add a
-      `data/Opal` entry pointing at the repo/release per their template, open
+      `data/BananaFlix` entry pointing at the repo/release per their template, open
       a PR.
 - [ ] Their CI actually downloads and launches the AppImage headlessly — make
       sure it starts on a bare Ubuntu runner (no TMDB token, no models)
@@ -181,7 +181,7 @@ Manifest scaffolding lives at
 it is **untested** until someone runs `snapcraft` on Linux.
 
 - [ ] Ubuntu One account → `snapcraft login`.
-- [ ] `snapcraft register opal` (first come, first served; dispute via the
+- [ ] `snapcraft register bananaflix` (first come, first served; dispute via the
       snapcraft forum if squatted).
 - [ ] Request **classic confinement** approval in the store-requests category
       on <https://forum.snapcraft.io> — the justification is written out in
@@ -189,16 +189,16 @@ it is **untested** until someone runs `snapcraft` on Linux.
 - [ ] On a Linux box with LXD: `cp packaging/snapcraft.yaml snap/snapcraft.yaml
       && snapcraft` (or `snapcraft remote-build` to borrow Launchpad's
       machines from macOS).
-- [ ] `snapcraft upload opal_*.snap --release=edge`, soak, then promote:
-      `snapcraft release opal <rev> stable`.
+- [ ] `snapcraft upload bananaflix_*.snap --release=edge`, soak, then promote:
+      `snapcraft release bananaflix <rev> stable`.
 
 ### 2.7 Flathub — milestone, not a weekend
 
 The biggest Linux storefront and the biggest lift. A submission needs:
 
-- An **app ID rooted in a domain you control**: `org.debpalash.Opal` only
+- An **app ID rooted in a domain you control**: `org.debpalash.BananaFlix` only
   works if you own `debpalash.org`; otherwise Flathub's accepted form for
-  GitHub-hosted projects is `io.github.debpalash.Opal`. Pick before the
+  GitHub-hosted projects is `io.github.debpalash.BananaFlix`. Pick before the
   first release — IDs are forever.
 - Runtime `org.freedesktop.Platform` (24.08), with **mpv, libtorrent-rasterbar,
   onnxruntime, and SDL2 as manifest modules** built from pinned sources
@@ -224,7 +224,7 @@ assumptions being Linux/macOS-flavored.
 The code and build now compile for `x86_64-windows-gnu` (MinGW, matching
 MSYS2 MINGW64 libraries): `io_global` has win32 arms (kernel32 `Sleep`,
 `TerminateProcess`, SRWLOCK-backed mutexes), paths resolve to
-`%APPDATA%\opal` / `%LOCALAPPDATA%\opal\cache`, `build.zig` reads
+`%APPDATA%\bananaflix` / `%LOCALAPPDATA%\bananaflix\cache`, `build.zig` reads
 `MINGW_PREFIX` for lib/include paths (analogous to `HOMEBREW_PREFIX` on
 macOS), and the torrent wrapper builds as `torrent_wrapper.dll` via the same
 `sh` step (MSYS2 ships `sh` and `g++`). Build inside an MSYS2 MINGW64 shell
@@ -245,14 +245,14 @@ entries below; adjust section placement to whatever the list's TOC calls it.
       section):
 
       ```
-      - [Opal](https://github.com/OpalPlayer/OpalPlayer) — Local-first media app: universal search, torrent streaming, and an on-device AI copilot, built on dvui + mpv.
+      - [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) — Local-first media app: universal search, torrent streaming, and an on-device AI copilot, built on dvui + mpv.
       ```
 
 - [ ] **awesome-zig (C-BJ)** — <https://github.com/C-BJ/awesome-zig>
       (separate list, separate PR; match its section style):
 
       ```
-      * [Opal](https://github.com/OpalPlayer/OpalPlayer) - Local-first media app with universal search, torrent streaming, and an on-device AI copilot (dvui + mpv).
+      * [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) - Local-first media app with universal search, torrent streaming, and an on-device AI copilot (dvui + mpv).
       ```
 
 - [ ] **awesome-selfhosted** — <https://github.com/awesome-selfhosted/awesome-selfhosted>
@@ -261,43 +261,43 @@ entries below; adjust section placement to whatever the list's TOC calls it.
       repo, not the README. Their criteria are strict (actively maintained,
       project age minimums, working docs) and they periodically freeze new
       additions and purge stale entries — check the repo's current status
-      before writing the PR. Be upfront that Opal is desktop-first with a
+      before writing the PR. Be upfront that BananaFlix is desktop-first with a
       self-hosted web remote/API, and pitch the Media Streaming section;
       expect a debate. Rendered entry:
 
       ```
-      - [Opal](https://github.com/OpalPlayer/OpalPlayer) - Local-first media app that finds, curates and plays media from your disk, Jellyfin and sources you configure, with a phone-friendly web remote and JSON API. `GPL-3.0` `Zig`
+      - [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) - Local-first media app that finds, curates and plays media from your disk, Jellyfin and sources you configure, with a phone-friendly web remote and JSON API. `GPL-3.0` `Zig`
       ```
 
 - [ ] **awesome-mac** — <https://github.com/jaywcjlove/awesome-mac> (Video
       section; keep their icon suffixes):
 
       ```
-      * [Opal](https://github.com/OpalPlayer/OpalPlayer) - Local-first media player that searches all your sources at once, streams torrents like files, and ships an on-device AI. [![Open-Source Software][OSS Icon]](https://github.com/OpalPlayer/OpalPlayer) ![Freeware][Freeware Icon]
+      * [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) - Local-first media player that searches all your sources at once, streams torrents like files, and ships an on-device AI. [![Open-Source Software][OSS Icon]](https://github.com/BananaFlix-Media/bananaflix) ![Freeware][Freeware Icon]
       ```
 
 - [ ] **awesome-mpv** — <https://github.com/stax76/awesome-mpv> (front-ends
       / GUI section):
 
       ```
-      - [Opal](https://github.com/OpalPlayer/OpalPlayer) - Local-first media app built on libmpv: universal search, torrent streaming, on-device AI copilot, watch parties.
+      - [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) - Local-first media app built on libmpv: universal search, torrent streaming, on-device AI copilot, watch parties.
       ```
 
 - [ ] **awesome-privacy** — <https://github.com/Lissy93/awesome-privacy>
       (media / entertainment category; their bar is genuine privacy posture,
-      which Opal clears on the merits):
+      which BananaFlix clears on the merits):
 
       ```
-      - [Opal](https://github.com/OpalPlayer/OpalPlayer) - Local-first media player and aggregator: no accounts, no telemetry, no cloud — history and AI memory live in a local SQLite file you own.
+      - [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) - Local-first media player and aggregator: no accounts, no telemetry, no cloud — history and AI memory live in a local SQLite file you own.
       ```
 
 - [ ] **AlternativeTo** — <https://alternativeto.net> — not a PR; create the
       listing via "Add an application." Description from the README's first
       paragraph, 3-4 screenshots, license GPL-3.0, platforms macOS + Linux.
-      Then suggest Opal as an alternative on the **Stremio, Plex, Infuse,
+      Then suggest BananaFlix as an alternative on the **Stremio, Plex, Infuse,
       and IINA** pages — those are the search queries that should find it.
 
-- [ ] **Suggest more:** when users mention Opal somewhere with a directory
+- [ ] **Suggest more:** when users mention BananaFlix somewhere with a directory
       (awesome-selfhosted alternatives, privacy wikis, r/FREEMEDIAHECKYEAH
       adjacent lists), let *them* file it — third-party submissions carry
       more weight everywhere.
@@ -313,13 +313,13 @@ the launch).
 
 - [ ] Title (73 chars, limit 80):
 
-      > Show HN: Opal – local-first media app in Zig with an on-device AI copilot
+      > Show HN: BananaFlix – local-first media app in Zig with an on-device AI copilot
 
 - [ ] First comment, posted immediately after submitting (~150 words):
 
-      > Hi HN — I built Opal because "watch something" at 11 PM had become
+      > Hi HN — I built BananaFlix because "watch something" at 11 PM had become
       > nine tabs: a player for files, a site for the show, an app for the
-      > server, a wiki for "which episode was that." Opal's bet is that this
+      > server, a wiki for "which episode was that." BananaFlix's bet is that this
       > is one job: say what you're in the mood for — a title, a file, a
       > magnet, a vibe — and you're watching it.
       >
@@ -336,10 +336,10 @@ the launch).
 
 ### 4.2 r/selfhosted
 
-- [ ] Title: **Opal — a local-first media app with a self-hosted web remote
+- [ ] Title: **BananaFlix — a local-first media app with a self-hosted web remote
       and JSON API (no accounts, no telemetry, GPL-3.0)**
 
-      > Sharing something I built: Opal, a native media app (Zig + mpv) that
+      > Sharing something I built: BananaFlix, a native media app (Zig + mpv) that
       > searches your disk, Jellyfin, torrents, and whatever sources you
       > configure — one ranked list, play button on every row. Magnets
       > stream like files via libtorrent piece-prioritization.
@@ -348,7 +348,7 @@ the launch).
       > phone-friendly web remote on :3000, so it slots into your LAN like
       > any other service — but the "server" is just the app on the machine
       > by your TV. History and the AI's memory are a SQLite file in
-      > ~/.config/opal that you own and can back up like anything else. The
+      > ~/.config/bananaflix that you own and can back up like anything else. The
       > AI is a local LLM — nothing phones home, verified by the fact that
       > there's nothing to phone home *to*.
       >
@@ -362,22 +362,22 @@ the launch).
 
       > The problem: the hoard is on disk, the metadata is on a wiki, the
       > player is dumb, and "do I already have this?" takes three apps to
-      > answer. Opal fans one query out across your filesystem, Jellyfin,
+      > answer. BananaFlix fans one query out across your filesystem, Jellyfin,
       > torrent indexers, and TMDB in parallel and returns one ranked,
       > playable list — so the answer to "do I have it?" and "press play"
       > is the same screen.
       >
       > Watch history, search history, and download history live in a plain
-      > SQLite file (~/.config/opal/opal.db) — greppable, backupable, yours.
+      > SQLite file (~/.config/bananaflix/bananaflix.db) — greppable, backupable, yours.
       > Subtitles come embedded, fetched, or Whisper-generated on the spot.
       > No accounts, no telemetry, GPL-3.0, macOS + Linux.
 
 ### 4.4 r/opensource
 
-- [ ] Title: **Opal — GPL-3.0 media app in Zig: one binary for search,
+- [ ] Title: **BananaFlix — GPL-3.0 media app in Zig: one binary for search,
       torrent streaming, playback, and a local AI**
 
-      > Just took Opal public. It's a local-first media app written in Zig
+      > Just took BananaFlix public. It's a local-first media app written in Zig
       > 0.16 with an immediate-mode UI (dvui) and mpv underneath — the whole
       > system compiles to one native binary that exits with a receipt:
       > "Clean shutdown: 0 memory leaks."
@@ -399,7 +399,7 @@ the launch).
 
 ### 4.6 ziggit.dev
 
-- [ ] Title: **Opal: a media app in Zig 0.16 — dvui, mpv, libtorrent, and a
+- [ ] Title: **BananaFlix: a media app in Zig 0.16 — dvui, mpv, libtorrent, and a
       threaded-Io shim**
 
       > I've been building a media player in Zig for a while and it's now
@@ -417,16 +417,16 @@ the launch).
 
 - [ ] Two-liner (fits both platforms):
 
-      > Opal is public: one app that finds, curates, and plays whatever
+      > BananaFlix is public: one app that finds, curates, and plays whatever
       > you're in the mood for — with an AI that never leaves your machine.
       > Zig + mpv, no accounts, no telemetry, GPL-3.0.
-      > https://github.com/OpalPlayer/OpalPlayer
+      > https://github.com/BananaFlix-Media/bananaflix
 
 <a id="what-we-will-not-do"></a>
 
 ## 5. What we will not do
 
-You will get emails offering to "submit Opal to 300+ directories" or blast
+You will get emails offering to "submit BananaFlix to 300+ directories" or blast
 "backlink packages." Decline all of them. Automated submissions violate the
 contributing rules of every list above (instant PR close, sometimes a ban),
 the resulting link farms actively damage the domain's search reputation, and
@@ -441,7 +441,7 @@ actually works — and it's free.
       detects brew-tap / apt / dnf / zypper / AUR-helper / AppImage-fallback,
       verifies every download against the release's `SHA256SUMS.txt`, records
       an install receipt, and handles `update`, `uninstall`, `list-versions`,
-      and `OPAL_VERSION=vX.Y.Z` pinning. Keep it working on plain `sh` (dash).
+      and `BANANAFLIX_VERSION=vX.Y.Z` pinning. Keep it working on plain `sh` (dash).
 - [x] `SHA256SUMS.txt` is generated and published by the release job.
 - [x] Linux installer checks glibc 2.38+ before downloading a release asset or
       changing an existing installation. All Linux formats share that ABI floor;
@@ -474,5 +474,5 @@ actually works — and it's free.
       is default-on for clean Windows 11 installs and offers users NO way to
       click past a block. It falls back to the signature whenever its cloud
       has no confident verdict, which is the normal case for a new release —
-      and it checks every DLL and the MSI, not just opal.exe. Signing is the
+      and it checks every DLL and the MSI, not just bananaflix.exe. Signing is the
       only lever; there is no allowlist and no per-app review to appeal to.

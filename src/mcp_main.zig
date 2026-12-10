@@ -1,4 +1,4 @@
-//! `opal-mcp`: a Model Context Protocol server (stdio) for a running BananaFlix.
+//! `bananaflix-mcp`: a Model Context Protocol server (stdio) for a running BananaFlix.
 //!
 //! Coding agents (Claude Code, Codex, Gemini CLI, ...) launch this binary and
 //! talk newline-delimited JSON-RPC over stdin/stdout. Every call is validated
@@ -8,13 +8,13 @@
 //!
 //! stdout carries protocol messages only; diagnostics go to stderr.
 //!
-//!   opal-mcp [--allow TIER] [--read-only] [--deny-prefix NAME]... [--port N]
+//!   bananaflix-mcp [--allow TIER] [--read-only] [--deny-prefix NAME]... [--port N]
 //!
 //! TIER is one of read, playback, write, spend (default), destructive. Naming
 //! `destructive` still requires each call to pass `confirm: true`. `--deny-prefix`
 //! hides every tool whose name starts with NAME and refuses calls to it.
 //! Environment: BANANAFLIX_API_TOKEN, BANANAFLIX_API_TOKEN_FILE,
-//! BANANAFLIX_PORT (OPAL_PORT and OPAL_API_TOKEN_FILE are migration aliases).
+//! BANANAFLIX_PORT (BANANAFLIX_PORT and BANANAFLIX_API_TOKEN_FILE are migration aliases).
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -53,7 +53,7 @@ const Bridge = struct {
             .headers = .{ .authorization = .{ .override = self.auth } },
             .response_writer = &body.writer,
         });
-        return .{ .status = @intFromEnum(result.status), .body = try body.toOwnedSlice() };
+        return .{ .status = @backingInt(result.status), .body = try body.toOwnedSlice() };
     }
 
     fn record(ctx: *anyopaque, entry: ops.AuditEntry) void {
@@ -86,7 +86,7 @@ fn configDir(a: std.mem.Allocator, env: *std.process.Environ.Map) ![]u8 {
 }
 
 fn fail(comptime fmt: []const u8, args: anytype) noreturn {
-    std.debug.print("opal-mcp: " ++ fmt ++ "\n", args);
+    std.debug.print("bananaflix-mcp: " ++ fmt ++ "\n", args);
     std.process.exit(2);
 }
 
@@ -99,7 +99,7 @@ pub fn main(init: std.process.Init) !void {
     var extra_prefixes: [max_deny_prefixes][]const u8 = undefined;
     var extra_count: usize = 0;
     var port: u16 = 41595;
-    if (env.get("OPAL_PORT")) |p| port = std.fmt.parseInt(u16, p, 10) catch fail("OPAL_PORT is not a port number", .{});
+    if (env.get("BANANAFLIX_PORT")) |p| port = std.fmt.parseInt(u16, p, 10) catch fail("BANANAFLIX_PORT is not a port number", .{});
 
     var args = try init.minimal.args.iterateAllocator(gpa);
     defer args.deinit();
@@ -142,19 +142,19 @@ pub fn main(init: std.process.Init) !void {
             stdout.interface.flush() catch {};
             return;
         } else if (std.mem.eql(u8, arg, "--version")) {
-            std.debug.print("opal-mcp {s}\n", .{version});
+            std.debug.print("bananaflix-mcp {s}\n", .{version});
             return;
         } else if (std.mem.eql(u8, arg, "--help") or std.mem.eql(u8, arg, "-h")) {
             std.debug.print(
-                "opal-mcp {s}: MCP server for a running BananaFlix\n\n" ++
+                "bananaflix-mcp {s}: MCP server for a running BananaFlix\n\n" ++
                     "  --allow TIER   highest tier to run: read, playback, write, spend (default), destructive\n" ++
                     "  --read-only    same as --allow read\n" ++
                     "  --preset NAME   show only a named subset of tools (ask, tasks, digest): far fewer tokens per agent run\n" ++
                     "  --deny-prefix NAME  hide and refuse every tool whose name starts with NAME (e.g. agent_task); may repeat\n" ++
-                    "  --port N       BananaFlix API port (default 41595, or OPAL_PORT)\n" ++
+                    "  --port N       BananaFlix API port (default 41595, or BANANAFLIX_PORT)\n" ++
                     "  --openapi      print the OpenAPI description of the agent API and exit\n\n" ++
-                    "Token: BANANAFLIX_API_TOKEN, else BANANAFLIX_API_TOKEN_FILE, else <config>/opal/api.token.\n" ++
-                    "Audit log: <config>/opal/mcp-audit.jsonl (disable with OPAL_MCP_AUDIT=0).\n",
+                    "Token: BANANAFLIX_API_TOKEN, else BANANAFLIX_API_TOKEN_FILE, else <config>/bananaflix/api.token.\n" ++
+                    "Audit log: <config>/bananaflix/mcp-audit.jsonl (disable with BANANAFLIX_MCP_AUDIT=0).\n",
                 .{version},
             );
             return;
@@ -171,8 +171,8 @@ pub fn main(init: std.process.Init) !void {
     var token_owned: ?[]u8 = null;
     defer if (token_owned) |t| gpa.free(t);
     const token: []const u8 = blk: {
-        if (env.get("BANANAFLIX_API_TOKEN") orelse env.get("OPAL_API_TOKEN")) |t| break :blk std.mem.trim(u8, t, " \t\r\n");
-        const path = if (env.get("BANANAFLIX_API_TOKEN_FILE") orelse env.get("OPAL_API_TOKEN_FILE")) |f| try gpa.dupe(u8, f) else try std.fmt.allocPrint(gpa, "{s}/api.token", .{cfg});
+        if (env.get("BANANAFLIX_API_TOKEN") orelse env.get("BANANAFLIX_API_TOKEN")) |t| break :blk std.mem.trim(u8, t, " \t\r\n");
+        const path = if (env.get("BANANAFLIX_API_TOKEN_FILE") orelse env.get("BANANAFLIX_API_TOKEN_FILE")) |f| try gpa.dupe(u8, f) else try std.fmt.allocPrint(gpa, "{s}/api.token", .{cfg});
         defer gpa.free(path);
         const raw = std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .limited(256)) catch
             fail("cannot read the API token at {s}. Start BananaFlix once so it creates it, or set BANANAFLIX_API_TOKEN.", .{path});
@@ -185,7 +185,7 @@ pub fn main(init: std.process.Init) !void {
     defer gpa.free(auth);
     const base = try std.fmt.allocPrint(gpa, "http://127.0.0.1:{d}", .{port});
     defer gpa.free(base);
-    const audit_on = if (env.get("OPAL_MCP_AUDIT")) |v| !std.mem.eql(u8, v, "0") else true;
+    const audit_on = if (env.get("BANANAFLIX_MCP_AUDIT")) |v| !std.mem.eql(u8, v, "0") else true;
     const audit_path: ?[]u8 = if (audit_on) try std.fmt.allocPrint(gpa, "{s}/mcp-audit.jsonl", .{cfg}) else null;
     defer if (audit_path) |p| gpa.free(p);
     if (audit_path != null) std.Io.Dir.cwd().createDirPath(io, cfg) catch {};
@@ -225,7 +225,7 @@ pub fn main(init: std.process.Init) !void {
         var reply: std.Io.Writer.Allocating = .init(gpa);
         defer reply.deinit();
         server.handleLine(gpa, line, &reply.writer) catch |err| {
-            std.debug.print("opal-mcp: internal error: {s}\n", .{@errorName(err)});
+            std.debug.print("bananaflix-mcp: internal error: {s}\n", .{@errorName(err)});
             continue;
         };
         if (reply.written().len == 0) continue;

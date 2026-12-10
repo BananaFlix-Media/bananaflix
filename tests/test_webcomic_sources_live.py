@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Owned local metadata + original generated pixels, real Search→Opal reader actions."""
+"""Owned local metadata + original generated pixels, real Search→BananaFlix reader actions."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -38,16 +38,16 @@ class WebcomicSources(unittest.TestCase):
         self.fixture=ThreadingHTTPServer(('127.0.0.1',0),Fixture);self.fixture.base=f'http://127.0.0.1:{self.fixture.server_port}'
         threading.Thread(target=self.fixture.serve_forever,daemon=True).start()
         self.addCleanup(self.fixture.server_close);self.addCleanup(self.fixture.shutdown)
-        self.opal=live.IsolatedOpal(self);self.addCleanup(self.opal.stop)
-        profile=self.opal.config_root/'bananaflix';sources=profile/'plugins'/'sources';sources.mkdir(parents=True)
+        self.bananaflix=live.IsolatedBananaFlix(self);self.addCleanup(self.bananaflix.stop)
+        profile=self.bananaflix.config_root/'bananaflix';sources=profile/'plugins'/'sources';sources.mkdir(parents=True)
         for provider in ('xkcd','smbc','readallcomics'):(sources/(provider+'.json')).write_text(json.dumps({'base':self.fixture.base,'_v':'1.0.0'}))
         with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources','32'),('auto_download_subs','0'),('content_cache_enabled','0')])
-        token=self.opal.start();account=live.register('comic-fixture',host=self.opal.loopback_authority,setup_token=token)
+        token=self.bananaflix.start();account=live.register('comic-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200);self.headers=(('Cookie',account.session_cookie()),)
     def api(self,path,method='GET'):
-        r=live.request(method,'/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers)
+        r=live.request(method,'/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(r.status,200,r.body[:512]);return r.json()
     def until(self,path,predicate):
         end=time.monotonic()+65
@@ -68,7 +68,7 @@ class WebcomicSources(unittest.TestCase):
         self.assertFalse(row['playable']);self.assertTrue(row['summary'])
         self.api('unified_search/play?'+urlencode({'generation':data['generation'],'key':row['key']}),'POST')
         self.until('comics',lambda d:d.get('pages')==1 and d.get('downloaded',0)>0 and not d['loading'])
-        image=live.request('GET','/api/comics/page?i=0',host=self.opal.loopback_authority,extra_headers=self.headers)
+        image=live.request('GET','/api/comics/page?i=0',host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(image.status,200);self.assertEqual(image.body,PIXELS)
         self.assertEqual(self.api('comics/results')['results'],before)
         self.api('comics/search?'+urlencode({'q':query,'source':provider}))
@@ -78,7 +78,7 @@ class WebcomicSources(unittest.TestCase):
         self.assertFalse(browse['has_more'])
         self.assertEqual(len(browse['results']),1)
         self.assertTrue(browse['results'][0]['url'].startswith(provider+':'))
-        denied=live.request('GET','/api/comics/search?q=Fixture&source=unknown',host=self.opal.loopback_authority,extra_headers=self.headers)
+        denied=live.request('GET','/api/comics/search?q=Fixture&source=unknown',host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(denied.status,400)
     def test_reader_reports_failed_issue_and_clears_after_a_successful_open(self):
         self.api('comics/load?'+urlencode({'url':'xkcd:13'}))

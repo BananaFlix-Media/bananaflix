@@ -10,7 +10,7 @@ pub extern "c" fn main(argc: c_int, argv: [*][*:0]u8) c_int;
 // * expose the backend's main function
 // * use the backend's log function
 pub const dvui_app: dvui.App = .{ .config = .{ .startFn = appOptions }, .frameFn = appFrame, .initFn = appInit, .deinitFn = appDeinit };
-extern fn opal_android_prepare_environment() void;
+extern fn bananaflix_android_prepare_environment() void;
 fn appOptions() dvui.App.StartOptions {
     return .{ .org = "debpalash", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
 }
@@ -26,11 +26,11 @@ export fn SDL_main(argc: c_int, argv: [*][*:0]u8) callconv(.c) c_int {
 }
 
 // All user-entered media URLs use the same validated rule as desktop links.
-export fn opal_android_valid_media_url(raw: [*:0]const u8) callconv(.c) bool {
+export fn bananaflix_android_valid_media_url(raw: [*:0]const u8) callconv(.c) bool {
     return @import("services/ios_media_pure.zig").mediaLink(std.mem.span(raw)) != null;
 }
 
-export fn opal_android_open_media(raw: [*:0]const u8) callconv(.c) bool {
+export fn bananaflix_android_open_media(raw: [*:0]const u8) callconv(.c) bool {
     // The frame hands this to the desktop open path, which creates a player
     // on demand and routes magnets/.torrent/comics/playlists like a drop.
     const state = @import("core/state.zig");
@@ -46,7 +46,7 @@ export fn opal_android_open_media(raw: [*:0]const u8) callconv(.c) bool {
     return true;
 }
 
-export fn opal_android_player_probe(time: *f64, video: *bool) callconv(.c) bool {
+export fn bananaflix_android_player_probe(time: *f64, video: *bool) callconv(.c) bool {
     const state = @import("core/state.zig");
     if (state.app.active_player_idx >= state.app.players.items.len) return false;
     const p = state.app.players.items[state.app.active_player_idx];
@@ -57,7 +57,7 @@ export fn opal_android_player_probe(time: *f64, video: *bool) callconv(.c) bool 
 
 /// Polled from Java (onPause/onResume): true while a torrent is live and
 /// unpaused or an HTTP download is active/queued. Both sources lock internally.
-export fn opal_android_active_transfers() callconv(.c) bool {
+export fn bananaflix_android_active_transfers() callconv(.c) bool {
     const state = @import("core/state.zig");
     const c = @import("core/c.zig");
     const pure = @import("mobile/android_pure.zig");
@@ -108,7 +108,7 @@ fn installSignalHandlers() void {
 }
 
 fn runDvuiMain(argc: c_int, argv: [*][*:0]u8) !u8 {
-    opal_android_prepare_environment();
+    bananaflix_android_prepare_environment();
     installSignalHandlers();
     const gpa = @import("core/alloc.zig").allocator;
 
@@ -134,16 +134,16 @@ fn runDvuiMain(argc: c_int, argv: [*][*:0]u8) !u8 {
     });
 }
 
-extern fn opal_android_log(bytes: [*]const u8, len: usize) void;
+extern fn bananaflix_android_log(bytes: [*]const u8, len: usize) void;
 pub const panic = std.debug.FullPanic(androidPanic);
 fn androidPanic(message: []const u8, _: ?usize) noreturn {
-    opal_android_log(message.ptr, message.len);
+    bananaflix_android_log(message.ptr, message.len);
     std.c.abort();
 }
 fn androidLog(comptime _: std.log.Level, comptime _: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
     var buffer: [2048]u8 = undefined;
     const text = std.fmt.bufPrint(&buffer, format, args) catch "BananaFlix log truncated";
-    opal_android_log(text.ptr, text.len);
+    bananaflix_android_log(text.ptr, text.len);
 }
 pub const std_options: std.Options = .{
     .logFn = androidLog,

@@ -53,7 +53,7 @@ fn pinOrBlock(url: []const u8, pin_buf: []u8) ?[]const u8 {
 /// cannot be pointed at a loopback download by its environment.
 fn loopbackFixturesAllowed() bool {
     if (comptime @import("builtin").mode != .debug and !@import("build_options").fixture_seams) return false;
-    const v = io_global.getenv("OPAL_ALLOW_LOOPBACK_DOWNLOAD") orelse return false;
+    const v = io_global.getenv("BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD") orelse return false;
     return std.mem.eql(u8, v, "1");
 }
 

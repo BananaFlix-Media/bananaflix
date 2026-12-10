@@ -20,7 +20,7 @@ pub fn build(b: *std.Build) void {
     mod.addImport("dvui", dep.module("dvui_sdl3"));
     mod.addImport("icons", b.dependency("icons", .{}).module("icons"));
     const bindings: Translator = .init(b.dependency("translate_c", .{}), .{
-        .name = "opal-native-c",
+        .name = "bananaflix-native-c",
         .c_source_file = b.path("src/mobile/native_bindings.h"),
         .target = target,
         .optimize = optimize,
@@ -30,7 +30,7 @@ pub fn build(b: *std.Build) void {
     bindings.addIncludePath(b.path("src"));
     bindings.addIncludePath(b.path("ort"));
     bindings.addSystemIncludePath(includes);
-    mod.addImport("opal-native-c", bindings.mod);
+    mod.addImport("bananaflix-native-c", bindings.mod);
     const options = b.addOptions();
     options.addOption(bool, "headless", false);
     options.addOption(bool, "fixture_seams", false);
@@ -42,19 +42,19 @@ pub fn build(b: *std.Build) void {
     ocr_options.addOption(bool, "has_ocr", false);
     mod.addOptions("ocr_build_options", ocr_options);
     inline for (.{ "repeat_pure", "fmt_compat", "enum_compat" }, .{ "repeat", "fmt", "reflect" }) |file, name| {
-        mod.addImport("opal-" ++ name, b.createModule(.{ .root_source_file = b.path("src/core/" ++ file ++ ".zig"), .target = target, .optimize = optimize }));
+        mod.addImport("bananaflix-" ++ name, b.createModule(.{ .root_source_file = b.path("src/core/" ++ file ++ ".zig"), .target = target, .optimize = optimize }));
     }
     mod.addIncludePath(dep.namedLazyPath("sdl3_include"));
     mod.addSystemIncludePath(includes);
     mod.addIncludePath(b.path(b.fmt("{s}/frameworks/Libmpv-GPL/Libmpv.framework/Headers", .{native_cache})));
     mod.addIncludePath(b.path("src/core/sqlite"));
     mod.addCSourceFile(.{ .file = b.path("src/core/sqlite/sqlite-vec.c"), .flags = &.{ "-DSQLITE_CORE", "-O2" } });
-    const lib = b.addLibrary(.{ .name = "opal_ios", .root_module = mod });
+    const lib = b.addLibrary(.{ .name = "bananaflix_ios", .root_module = mod });
     lib.bundle_compiler_rt = true;
     lib.bundle_ubsan_rt = false;
     lib.root_module.strip = true;
-    const step = b.step("lib", "Build Opal and SDL3 static libraries for an iPhone/iPad");
-    alignedLibrary(b, lib, "libopal_ios.a", step);
+    const step = b.step("lib", "Build BananaFlix and SDL3 static libraries for an iPhone/iPad");
+    alignedLibrary(b, lib, "libbananaflix_ios.a", step);
     alignedLibrary(b, dep.artifact("SDL3"), "libSDL3.a", step);
     step.dependOn(&b.addInstallDirectory(.{ .source_dir = dep.namedLazyPath("sdl3_include"), .install_dir = .prefix, .install_subdir = "include" }).step);
     b.default_step.dependOn(step);

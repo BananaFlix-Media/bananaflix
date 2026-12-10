@@ -455,13 +455,13 @@ pub fn seedsConfigKey(key: []const u8) bool {
 }
 
 // ── Registry text format ─────────────────────────────────────────────────────
-//   opal-profiles\t1
+//   bananaflix-profiles\t1
 //   active\t<id>
 //   p\t<id>\t<name>\t<color>\t<kid 0|1>\t<max_age>\t<allow_unrated 0|1>\t<pin hash or empty>\t<created>
 // Malformed or duplicate lines are skipped; the default profile is always
 // present afterwards. Unknown keys are ignored (forward compatible).
 
-pub const HEADER = "opal-profiles\t1";
+pub const HEADER = "bananaflix-profiles\t1";
 
 pub fn parse(text: []const u8, reg: *Registry) void {
     reg.* = .{};
@@ -710,7 +710,7 @@ test "registry round-trips and always holds the default first" {
 
 test "registry parse rejects bad ids, dup names, path tricks; default never kid" {
     const text =
-        "opal-profiles\t1\nactive\t../x\n" ++
+        "bananaflix-profiles\t1\nactive\t../x\n" ++
         "p\tdefault\tMain\taccent\t1\t7\t0\t\t0\n" ++
         "p\t../../../../tmp\tEvil\tred\t0\t255\t0\t\t0\n" ++
         "p\t00000000000000bb\tmain\tred\t0\t255\t0\t\t0\n" ++
@@ -812,7 +812,7 @@ test "child NSFW filter cannot be disabled even before the next owner tick" {
 
 test "kid cap from an old registry snaps down onto the rating scale" {
     var reg: Registry = .{};
-    parse("opal-profiles\t1\nactive\tdefault\np\t00000000000000aa\tKid\tgreen\t1\t12\t0\t\t0\np\t00000000000000bb\tAdult\tred\t0\t255\t0\t\t0\n", &reg);
+    parse("bananaflix-profiles\t1\nactive\tdefault\np\t00000000000000aa\tKid\tgreen\t1\t12\t0\t\t0\np\t00000000000000bb\tAdult\tred\t0\t255\t0\t\t0\n", &reg);
     try T.expectEqual(@as(u8, 8), reg.get("00000000000000aa").?.max_age);
     try T.expectEqual(NO_CAP, reg.get("00000000000000bb").?.effectiveCap());
 }

@@ -1,7 +1,7 @@
 //! Headless (no-GUI) server entry for BananaFlix.
 //!
 //! When `core/headless_detect.detect` decides we have no display (typical
-//! Linux server box, or forced via OPAL_HEADLESS=1), `main.main` dispatches
+//! Linux server box, or forced via BANANAFLIX_HEADLESS=1), `main.main` dispatches
 //! here instead of bringing up the dvui/SDL window.
 //!
 //! Headless mode reuses the exact same window-INDEPENDENT startup as the

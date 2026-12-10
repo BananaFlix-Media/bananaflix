@@ -3,7 +3,7 @@
 //! Running an agent spends the user's own subscription or API credit, so nothing
 //! runs until the user flips the master switch (Settings → Agent Access), and
 //! every task has a daily run cap, a per-run timeout and (Claude Code) a hard
-//! dollar budget. The agent gets BananaFlix's tools through the same `opal-mcp` and
+//! dollar budget. The agent gets BananaFlix's tools through the same `bananaflix-mcp` and
 //! policy as an interactive one, so a scheduled run cannot do more than a chat.
 //!
 //! `tick()` is called from the shared frame/headless loops, is self-throttled,
@@ -457,7 +457,7 @@ fn execute(job: *const Job, summary: *[SUMMARY_MAX]u8, summary_len: *usize) pure
         return .failed;
     }
 
-    // Unattended runs get a config that starts opal-mcp without the scheduling
+    // Unattended runs get a config that starts bananaflix-mcp without the scheduling
     // tools, so a prompt-injected run cannot create, run or remove tasks.
     var cfg_buf: [700]u8 = undefined;
     const cfg_path = std.fmt.bufPrint(&cfg_buf, "{s}/.mcp-scheduled.json", .{ws.path()}) catch {

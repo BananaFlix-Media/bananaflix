@@ -71,7 +71,7 @@ static lt::tcp::endpoint remote_peer_endpoint(const lt::peer_info& peer) {
 
 struct TorrentNode {
     lt::torrent_handle handle;
-    std::shared_ptr<opal::MemoryStorage> memory;
+    std::shared_ptr<bananaflix::MemoryStorage> memory;
     std::string memory_path;
     std::mutex memory_window_mutex;
     std::set<int> memory_priorities;
@@ -110,7 +110,7 @@ static const char* const DEFAULT_TRACKERS[] = {
 
 struct SessionContext {
     lt::session* ses;
-    std::shared_ptr<opal::MemoryRegistry> memory_registry = std::make_shared<opal::MemoryRegistry>();
+    std::shared_ptr<bananaflix::MemoryRegistry> memory_registry = std::make_shared<bananaflix::MemoryRegistry>();
     std::atomic<bool> memory_only{false};
     std::atomic<int> memory_limit_mib{256};
     // Trackers injected into every torrent on add. Seeded with DEFAULT_TRACKERS
@@ -465,7 +465,7 @@ extern "C" TorrentSession torrent_init() {
     lt::session_params params(pack);
     params.disk_io_constructor = [registry = ctx->memory_registry](lt::io_context& io,
         lt::settings_interface const& settings, lt::counters& counters) {
-        return std::make_unique<opal::StreamingDisk>(io, settings, counters, registry);
+        return std::make_unique<bananaflix::StreamingDisk>(io, settings, counters, registry);
     };
     ctx->ses = new lt::session(std::move(params));
     for (const char* t : DEFAULT_TRACKERS) ctx->extra_trackers.emplace_back(t);
@@ -514,7 +514,7 @@ static int add_magnet(TorrentSession session, const char* magnet_url, const char
     lt::add_torrent_params atp = lt::parse_magnet_uri(magnet_url, ec);
     if (ec) {
         // Always surfaced: a rejected magnet is otherwise indistinguishable
-        // from a duplicate in Opal's logs (and iOS has no debug build of this).
+        // from a duplicate in BananaFlix's logs (and iOS has no debug build of this).
         std::cerr << "Failed to parse magnet: " << ec.message() << std::endl;
         return -1;
     }
@@ -558,14 +558,14 @@ static int add_magnet(TorrentSession session, const char* magnet_url, const char
     }
     auto node = std::make_shared<TorrentNode>();
     if (memory_only) {
-        node->memory = std::make_shared<opal::MemoryStorage>(std::size_t(ctx->memory_limit_mib.load()) * 1024 * 1024);
+        node->memory = std::make_shared<bananaflix::MemoryStorage>(std::size_t(ctx->memory_limit_mib.load()) * 1024 * 1024);
         atp.flags |= lt::torrent_flags::default_dont_download;
         atp.flags &= ~lt::torrent_flags::auto_managed;
         atp.flags &= ~lt::torrent_flags::paused;
         if (atp.ti) atp.file_priorities.assign(atp.ti->num_files(), lt::dont_download);
         std::lock_guard<std::mutex> lock(ctx->memory_registry->mutex);
         atp.save_path = (std::filesystem::absolute(save_path) /
-            (".opal-memory-" + std::to_string(ctx->memory_registry->next++))).lexically_normal().generic_string();
+            (".bananaflix-memory-" + std::to_string(ctx->memory_registry->next++))).lexically_normal().generic_string();
         node->memory_path = atp.save_path;
         ctx->memory_registry->entries[atp.save_path] = node->memory;
         // Finishing the current RAM window must not disconnect its seeds.
@@ -656,14 +656,14 @@ extern "C" int torrent_add_file(TorrentSession session, const char* torrent_path
 
     auto node = std::make_shared<TorrentNode>();
     if (memory_only) {
-        node->memory = std::make_shared<opal::MemoryStorage>(std::size_t(ctx->memory_limit_mib.load()) * 1024 * 1024);
+        node->memory = std::make_shared<bananaflix::MemoryStorage>(std::size_t(ctx->memory_limit_mib.load()) * 1024 * 1024);
         atp.flags |= lt::torrent_flags::default_dont_download;
         atp.flags &= ~lt::torrent_flags::auto_managed;
         atp.flags &= ~lt::torrent_flags::paused;
         if (atp.ti) atp.file_priorities.assign(atp.ti->num_files(), lt::dont_download);
         std::lock_guard<std::mutex> lock(ctx->memory_registry->mutex);
         atp.save_path = (std::filesystem::absolute(save_path) /
-            (".opal-memory-" + std::to_string(ctx->memory_registry->next++))).lexically_normal().generic_string();
+            (".bananaflix-memory-" + std::to_string(ctx->memory_registry->next++))).lexically_normal().generic_string();
         node->memory_path = atp.save_path;
         ctx->memory_registry->entries[atp.save_path] = node->memory;
         // Finishing the current RAM window must not disconnect its seeds.
@@ -723,7 +723,7 @@ extern "C" int torrent_checkpoint(TorrentSession session) {
     // save_resume_data() is the portable libtorrent API: 2.0 (Ubuntu 24.04)
     // exposes only this asynchronous form, while 2.1 added get_resume_data().
     // Queue every request first, then drain matching alerts under ONE bounded
-    // deadline. Checkpointing runs on Opal's torrent watchdog, never the UI,
+    // deadline. Checkpointing runs on BananaFlix's torrent watchdog, never the UI,
     // and no other wrapper component consumes the session alert queue.
     std::vector<std::shared_ptr<TorrentNode>> pending;
     pending.reserve(snap.size());
@@ -1666,7 +1666,7 @@ extern "C" int torrent_read_bytes(TorrentSession session, int torrent_id, int fi
         auto pm_end = files.map_file(lt::file_index_t(file_idx), offset + to_read - 1, 0);
         int first_piece = static_cast<int>(pm_start.piece);
         int last_piece = static_cast<int>(pm_end.piece);
-        opal::MemoryReadPin read_pin(node->memory, first_piece);
+        bananaflix::MemoryReadPin read_pin(node->memory, first_piece);
         if (node->memory) {
             to_read = std::min(to_read, piece_size - pm_start.start);
             last_piece = first_piece;

@@ -1,10 +1,10 @@
-//! `opal-scene-jump-probe` — feeds transcript strings (instead of the
+//! `bananaflix-scene-jump-probe` — feeds transcript strings (instead of the
 //! microphone) through scene_jump_pure.handleTranscript, the same function the
 //! assistant runs for "jump to the scene where …", with a JSON fixture of
 //! moments standing in for Recall's moment index. Used by
 //! tests/features/test_scene_jump.py.
 //!
-//!   opal-scene-jump-probe <fixture.json> <current_doc|-> <transcript>...
+//!   bananaflix-scene-jump-probe <fixture.json> <current_doc|-> <transcript>...
 //!
 //! Fixture: [{"moment_id":1,"doc_id":1,"start_secs":754,"title":"Heat",
 //!            "snippet":"...","keywords":["rob","bank"],"score":0.9}, ...]

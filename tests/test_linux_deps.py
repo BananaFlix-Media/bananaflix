@@ -11,7 +11,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 @unittest.skipIf(os.name == 'nt', 'requires POSIX shell')
 class LinuxDependencyProbe(unittest.TestCase):
     def probe(self, library_present):
-        with tempfile.TemporaryDirectory(prefix='opal-dependency-probe-') as directory:
+        with tempfile.TemporaryDirectory(prefix='bananaflix-dependency-probe-') as directory:
             root = Path(directory)
             for command in ('mpv','curl','python3','pip3','ffmpeg','yt-dlp','zig','gcc','git'):
                 file = root / command; file.write_text('#!/bin/sh\nexit 0\n'); file.chmod(0o755)

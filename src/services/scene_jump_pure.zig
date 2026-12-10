@@ -17,23 +17,23 @@ pub const clear_win_ratio: f64 = 1.6;
 // ── Intent ────────────────────────────────────────────────────────────────
 
 const fillers = [_][]const u8{
-    "hey opal ", "ok opal ",     "okay opal ", "opal ",     "please ",      "can you ",
-    "could you ", "would you ",  "will you ",  "i want to ", "i'd like to ", "let's ",
-    "lets ",      "just ",       "now ",
+    "hey bananaflix ", "ok bananaflix ", "okay bananaflix ", "bananaflix ", "please ",      "can you ",
+    "could you ",      "would you ",     "will you ",        "i want to ",  "i'd like to ", "let's ",
+    "lets ",           "just ",          "now ",
 };
 
 const verbs = [_][]const u8{
-    "jump back to ", "jump ahead to ", "jump to ",       "skip ahead to ", "skip back to ", "skip to ",
-    "go back to ",   "go to ",         "take me back to ", "take me to ",  "rewind to ",    "fast forward to ",
-    "seek to ",      "find me ",       "find ",          "show me ",       "play ",         "replay ",
+    "jump back to ", "jump ahead to ", "jump to ",         "skip ahead to ", "skip back to ", "skip to ",
+    "go back to ",   "go to ",         "take me back to ", "take me to ",    "rewind to ",    "fast forward to ",
+    "seek to ",      "find me ",       "find ",            "show me ",       "play ",         "replay ",
     "bring up ",     "cue up ",        "cue ",
 };
 
 const nouns = [_][]const u8{
-    "the scene where ", "the scene when ", "the scene with ", "the scene in which ", "the scene ",
-    "the part where ",  "the part when ",  "the part with ",  "the bit where ",      "the bit when ",
-    "the moment where ", "the moment when ", "the moment ",   "that scene where ",   "that part where ",
-    "the point where ", "where ",          "when ",
+    "the scene where ",  "the scene when ",  "the scene with ", "the scene in which ", "the scene ",
+    "the part where ",   "the part when ",   "the part with ",  "the bit where ",      "the bit when ",
+    "the moment where ", "the moment when ", "the moment ",     "that scene where ",   "that part where ",
+    "the point where ",  "where ",           "when ",
 };
 
 pub const Intent = struct {
@@ -206,9 +206,9 @@ pub fn decide(cands_in: []const Candidate, current_doc: ?i64) Decision {
 pub const Reply = union(enum) { pick: usize, cancel, unrelated };
 
 const ordinals = [_]struct { []const u8, usize }{
-    .{ "first", 0 }, .{ "one", 0 },   .{ "1", 0 },     .{ "1st", 0 },
-    .{ "second", 1 }, .{ "two", 1 },  .{ "2", 1 },     .{ "2nd", 1 },
-    .{ "third", 2 }, .{ "three", 2 }, .{ "3", 2 },     .{ "3rd", 2 },
+    .{ "first", 0 },  .{ "one", 0 },   .{ "1", 0 }, .{ "1st", 0 },
+    .{ "second", 1 }, .{ "two", 1 },   .{ "2", 1 }, .{ "2nd", 1 },
+    .{ "third", 2 },  .{ "three", 2 }, .{ "3", 2 }, .{ "3rd", 2 },
 };
 
 /// Interpret the answer to "which one?" for `count` offered choices. Only
@@ -385,7 +385,7 @@ test "parseIntent: spoken scene requests" {
     var buf: [600]u8 = undefined;
     const cases = [_]struct { []const u8, []const u8 }{
         .{ "Jump to the scene where they rob the bank.", "they rob the bank" },
-        .{ "hey opal, can you skip to the part where the dragon wakes up please", "the dragon wakes up" },
+        .{ "hey bananaflix, can you skip to the part where the dragon wakes up please", "the dragon wakes up" },
         .{ "Take me back to the moment when she opens the letter", "she opens the letter" },
         .{ "go to where they find the map", "they find the map" },
         .{ "Find the scene with the train chase", "the train chase" },
@@ -440,8 +440,9 @@ test "decide: matches in the playing item beat better matches elsewhere" {
 
 test "decide: overlapping windows of one scene collapse; close scores ask" {
     const cs = [_]Candidate{
-        cand(1, 1, 600, 0.8, "a"), cand(2, 1, 612, 0.79, "a again"), // same scene
-        cand(3, 1, 1800, 0.7, "b"), cand(4, 1, 3000, 0.6, "c"),      cand(5, 1, 4000, 0.5, "d"),
+        cand(1, 1, 600, 0.8, "a"),  cand(2, 1, 612, 0.79, "a again"), // same scene
+        cand(3, 1, 1800, 0.7, "b"), cand(4, 1, 3000, 0.6, "c"),
+        cand(5, 1, 4000, 0.5, "d"),
     };
     const d = decide(&cs, 1);
     const ch = d.choose;

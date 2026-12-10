@@ -10,7 +10,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     cflags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'libtorrent-rasterbar'], text=True))
     libs = shlex.split(subprocess.check_output(['pkg-config', '--libs', 'libtorrent-rasterbar'], text=True))
-    with tempfile.TemporaryDirectory(prefix='opal-ram-test-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='bananaflix-ram-test-') as tmp:
         binary = str(Path(tmp) / 'torrent-memory-test')
         brew = ['-I/opt/homebrew/include'] if Path('/opt/homebrew/include').is_dir() else []
         # Prefer the SDK selected by pkg-config, including isolated regression

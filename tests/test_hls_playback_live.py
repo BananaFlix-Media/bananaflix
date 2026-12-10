@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Opal HLS playback using generated color bars and silent audio only.
+"""Real BananaFlix HLS playback using generated color bars and silent audio only.
 This exercises shared in-app/native dispatch, not a localhost impersonation of
 an external anime provider. Provider extraction has separate pure fixtures.
 """
@@ -39,22 +39,22 @@ class HlsPlaybackLiveTest(unittest.TestCase):
     def setUp(self):
         ffmpeg=shutil.which('ffmpeg')
         if ffmpeg is None: self.skipTest('ffmpeg is required to generate the local HLS fixture')
-        self.opal=live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        media=self.opal.root/'generated-hls'; media.mkdir()
+        self.bananaflix=live.IsolatedBananaFlix(self); self.addCleanup(self.bananaflix.stop)
+        media=self.bananaflix.root/'generated-hls'; media.mkdir()
         self.media=media; self.ffmpeg=ffmpeg
         subprocess.run([ffmpeg,'-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=24','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-t','16',*video_codec_args(ffmpeg),'-g','48','-c:a','aac','-f','hls','-hls_time','2','-hls_list_size','0','-hls_segment_filename',str(media/'segment-%03d.ts'),str(media/'fixture.m3u8')],check=True,timeout=30)
         HlsFiles.requests=[]
         self.fixture=ThreadingHTTPServer(('127.0.0.1',0),partial(HlsFiles,directory=str(media)))
         threading.Thread(target=self.fixture.serve_forever,daemon=True).start()
         self.addCleanup(self.fixture.server_close); self.addCleanup(self.fixture.shutdown)
-        profile=self.opal.config_root/'bananaflix'; profile.mkdir(parents=True)
+        profile=self.bananaflix.config_root/'bananaflix'; profile.mkdir(parents=True)
         with sqlite3.connect(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('web_remote','1'),('auto_download_subs','0'),('playback_volume','0')])
-        token=self.opal.start(); account=live.register('local-hls-fixture',host=self.opal.loopback_authority,setup_token=token)
+        token=self.bananaflix.start(); account=live.register('local-hls-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200); self.headers=(('Cookie',account.session_cookie()),)
     def api(self,path,method='GET'):
-        r=live.request(method,'/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers)
+        r=live.request(method,'/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(r.status,200,r.body[:512]); return r.json()
     def until(self,predicate):
         end=time.monotonic()+25
@@ -74,7 +74,7 @@ class HlsPlaybackLiveTest(unittest.TestCase):
         self.api('seek_pct?v=50','POST'); sought=self.until(lambda d:d.get('paused') is True and 6<=d.get('pos',0)<=10)
         self.api('toggle','POST'); self.until(lambda d:d.get('paused') is False and d.get('pos',0)>sought['pos']+.2)
 
-    def test_generated_video_only_podcast_plays_in_opal(self):
+    def test_generated_video_only_podcast_plays_in_bananaflix(self):
         # Repackage our own generated color bars/silence, never provider media.
         subprocess.run([self.ffmpeg,'-v','error','-i',str(self.media/'fixture.m3u8'),
                         '-c','copy','-movflags','+faststart',str(self.media/'podcast.mp4')],

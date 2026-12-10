@@ -433,7 +433,7 @@ const ANIME_BLOB_CAP: usize = 128 * 1024;
 
 fn animeCacheKey(buf: []u8) []const u8 {
     return std.fmt.bufPrint(buf, "anime:trending:v2:{d}:sfw:{d}", .{
-        @intFromEnum(trend_filter),
+        @backingInt(trend_filter),
         @intFromBool(state.app.nsfw_filter_enabled),
     }) catch "anime:trending";
 }
@@ -766,7 +766,7 @@ fn listsThread(my_gen: u32) void {
     listsStampSet(@import("browse_cache.zig").now());
 
     var lb: [64]u8 = undefined;
-    logs.pushLog("info", "anime", @import("opal-fmt").bufPrintZ(&lb, "Lists loaded ({d} airing)", .{n}) catch "Lists loaded", false);
+    logs.pushLog("info", "anime", @import("bananaflix-fmt").bufPrintZ(&lb, "Lists loaded ({d} airing)", .{n}) catch "Lists loaded", false);
 }
 
 /// Parse a lists payload and publish it into the anime grid. Returns rows shown.
@@ -2575,7 +2575,7 @@ fn scraperSearchThread(job: SearchJob) void {
 
     const shown = publishScraperGrid(html_buf[0..n], base, src, my_gen);
     var lb: [96]u8 = undefined;
-    logs.pushLog("info", "anime", @import("opal-fmt").bufPrintZ(&lb, "{s} grid loaded ({d})", .{ scraperId(src), shown }) catch "Scraper grid loaded", false);
+    logs.pushLog("info", "anime", @import("bananaflix-fmt").bufPrintZ(&lb, "{s} grid loaded ({d})", .{ scraperId(src), shown }) catch "Scraper grid loaded", false);
 }
 
 fn workers_isQuitting() bool {
@@ -3447,7 +3447,7 @@ fn renderScheduleView() void {
             // Episode badge.
             if (slot.episode > 0) {
                 var eb: [16]u8 = undefined;
-                const es = @import("opal-fmt").bufPrintZ(&eb, "Ep {d}", .{@as(u32, @intCast(slot.episode))}) catch "";
+                const es = @import("bananaflix-fmt").bufPrintZ(&eb, "Ep {d}", .{@as(u32, @intCast(slot.episode))}) catch "";
                 _ = dvui.label(@src(), "{s}", .{es}, .{
                     .id_extra = i + 94000,
                     .color_text = .{ .color = theme.colors.accent },
@@ -3554,13 +3554,13 @@ fn renderModeToolbar() void {
     if (@import("builtin").is_test) native_toolbar_rect = bar.rect();
 
     const modes = [_]browse_filters.Item{
-        .{ .id = @intFromEnum(state.AnimeMode.trending), .label = "Trending", .icon = icons.tvg.lucide.compass, .presentation = .icon },
-        .{ .id = @intFromEnum(state.AnimeMode.seasonal), .label = "Seasonal", .icon = icons.tvg.lucide.leaf, .presentation = .icon },
-        .{ .id = @intFromEnum(state.AnimeMode.calendar), .label = "Calendar", .icon = icons.tvg.lucide.calendar, .presentation = .icon },
-        .{ .id = @intFromEnum(state.AnimeMode.search), .label = "Search", .icon = icons.tvg.lucide.search, .presentation = .icon, .visible = @import("../ui/browse_layout_pure.zig").showLocalSearch(state.app.page_shell_enabled) },
-        .{ .id = @intFromEnum(state.AnimeMode.mylist), .label = "My List", .icon = icons.tvg.lucide.bookmark, .presentation = .icon },
+        .{ .id = @backingInt(state.AnimeMode.trending), .label = "Trending", .icon = icons.tvg.lucide.compass, .presentation = .icon },
+        .{ .id = @backingInt(state.AnimeMode.seasonal), .label = "Seasonal", .icon = icons.tvg.lucide.leaf, .presentation = .icon },
+        .{ .id = @backingInt(state.AnimeMode.calendar), .label = "Calendar", .icon = icons.tvg.lucide.calendar, .presentation = .icon },
+        .{ .id = @backingInt(state.AnimeMode.search), .label = "Search", .icon = icons.tvg.lucide.search, .presentation = .icon, .visible = @import("../ui/browse_layout_pure.zig").showLocalSearch(state.app.page_shell_enabled) },
+        .{ .id = @backingInt(state.AnimeMode.mylist), .label = "My List", .icon = icons.tvg.lucide.bookmark, .presentation = .icon },
     };
-    if (bar.menu(@src(), .{ .items = &modes, .selected = if (state.app.anime.sched_view) null else @intFromEnum(state.app.anime.mode) })) |id| setMode(@enumFromInt(id));
+    if (bar.menu(@src(), .{ .items = &modes, .selected = if (state.app.anime.sched_view) null else @backingInt(state.app.anime.mode) })) |id| setMode(@fromBackingInt(@intCast(id)));
     // ── "Airing this week" view toggle (AniList schedule) — a VIEW, not a mode,
     //    so it's a separate toggle rather than another mode tab. ──
     {
@@ -3586,14 +3586,14 @@ fn renderModeToolbar() void {
         .trending => {
             toolbarDivider(889);
             const filters = [_]browse_filters.Item{
-                .{ .id = @intFromEnum(TrendFilter.airing), .label = "Airing", .icon = icons.tvg.lucide.radio },
-                .{ .id = @intFromEnum(TrendFilter.top), .label = "Top", .icon = icons.tvg.lucide.trophy },
-                .{ .id = @intFromEnum(TrendFilter.bypopularity), .label = "Popular", .icon = icons.tvg.lucide.flame },
-                .{ .id = @intFromEnum(TrendFilter.upcoming), .label = "Upcoming", .icon = icons.tvg.lucide.hourglass },
-                .{ .id = @intFromEnum(TrendFilter.lists), .label = "Lists", .icon = icons.tvg.lucide.list, .visible = listsBase() != null },
+                .{ .id = @backingInt(TrendFilter.airing), .label = "Airing", .icon = icons.tvg.lucide.radio },
+                .{ .id = @backingInt(TrendFilter.top), .label = "Top", .icon = icons.tvg.lucide.trophy },
+                .{ .id = @backingInt(TrendFilter.bypopularity), .label = "Popular", .icon = icons.tvg.lucide.flame },
+                .{ .id = @backingInt(TrendFilter.upcoming), .label = "Upcoming", .icon = icons.tvg.lucide.hourglass },
+                .{ .id = @backingInt(TrendFilter.lists), .label = "Lists", .icon = icons.tvg.lucide.list, .visible = listsBase() != null },
             };
-            if (bar.menu(@src(), .{ .items = &filters, .selected = @intFromEnum(trend_filter) })) |id| {
-                const filter: TrendFilter = @enumFromInt(id);
+            if (bar.menu(@src(), .{ .items = &filters, .selected = @backingInt(trend_filter) })) |id| {
+                const filter: TrendFilter = @fromBackingInt(@intCast(id));
                 if (filter != trend_filter) {
                     trend_filter = filter;
                     state.app.anime.last_fetch_s = 0;
@@ -3818,7 +3818,7 @@ fn renderRelationsRail() void {
         const rel = &state.app.anime.relations[i];
         if (rel.name_len == 0) continue;
         var lbl: [160]u8 = undefined;
-        const ls = @import("opal-fmt").bufPrintZ(&lbl, "{s}: {s}", .{
+        const ls = @import("bananaflix-fmt").bufPrintZ(&lbl, "{s}: {s}", .{
             rel.rel_type[0..rel.rel_type_len],
             safeUtf8(rel.name[0..@min(rel.name_len, 100)]),
         }) catch continue;

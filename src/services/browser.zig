@@ -137,7 +137,7 @@ pub fn isStartPage() bool {
     const b = &state.app.browser;
     const url = b.url_buf[0..b.url_len];
     const blank = url.len == 0 or std.mem.eql(u8, url, "about:blank");
-    if (comptime native.supported) return blank and native.api.opal_browser_is_start_page() != 0;
+    if (comptime native.supported) return blank and native.api.bananaflix_browser_is_start_page() != 0;
     return blank;
 }
 pub fn cycleTab(backwards: bool) void {
@@ -149,14 +149,14 @@ pub fn cycleTab(backwards: bool) void {
 pub fn refreshTabs() void {
     if (comptime !native.supported) return;
     ensureTabs();
-    const revision = native.api.opal_browser_tabs_revision();
+    const revision = native.api.bananaflix_browser_tabs_revision();
     if (tabs_revision == revision) return;
     tabs_revision = revision;
     for (browser_tabs.items[0..browser_tabs.count]) |*tab| {
         var url: [2048]u8 = @splat(0);
         var title: [256]u8 = @splat(0);
         var loading: c_int = 0;
-        if (native.api.opal_browser_tab_info(tab.id, &url, url.len, &title, title.len, &loading) == 0) continue;
+        if (native.api.bananaflix_browser_tab_info(tab.id, &url, url.len, &title, title.len, &loading) == 0) continue;
         tab.url.set(std.mem.sliceTo(&url, 0));
         tab.title.set(std.mem.sliceTo(&title, 0));
         tab.loading = loading != 0;
@@ -226,7 +226,7 @@ fn getVenvPython() ?[]const u8 {
         "{s}/venv/bin/python3", .{home}) catch null;
 }
 
-// Windows releases bundle uv beside opal.exe. uv supplies its own managed
+// Windows releases bundle uv beside bananaflix.exe. uv supplies its own managed
 // Python, so browser setup works on a clean machine without a system Python.
 fn getBundledUv() ?[]const u8 {
     if (builtin.os.tag != .windows) return null;
@@ -301,7 +301,7 @@ var scrape_ready: std.atomic.Value(bool) = std.atomic.Value(bool).init(false);
 var scrape_req_mutex: @import("../core/sync.zig").Mutex = .{}; // one request at a time
 
 // ── Engine installer (venv + pip package [+ browser download]) ──
-// One idempotent worker: creates ~/.config/opal/venv if missing, pip-installs
+// One idempotent worker: creates ~/.config/bananaflix/venv if missing, pip-installs
 // the selected engine into it. Camoufox additionally runs `python -m camoufox
 // fetch` (~200 MB now); CloakBrowser downloads its ~200 MB binary on FIRST
 // LAUNCH instead (cached). Progress streams line-by-line into install_msg.
@@ -584,10 +584,10 @@ fn getBridgePath() ?[]const u8 {
         } else |_| {}
     }
 
-    // 3) Under the BananaFlix config dir. This used to hand-build "$HOME/.config/opal"
+    // 3) Under the BananaFlix config dir. This used to hand-build "$HOME/.config/bananaflix"
     //    from getenv("HOME") — but Windows sets neither HOME nor .config, so the
     //    probe could never hit there (issue #21: "camoufox_bridge.py not found").
-    //    paths.configDir maps to %APPDATA%\opal on Windows.
+    //    paths.configDir maps to %APPDATA%\bananaflix on Windows.
     var dir_buf: [512]u8 = undefined;
     const dir = @import("../core/paths.zig").configDir(&dir_buf);
     if (std.fmt.bufPrint(&S.buf, "{s}/scripts/{s}", .{ dir, BRIDGE_SCRIPT })) |p| {
@@ -1707,7 +1707,7 @@ pub fn renderToolbar() void {
     const tiny_toolbar = toolbar_width < 500;
 
     if (comptime native.supported) {
-        if (native.api.opal_browser_has_focus() != 0) {
+        if (native.api.bananaflix_browser_has_focus() != 0) {
             url_bar_focused = false;
             // Yield SDL's field editor as well as our URL-editing flag.
             dvui.focusWidget(null, null, null);
@@ -1716,7 +1716,7 @@ pub fn renderToolbar() void {
         var loading: c_int = 0;
         var found: c_int = -1;
         nav_stage_lock.lock();
-        const flags = native.api.opal_browser_poll(&nav_stage_url, nav_stage_url.len, &nav_stage_title, nav_stage_title.len, &error_text, error_text.len, &loading, &found);
+        const flags = native.api.bananaflix_browser_poll(&nav_stage_url, nav_stage_url.len, &nav_stage_title, nav_stage_title.len, &error_text, error_text.len, &loading, &found);
         if (flags & 1 != 0) {
             nav_stage_url_len = std.mem.sliceTo(&nav_stage_url, 0).len;
             nav_stage_title_len = std.mem.sliceTo(&nav_stage_title, 0).len;
@@ -1732,14 +1732,14 @@ pub fn renderToolbar() void {
         if (flags & 8 != 0) state.app.command_palette_open = true;
         if (flags & 64 != 0) {
             var target: [2048]u8 = @splat(0);
-            if (native.api.opal_browser_tab_requested(&target, target.len) != 0) newTab(std.mem.sliceTo(&target, 0));
+            if (native.api.bananaflix_browser_tab_requested(&target, target.len) != 0) newTab(std.mem.sliceTo(&target, 0));
         }
         if (flags & 256 != 0) newTab("");
         if (flags & 512 != 0) closeTab(browser_tabs.current().id);
         if (flags & 1024 != 0) cycleTab(false);
         if (flags & 2048 != 0) cycleTab(true);
         if (flags & 16 != 0) find_count.store(found, .release);
-        if (flags & 32 != 0) reader_len = native.api.opal_browser_reader(&reader_buf, reader_buf.len);
+        if (flags & 32 != 0) reader_len = native.api.bananaflix_browser_reader(&reader_buf, reader_buf.len);
         if (flags & 1 != 0 and error_text[0] != 0) state.showToast(std.mem.sliceTo(&error_text, 0));
     }
 
@@ -1910,7 +1910,7 @@ pub fn renderToolbar() void {
         // overwrite their typing (applyStagedNav checks this each frame).
         url_bar_focused = dvui.focusedWidgetId() == te.data().id;
         if (comptime native.supported) {
-            if (native.api.opal_browser_has_focus() != 0) url_bar_focused = false;
+            if (native.api.bananaflix_browser_has_focus() != 0) url_bar_focused = false;
         }
         if (b.title_len > 0) {
             var title: [256]u8 = undefined;
@@ -3095,7 +3095,7 @@ pub fn loadContent(url: []const u8) void {
         state.navigateToTab(.Comics);
         return;
     }
-    if (std.mem.startsWith(u8, url, "opal://music/")) {
+    if (std.mem.startsWith(u8, url, "bananaflix://music/")) {
         _ = @import("music_subsonic.zig").playUniversalRoute(url, "Music", "");
         return;
     }
@@ -3167,32 +3167,32 @@ pub fn loadContent(url: []const u8) void {
 pub fn resumePlayback(url: []const u8) void {
     if (std.mem.startsWith(u8, url, @import("podcasts_pure.zig").feed_route_prefix))
         return @import("podcasts.zig").resumeFeedRoute(url);
-    if (std.mem.startsWith(u8, url, "opal://music/")) {
+    if (std.mem.startsWith(u8, url, "bananaflix://music/")) {
         _ = @import("music_subsonic.zig").playUniversalRoute(url, "Music", "");
         return;
     }
-    if (std.mem.startsWith(u8, url, "opal://search/")) {
-        const query = url["opal://search/".len..];
+    if (std.mem.startsWith(u8, url, "bananaflix://search/")) {
+        const query = url["bananaflix://search/".len..];
         if (query.len > 0) {
             @import("search.zig").submitQuery(query);
             state.app.router.navigate(.search);
         }
         return;
     }
-    if (std.mem.startsWith(u8, url, "opal://jellyfin/video/")) {
-        @import("jellyfin.zig").playItem(url["opal://jellyfin/video/".len..]);
+    if (std.mem.startsWith(u8, url, "bananaflix://jellyfin/video/")) {
+        @import("jellyfin.zig").playItem(url["bananaflix://jellyfin/video/".len..]);
         return;
     }
-    if (std.mem.startsWith(u8, url, "opal://jellyfin/audio/")) {
-        @import("jellyfin.zig").playAudioItem(url["opal://jellyfin/audio/".len..]);
+    if (std.mem.startsWith(u8, url, "bananaflix://jellyfin/audio/")) {
+        @import("jellyfin.zig").playAudioItem(url["bananaflix://jellyfin/audio/".len..]);
         return;
     }
-    if (std.mem.startsWith(u8, url, "opal://plex/")) {
+    if (std.mem.startsWith(u8, url, "bananaflix://plex/")) {
         @import("plex.zig").resumePlayback(url);
         return;
     }
-    if (std.mem.startsWith(u8, url, "opal://audiobookshelf/")) {
-        @import("audiobookshelf.zig").playBookById(url["opal://audiobookshelf/".len..], "Audiobook", "");
+    if (std.mem.startsWith(u8, url, "bananaflix://audiobookshelf/")) {
+        @import("audiobookshelf.zig").playBookById(url["bananaflix://audiobookshelf/".len..], "Audiobook", "");
         return;
     }
     if (std.mem.startsWith(u8, url, "magnet:")) {

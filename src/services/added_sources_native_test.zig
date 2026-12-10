@@ -8,7 +8,7 @@ fn read(root: []const u8, name: []const u8) ![]u8 {
     return io.cwdReadFileAlloc(try std.fmt.bufPrint(&path, "{s}/{s}.response", .{ root, name }), alloc, 4 * 1024 * 1024);
 }
 test "Browse regression added source recorded live responses" {
-    const root = io.getenv("OPAL_LIVE_SOURCE_FIXTURES") orelse return error.SkipZigTest;
+    const root = io.getenv("BANANAFLIX_LIVE_SOURCE_FIXTURES") orelse return error.SkipZigTest;
     const wallpaper = @import("wallpapers_pure.zig");
     const rows = try alloc.alloc(wallpaper.Row, 24);
     defer alloc.free(rows);
@@ -62,7 +62,7 @@ test "Browse regression added source recorded live responses" {
 }
 
 test "Browse regression western source recorded catalog issue and full page responses" {
-    const root = io.getenv("OPAL_LIVE_SOURCE_FIXTURES") orelse return error.SkipZigTest;
+    const root = io.getenv("BANANAFLIX_LIVE_SOURCE_FIXTURES") orelse return error.SkipZigTest;
     const western = @import("western_comics_pure.zig");
     const rows = try alloc.alloc(western.Item, 24);
     defer alloc.free(rows);
@@ -147,10 +147,10 @@ test "Browse regression western source recorded catalog issue and full page resp
 }
 
 test "Browse regression western optional live metadata pipeline in isolated config" {
-    if (io.getenv("OPAL_LIVE_WESTERN_LOAD") == null) return error.SkipZigTest;
+    if (io.getenv("BANANAFLIX_LIVE_WESTERN_LOAD") == null) return error.SkipZigTest;
     // The opt-in caller must explicitly supply an isolated profile.
     const directory = io.getenv("XDG_CONFIG_HOME") orelse return error.MissingIsolatedConfig;
-    if (!std.mem.startsWith(u8, directory, "/tmp/opal-western-live-")) return error.UnsafeTestConfig;
+    if (!std.mem.startsWith(u8, directory, "/tmp/bananaflix-western-live-")) return error.UnsafeTestConfig;
     const workers = @import("../core/workers.zig");
     const config = @import("../core/source_config.zig");
     const western = @import("western_comics.zig");
@@ -180,7 +180,7 @@ test "Browse regression western optional live metadata pipeline in isolated conf
 }
 
 test "Browse regression western publisher recorded complete reader responses" {
-    const root = io.getenv("OPAL_PUBLISHER_FIXTURES") orelse return error.SkipZigTest;
+    const root = io.getenv("BANANAFLIX_PUBLISHER_FIXTURES") orelse return error.SkipZigTest;
     const publisher = @import("western_publishers_pure.zig");
     const model = @import("western_comics_pure.zig");
     const items = try alloc.alloc(model.Item, 24);

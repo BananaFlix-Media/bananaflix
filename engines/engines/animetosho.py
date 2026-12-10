@@ -1,5 +1,5 @@
 # VERSION: 1.1
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """AnimeTosho's documented JSON feed; actual torrent metadata, no DDL scraping.
 
 Contract: https://animetosho.org/about#feeds

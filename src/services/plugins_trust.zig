@@ -17,7 +17,7 @@ pub const MAX_PATH_BYTES: usize = 1024 * 1024;
 /// independently.
 pub fn approvalDigest(plugin_id: []const u8, tree_digest: *const [32]u8, out: *[32]u8) void {
     var hash = std.crypto.hash.sha2.Sha256.init(.{});
-    hash.update("opal-plugin-approval-v1\x00");
+    hash.update("bananaflix-plugin-approval-v1\x00");
     hashLength(&hash, plugin_id.len);
     hash.update(plugin_id);
     hash.update(tree_digest);
@@ -88,11 +88,11 @@ pub fn digestTree(
     sortInventory(&inventory);
 
     var hash = std.crypto.hash.sha2.Sha256.init(.{});
-    hash.update("opal-plugin-tree-v1\x00");
+    hash.update("bananaflix-plugin-tree-v1\x00");
     var file_bytes: u64 = 0;
     var read_buf: [16 * 1024]u8 = undefined;
     for (inventory.entries.items) |entry| {
-        hash.update(&.{@intFromEnum(entry.kind)});
+        hash.update(&.{@backingInt(entry.kind)});
         hashLength(&hash, entry.path.len);
         hash.update(entry.path);
         if (entry.kind == .directory) continue;

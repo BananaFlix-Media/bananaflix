@@ -4,8 +4,8 @@ let AUTHENTICATED = false;
 // Browser bearer tokens from older releases are deliberately invalidated.
 // Authentication now lives in an HttpOnly SameSite cookie that JavaScript
 // cannot read or leak into markup, logs, history, or media URLs.
-const LEGACY_TOKEN = localStorage.getItem('bananaflix_token') || localStorage.getItem('opal_token') || '';
-localStorage.removeItem('opal_token');
+const LEGACY_TOKEN = localStorage.getItem('bananaflix_token') || localStorage.getItem('bananaflix_token') || '';
+localStorage.removeItem('bananaflix_token');
 try { localStorage.removeItem('bananaflix_token'); } catch {}
 if (/^[0-9a-f]{48}$/.test(LEGACY_TOKEN)) {
   fetch(BASE + '/api/auth/logout', {
@@ -42,7 +42,7 @@ function applyTheme(name){
   if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg-app').trim() || meta.content;
   try { localStorage.setItem('bananaflix_theme', key); } catch {}
 }
-try { applyTheme(localStorage.getItem('bananaflix_theme') || localStorage.getItem('opal_theme')); } catch {}
+try { applyTheme(localStorage.getItem('bananaflix_theme') || localStorage.getItem('bananaflix_theme')); } catch {}
 function syncThemeFromDesktop(){
   api('/settings').then(d => {
     const t = (Array.isArray(d.settings) ? d.settings : []).find(k => k.name === 'theme');

@@ -95,7 +95,7 @@ fn prewarmTls(client: *std.http.Client) void {
     // the resource directory.
     if (comptime @import("../core/platform_pure.zig").mobile) {
         var path_buf: [1024]u8 = undefined;
-        const base = std.mem.span(@extern(*const fn () callconv(.c) ?[*:0]const u8, .{ .name = if (@import("builtin").abi.isAndroid()) "opal_android_resource_dir" else "opal_ios_resource_dir" })() orelse "");
+        const base = std.mem.span(@extern(*const fn () callconv(.c) ?[*:0]const u8, .{ .name = if (@import("builtin").abi.isAndroid()) "bananaflix_android_resource_dir" else "bananaflix_ios_resource_dir" })() orelse "");
         const path = std.fmt.bufPrint(&path_buf, "{s}/cacert.pem", .{std.mem.trimEnd(u8, base, "/")}) catch "";
         if (base.len == 0 or path.len == 0) {
             bundle.deinit(alloc.allocator);

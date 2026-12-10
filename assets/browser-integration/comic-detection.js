@@ -83,5 +83,5 @@
       return {what:'read-comic',url:sender.href,kind:message.kind,series,title:clean(message.title)||series,year,issue,publisher:clean(message.publisher).slice(0,64),confidence:message.confidence};
     }catch{return null}
   }
-  globalThis.OpalComicDetection=Object.freeze({detect,snapshot,command,publisher,publisherSite});
+  globalThis.BananaFlixComicDetection=Object.freeze({detect,snapshot,command,publisher,publisherSite});
 })();

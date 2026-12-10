@@ -115,7 +115,7 @@ fn hashLength(hash: *std.crypto.hash.sha2.Sha256, n: usize) void {
 /// so no two distinct permission sets share a digest.
 pub fn grantDigest(plugin_id: []const u8, allow_unsafe: bool, requires: *const Requires, out: *[32]u8) void {
     var hash = std.crypto.hash.sha2.Sha256.init(.{});
-    hash.update("opal-plugin-grant-v1\x00");
+    hash.update("bananaflix-plugin-grant-v1\x00");
     hashLength(&hash, plugin_id.len);
     hash.update(plugin_id);
     hash.update(if (allow_unsafe) "\x01" else "\x00");
@@ -279,10 +279,10 @@ test "grant digest binds id, unsafe flag and the exact module set" {
 test "prelude embeds only the allow-list and the plugin directory" {
     const r = try parseRequires(ta, "{\"require\":[\"json\",\"lib.util\"]}");
     var buf: [4096]u8 = undefined;
-    const p = buildPrelude(&buf, "/home/u/.config/opal/plugins/demo", &r).?;
+    const p = buildPrelude(&buf, "/home/u/.config/bananaflix/plugins/demo", &r).?;
     try std.testing.expect(std.mem.startsWith(u8, p, PRELUDE_HEAD));
     try std.testing.expect(std.mem.endsWith(u8, p, PRELUDE_TAIL));
-    try std.testing.expect(std.mem.indexOf(u8, p, "local __dir=[==[/home/u/.config/opal/plugins/demo]==]\nlocal __allow={[\"json\"]=true,[\"lib.util\"]=true,}\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, p, "local __dir=[==[/home/u/.config/bananaflix/plugins/demo]==]\nlocal __allow={[\"json\"]=true,[\"lib.util\"]=true,}\n") != null);
     // Native loaders and the debug library never survive the prelude.
     try std.testing.expect(std.mem.indexOf(u8, p, "package.cpath=\"\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, p, "for i=#s,3,-1 do s[i]=nil end") != null);
@@ -297,7 +297,7 @@ test "prelude refuses directories that could escape the Lua string or path templ
     var buf: [4096]u8 = undefined;
     for ([_][]const u8{ "", "relative/dir", "/a]==]os.execute('x')", "/a;/tmp", "/a?", "/a\nb" }) |dir|
         try std.testing.expect(buildPrelude(&buf, dir, &empty) == null);
-    try std.testing.expect(buildPrelude(&buf, "C:\\Users\\u\\opal\\plugins\\demo", &empty) != null);
+    try std.testing.expect(buildPrelude(&buf, "C:\\Users\\u\\bananaflix\\plugins\\demo", &empty) != null);
     var tiny: [16]u8 = undefined;
     try std.testing.expect(buildPrelude(&tiny, "/p", &empty) == null);
 }

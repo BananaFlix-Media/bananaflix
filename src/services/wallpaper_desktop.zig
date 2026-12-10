@@ -18,9 +18,9 @@ var pending: ?Job = null; // UI owner only.
 var announced: Status = .idle;
 const native_mac = builtin.os.tag == .macos and !@import("build_options").headless;
 const mac = struct {
-    extern fn opal_wallpaper_start(path: [*:0]const u8, fill: c_int) c_int;
-    extern fn opal_wallpaper_stop() void;
-    extern fn opal_wallpaper_status() c_int;
+    extern fn bananaflix_wallpaper_start(path: [*:0]const u8, fill: c_int) c_int;
+    extern fn bananaflix_wallpaper_stop() void;
+    extern fn bananaflix_wallpaper_status() c_int;
 };
 var native_lock: @import("../core/sync.zig").Mutex = .{};
 var native_path: [1024:0]u8 = @splat(0);
@@ -29,7 +29,7 @@ var native_generation: ?u32 = null;
 var native_started_ms: i64 = 0;
 pub fn deinitNative() void {
     if (comptime !native_mac) return;
-    mac.opal_wallpaper_stop();
+    mac.bananaflix_wallpaper_stop();
     native_generation = null;
     native_lock.lock();
     native_job = null;
@@ -39,7 +39,7 @@ pub fn deinitNative() void {
 pub fn pollNative() void {
     if (comptime !native_mac) return;
     if (native_generation) |generation| if (epoch.load(.acquire) != generation) {
-        mac.opal_wallpaper_stop();
+        mac.bananaflix_wallpaper_stop();
         native_generation = null;
         if (snapshot() == .active or snapshot() == .applying) publish(.stopped);
     };
@@ -49,7 +49,7 @@ pub fn pollNative() void {
         if (current(job)) {
             native_generation = job.generation;
             native_started_ms = io.milliTimestamp();
-            if (mac.opal_wallpaper_start(&native_path, @intFromBool(job.fill)) == 0) {
+            if (mac.bananaflix_wallpaper_start(&native_path, @intFromBool(job.fill)) == 0) {
                 native_generation = null;
                 publish(.apply_failed);
             } else publish(.applying);
@@ -57,9 +57,9 @@ pub fn pollNative() void {
     }
     native_lock.unlock();
     if (native_generation != null) {
-        const result = mac.opal_wallpaper_status();
+        const result = mac.bananaflix_wallpaper_status();
         if (result < 0 or (result == 0 and snapshot() == .applying and io.milliTimestamp() - native_started_ms > 15_000)) {
-            mac.opal_wallpaper_stop();
+            mac.bananaflix_wallpaper_stop();
             native_generation = null;
             publish(.apply_failed);
         } else if (result == 1 and snapshot() == .applying) publish(.active);

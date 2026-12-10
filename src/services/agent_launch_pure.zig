@@ -347,7 +347,7 @@ pub fn terminalArgv(out: [][]const u8, terminal: Terminal, script: []const u8) ?
     return out[0 .. n + 3];
 }
 
-/// The `.mcp.json` / `.gemini/settings.json` body wiring `opal-mcp`.
+/// The `.mcp.json` / `.gemini/settings.json` body wiring `bananaflix-mcp`.
 pub fn mcpJson(buf: []u8, mcp_path: []const u8) ?[]const u8 {
     return setup.jsonConfig(buf, mcp_path);
 }
@@ -363,8 +363,8 @@ test "shellQuote wraps and refuses single quotes and newlines" {
 
 test "scripts change into the workspace and exec the agent" {
     var b: [512]u8 = undefined;
-    try std.testing.expectEqualStrings("cd '/w s' && exec claude", agentScript(&b, .claude, "/w s", "/x/opal-mcp", "/t").?);
-    try std.testing.expectEqualStrings("cd '/w' && exec gemini", agentScript(&b, .gemini, "/w", "/x/opal-mcp", "/t").?);
+    try std.testing.expectEqualStrings("cd '/w s' && exec claude", agentScript(&b, .claude, "/w s", "/x/bananaflix-mcp", "/t").?);
+    try std.testing.expectEqualStrings("cd '/w' && exec gemini", agentScript(&b, .gemini, "/w", "/x/bananaflix-mcp", "/t").?);
 }
 
 test "codex gets the MCP server as a quoted config override" {
@@ -409,8 +409,8 @@ const SYS = "C:\\Windows\\System32";
 test "windows cmd agent line cds with /d and quotes a path with spaces" {
     var b: [512]u8 = undefined;
     try std.testing.expectEqualStrings(
-        "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"C:\\Users\\a b\\opal\\agent-workspace\" && claude\"",
-        windowsAgentCommandIn(&b, SYS, .cmd, .claude, "C:\\Users\\a b\\opal/agent-workspace", "C:\\x\\opal-mcp.exe", "C:\\t").?,
+        "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"C:\\Users\\a b\\bananaflix\\agent-workspace\" && claude\"",
+        windowsAgentCommandIn(&b, SYS, .cmd, .claude, "C:\\Users\\a b\\bananaflix/agent-workspace", "C:\\x\\bananaflix-mcp.exe", "C:\\t").?,
     );
     try std.testing.expectEqualStrings(
         "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"D:\\w\" && gemini\"",
@@ -420,9 +420,9 @@ test "windows cmd agent line cds with /d and quotes a path with spaces" {
 
 test "windows cmd codex line passes TOML literal overrides" {
     var b: [1024]u8 = undefined;
-    const s = windowsAgentCommandIn(&b, SYS, .cmd, .codex, "C:\\w s", "C:\\Program Files\\BananaFlix\\opal-mcp.exe", "C:\\Users\\a\\bananaflix\\api.token").?;
+    const s = windowsAgentCommandIn(&b, SYS, .cmd, .codex, "C:\\w s", "C:\\Program Files\\BananaFlix\\bananaflix-mcp.exe", "C:\\Users\\a\\bananaflix\\api.token").?;
     try std.testing.expectEqualStrings(
-        "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"C:\\w s\" && codex -c \"mcp_servers.bananaflix.command='C:\\Program Files\\BananaFlix\\opal-mcp.exe'\" -c \"mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE='C:\\Users\\a\\bananaflix\\api.token'\"\"",
+        "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"C:\\w s\" && codex -c \"mcp_servers.bananaflix.command='C:\\Program Files\\BananaFlix\\bananaflix-mcp.exe'\" -c \"mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE='C:\\Users\\a\\bananaflix\\api.token'\"\"",
         s,
     );
 }
@@ -433,9 +433,9 @@ test "windows powershell agent line uses a literal path and survives apostrophes
         "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoLogo -NoProfile -Command \"Set-Location -LiteralPath 'C:\\Users\\O''Brien\\ws'; & claude\"",
         windowsAgentCommandIn(&b, SYS, .powershell, .claude, "C:/Users/O'Brien/ws", "x", "y").?,
     );
-    const codex = windowsAgentCommandIn(&b, SYS, .powershell, .codex, "C:\\w", "C:\\a b\\opal-mcp.exe", "C:\\t").?;
+    const codex = windowsAgentCommandIn(&b, SYS, .powershell, .codex, "C:\\w", "C:\\a b\\bananaflix-mcp.exe", "C:\\t").?;
     try std.testing.expectEqualStrings(
-        "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoLogo -NoProfile -Command \"Set-Location -LiteralPath 'C:\\w'; & codex -c 'mcp_servers.bananaflix.command=''C:\\a b\\opal-mcp.exe''' -c 'mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=''C:\\t'''\"",
+        "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoLogo -NoProfile -Command \"Set-Location -LiteralPath 'C:\\w'; & codex -c 'mcp_servers.bananaflix.command=''C:\\a b\\bananaflix-mcp.exe''' -c 'mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=''C:\\t'''\"",
         codex,
     );
 }
@@ -459,7 +459,7 @@ test "windows paths that could break out of quoting are refused" {
     // PowerShell takes curly apostrophes as quotes.
     try std.testing.expect(windowsShellCommandIn(&b, SYS, .powershell, "C:\\it\xe2\x80\x99s") == null);
     // Codex overrides are TOML literals, which cannot hold an apostrophe.
-    try std.testing.expect(windowsAgentCommandIn(&b, SYS, .cmd, .codex, "C:\\w", "C:\\it's\\opal-mcp.exe", "C:\\t") == null);
+    try std.testing.expect(windowsAgentCommandIn(&b, SYS, .cmd, .codex, "C:\\w", "C:\\it's\\bananaflix-mcp.exe", "C:\\t") == null);
     try std.testing.expect(windowsAgentCommandIn(&b, SYS, .cmd, .claude, "", "x", "y") == null);
     var tiny: [20]u8 = undefined;
     try std.testing.expect(windowsAgentCommandIn(&tiny, SYS, .cmd, .claude, "C:\\w", "x", "y") == null);

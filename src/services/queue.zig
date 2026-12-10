@@ -104,11 +104,11 @@ pub fn initDb() void {
     var __cfg_buf_0: [512]u8 = undefined;
     const home = @import("../core/paths.zig").configDir(&__cfg_buf_0);
     var path_buf: [640]u8 = undefined;
-    const db_path = @import("opal-fmt").bufPrintZ(&path_buf, "{s}/queue.db", .{home}) catch return;
+    const db_path = @import("bananaflix-fmt").bufPrintZ(&path_buf, "{s}/queue.db", .{home}) catch return;
 
     // Ensure directory exists
     var dir_buf: [640]u8 = undefined;
-    const dir_path = @import("opal-fmt").bufPrintZ(&dir_buf, "{s}", .{home}) catch return;
+    const dir_path = @import("bananaflix-fmt").bufPrintZ(&dir_buf, "{s}", .{home}) catch return;
     _ = @import("../core/io_global.zig").makeDirAbsolute(dir_path) catch {};
 
     const flags = c.sqlite.SQLITE_OPEN_READWRITE | c.sqlite.SQLITE_OPEN_CREATE | c.sqlite.SQLITE_OPEN_FULLMUTEX;
@@ -1047,7 +1047,7 @@ fn playRoutedQueueItem(item: *const QueueItem) bool {
         }
         return true;
     }
-    if (std.mem.startsWith(u8, url, "opal://")) {
+    if (std.mem.startsWith(u8, url, "bananaflix://")) {
         @import("browser.zig").resumePlayback(url);
         return true;
     }
@@ -1251,7 +1251,7 @@ fn swapQueueItems(idx_a: usize, idx_b: usize) void {
     queue_items[idx_b].position = pos_b;
 }
 
-/// Queue thumbnail cache. Was "/tmp/opal_thumbs/queue" — absent on Windows, so
+/// Queue thumbnail cache. Was "/tmp/bananaflix_thumbs/queue" — absent on Windows, so
 /// queue thumbnails were silently dead there (issue #21). Resolved lazily
 /// because paths.cacheFile needs a buffer.
 fn thumbCacheDir(buf: []u8) []const u8 {
@@ -1260,7 +1260,7 @@ fn thumbCacheDir(buf: []u8) []const u8 {
 
 fn thumbCachePath(item_id: i64, out: *[384]u8) ?[]const u8 {
     var dir_buf: [512]u8 = undefined;
-    return @import("opal-fmt").bufPrintZ(out, "{s}/{d}.jpg", .{ thumbCacheDir(&dir_buf), item_id }) catch null;
+    return @import("bananaflix-fmt").bufPrintZ(out, "{s}/{d}.jpg", .{ thumbCacheDir(&dir_buf), item_id }) catch null;
 }
 
 // Cap concurrent thumbnail-fetch threads so a full queue can't spawn 200

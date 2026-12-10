@@ -4,7 +4,7 @@
 //!   3. NVIDIA Parakeet TDT 0.6B v3 int8 (~490 MB) — conversation +
 //!      dictation, 25 languages, punctuated/cased output (measured RTF ~0.1
 //!      on Apple Silicon CPU)
-//! Everything lands under ~/.config/opal/ — no brew, no pip. Kicked
+//! Everything lands under ~/.config/bananaflix/ — no brew, no pip. Kicked
 //! automatically after the first voice conversation (ai_voice), and safe to
 //! re-run: every step skips work that's already on disk.
 
@@ -51,7 +51,7 @@ pub fn statusMsg(out: []u8) []const u8 {
 // ── Path resolution (self-installed bundle first, then brew/local) ──
 
 /// Resolve a sherpa CLI by name into `buf`. Probe order: the self-installed
-/// bundle under ~/.config/opal/sherpa-onnx/bin, then Homebrew, then
+/// bundle under ~/.config/bananaflix/sherpa-onnx/bin, then Homebrew, then
 /// /usr/local. Null when nowhere.
 pub fn sherpaBin(comptime name: []const u8, buf: []u8) ?[]const u8 {
     var cfg_buf: [512]u8 = undefined;
@@ -68,7 +68,7 @@ pub fn sherpaBin(comptime name: []const u8, buf: []u8) ?[]const u8 {
     return null;
 }
 
-/// ~/.config/opal/models/silero_vad.onnx, when present.
+/// ~/.config/bananaflix/models/silero_vad.onnx, when present.
 pub fn sileroPath(buf: []u8) ?[]const u8 {
     var __cfg_buf_0: [512]u8 = undefined;
     const home = @import("../core/paths.zig").configDir(&__cfg_buf_0);
@@ -223,10 +223,10 @@ pub fn installAsync() void {
         setMsg("Self-install is Apple-Silicon-only for now — brew install sherpa-onnx instead");
         return;
     }
-    if (setup_state.swap(@intFromEnum(SetupState.running), .acq_rel) == @intFromEnum(SetupState.running)) return;
+    if (setup_state.swap(@backingInt(SetupState.running), .acq_rel) == @backingInt(SetupState.running)) return;
     setMsg("Preparing voice setup…");
     if (@import("../core/workers.zig").spawnLegacy(installWorker, .{})) |t| @import("../core/workers.zig").release(t) else |_| {
-        setup_state.store(@intFromEnum(SetupState.failed), .release);
+        setup_state.store(@backingInt(SetupState.failed), .release);
         setMsg("Could not start the voice installer");
     }
 }
@@ -234,7 +234,7 @@ pub fn installAsync() void {
 fn installWorker() void {
     const fail = struct {
         fn f(m: []const u8) void {
-            setup_state.store(@intFromEnum(SetupState.failed), .release);
+            setup_state.store(@backingInt(SetupState.failed), .release);
             setMsg(m);
         }
     }.f;
@@ -242,21 +242,21 @@ fn installWorker() void {
     var __cfg_buf_2: [512]u8 = undefined;
     const home = @import("../core/paths.zig").configDir(&__cfg_buf_2);
     var dir_buf: [512]u8 = undefined;
-    const opal_dir = std.fmt.bufPrint(&dir_buf, "{s}", .{home}) catch return fail("path too long");
+    const bananaflix_dir = std.fmt.bufPrint(&dir_buf, "{s}", .{home}) catch return fail("path too long");
     var models_buf: [512]u8 = undefined;
-    const models_dir = std.fmt.bufPrint(&models_buf, "{s}/models", .{opal_dir}) catch return fail("path too long");
+    const models_dir = std.fmt.bufPrint(&models_buf, "{s}/models", .{bananaflix_dir}) catch return fail("path too long");
     io_global.makeDirAbsolute(models_dir) catch {};
 
     // 1) sherpa-onnx CLI bundle (skip when its offline binary already exists)
     var probe_buf: [512]u8 = undefined;
     const have_bundle = blk: {
-        const p = std.fmt.bufPrint(&probe_buf, "{s}/sherpa-onnx/bin/sherpa-onnx-offline", .{opal_dir}) catch break :blk false;
+        const p = std.fmt.bufPrint(&probe_buf, "{s}/sherpa-onnx/bin/sherpa-onnx-offline", .{bananaflix_dir}) catch break :blk false;
         if (io_global.cwdAccess(p, .{})) |_| break :blk true else |_| break :blk false;
     };
     if (!have_bundle) {
         setMsg("Downloading voice engine (26 MB)…");
         var tar_buf: [512]u8 = undefined;
-        const tar_path = std.fmt.bufPrint(&tar_buf, "{s}/sherpa-onnx.tar.bz2", .{opal_dir}) catch return fail("path too long");
+        const tar_path = std.fmt.bufPrint(&tar_buf, "{s}/sherpa-onnx.tar.bz2", .{bananaflix_dir}) catch return fail("path too long");
         if (!downloadVerifiedStep(SHERPA_URL, tar_path, pure.SHERPA_SIZE, pure.SHERPA_SHA256))
             return fail("Voice engine download/verification failed — check network and retry");
         setMsg("Unpacking voice engine…");
@@ -266,10 +266,10 @@ fn installWorker() void {
             return fail("Voice engine archive rejected (unsafe entry)");
         }
         var stage_buf: [512]u8 = undefined;
-        const stage_dir = std.fmt.bufPrint(&stage_buf, "{s}/sherpa-onnx.stage", .{opal_dir}) catch return fail("path too long");
-        removeChildTree(opal_dir, "sherpa-onnx.stage");
+        const stage_dir = std.fmt.bufPrint(&stage_buf, "{s}/sherpa-onnx.stage", .{bananaflix_dir}) catch return fail("path too long");
+        removeChildTree(bananaflix_dir, "sherpa-onnx.stage");
         io_global.makeDirAbsolute(stage_dir) catch return fail("Could not create voice staging dir");
-        defer removeChildTree(opal_dir, "sherpa-onnx.stage");
+        defer removeChildTree(bananaflix_dir, "sherpa-onnx.stage");
         if (!runStep(&.{ tar_bin, "-xjf", tar_path, "-C", stage_dir })) {
             io_global.deleteFileAbsolute(tar_path) catch {};
             return fail("Voice engine unpack failed");
@@ -278,8 +278,8 @@ fn installWorker() void {
         var src_buf: [512]u8 = undefined;
         const src = std.fmt.bufPrint(&src_buf, "{s}/" ++ SHERPA_EXTRACT_DIR, .{stage_dir}) catch return fail("path too long");
         var dst_buf: [512]u8 = undefined;
-        const dst = std.fmt.bufPrint(&dst_buf, "{s}/sherpa-onnx", .{opal_dir}) catch return fail("path too long");
-        removeChildTree(opal_dir, "sherpa-onnx");
+        const dst = std.fmt.bufPrint(&dst_buf, "{s}/sherpa-onnx", .{bananaflix_dir}) catch return fail("path too long");
+        removeChildTree(bananaflix_dir, "sherpa-onnx");
         io_global.renameAbsolute(src, dst) catch return fail("Voice engine install failed (rename)");
     }
 
@@ -314,7 +314,7 @@ fn installWorker() void {
     vb.active_kind = .parakeet_tdt_v3;
     state.markConfigDirty();
 
-    setup_state.store(@intFromEnum(SetupState.done), .release);
+    setup_state.store(@backingInt(SetupState.done), .release);
     setMsg("Voice ready — Parakeet v3 conversational mode installed");
     state.showToast("Voice upgraded: Parakeet v3 ready — toggle conversation to use it");
 }

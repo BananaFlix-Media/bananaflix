@@ -321,7 +321,7 @@ fn sendPlex(update: *const Update) bool {
         .max_response = response_buf.len,
         .status_out = &status,
     });
-    return if (status) |value| @intFromEnum(value) >= 200 and @intFromEnum(value) < 300 else false;
+    return if (status) |value| @backingInt(value) >= 200 and @backingInt(value) < 300 else false;
 }
 
 fn post(url: []const u8, method: std.http.Method, auth: []const u8, body: []const u8, comptime response_size: usize) bool {
@@ -338,7 +338,7 @@ fn post(url: []const u8, method: std.http.Method, auth: []const u8, body: []cons
         .max_response = response_buf.len,
         .status_out = &status,
     });
-    return if (status) |value| @intFromEnum(value) >= 200 and @intFromEnum(value) < 300 else false;
+    return if (status) |value| @backingInt(value) >= 200 and @backingInt(value) < 300 else false;
 }
 
 fn recordResult(update: *const Update, ok: bool) void {

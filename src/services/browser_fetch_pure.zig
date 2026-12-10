@@ -164,7 +164,7 @@ pub const Code = enum {
     unsupported,
 
     pub fn fromName(name: []const u8) Code {
-        inline for (comptime @import("opal-reflect").fields(Code)) |f| {
+        inline for (comptime @import("bananaflix-reflect").fields(Code)) |f| {
             if (std.mem.eql(u8, name, f.name)) return @field(Code, f.name);
         }
         return .network;

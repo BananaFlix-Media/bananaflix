@@ -5,12 +5,12 @@
 // src/services/media_identity_pure.zig (the native app renders from the same
 // card) and ships it as `row.identity`:
 //   {key, kind, ids, season, episode, absolute, resume, duration, watched,
-//    targets:{here, opal, queue, download}, actions:[{id, label}]}
+//    targets:{here, bananaflix, queue, download}, actions:[{id, label}]}
 // This file only validates and reads that object. It never re-derives labels,
 // equality, or targets, so the browser cannot drift from native.
 
 const IDENTITY_KEY_RE = /^(?:film|series|other):(?:imdb:tt\d{7,10}|(?:tmdb|tvdb|anilist|mal):\d{1,10}|local:[0-9a-f]{1,16})(?::(?:s\d{1,5}e\d{1,5}|a\d{1,5}))?$/;
-const IDENTITY_ACTIONS = new Set(['play_here', 'play_on_opal', 'queue', 'download', 'details', 'read', 'open', 'open_audio']);
+const IDENTITY_ACTIONS = new Set(['play_here', 'play_on_bananaflix', 'queue', 'download', 'details', 'read', 'open', 'open_audio']);
 
 function mediaIdentityKey(row){
   const key = row?.identity?.key;

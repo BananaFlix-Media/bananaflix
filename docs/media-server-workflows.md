@@ -1,12 +1,12 @@
 # Personal-server workflow validation
 
-The retained fixture suite runs actual Opal APIs against isolated Jellyfin/Plex
+The retained fixture suite runs actual BananaFlix APIs against isolated Jellyfin/Plex
 protocol fixtures. It generates a 120-second MPEG-4 Part 2/AAC Matroska file with an
 embedded English subtitle using FFmpeg; it uses no copyrighted media, real
 server credentials, user profile, or running user app.
 
 ```sh
-python3 tests/test_media_servers_live.py --binary /path/to/opal --port 41811
+python3 tests/test_media_servers_live.py --binary /path/to/bananaflix --port 41811
 node --test tests/test_web_lifecycle.mjs
 ```
 

@@ -104,7 +104,7 @@ pub fn seedForTest(target: []const u8, data: []const u8) !void {
 }
 test "Browse regression full resolution wallpaper exceeds thumbnail limits" {
     const io = @import("../core/io_global.zig");
-    const path = io.getenv("OPAL_TEST_WALLPAPER_ORIGINAL") orelse return error.SkipZigTest;
+    const path = io.getenv("BANANAFLIX_TEST_WALLPAPER_ORIGINAL") orelse return error.SkipZigTest;
     const data = try io.cwdReadFileAlloc(path, alloc, 32 * 1024 * 1024);
     defer alloc.free(data);
     try std.testing.expect(data.len > 512 * 1024);

@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """Shana Project episode search. Torrent links; unknown swarm counts stay -1."""
 import html
 import re

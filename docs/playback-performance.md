@@ -3,7 +3,7 @@
 ## Native player baseline
 
 Measured on an M2 MacBook Air with 16 GB memory using a ReleaseFast build and
-local H.264 1080p60 and 4K60 clips. Set `OPAL_PLAYBACK_STATS=1` to emit the same
+local H.264 1080p60 and 4K60 clips. Set `BANANAFLIX_PLAYBACK_STATS=1` to emit the same
 five-second counters.
 
 - Video decoding uses VideoToolbox hardware acceleration.
@@ -61,8 +61,8 @@ core context mpv also enables heavier HDR processing and measured no faster.
 
 Linux defaults to software video rendering after a crash in Mesa during mpv
 OpenGL rendering. Windows also defaults to software video rendering to preserve
-SDL’s Direct3D UI renderer. `OPAL_VIDEO_RENDER=gpu` opts in and
-`OPAL_VIDEO_RENDER=sw` forces software anywhere. Any failure (non-OpenGL
+SDL’s Direct3D UI renderer. `BANANAFLIX_VIDEO_RENDER=gpu` opts in and
+`BANANAFLIX_VIDEO_RENDER=sw` forces software anywhere. Any failure (non-OpenGL
 renderer, no shared context, mpv refusing the context) falls back to the
 software path. Frame OCR takes the decoded frame from mpv's
 `screenshot-raw` on the GPU path.

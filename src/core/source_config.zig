@@ -7,7 +7,7 @@
 //! infringing is hardcoded in the running binary.
 //!
 //! On-disk format: one file per installed source under
-//! `~/.config/opal/plugins/sources/<id>.json`, each a flat JSON string map of
+//! `~/.config/bananaflix/plugins/sources/<id>.json`, each a flat JSON string map of
 //! named endpoints/creds (id = filename stem). e.g. `sources/1337x.json`:
 //!   { "base": "https://1337x.to" }
 //! Install = write the file; uninstall = delete it (the plugin manager does this).
@@ -243,7 +243,7 @@ pub fn reload() void {
 }
 
 /// Install (or overwrite) a source by writing its flat JSON string map to
-/// `~/.config/opal/plugins/sources/<id>.json`, then reload() so its endpoint is
+/// `~/.config/bananaflix/plugins/sources/<id>.json`, then reload() so its endpoint is
 /// live immediately. `json_fields` must be a complete JSON object body, e.g.
 /// `{"base":"https://example.org"}`. Returns false on a bad id or a write error.
 /// Used by the browser extension's /api/source/add ("Add this site as an BananaFlix

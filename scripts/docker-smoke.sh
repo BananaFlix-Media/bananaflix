@@ -20,7 +20,7 @@ esac
 container="bananaflix-smoke-$$"
 config_volume="bananaflix-smoke-config-$$"
 smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/bananaflix-docker-smoke.XXXXXX")
-base_url="http://127.0.0.1:${OPAL_SMOKE_PORT:-41595}"
+base_url="http://127.0.0.1:${BANANAFLIX_SMOKE_PORT:-41595}"
 setup_path=/config/bananaflix/setup.token
 setup_token=""
 
@@ -43,7 +43,7 @@ trap cleanup EXIT
 docker volume create "$config_volume" >/dev/null
 docker run -d --name "$container" \
   -v "$config_volume:/config" \
-  -p "127.0.0.1:${OPAL_SMOKE_PORT:-41595}:41595" "$image" >/dev/null
+  -p "127.0.0.1:${BANANAFLIX_SMOKE_PORT:-41595}:41595" "$image" >/dev/null
 
 echo "── headless binary has no direct GUI dependencies ──"
 docker cp "$container:/usr/local/bin/bananaflix" "$smoke_dir/bananaflix"

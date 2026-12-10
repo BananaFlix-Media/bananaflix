@@ -70,15 +70,15 @@ static NSString *icon_path(NSString *url) {
  NSMutableString *key=[NSMutableString new];for(int i=0;i<32;i++)[key appendFormat:@"%02x",digest[i]];
  return [cache_path stringByAppendingPathComponent:[key stringByAppendingString:@".png"]];
 }
-void opal_browser_integration_configure(const char *directory,const char *cache) {
+void bananaflix_browser_integration_configure(const char *directory,const char *cache) {
  extension_path=*directory?[NSString stringWithUTF8String:directory]:nil;cache_path=*cache?[NSString stringWithUTF8String:cache]:nil;
  if(!extension_path || !cache_path)return;
  [NSFileManager.defaultManager createDirectoryAtPath:cache_path withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:nil];
  if(!sessions){sessions=[NSMutableDictionary new];session_lock=[NSLock new];}
 }
-void opal_browser_integration_policy(NSDictionary *settings){policy=[settings copy];}
-unsigned long long opal_browser_icon_revision(void){return icon_revision;}
-size_t opal_browser_icon_copy(const char *url,unsigned char *out,size_t cap){
+void bananaflix_browser_integration_policy(NSDictionary *settings){policy=[settings copy];}
+unsigned long long bananaflix_browser_icon_revision(void){return icon_revision;}
+size_t bananaflix_browser_icon_copy(const char *url,unsigned char *out,size_t cap){
  NSString *path=icon_path([NSString stringWithUTF8String:url]);if(!path)return 0;
  NSData *data=[NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:nil];
  if(!data.length || data.length>cap)return 0;memcpy(out,data.bytes,data.length);return data.length;
@@ -118,22 +118,22 @@ static NSString *cookie_file(NSArray<NSHTTPCookie *> *cookies){
 static NSString *proxy_url(void){
  NSString *mode=policy[@"proxy_mode"];if([mode isEqual:@"system"] || !mode)return @"";
  NSDictionary *profile=nil;
- if([mode isEqual:@"tor"]){extern int opal_security_tor_port(void);profile=@{@"kind":@"socks5",@"host":@"127.0.0.1",@"port":@(opal_security_tor_port())};}
- else if([mode isEqual:@"pool"]){extern NSDictionary *opal_security_pool_profile(void);profile=opal_security_pool_profile();}
+ if([mode isEqual:@"tor"]){extern int bananaflix_security_tor_port(void);profile=@{@"kind":@"socks5",@"host":@"127.0.0.1",@"port":@(bananaflix_security_tor_port())};}
+ else if([mode isEqual:@"pool"]){extern NSDictionary *bananaflix_security_pool_profile(void);profile=bananaflix_security_pool_profile();}
  else{NSArray *rows=policy[@"profiles"];NSUInteger i=[policy[@"active_profile"]unsignedIntegerValue];if(i<rows.count)profile=rows[i];}
  if(!profile)return @"socks5h://127.0.0.1:9";
  NSURLComponents *u=[NSURLComponents new];u.scheme=[profile[@"kind"]isEqual:@"socks5"]?@"socks5h":profile[@"kind"];u.host=profile[@"host"];u.port=profile[@"port"];
  if([profile[@"username"]length]){u.user=profile[@"username"];u.password=profile[@"password"]?:@"";}return u.string?:@"socks5h://127.0.0.1:9";
 }
-void opal_browser_media_retain(unsigned long long token){[session_lock lock];sessions[@(token)].refs++;[session_lock unlock];}
-void opal_browser_media_release(unsigned long long token){
+void bananaflix_browser_media_retain(unsigned long long token){[session_lock lock];sessions[@(token)].refs++;[session_lock unlock];}
+void bananaflix_browser_media_release(unsigned long long token){
  if(!token)return;[session_lock lock];BananaFlixBrowserMediaSession *s=sessions[@(token)];if(s && --s.refs==0){[sessions removeObjectForKey:@(token)];[s.session invalidateAndCancel];if(s.cookieFile)[NSFileManager.defaultManager removeItemAtPath:s.cookieFile error:nil];if(s.configFile)[NSFileManager.defaultManager removeItemAtPath:s.configFile error:nil];}[session_lock unlock];
 }
 static NSString *quoted(NSString *value) {
  if([value rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].location!=NSNotFound)return nil;
  return [NSString stringWithFormat:@"\"%@\"",[[value stringByReplacingOccurrencesOfString:@"\\" withString:@"\\\\"]stringByReplacingOccurrencesOfString:@"\"" withString:@"\\\""]];
 }
-size_t opal_browser_media_config(unsigned long long token,const char *agent,char *out,size_t cap){
+size_t bananaflix_browser_media_config(unsigned long long token,const char *agent,char *out,size_t cap){
  [session_lock lock];BananaFlixBrowserMediaSession *s=sessions[@(token)];[session_lock unlock];if(!s)return 0;
  NSString *ua=quoted([NSString stringWithUTF8String:agent]), *proxy=quoted(s.proxy?:@"");if(!ua || !proxy)return 0;
  NSString *path=[s.cookieFile stringByAppendingString:@".conf"];
@@ -144,7 +144,7 @@ size_t opal_browser_media_config(unsigned long long token,const char *agent,char
  BOOL ok=write(fd,data.bytes,data.length)==data.length;close(fd);if(!ok){unlink(path.fileSystemRepresentation);return 0;}s.configFile=path;
  NSData *bytes=[path dataUsingEncoding:NSUTF8StringEncoding];if(bytes.length>=cap)return 0;memcpy(out,bytes.bytes,bytes.length);out[bytes.length]=0;return bytes.length;
 }
-size_t opal_browser_media_fetch(unsigned long long token,const char *url,const char *headers,const char *range,unsigned char *out,size_t cap,int *status){@autoreleasepool{
+size_t bananaflix_browser_media_fetch(unsigned long long token,const char *url,const char *headers,const char *range,unsigned char *out,size_t cap,int *status){@autoreleasepool{
  [session_lock lock];BananaFlixBrowserMediaSession *s=sessions[@(token)];[session_lock unlock];if(!s)return 0;
  NSURL *target=[NSURL URLWithString:[NSString stringWithUTF8String:url]];NSString *host=target.host.lowercaseString;
  BOOL fixture=s.testLocal && [target.scheme isEqual:@"http"] && [host isEqual:@"127.0.0.1"];
@@ -158,14 +158,14 @@ size_t opal_browser_media_fetch(unsigned long long token,const char *url,const c
  if(dispatch_semaphore_wait(fetch.done,dispatch_time(DISPATCH_TIME_NOW,14*NSEC_PER_SEC))){[task cancel];return 0;}*status=(int)fetch.code;
  if(!fetch.ok || fetch.body.length>cap)return 0;memcpy(out,fetch.body.bytes,fetch.body.length);return fetch.body.length;
 }}
-size_t opal_browser_media_take(char *out,size_t cap){
+size_t bananaflix_browser_media_take(char *out,size_t cap){
  if(!pending)return 0;NSData *data=[NSJSONSerialization dataWithJSONObject:pending options:0 error:nil];if(!data || data.length>=cap)return 0;memcpy(out,data.bytes,data.length);out[data.length]=0;pending=nil;return data.length;
 }
-size_t opal_browser_comic_take(char *out,size_t cap){
+size_t bananaflix_browser_comic_take(char *out,size_t cap){
  if(!pending_comic)return 0;NSData *data=[NSJSONSerialization dataWithJSONObject:pending_comic options:0 error:nil];if(!data || data.length>=cap)return 0;
  memcpy(out,data.bytes,data.length);out[data.length]=0;pending_comic=nil;return data.length;
 }
-BOOL opal_browser_integration_message(WKWebExtensionContext *context,id raw,WKWebView *page,void (^reply)(id,NSError *)){
+BOOL bananaflix_browser_integration_message(WKWebExtensionContext *context,id raw,WKWebView *page,void (^reply)(id,NSError *)){
  if(context!=integration)return NO;
  ++received_messages;
  if(![raw isKindOfClass:NSDictionary.class]){reply(@{@"ok":@NO},nil);return YES;}
@@ -175,7 +175,7 @@ BOOL opal_browser_integration_message(WKWebExtensionContext *context,id raw,WKWe
   if(!page.URL || ![message[@"url"]isKindOfClass:NSString.class] || ![NSJSONSerialization isValidJSONObject:message]){reply(@{@"ok":@NO},nil);return YES;}
   NSURLComponents *source=[NSURLComponents componentsWithString:message[@"url"]],*current=[NSURLComponents componentsWithURL:page.URL resolvingAgainstBaseURL:NO];source.fragment=nil;current.fragment=nil;
   if(!source || !current || ![@[@"http",@"https"]containsObject:source.scheme.lowercaseString] || ![source.URL isEqual:current.URL] || [NSJSONSerialization dataWithJSONObject:message options:0 error:nil].length>8192){reply(@{@"ok":@NO},nil);return YES;}
-  ++handoff_serial;if(pending){opal_browser_media_release([pending[@"session"]unsignedLongLongValue]);pending=nil;}pending_comic=[message copy];
+  ++handoff_serial;if(pending){bananaflix_browser_media_release([pending[@"session"]unsignedLongLongValue]);pending=nil;}pending_comic=[message copy];
   if(wake_ui)wake_ui();reply(@{@"ok":@YES},nil);return YES;
  }
  NSString *id=youtube_id(message[@"url"]);NSString *current=youtube_id(page.URL.absoluteString);
@@ -194,7 +194,7 @@ BOOL opal_browser_integration_message(WKWebExtensionContext *context,id raw,WKWe
   if(@available(macOS 14.0,*))config.proxyConfigurations=proxies;
   session.session=[NSURLSession sessionWithConfiguration:config delegate:session delegateQueue:nil];
   [session_lock lock];unsigned long long token=next_session++;sessions[@(token)]=session;[session_lock unlock];
-  if(pending)opal_browser_media_release([pending[@"session"]unsignedLongLongValue]);
+  if(pending)bananaflix_browser_media_release([pending[@"session"]unsignedLongLongValue]);
   NSMutableDictionary *copy=[message mutableCopy];copy[@"session"]=@(token);copy[@"cookies_file"]=file;copy[@"proxy"]=route;copy[@"url"]=[NSString stringWithFormat:@"https://www.youtube.com/watch?v=%@",id];pending=copy;
   if(wake_ui)wake_ui();reply(@{@"ok":@YES},nil);
  }];return YES;
@@ -207,13 +207,13 @@ static NSError *blocking_error(WKWebExtension *extension){
  for(NSError *e in extension.errors)if(!([e.domain isEqualToString:WKWebExtensionErrorDomain]&&e.code==WKWebExtensionErrorInvalidBackgroundPersistence))return e;
  return nil;
 }
-void opal_browser_integration_install(WKWebExtensionController *controller,BOOL private,void (*wake)(void)){
+void bananaflix_browser_integration_install(WKWebExtensionController *controller,BOOL private,void (*wake)(void)){
  wake_ui=wake;private_context=private;integration_error=nil;background_ready=NO;if(!extension_path)return;unsigned serial=++generation;
  [WKWebExtension extensionWithResourceBaseURL:[NSURL fileURLWithPath:extension_path] completionHandler:^(WKWebExtension *extension,NSError *error){
   if(serial!=generation)return;
   NSError *blocking=extension?blocking_error(extension):nil;
   if(!extension || blocking){integration_error=error.localizedDescription?:blocking.localizedDescription?:@"Browser integration failed to load";if(wake_ui)wake_ui();return;}
-  WKWebExtensionContext *context=[[WKWebExtensionContext alloc]initForExtension:extension];context.uniqueIdentifier=@"opal-browser-integration";context.baseURL=[NSURL URLWithString:@"webkit-extension://opal-browser-integration/"];context.hasAccessToPrivateData=private;
+  WKWebExtensionContext *context=[[WKWebExtensionContext alloc]initForExtension:extension];context.uniqueIdentifier=@"bananaflix-browser-integration";context.baseURL=[NSURL URLWithString:@"webkit-extension://bananaflix-browser-integration/"];context.hasAccessToPrivateData=private;
   for(NSString *permission in extension.requestedPermissions)[context setPermissionStatus:WKWebExtensionContextPermissionStatusGrantedExplicitly forPermission:permission];
   for(WKWebExtensionMatchPattern *pattern in extension.requestedPermissionMatchPatterns)[context setPermissionStatus:WKWebExtensionContextPermissionStatusGrantedExplicitly forMatchPattern:pattern];
   NSError *load_error=nil;
@@ -221,22 +221,22 @@ void opal_browser_integration_install(WKWebExtensionController *controller,BOOL 
   else integration_error=load_error.localizedDescription?:@"Browser integration failed to start";
  }];
 }
-int opal_browser_integration_status(char *out,size_t cap){
+int bananaflix_browser_integration_status(char *out,size_t cap){
  if(cap){NSData *text=[integration_error dataUsingEncoding:NSUTF8StringEncoding];size_t n=MIN(cap-1,text.length);if(n)memcpy(out,text.bytes,n);out[n]=0;}
  return integration_error?-1:integration && background_ready?2:0;
 }
-unsigned long long opal_browser_integration_test_messages(void){return received_messages;}
-unsigned long long opal_browser_integration_test_session(void){
+unsigned long long bananaflix_browser_integration_test_messages(void){return received_messages;}
+unsigned long long bananaflix_browser_integration_test_session(void){
  if(!session_lock){session_lock=[NSLock new];sessions=[NSMutableDictionary new];}
  BananaFlixBrowserMediaSession *s=[BananaFlixBrowserMediaSession new];s.refs=1;s.testLocal=YES;
  NSURLSessionConfiguration *config=NSURLSessionConfiguration.ephemeralSessionConfiguration;config.HTTPCookieStorage=nil;config.URLCache=nil;
  s.session=[NSURLSession sessionWithConfiguration:config delegate:s delegateQueue:nil];
  [session_lock lock];unsigned long long token=next_session++;sessions[@(token)]=s;[session_lock unlock];return token;
 }
-unsigned long long opal_browser_integration_test_session_count(void){[session_lock lock];NSUInteger n=sessions.count;[session_lock unlock];return n;}
-void opal_browser_integration_close(void){++generation;integration=nil;pending_comic=nil;}
-void opal_browser_integration_shutdown(void){
- wake_ui=NULL;opal_browser_integration_close();[session_lock lock];NSArray *all=sessions.allValues;sessions=[NSMutableDictionary new];[session_lock unlock];
+unsigned long long bananaflix_browser_integration_test_session_count(void){[session_lock lock];NSUInteger n=sessions.count;[session_lock unlock];return n;}
+void bananaflix_browser_integration_close(void){++generation;integration=nil;pending_comic=nil;}
+void bananaflix_browser_integration_shutdown(void){
+ wake_ui=NULL;bananaflix_browser_integration_close();[session_lock lock];NSArray *all=sessions.allValues;sessions=[NSMutableDictionary new];[session_lock unlock];
  for(BananaFlixBrowserMediaSession *s in all){[s.session invalidateAndCancel];if(s.cookieFile)[NSFileManager.defaultManager removeItemAtPath:s.cookieFile error:nil];if(s.configFile)[NSFileManager.defaultManager removeItemAtPath:s.configFile error:nil];}
  pending=nil;
 }

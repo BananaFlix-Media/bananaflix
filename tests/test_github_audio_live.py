@@ -44,17 +44,17 @@ class GitHubAudioLiveTest(unittest.TestCase):
         self.fixture.base='http://127.0.0.1:'+str(self.fixture.server_port)
         threading.Thread(target=self.fixture.serve_forever,daemon=True).start()
         self.addCleanup(self.fixture.server_close); self.addCleanup(self.fixture.shutdown)
-        self.opal=live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        profile=self.opal.config_root/'bananaflix'; sources=profile/'plugins'/'sources'; sources.mkdir(parents=True)
+        self.bananaflix=live.IsolatedBananaFlix(self); self.addCleanup(self.bananaflix.stop)
+        profile=self.bananaflix.config_root/'bananaflix'; sources=profile/'plugins'/'sources'; sources.mkdir(parents=True)
         for provider in ('openverse','netlabels','somafm'):
             (sources/(provider+'.json')).write_text(json.dumps({'base':self.fixture.base,'_v':'1.0.0'}))
         with sqlite3.connect(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources',str((1<<9)|(1<<10))),('auto_download_subs','0'),('playback_volume','0'),('content_cache_enabled','0')])
-        token=self.opal.start(); account=live.register('audio-fixture',host=self.opal.loopback_authority,setup_token=token)
+        token=self.bananaflix.start(); account=live.register('audio-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200); self.headers=(('Cookie',account.session_cookie()),)
     def api(self,path,method='GET'):
-        r=live.request(method,'/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers)
+        r=live.request(method,'/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(r.status,200,r.body[:512]); return r.json()
     def until(self,path,predicate):
         deadline=time.monotonic()+70

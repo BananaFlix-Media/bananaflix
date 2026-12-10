@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """NNM-Club: large Russian-language general tracker with a guest-visible
 search. The result table carries exact sizes and swarm counts; the magnet is
 on each topic page, so the best-seeded results are opened (bounded, in
@@ -10,8 +10,8 @@ from urllib.parse import quote, unquote
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY
-from opal_torrent_util import fetch_many, magnet_from_hash, text_of
+from bananaflix_release_feed import MAX_BODY
+from bananaflix_torrent_util import fetch_many, magnet_from_hash, text_of
 
 MAX_DETAILS = 10
 

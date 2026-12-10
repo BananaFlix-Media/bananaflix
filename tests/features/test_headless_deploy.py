@@ -27,7 +27,7 @@ def test_images_pinned():
     for rel in COMPOSE:
         for line in _src(rel).splitlines():
             m = re.match(r"\s*image:\s*(\S+)", line)
-            if m and m.group(1) not in ("opal:headless", "bananaflix:headless") and not DIGEST.search(line):
+            if m and m.group(1) not in ("bananaflix:headless", "bananaflix:headless") and not DIGEST.search(line):
                 unpinned.append(f"{rel}: {m.group(1)}")
     wf = _src(".github/workflows/docker.yml")
     checks = {
@@ -48,11 +48,11 @@ def test_mounts():
     paths = _src("src/core/paths.zig")
     problems = []
     # Regression: HOME=/config made downloads land on the config volume.
-    if "OPAL_DOWNLOAD_DIR=/media" not in df:
-        problems.append("Dockerfile does not set OPAL_DOWNLOAD_DIR=/media")
-    if 'getenv("OPAL_DOWNLOAD_DIR")' not in paths or "downloadDirOverride" not in paths:
-        problems.append("paths.defaultSavePath ignores OPAL_DOWNLOAD_DIR")
-    if 'test "OPAL_DOWNLOAD_DIR' not in paths:
+    if "BANANAFLIX_DOWNLOAD_DIR=/media" not in df:
+        problems.append("Dockerfile does not set BANANAFLIX_DOWNLOAD_DIR=/media")
+    if 'getenv("BANANAFLIX_DOWNLOAD_DIR")' not in paths or "downloadDirOverride" not in paths:
+        problems.append("paths.defaultSavePath ignores BANANAFLIX_DOWNLOAD_DIR")
+    if 'test "BANANAFLIX_DOWNLOAD_DIR' not in paths:
         problems.append("no unit test for the override")
     for rel in COMPOSE:
         text = _src(rel)
@@ -64,8 +64,8 @@ def test_mounts():
                 problems.append(f"{rel}: {target} mounted from data/{block.group(1)}")
         if re.search(r"-\s*\.\./data/(config|cache|media):", text):
             problems.append(f"{rel}: short-syntax data mount remains")
-        if 'OPAL_DOWNLOAD_DIR: "/media"' not in text:
-            problems.append(f"{rel}: OPAL_DOWNLOAD_DIR not explicit")
+        if 'BANANAFLIX_DOWNLOAD_DIR: "/media"' not in text:
+            problems.append(f"{rel}: BANANAFLIX_DOWNLOAD_DIR not explicit")
     if problems:
         return "fail", "; ".join(problems)
     return "pass", "3 profiles: /config,/cache,/media long-syntax binds; downloads on /media"
@@ -95,7 +95,7 @@ def test_docs():
 
 def _headless_binary():
     """A headless build only. The GUI binary links SDL and would open a window."""
-    candidates = [os.environ.get("OPAL_HEADLESS_BIN", ""), os.path.join(PROJECT_DIR, "zig-out", "bin", "bananaflix")]
+    candidates = [os.environ.get("BANANAFLIX_HEADLESS_BIN", ""), os.path.join(PROJECT_DIR, "zig-out", "bin", "bananaflix")]
     for path in candidates:
         if not path or not os.access(path, os.X_OK):
             continue
@@ -110,8 +110,8 @@ def _headless_binary():
 def test_validation_run():
     binary = _headless_binary()
     if not binary:
-        return "skip", "no headless build (zig build -Dheadless=true, or set OPAL_HEADLESS_BIN)"
-    out = tempfile.NamedTemporaryFile(prefix="opal-deploy-", suffix=".json", delete=False)
+        return "skip", "no headless build (zig build -Dheadless=true, or set BANANAFLIX_HEADLESS_BIN)"
+    out = tempfile.NamedTemporaryFile(prefix="bananaflix-deploy-", suffix=".json", delete=False)
     out.close()
     try:
         proc = subprocess.run([sys.executable, os.path.join(PROJECT_DIR, "scripts", "validate-headless-deploy.py"),

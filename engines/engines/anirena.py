@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """AniRena public keyword RSS: real .torrent enclosures and provider sizes.
 
 The feed carries no swarm counts, so seeds/leech stay -1 (unknown).
@@ -10,8 +10,8 @@ from urllib.parse import unquote, urlencode
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, MAX_ROWS, clean_title, provider_url
-from opal_torrent_util import rfc822_epoch
+from bananaflix_release_feed import MAX_BODY, MAX_ROWS, clean_title, provider_url
+from bananaflix_torrent_util import rfc822_epoch
 
 _SIZE = re.compile(r'Size:\s*([\d.]+\s*[KMGT]?i?B)', re.I)
 _CATEGORY_PREFIX = re.compile(r'^\[[^\]]*>[^\]]*\]\s*')

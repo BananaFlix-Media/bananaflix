@@ -12,7 +12,7 @@ const sync = @import("../core/sync.zig");
 // ══════════════════════════════════════════════════════════
 
 const TRAKT_API_URL = "https://api.trakt.tv";
-const TRAKT_CLIENT_ID = "opal-media-player"; // Users supply their own via settings
+const TRAKT_CLIENT_ID = "bananaflix-media-player"; // Users supply their own via settings
 
 pub var client_id: [128]u8 = std.mem.zeroes([128]u8);
 pub var client_id_len: usize = 0;
@@ -348,7 +348,7 @@ fn refreshAccessToken(expected_revision: u32) bool {
     if (refresh_len == 0 or cid_len == 0 or secret_len == 0) return false;
 
     var body_buf: [1024]u8 = undefined;
-    const body = @import("opal-fmt").bufPrintZ(
+    const body = @import("bananaflix-fmt").bufPrintZ(
         &body_buf,
         "{{\"refresh_token\":\"{s}\",\"client_id\":\"{s}\",\"client_secret\":\"{s}\",\"redirect_uri\":\"urn:ietf:wg:oauth:2.0:oob\",\"grant_type\":\"refresh_token\"}}",
         .{ refresh[0..refresh_len], cid[0..cid_len], secret[0..secret_len] },
@@ -413,7 +413,7 @@ fn revokeAuthorization(expected_revision: u32) void {
 
 fn postScrobble(endpoint: []const u8, json_body: []const u8) DeliveryResult {
     var url_buf: [256]u8 = undefined;
-    const url = @import("opal-fmt").bufPrintZ(&url_buf, "{s}{s}", .{ TRAKT_API_URL, endpoint }) catch return .{ .status = .retry, .revision = 0 };
+    const url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "{s}{s}", .{ TRAKT_API_URL, endpoint }) catch return .{ .status = .retry, .revision = 0 };
 
     var token: [256]u8 = undefined;
     var token_len: usize = 0;
@@ -497,7 +497,7 @@ fn deviceAuthWorker(generation: u32) void {
 
     // Step 1: POST /oauth/device/code
     var json_buf: [256]u8 = undefined;
-    const body = @import("opal-fmt").bufPrintZ(&json_buf, "{{\"client_id\":\"{s}\"}}", .{cid[0..cid_len]}) catch return;
+    const body = @import("bananaflix-fmt").bufPrintZ(&json_buf, "{{\"client_id\":\"{s}\"}}", .{cid[0..cid_len]}) catch return;
 
     var out: [4096]u8 = undefined;
     const n = (postJson(TRAKT_API_URL ++ "/oauth/device/code", &out, body, null, &.{}) orelse @as([]const u8, "")).len;
@@ -533,7 +533,7 @@ fn deviceAuthWorker(generation: u32) void {
         if (auth_generation.load(.acquire) != generation or workers.isQuitting()) return;
 
         var poll_body: [256]u8 = undefined;
-        const pb = @import("opal-fmt").bufPrintZ(&poll_body, "{{\"code\":\"{s}\",\"client_id\":\"{s}\",\"client_secret\":\"{s}\"}}", .{
+        const pb = @import("bananaflix-fmt").bufPrintZ(&poll_body, "{{\"code\":\"{s}\",\"client_id\":\"{s}\",\"client_secret\":\"{s}\"}}", .{
             code[0..code_len], cid[0..cid_len], secret[0..secret_len],
         }) catch return;
 

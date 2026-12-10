@@ -13,7 +13,7 @@ async function background(){
  const sender={tab:{id:9},frameId:0,url:'https://www.youtube.com/watch?v=abcdefghijk'};
  const message={what:'play-youtube',url:sender.url,time:91.25,muted:true,volume:0.4};
  assert.equal((await api.runtime.onMessage.fn(message,sender)).ok,true);
- assert.equal(sent[0].app,'opal.browser');assert.equal(sent[0].message.time,91.25);
+ assert.equal(sent[0].app,'bananaflix.browser');assert.equal(sent[0].message.time,91.25);
  assert.deepEqual(Array.from(sent[0].message.video.headers,h=>h.name),['Cookie','Accept']);
  assert.equal(sent[0].message.video.headers[1].value,'video/*, */*');
  assert.equal((await api.runtime.onMessage.fn(message,{...sender,url:'https://youtube.com.evil.test/watch?v=abcdefghijk'})).ok,false);

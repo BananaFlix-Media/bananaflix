@@ -105,7 +105,7 @@ fn logDeviceChange() void {
         current.channel_previews,
     }) catch return;
     @import("logs.zig").pushLog("info", "power", line, false);
-    if (comptime platform.mobile) std.debug.print("OPAL_POWER {s}\n", .{line});
+    if (comptime platform.mobile) std.debug.print("BANANAFLIX_POWER {s}\n", .{line});
 }
 
 fn pollBattery(now: i64) void {

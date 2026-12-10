@@ -9,7 +9,7 @@ val (maj, min, patch) = versionName0.destructured
 val outDir = file("../../../zig-out/android")
 
 android {
-    namespace = "com.debpalash.opal"
+    namespace = "app.bananaflix"
     compileSdk = 36
 
     defaultConfig {

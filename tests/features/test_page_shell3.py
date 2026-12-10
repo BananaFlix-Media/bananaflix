@@ -139,7 +139,7 @@ def test_tv_tracking():
         # The page.
         "watching route": "watching," in rt and ".watching =>" in sh,
         # Both chip rows and the visibility rule come from the tested pure module.
-        "filter chips from pure": ".selected = @intFromEnum(filter)" in lib and "tp.visible(" in lib,
+        "filter chips from pure": ".selected = @backingInt(filter)" in lib and "tp.visible(" in lib,
         # Each row costs 2 queries; polling 200 shows at 2Hz would be ~800 q/s.
         "snapshot is dirty-driven, not polled": ("library_dirty" in lib
                                                  and "last_build_ms" not in lib),
@@ -645,7 +645,7 @@ def test_ui_restore_wiring():
         "search results scroll hooked": "hook(.search_results, result_scroll." in _src("src/services/search.zig"),
         "TMDB gallery + episode scroll hooked": all(h in _src("src/services/tmdb.zig") for h in (
             "hook(.tmdb_gallery, gallery_si.", "hook(.tv_episodes, tv_episode_si.")),
-        "dev.sh marks dev reloads": "export OPAL_DEV_RELOAD=1" in dev and "OPAL_DEV_RELOAD" in glue,
+        "dev.sh marks dev reloads": "export BANANAFLIX_DEV_RELOAD=1" in dev and "BANANAFLIX_DEV_RELOAD" in glue,
         "dev.sh incremental with fallback": "-fincremental" in dev and "is_source_error" in dev and "--no-incremental" in dev
             and '-- bash -c "$WATCH_BUILD && exec' in dev,
     }

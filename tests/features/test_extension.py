@@ -1,10 +1,10 @@
-"""Opal browser-extension (Opal Connector) integration test.
+"""BananaFlix browser-extension (BananaFlix Connector) integration test.
 
 Validates the cross-browser MV3 extension under extension/ is wired correctly:
 a valid MV3 manifest with the right permissions + localhost host_permissions, a
 background service worker / content script / side panel / options declared, the
 extension surfaced as a persistent SIDE PANEL (Chrome) / SIDEBAR (Firefox) rather
-than a popup, the background worker targeting the real Opal endpoints (including
+than a popup, the background worker targeting the real BananaFlix endpoints (including
 the new /api/source/add + /api/playpause) with a Bearer header, the content
 script's manga/novel framework-detection heuristics, and the Zig side carrying
 the /api/ingest + /api/source/add + /api/playpause handlers and source_config
@@ -17,8 +17,8 @@ import os
 from .harness import *  # noqa: F401,F403
 
 
-@test("Opal browser extension", "Integration")
-def test_opal_browser_extension():
+@test("BananaFlix browser extension", "Integration")
+def test_bananaflix_browser_extension():
     problems = []
     ext_dir = os.path.join(PROJECT_DIR, "extension")
 
@@ -126,12 +126,12 @@ def test_opal_browser_extension():
     )
 
 
-@test("Opal Connect wears the real logo", "Integration")
+@test("BananaFlix Connect wears the real logo", "Integration")
 def test_extension_branding():
     """The toolbar button had NO icon at all — `action` declared only a
     `default_title`, so Chrome drew its generic grey puzzle piece next to a
     panel whose header was the text glyph "◆". Neither is the logo; the mark
-    (assets/opal-connect-logo.png, shipped as images/icon-*.png) was already in
+    (assets/bananaflix-connect-logo.png, shipped as images/icon-*.png) was already in
     the repo and simply unused outside the install listing."""
     ext_dir = os.path.join(PROJECT_DIR, "extension")
     problems = []
@@ -206,9 +206,9 @@ def test_extension_branding():
     return "pass", f"toolbar + panel + options all use images/icon-*.png ({len(icons)} sizes declared)"
 
 
-@test("Opal Connect's icon says whether Opal is connected", "Integration")
+@test("BananaFlix Connect's icon says whether BananaFlix is connected", "Integration")
 def test_extension_connection_indicator():
-    """The toolbar icon looked identical whether Opal was running, unreachable,
+    """The toolbar icon looked identical whether BananaFlix was running, unreachable,
     or had never been set up. You found out by clicking something and watching
     it fail — and the two failures have completely different fixes (start the
     app vs. connect the extension).
@@ -246,10 +246,10 @@ def test_extension_connection_indicator():
     return "pass", "colour/grey icon + badge + tooltip for playing|connected|offline|unconfigured"
 
 
-@test("Opal Connect sets itself up without a token hunt", "Integration")
+@test("BananaFlix Connect sets itself up without a token hunt", "Integration")
 def test_extension_setup_flow():
     """Setup used to be: find api.token in a config directory whose path differs
-    per OS, on the machine Opal runs on, and paste it. On a headless box that
+    per OS, on the machine BananaFlix runs on, and paste it. On a headless box that
     file is not even on the same computer. Nothing in the extension told you
     that, either — an unconfigured install just failed every action with
     "No API token set".
@@ -270,7 +270,7 @@ def test_extension_setup_flow():
         "signs in for a token": "/api/auth/login" in bg,
         "can create the first account": "/api/auth/register" in bg,
         "first account needs out-of-band setup capability": (
-            "X-Opal-Setup-Token" in bg and "setupToken?: string" in shared
+            "X-BananaFlix-Setup-Token" in bg and "setupToken?: string" in shared
             and 'id="setup-code"' in opts_html and "/^[0-9a-f]{64}$/" in opts_ts
         ),
         # Credentials in a URL land in logs and history; the server reads them
@@ -301,7 +301,7 @@ def test_extension_setup_flow():
     return "pass", "discover /health → /api/auth/status → login|register; token entry kept for automation"
 
 
-@test("Opal Connect exposes what Opal is doing", "Integration")
+@test("BananaFlix Connect exposes what BananaFlix is doing", "Integration")
 def test_extension_feature_coverage():
     """The panel could START things it could not then observe: a magnet sent
     from a page reported "Sent ✓" and nothing else — no progress, no seed count,
@@ -342,7 +342,7 @@ def test_extension_feature_coverage():
     with open(os.path.join(ext_dir, "manifest.json")) as f:
         manifest = json.load(f)
     cmds = manifest.get("commands", {})
-    if "opal-send-page" not in cmds or "opal-playpause" not in cmds:
+    if "bananaflix-send-page" not in cmds or "bananaflix-playpause" not in cmds:
         problems.append("keyboard commands not declared in the manifest")
     if "onCommand" not in bg:
         problems.append("background.ts does not handle chrome.commands")
@@ -352,7 +352,7 @@ def test_extension_feature_coverage():
     return "pass", f"{len(features)} panel surfaces wired to real endpoints; 2 keyboard shortcuts"
 
 
-@test("Opal Connect version has one source of truth", "Integration")
+@test("BananaFlix Connect version has one source of truth", "Integration")
 def test_extension_version():
     """manifest.json said 0.3.0, package.json 0.1.0, and the About box a
     hardcoded "v0.2.0" — three numbers for one extension, and the one users

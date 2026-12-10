@@ -6,7 +6,7 @@
 #   ./scripts/ui-debug.sh -v             verbose build output
 #   ./scripts/ui-debug.sh -- file.mkv    pass arguments through to the app
 #
-# What the inspector is: dvui's own debug window (OPAL_UI_DEBUG=1). It lists the
+# What the inspector is: dvui's own debug window (BANANAFLIX_UI_DEBUG=1). It lists the
 # widget tree with ids, rects and visibility, opens a per-widget options editor
 # (edit padding/margin/color live), shows frame times, and can log every refresh
 # and event with its source location. That is how you answer "why did this click
@@ -50,10 +50,10 @@ fi
 EXE=$("$ROOT/scripts/dev-app.sh") || EXE="$ROOT/zig-out/bin/bananaflix"
 
 if (( INSPECTOR )); then
-    export OPAL_UI_DEBUG=1
+    export BANANAFLIX_UI_DEBUG=1
     echo "[ui-debug] inspector on (Ctrl/Cmd+Shift+D toggles it)"
 else
-    unset OPAL_UI_DEBUG
+    unset BANANAFLIX_UI_DEBUG
 fi
 
 if [[ ${#PASSTHROUGH[@]} -gt 0 ]]; then

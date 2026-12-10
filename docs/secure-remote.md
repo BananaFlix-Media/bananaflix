@@ -7,7 +7,7 @@ or session cookies. Use HTTPS for phones and other network clients.
 
 ## HTTPS with a local reverse proxy
 
-Run the TLS proxy on the same host as Opal. Set `OPAL_HTTPS_PROXY=1` in Opal's
+Run the TLS proxy on the same host as BananaFlix. Set `BANANAFLIX_HTTPS_PROXY=1` in BananaFlix's
 service environment before starting it. This mode:
 
 - forces the HTTP listener to `127.0.0.1`, including profiles previously set to LAN;
@@ -15,29 +15,29 @@ service environment before starting it. This mode:
 - refuses API requests to change the listener to LAN;
 - ignores `Forwarded` and `X-Forwarded-Proto` for transport trust.
 
-Only the proxy should accept network connections. Do not publish Opal's HTTP
+Only the proxy should accept network connections. Do not publish BananaFlix's HTTP
 port through Docker, a tunnel, or a second proxy that accepts plain HTTP.
 Other local processes are within the host trust boundary and can reach the
-loopback listener. HTTPS mode is a deployment setting, not TLS inside Opal.
+loopback listener. HTTPS mode is a deployment setting, not TLS inside BananaFlix.
 
 For Caddy on the same host, use a name resolving to that host:
 
 ```caddyfile
-opal.home.arpa {
+bananaflix.home.arpa {
     tls internal
     reverse_proxy 127.0.0.1:41595
 }
 ```
 
-Trust Caddy's local CA on each client before opening `https://opal.home.arpa`.
+Trust Caddy's local CA on each client before opening `https://bananaflix.home.arpa`.
 For a publicly resolvable domain with a valid certificate, use that hostname and
 your proxy's normal certificate provisioning instead of `tls internal`. Keep the
 upstream on loopback. This example assumes both processes share the host network;
 containers must share the proxy's network namespace for this mode. The bundled
-Docker image instead explicitly sets `OPAL_WEB_BIND=lan` inside its container;
+Docker image instead explicitly sets `BANANAFLIX_WEB_BIND=lan` inside its container;
 Compose publishes that port only on host loopback. For Secure cookies with a
-container, run Opal and the TLS proxy in a shared network namespace and set
-`OPAL_HTTPS_PROXY=1`; it overrides the image's LAN setting.
+container, run BananaFlix and the TLS proxy in a shared network namespace and set
+`BANANAFLIX_HTTPS_PROXY=1`; it overrides the image's LAN setting.
 
 Create the first administrator from the trusted host before using the DNS name.
 First-admin registration deliberately accepts only an IP literal or localhost

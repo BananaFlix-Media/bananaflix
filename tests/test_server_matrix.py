@@ -67,7 +67,7 @@ class DocClaimTest(unittest.TestCase):
         self.assertEqual(sm.doc_table(f"a\n{sm.BEGIN}\n| x |\n{sm.END}\nb"), "| x |")
 
     def test_replacement_claims_are_flagged_unless_scoped(self):
-        text = ("Opal replaces Jellyfin on your NAS.\n"
+        text = ("BananaFlix replaces Jellyfin on your NAS.\n"
                 "A Plex/Jellyfin alternative in one binary.\n"
                 "It connects to Plex and Jellyfin servers rather than replacing them.\n"
                 "This is not a drop-in Plex replacement.\n"
@@ -78,7 +78,7 @@ class DocClaimTest(unittest.TestCase):
         upgraded = copy.deepcopy(MATRIX)
         for cap in upgraded["capabilities"]:
             cap["cells"]["workstation"]["status"] = "verified"
-        self.assertEqual(sm.overclaims("Opal replaces Jellyfin.", upgraded), [])
+        self.assertEqual(sm.overclaims("BananaFlix replaces Jellyfin.", upgraded), [])
 
     def test_repository_docs_match_the_matrix(self):
         self.assertEqual(sm.check_repo(ROOT), [])

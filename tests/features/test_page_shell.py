@@ -403,7 +403,7 @@ def test_comics_mangadex_source():
 
 
 @test("Brand Is BananaFlix", "Page Shell")
-def test_brand_is_opal():
+def test_brand_is_bananaflix():
     # User-facing brand unified to "BananaFlix — Watch. Listen. Read." Guard the
     # display surfaces against regressing to inherited names.
     main = _src("src/main.zig")

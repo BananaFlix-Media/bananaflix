@@ -340,7 +340,7 @@ class NewTorrentEngines(unittest.TestCase):
         self.assertEqual(lines[0].split('|')[2], str(int(6.1 * 1024 ** 3)))
 
     def test_magnet_helper_refuses_anything_but_a_40_hex_hash(self):
-        import opal_torrent_util as util
+        import bananaflix_torrent_util as util
         self.assertEqual(util.magnet_from_hash('abc'), '')
         self.assertEqual(util.magnet_from_hash(H1 + '&tr=x'), '')
         self.assertEqual(util.magnet_from_hash(H1.upper(), 'A & B', ()), 'magnet:?xt=urn:btih:' + H1 + '&dn=A+%26+B')

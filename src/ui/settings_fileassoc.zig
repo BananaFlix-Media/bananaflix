@@ -9,7 +9,7 @@ const TRANSPARENT: dvui.Color = .{ .r = 0, .g = 0, .b = 0, .a = 0 };
 
 const is_macos = builtin.os.tag == .macos;
 
-const DESKTOP_ID = "opal.desktop";
+const DESKTOP_ID = "bananaflix.desktop";
 const BUNDLE_ID = "com.salemnopturn.bananaflix";
 
 const MimeGroup = struct {
@@ -309,7 +309,7 @@ fn unregisterGroupBlocking(mimes: []const []const u8) void {
     const allocator = @import("../core/alloc.zig").allocator;
     const home = @import("../core/paths.zig").homeDir();
     var pb: [512]u8 = undefined;
-    const mp = @import("opal-fmt").bufPrintZ(&pb, "{s}/.config/mimeapps.list", .{home}) catch return;
+    const mp = @import("bananaflix-fmt").bufPrintZ(&pb, "{s}/.config/mimeapps.list", .{home}) catch return;
     const data = @import("../core/io_global.zig").cwdReadFileAlloc(mp, allocator, 256 * 1024) catch return;
     defer allocator.free(data);
     var out = std.ArrayListUnmanaged(u8).empty;
@@ -352,17 +352,17 @@ fn ensureDesktopFileBlocking() void {
         }
     }
     var db: [512]u8 = undefined;
-    const dp = @import("opal-fmt").bufPrintZ(&db, "{s}/.local/share/applications", .{home}) catch return;
+    const dp = @import("bananaflix-fmt").bufPrintZ(&db, "{s}/.local/share/applications", .{home}) catch return;
     @import("../core/io_global.zig").cwdMakePath(dp) catch {};
     var fb: [512]u8 = undefined;
-    const fp = @import("opal-fmt").bufPrintZ(&fb, "{s}/opal.desktop", .{dp}) catch return;
+    const fp = @import("bananaflix-fmt").bufPrintZ(&fb, "{s}/bananaflix.desktop", .{dp}) catch return;
     const ml = "video/mp4;video/x-matroska;video/x-msvideo;video/webm;video/quicktime;video/mpeg;video/mp2t;video/ogg;video/x-flv;video/x-ms-wmv;video/x-ms-asf;video/3gpp;video/3gpp2;" ++
         "audio/mpeg;audio/flac;audio/ogg;audio/wav;audio/x-wav;audio/aac;audio/mp4;audio/x-m4a;audio/opus;audio/webm;audio/x-ms-wma;audio/x-aiff;" ++
         "application/x-bittorrent;x-scheme-handler/magnet;" ++
         "audio/x-mpegurl;application/x-mpegurl;audio/mpegurl;application/vnd.apple.mpegurl;audio/x-scpls;" ++
         "application/x-cbz;application/x-cbr;application/x-cb7;application/x-cbt;application/vnd.comicbook+zip;application/vnd.comicbook-rar;";
     var cb: [2560]u8 = undefined;
-    const ct = std.fmt.bufPrint(&cb, "[Desktop Entry]\nName=BananaFlix\nComment=BananaFlix — Play everything\nExec=\"{s}\" %U\nIcon=opal\nTerminal=false\nType=Application\nCategories=AudioVideo;Video;Audio;Player;\nMimeType={s}\nStartupNotify=true\n", .{ exec.buffered(), ml }) catch return;
+    const ct = std.fmt.bufPrint(&cb, "[Desktop Entry]\nName=BananaFlix\nComment=BananaFlix — Play everything\nExec=\"{s}\" %U\nIcon=bananaflix\nTerminal=false\nType=Application\nCategories=AudioVideo;Video;Audio;Player;\nMimeType={s}\nStartupNotify=true\n", .{ exec.buffered(), ml }) catch return;
     @import("../core/io_global.zig").cwdWriteFile(.{ .sub_path = fp, .data = ct }) catch {};
 }
 

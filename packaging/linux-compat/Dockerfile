@@ -43,7 +43,7 @@ RUN --mount=type=secret,id=bananaflix_tmdb --mount=type=secret,id=bananaflix_omd
     BANANAFLIX_TMDB_TOKEN="$(cat /run/secrets/bananaflix_tmdb 2>/dev/null || true)" \
     BANANAFLIX_OMDB_KEY="$(cat /run/secrets/bananaflix_omdb 2>/dev/null || true)" \
     zig build -Doptimize=safe -Dcpu=x86_64_v2 -fsys=sdl2 -Dnative-prefix=/opt/bananaflix-runtime
-RUN OPAL_REQUIRE_PATCHELF=1 python3 tests/test_linux_compat_elf.py
+RUN BANANAFLIX_REQUIRE_PATCHELF=1 python3 tests/test_linux_compat_elf.py
 RUN python3 packaging/linux-compat/stage.py
 FROM scratch AS artifacts
 COPY --from=runtime-build /compat-root /compat-root

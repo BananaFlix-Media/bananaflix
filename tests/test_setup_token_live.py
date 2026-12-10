@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Adversarial black-box tests for first-admin setup-token handling.
 
-This test is intentionally opt-in: it starts the supplied *headless* Opal
+This test is intentionally opt-in: it starts the supplied *headless* BananaFlix
 binary with fresh HOME/XDG directories and claims the first account.  It never
 connects to an existing listener, and it does not participate in the fast
 source-inspection feature suite.
@@ -146,10 +146,10 @@ def register(
     )
 
 
-class IsolatedOpal:
+class IsolatedBananaFlix:
     def __init__(self, testcase: unittest.TestCase):
         self.testcase = testcase
-        self.temp = tempfile.TemporaryDirectory(prefix="opal-setup-live-")
+        self.temp = tempfile.TemporaryDirectory(prefix="bananaflix-setup-live-")
         self.root = Path(self.temp.name)
         self.config_root = self.root / "xdg-config"
         self.setup_path = self.config_root / "bananaflix" / "setup.token"
@@ -194,14 +194,14 @@ class IsolatedOpal:
                 "XDG_CONFIG_HOME": str(self.config_root),
                 "XDG_CACHE_HOME": str(self.root / "xdg-cache"),
                 "XDG_DATA_HOME": str(self.root / "xdg-data"),
-                "OPAL_HEADLESS": "0" if windowed else "1",
+                "BANANAFLIX_HEADLESS": "0" if windowed else "1",
                 # CI has no audio device. Exercise real decoding and playback
                 # through null output, independent of host mpv overrides.
-                "OPAL_MPV_OPTS": "ao=null" if windowed else "ao=null;vo=null",
+                "BANANAFLIX_MPV_OPTS": "ao=null" if windowed else "ao=null;vo=null",
             }
         )
-        env.pop("OPAL_WEB_BIND", None)
-        env["OPAL_HTTPS_PROXY"] = "1" if https_proxy else "0"
+        env.pop("BANANAFLIX_WEB_BIND", None)
+        env["BANANAFLIX_HTTPS_PROXY"] = "1" if https_proxy else "0"
         if not windowed:
             env.pop("DISPLAY", None)
             env.pop("WAYLAND_DISPLAY", None)
@@ -350,7 +350,7 @@ class PortCollisionGuardTest(unittest.TestCase):
             PORT = bound.getsockname()[1]
             try:
                 with self.assertRaises(unittest.SkipTest):
-                    IsolatedOpal._require_free_port()
+                    IsolatedBananaFlix._require_free_port()
             finally:
                 PORT = previous
 
@@ -364,7 +364,7 @@ class PortCollisionGuardTest(unittest.TestCase):
             PORT = listener.getsockname()[1]
             try:
                 with self.assertRaises(unittest.SkipTest):
-                    IsolatedOpal._require_free_port()
+                    IsolatedBananaFlix._require_free_port()
             finally:
                 PORT = previous
 
@@ -375,7 +375,7 @@ class PortCollisionGuardTest(unittest.TestCase):
             temporary.bind(("127.0.0.1", 0))
             PORT = temporary.getsockname()[1]
         try:
-            IsolatedOpal._require_free_port()
+            IsolatedBananaFlix._require_free_port()
         finally:
             PORT = previous
 
@@ -400,31 +400,31 @@ class FixtureEnvironmentTest(unittest.TestCase):
         previous = BINARY
         BINARY = Path(sys.executable)
         self.addCleanup(setattr, sys.modules[__name__], "BINARY", previous)
-        owned = IsolatedOpal(self)
+        owned = IsolatedBananaFlix(self)
         self.addCleanup(owned.stop)
         class AdmissionStopped(Exception):
             pass
-        with mock.patch.dict(os.environ, {"OPAL_MPV_OPTS": "fixture-parent-value"}), \
-             mock.patch.object(IsolatedOpal, "_require_free_port"), \
+        with mock.patch.dict(os.environ, {"BANANAFLIX_MPV_OPTS": "fixture-parent-value"}), \
+             mock.patch.object(IsolatedBananaFlix, "_require_free_port"), \
              mock.patch.object(subprocess, "Popen", side_effect=AdmissionStopped) as launch:
             with self.assertRaises(AdmissionStopped):
                 owned.start()
-            self.assertEqual(launch.call_args.kwargs["env"]["OPAL_MPV_OPTS"], "ao=null;vo=null")
-            self.assertEqual(os.environ["OPAL_MPV_OPTS"], "fixture-parent-value")
+            self.assertEqual(launch.call_args.kwargs["env"]["BANANAFLIX_MPV_OPTS"], "ao=null;vo=null")
+            self.assertEqual(os.environ["BANANAFLIX_MPV_OPTS"], "fixture-parent-value")
 
 
 class SetupTokenLiveTest(unittest.TestCase):
     def setUp(self) -> None:
         if BINARY is None:
-            self.skipTest("pass --binary or set OPAL_HEADLESS_BIN")
+            self.skipTest("pass --binary or set BANANAFLIX_HEADLESS_BIN")
         if not BINARY.is_file():
             self.fail(f"headless binary does not exist: {BINARY}")
-        self.opal = IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
 
     def test_rejections_do_not_consume_token_and_success_is_one_time(self) -> None:
-        setup_token = self.opal.start()
-        authority = self.opal.loopback_authority
+        setup_token = self.bananaflix.start()
+        authority = self.bananaflix.loopback_authority
 
         status = request("GET", "/api/auth/status", host=authority)
         self.assertEqual(status.status, 200, status.body)
@@ -447,22 +447,22 @@ class SetupTokenLiveTest(unittest.TestCase):
             origin=f"http://{authority}",
         )
         self.assertEqual(simple.status, 403, simple.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         missing = register("missing-token", host=authority)
         self.assertEqual(missing.status, 403, missing.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         wrong = "0" * 64 if setup_token != "0" * 64 else "f" * 64
         rejected = register("wrong-token", host=authority, setup_token=wrong)
         self.assertEqual(rejected.status, 403, rejected.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         uppercase = setup_token.upper()
         self.assertNotEqual(uppercase, setup_token, "random token was unexpectedly digit-only")
         rejected_case = register("uppercase-token", host=authority, setup_token=uppercase)
         self.assertEqual(rejected_case.status, 403, rejected_case.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         duplicate = register(
             "duplicate-token",
@@ -471,7 +471,7 @@ class SetupTokenLiveTest(unittest.TestCase):
             extra_headers=((SETUP_HEADER, setup_token),),
         )
         self.assertEqual(duplicate.status, 403, duplicate.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         cross_origin = register(
             "evil-origin",
@@ -480,15 +480,15 @@ class SetupTokenLiveTest(unittest.TestCase):
             setup_token=setup_token,
         )
         self.assertEqual(cross_origin.status, 403, cross_origin.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         invalid_host = register(
             "dns-host",
-            host=f"opal.example:{PORT}",
+            host=f"bananaflix.example:{PORT}",
             setup_token=setup_token,
         )
         self.assertEqual(invalid_host.status, 403, invalid_host.body)
-        self.opal.assert_token_unconsumed(setup_token)
+        self.bananaflix.assert_token_unconsumed(setup_token)
 
         claimed = register("first-admin", host=authority, setup_token=setup_token)
         self.assertEqual(claimed.status, 200, claimed.body)
@@ -509,7 +509,7 @@ class SetupTokenLiveTest(unittest.TestCase):
             extra_headers=(("Cookie", session_cookie),),
         )
         self.assertTrue(authenticated_status.json()["authed"])  # type: ignore[index]
-        self.assertFalse(self.opal.setup_path.exists(), "token file survived successful claim")
+        self.assertFalse(self.bananaflix.setup_path.exists(), "token file survived successful claim")
 
         replay = register("replay", host=authority, setup_token=setup_token)
         self.assertEqual(replay.status, 403, replay.body)
@@ -518,10 +518,10 @@ class SetupTokenLiveTest(unittest.TestCase):
         self.assertEqual(final_status.status, 200, final_status.body)
         self.assertFalse(final_status.json()["needs_setup"])  # type: ignore[index]
         self.assertNotIn(setup_token.encode("ascii"), final_status.body)
-        self.assertFalse(self.opal.log_contains(setup_token), "setup token leaked to process log")
+        self.assertFalse(self.bananaflix.log_contains(setup_token), "setup token leaked to process log")
 
     def test_concurrent_lan_claim_has_exactly_one_winner(self) -> None:
-        setup_token = self.opal.start()
+        setup_token = self.bananaflix.start()
         # Connect over loopback but exercise the accepted numeric-LAN authority.
         authority = f"192.168.50.20:{PORT}"
         origin = f"http://{authority}"
@@ -546,50 +546,50 @@ class SetupTokenLiveTest(unittest.TestCase):
         self.assertEqual(len(winners), 1)
         self.assertEqual(winners[0].json(), {"ok": True})
         self.assertTrue(winners[0].session_cookie().startswith("bananaflix_session="))
-        self.assertFalse(self.opal.setup_path.exists(), "winning claim did not consume token")
+        self.assertFalse(self.bananaflix.setup_path.exists(), "winning claim did not consume token")
 
     def test_browser_extension_origin_can_present_capability(self) -> None:
-        setup_token = self.opal.start()
+        setup_token = self.bananaflix.start()
         claimed = register(
             "extension-admin",
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
             origin="chrome-extension://abcdefghijklmnopabcdefghijklmnop",
             setup_token=setup_token,
         )
         self.assertEqual(claimed.status, 200, claimed.body)
         self.assertEqual(claimed.json(), {"ok": True})
         self.assertTrue(claimed.session_cookie().startswith("bananaflix_session="))
-        self.assertFalse(self.opal.setup_path.exists(), "extension claim did not consume token")
+        self.assertFalse(self.bananaflix.setup_path.exists(), "extension claim did not consume token")
 
     def test_unclaimed_token_survives_restart(self) -> None:
-        first = self.opal.start()
-        self.opal.stop_process()
-        second = self.opal.start()
+        first = self.bananaflix.start()
+        self.bananaflix.stop_process()
+        second = self.bananaflix.start()
         self.assertEqual(second, first, "restart rotated an unclaimed setup token")
 
         claimed = register(
             "restart-admin",
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
             setup_token=second,
         )
         self.assertEqual(claimed.status, 200, claimed.body)
-        self.assertFalse(self.opal.setup_path.exists())
+        self.assertFalse(self.bananaflix.setup_path.exists())
 
     def test_overlong_persisted_token_is_replaced_not_truncated(self) -> None:
         invalid = "a" * 65
-        self.opal.preseed_setup_file(invalid)
-        generated = self.opal.start()
+        self.bananaflix.preseed_setup_file(invalid)
+        generated = self.bananaflix.start()
         self.assertRegex(generated, TOKEN_RE)
         self.assertNotEqual(generated, invalid[:64])
-        self.assertEqual(self.opal.setup_path.stat().st_size, 64)
+        self.assertEqual(self.bananaflix.setup_path.stat().st_size, 64)
 
 
 def parse_args() -> tuple[argparse.Namespace, list[str]]:
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument(
         "--binary",
-        default=os.environ.get("OPAL_HEADLESS_BIN"),
-        help="path to a -Dheadless=true Opal binary (or set OPAL_HEADLESS_BIN)",
+        default=os.environ.get("BANANAFLIX_HEADLESS_BIN"),
+        help="path to a -Dheadless=true BananaFlix binary (or set BANANAFLIX_HEADLESS_BIN)",
     )
     parser.add_argument(
         "--port",

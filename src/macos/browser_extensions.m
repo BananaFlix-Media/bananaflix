@@ -16,7 +16,7 @@ static NSMapTable<WKWebView *, NSURLRequest *> *waiting_privacy_requests;
 static unsigned long long settings_applications;
 static unsigned long long settings_revision, applied_settings_revision;
 static __weak WKUserContentController *settings_content;
-unsigned long long opal_extensions_test_settings_applications(void) { return settings_applications; }
+unsigned long long bananaflix_extensions_test_settings_applications(void) { return settings_applications; }
 static unsigned generation;
 static BOOL incognito;
 static WKWebExtensionController *controller;
@@ -58,7 +58,7 @@ static void prepare_guard(void) {
     }
     NSData *data = [NSJSONSerialization dataWithJSONObject:rules options:0 error:NULL];
     NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-    [WKContentRuleListStore.defaultStore compileContentRuleListForIdentifier:@"opal-browser-proxy-local-guard-v2" encodedContentRuleList:json completionHandler:^(WKContentRuleList *list, NSError *error) {
+    [WKContentRuleListStore.defaultStore compileContentRuleListForIdentifier:@"bananaflix-browser-proxy-local-guard-v2" encodedContentRuleList:json completionHandler:^(WKContentRuleList *list, NSError *error) {
         proxy_guard_compiling = NO; proxy_guard = list;
         if (page) apply_guard(page.configuration.userContentController);
         if (error) { import_error = @"Could not prepare proxy protection. Select System proxy and try again."; signal_ui(); return; }
@@ -129,7 +129,7 @@ static void show_popup(WKWebView *web, NSString *title) {
     ++icon_revision; signal_ui();
 }
 - (void)webExtensionController:(WKWebExtensionController *)controller sendMessage:(id)message toApplicationWithIdentifier:(NSString *)applicationIdentifier forExtensionContext:(WKWebExtensionContext *)context replyHandler:(void (^)(id, NSError *))reply {
-    if (!opal_browser_integration_message(context, message, page, reply)) reply(nil, [NSError errorWithDomain:@"BananaFlixBrowser" code:4 userInfo:nil]);
+    if (!bananaflix_browser_integration_message(context, message, page, reply)) reply(nil, [NSError errorWithDomain:@"BananaFlixBrowser" code:4 userInfo:nil]);
 }
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
     if (webView != ready_probe) return;
@@ -200,8 +200,8 @@ static void show_popup(WKWebView *web, NSString *title) {
     [alert beginSheetModalForWindow:page.window completionHandler:^(NSModalResponse result) { done(result == NSAlertFirstButtonReturn ? permissions : [NSSet set], nil); }];
 }
 @end
-int opal_extensions_supported(void) { if (@available(macOS 15.4, *)) return 1; return 0; }
-unsigned opal_extensions_generation(void) { return generation; }
+int bananaflix_extensions_supported(void) { if (@available(macOS 15.4, *)) return 1; return 0; }
+unsigned bananaflix_extensions_generation(void) { return generation; }
 static void apply_proxy(WKWebsiteDataStore *store) {
     if (!settings) return;
     if (@available(macOS 14.0, *)) {
@@ -211,8 +211,8 @@ static void apply_proxy(WKWebsiteDataStore *store) {
             NSArray *profiles = settings[@"profiles"];
             NSUInteger index = [settings[@"active_profile"] unsignedIntegerValue];
             NSDictionary *profile = nil;
-            if ([mode isEqual:@"tor"]) profile = @{@"host":@"127.0.0.1", @"port":@(opal_security_tor_port()), @"kind":@"socks5"};
-            else if ([mode isEqual:@"pool"]) profile = opal_security_pool_profile();
+            if ([mode isEqual:@"tor"]) profile = @{@"host":@"127.0.0.1", @"port":@(bananaflix_security_tor_port()), @"kind":@"socks5"};
+            else if ([mode isEqual:@"pool"]) profile = bananaflix_security_pool_profile();
             else if (index < profiles.count) profile = profiles[index];
             // An unready Tor route or empty/expired pool points at a closed
             // local port with failover disabled, never at the system route.
@@ -244,19 +244,19 @@ static void apply_settings(BOOL network) {
         NSArray *exceptions = [settings[@"canvas_exceptions"] isKindOfClass:NSArray.class] ? settings[@"canvas_exceptions"] : @[];
         NSData *data = [NSJSONSerialization dataWithJSONObject:exceptions options:0 error:NULL];
         NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"[]";
-        NSString *script = [canvas_source stringByReplacingOccurrencesOfString:@"__OPAL_EXCEPTIONS__" withString:json];
+        NSString *script = [canvas_source stringByReplacingOccurrencesOfString:@"__BANANAFLIX_EXCEPTIONS__" withString:json];
         [content addUserScript:[[WKUserScript alloc] initWithSource:script injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:NO]];
     }
-    opal_security_install(page.configuration, incognito);
+    bananaflix_security_install(page.configuration, incognito);
 }
-void opal_extensions_security_configure(const char *script) { security_source = [NSString stringWithUTF8String:script]; }
-void opal_extensions_configure(const char *json, const char *script, int reload) {
+void bananaflix_extensions_security_configure(const char *script) { security_source = [NSString stringWithUTF8String:script]; }
+void bananaflix_extensions_configure(const char *json, const char *script, int reload) {
     NSData *data = [[NSString stringWithUTF8String:json] dataUsingEncoding:NSUTF8StringEncoding];
     NSDictionary *decoded = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
     if (![decoded isKindOfClass:NSDictionary.class]) return;
     settings = decoded; canvas_source = [NSString stringWithUTF8String:script];
-    opal_browser_integration_policy(settings);
-    opal_security_configure(settings, security_source, signal_ui);
+    bananaflix_browser_integration_policy(settings);
+    bananaflix_security_configure(settings, security_source, signal_ui);
     ++settings_revision;
     prepare_guard();
     if (page && proxy_selected() && !proxy_guard) {
@@ -264,12 +264,12 @@ void opal_extensions_configure(const char *json, const char *script, int reload)
         [page stopLoading]; [page loadHTMLString:@"<title>Preparing proxy protection</title>" baseURL:nil];
     }
     apply_settings(YES); if (reload && page.URL) { [page stopLoading]; [page reload]; }
-    if (opal_security_route_ready(settings[@"proxy_mode"])) {
+    if (bananaflix_security_route_ready(settings[@"proxy_mode"])) {
         NSMapTable *waiting = waiting_privacy_requests; waiting_privacy_requests = nil;
         for (WKWebView *web in waiting) [web loadRequest:[waiting objectForKey:web]];
     }
 }
-void opal_extensions_prepare(WKWebViewConfiguration *config, int is_private, void (*notify)(void)) {
+void bananaflix_extensions_prepare(WKWebViewConfiguration *config, int is_private, void (*notify)(void)) {
     ++generation; incognito = is_private; wake = notify;
     apply_proxy(config.websiteDataStore);
     apply_guard(config.userContentController);
@@ -278,7 +278,7 @@ void opal_extensions_prepare(WKWebViewConfiguration *config, int is_private, voi
         cfg.defaultWebsiteDataStore = config.websiteDataStore;
         controller = [[WKWebExtensionController alloc] initWithConfiguration:cfg];
         host = [BananaFlixExtensionHost new]; controller.delegate = host; config.webExtensionController = controller;
-        opal_browser_integration_install(controller, incognito, wake);
+        bananaflix_browser_integration_install(controller, incognito, wake);
         contexts = [NSMutableDictionary new]; statuses = [NSMutableDictionary new]; names = [NSMutableDictionary new]; messages = [NSMutableDictionary new];
     }
 }
@@ -286,7 +286,7 @@ static BananaFlixBrowserTab *tab_for(WKWebView *web) {
     for (BananaFlixBrowserTab *tab in browser_tabs) if (tab.web == web) return tab;
     return nil;
 }
-void opal_extensions_bind(WKWebView *web) {
+void bananaflix_extensions_bind(WKWebView *web) {
     BOOL first = browser_tabs == nil;
     if (first) browser_tabs = [NSMutableArray new];
     BananaFlixBrowserTab *tab = tab_for(web);
@@ -304,21 +304,21 @@ void opal_extensions_bind(WKWebView *web) {
         [controller didFocusWindow:host];
     }
 }
-void opal_extensions_navigation(WKWebView *web) {
+void bananaflix_extensions_navigation(WKWebView *web) {
     if (@available(macOS 15.4, *)) {
         BananaFlixBrowserTab *tab = tab_for(web);
         if (tab) [controller didChangeTabProperties:WKWebExtensionTabChangedPropertiesURL | WKWebExtensionTabChangedPropertiesTitle | WKWebExtensionTabChangedPropertiesLoading forTab:tab];
     }
 }
-void opal_extensions_forget(WKWebView *web) {
+void bananaflix_extensions_forget(WKWebView *web) {
     BananaFlixBrowserTab *tab = tab_for(web);
     if (!tab) return;
     if (@available(macOS 15.4, *)) [controller didCloseTab:tab windowIsClosing:NO];
     [browser_tabs removeObject:tab];
     if (tab == current_tab) { current_tab = nil; page = nil; }
 }
-void opal_extensions_close(void) {
-    opal_browser_integration_close();
+void bananaflix_extensions_close(void) {
+    bananaflix_browser_integration_close();
     ++generation; wake = NULL;
     settings_content = nil;
     [action_popover close]; [presented_action closePopup];
@@ -332,8 +332,8 @@ void opal_extensions_close(void) {
     waiting_privacy_requests = nil;
     browser_tabs = nil; current_tab = nil; page = nil; controller = nil; host = nil; contexts = nil; statuses = nil; names = nil; messages = nil;
 }
-int opal_extensions_ready(void) { return page != nil; }
-void opal_extension_load(int slot, const char *path) {
+int bananaflix_extensions_ready(void) { return page != nil; }
+void bananaflix_extension_load(int slot, const char *path) {
     if (slot < 0 || slot >= 8) return;
     if (@available(macOS 15.4, *)) {
         if (!controller || !page) return;
@@ -353,8 +353,8 @@ void opal_extension_load(int slot, const char *path) {
             NSMutableString *identity = [NSMutableString new];
             for (int i = 0; i < 16; ++i) [identity appendFormat:@"%02x", digest[i]];
             if (slot == 0) identity = [@"ubol" mutableCopy];
-            context.uniqueIdentifier = [@"opal-" stringByAppendingString:identity];
-            context.baseURL = [NSURL URLWithString:[NSString stringWithFormat:@"webkit-extension://opal-%@/", identity]];
+            context.uniqueIdentifier = [@"bananaflix-" stringByAppendingString:identity];
+            context.baseURL = [NSURL URLWithString:[NSString stringWithFormat:@"webkit-extension://bananaflix-%@/", identity]];
             context.hasAccessToPrivateData = incognito;
             for (NSString *permission in extension.requestedPermissions) [context setPermissionStatus:WKWebExtensionContextPermissionStatusGrantedExplicitly forPermission:permission];
             for (WKWebExtensionMatchPattern *pattern in extension.requestedPermissionMatchPatterns) [context setPermissionStatus:WKWebExtensionContextPermissionStatusGrantedExplicitly forMatchPattern:pattern];
@@ -384,7 +384,7 @@ void opal_extension_load(int slot, const char *path) {
         }];
     }
 }
-void opal_extension_unload(int slot) {
+void bananaflix_extension_unload(int slot) {
     if (slot < 0 || slot >= 8) return;
     ++serials[slot];
     [action_popover close]; [presented_action closePopup];
@@ -392,17 +392,17 @@ void opal_extension_unload(int slot) {
     if (slot == 0) { ready_probe.navigationDelegate = nil; [ready_probe stopLoading]; ready_probe = nil; }
     if (@available(macOS 15.4, *)) { WKWebExtensionContext *context = contexts[@(slot)]; if (context) [controller unloadExtensionContext:context error:NULL]; [contexts removeObjectForKey:@(slot)]; status(slot, 0, @"Disabled"); }
 }
-int opal_extension_status(int slot, char *name, size_t name_cap, char *message, size_t message_cap) {
+int bananaflix_extension_status(int slot, char *name, size_t name_cap, char *message, size_t message_cap) {
     if (slot < 0 || slot >= 8) return -1;
     copy(names[@(slot)], name, name_cap); copy(messages[@(slot)], message, message_cap);
     return [statuses[@(slot)] intValue];
 }
-void opal_extension_action(int slot, int options) {
+void bananaflix_extension_action(int slot, int options) {
     has_toolbar_anchor = NO;
     if (@available(macOS 15.4, *)) { WKWebExtensionContext *context = contexts[@(slot)]; if (!context) return; if (options) [host webExtensionController:controller openOptionsPageForExtensionContext:context completionHandler:^(NSError *e) {}]; else [context performActionForTab:current_tab]; }
 }
-unsigned long long opal_extension_icon_revision(void) { return icon_revision; }
-size_t opal_extension_icon_copy(int slot, unsigned char *out, size_t cap) {
+unsigned long long bananaflix_extension_icon_revision(void) { return icon_revision; }
+size_t bananaflix_extension_icon_copy(int slot, unsigned char *out, size_t cap) {
     if (@available(macOS 15.4, *)) {
         WKWebExtensionContext *context = contexts[@(slot)];
         NSImage *image = [[context actionForTab:current_tab] iconForSize:NSMakeSize(24,24)] ?: [context.webExtension iconForSize:NSMakeSize(24,24)];
@@ -415,11 +415,11 @@ size_t opal_extension_icon_copy(int slot, unsigned char *out, size_t cap) {
     }
     return 0;
 }
-void opal_extension_action_at(int slot, double x, double y, double w, double h) {
+void bananaflix_extension_action_at(int slot, double x, double y, double w, double h) {
     toolbar_anchor = NSMakeRect(x,y,w,h); has_toolbar_anchor = YES;
     if (@available(macOS 15.4, *)) { WKWebExtensionContext *context = contexts[@(slot)]; if (context) [context performActionForTab:current_tab]; }
 }
-void opal_extension_pick(void) {
+void bananaflix_extension_pick(void) {
     if (@available(macOS 15.4, *)) {
         if (picker || !page.window) return;
         picker = NSOpenPanel.openPanel; picker.title = @"Add browser extension"; picker.message = @"Choose a WebKit-compatible extension ZIP or a folder containing manifest.json.";
@@ -439,16 +439,16 @@ void opal_extension_pick(void) {
         }];
     }
 }
-size_t opal_extension_take_import(char *path, size_t cap, char *name, size_t name_cap) { size_t n = copy(import_path, path, cap); copy(import_name, name, name_cap); import_path = nil; import_name = nil; return n; }
+size_t bananaflix_extension_take_import(char *path, size_t cap, char *name, size_t name_cap) { size_t n = copy(import_path, path, cap); copy(import_name, name, name_cap); import_path = nil; import_name = nil; return n; }
 // Test-only DOM probes use the production page and never enable a remote bridge.
 static NSString *probe_result;
-void opal_extensions_test_eval(const char *js) { probe_result = nil; [page evaluateJavaScript:[NSString stringWithUTF8String:js] completionHandler:^(id value, NSError *error) { probe_result = error ? [@"ERROR: " stringByAppendingString:error.localizedDescription] : [value description]; }]; }
-int opal_extensions_test_result(char *out, size_t cap) { if (!probe_result) return 0; copy(probe_result, out, cap); return 1; }
+void bananaflix_extensions_test_eval(const char *js) { probe_result = nil; [page evaluateJavaScript:[NSString stringWithUTF8String:js] completionHandler:^(id value, NSError *error) { probe_result = error ? [@"ERROR: " stringByAppendingString:error.localizedDescription] : [value description]; }]; }
+int bananaflix_extensions_test_result(char *out, size_t cap) { if (!probe_result) return 0; copy(probe_result, out, cap); return 1; }
 
-size_t opal_extension_take_error(char *out, size_t cap) { size_t n = copy(import_error, out, cap); import_error = nil; return n; }
-int opal_browser_proxy_supported(void) { if (@available(macOS 14.0, *)) return 1; return 0; }
+size_t bananaflix_extension_take_error(char *out, size_t cap) { size_t n = copy(import_error, out, cap); import_error = nil; return n; }
+int bananaflix_browser_proxy_supported(void) { if (@available(macOS 14.0, *)) return 1; return 0; }
 
-int opal_extensions_navigation_allowed(WKWebView *web, NSURL *url) {
+int bananaflix_extensions_navigation_allowed(WKWebView *web, NSURL *url) {
     if (!proxy_selected() || ![@[@"http", @"https"] containsObject:url.scheme.lowercaseString]) return 1;
     NSRegularExpression *regex = [NSRegularExpression regularExpressionWithPattern:local_pattern options:NSRegularExpressionCaseInsensitive error:NULL];
     NSString *hostname = url.host.lowercaseString;
@@ -459,7 +459,7 @@ int opal_extensions_navigation_allowed(WKWebView *web, NSURL *url) {
     if (!proxy_guard) { wait_for_proxy(web, url); prepare_guard(); return 0; }
     return 1;
 }
-int opal_browser_proxy_guard_ready(void) { return proxy_guard != nil; }
+int bananaflix_browser_proxy_guard_ready(void) { return proxy_guard != nil; }
 static BOOL loopback_url(NSURL *url) {
     // Literal loopback only: never resolve a public hostname or exempt LANs.
     NSString *host = url.host.lowercaseString;
@@ -469,23 +469,23 @@ static BOOL loopback_url(NSURL *url) {
     struct in_addr address;
     return inet_pton(AF_INET, host.UTF8String, &address) == 1 && (ntohl(address.s_addr) >> 24) == 127;
 }
-int opal_browser_security_navigation_allowed(NSURL *url) {
+int bananaflix_browser_security_navigation_allowed(NSURL *url) {
     if ([settings[@"https_only"] boolValue] && [url.scheme.lowercaseString isEqual:@"http"] && !loopback_url(url)) return 0;
-    return opal_security_route_ready(settings[@"proxy_mode"]);
+    return bananaflix_security_route_ready(settings[@"proxy_mode"]);
 }
-int opal_browser_test_security_navigation_allowed(const char *text) {
+int bananaflix_browser_test_security_navigation_allowed(const char *text) {
     NSURL *url = [NSURL URLWithString:[NSString stringWithUTF8String:text]];
-    return url && opal_browser_security_navigation_allowed(url);
+    return url && bananaflix_browser_security_navigation_allowed(url);
 }
-void opal_browser_security_wait(WKWebView *web, NSURLRequest *request) {
-    if (opal_security_route_ready(settings[@"proxy_mode"]) || ![request.HTTPMethod isEqual:@"GET"] || request.HTTPBody.length) return;
+void bananaflix_browser_security_wait(WKWebView *web, NSURLRequest *request) {
+    if (bananaflix_security_route_ready(settings[@"proxy_mode"]) || ![request.HTTPMethod isEqual:@"GET"] || request.HTTPBody.length) return;
     if (!waiting_privacy_requests) waiting_privacy_requests = [NSMapTable weakToStrongObjectsMapTable];
     [waiting_privacy_requests setObject:request forKey:web];
 }
-int opal_extensions_test_tab_count(void) { return (int)[host tabsForWebExtensionContext:nil].count; }
+int bananaflix_extensions_test_tab_count(void) { return (int)[host tabsForWebExtensionContext:nil].count; }
 
-void opal_extension_test_hide_popup(int hide) { test_hide_popup = hide; }
-int opal_extension_test_popup_size(double *width, double *height) {
+void bananaflix_extension_test_hide_popup(int hide) { test_hide_popup = hide; }
+int bananaflix_extension_test_popup_size(double *width, double *height) {
     if (action_popover) {
         *width = action_popover.contentViewController.preferredContentSize.width;
         *height = action_popover.contentViewController.preferredContentSize.height;

@@ -1,7 +1,7 @@
 //! Opt-in SDL pixel test. No HTTP, playback, user config, or screen recording.
-//! OPAL_GALLERY_ART_DIR may contain tt2543164.jpg, tt1856101.jpg,
+//! BANANAFLIX_GALLERY_ART_DIR may contain tt2543164.jpg, tt1856101.jpg,
 //! tt0816692.jpg, tt0245429.jpg. Without it, colored fixture geometry is used.
-//! OPAL_GALLERY_CAPTURE_DIR optionally receives rendered PNG artifacts.
+//! BANANAFLIX_GALLERY_CAPTURE_DIR optionally receives rendered PNG artifacts.
 const std = @import("std");
 const dvui = @import("dvui");
 const io = @import("../core/io_global.zig");
@@ -41,7 +41,7 @@ fn fixtureRows() ![]resolver.ResolvedItem {
 }
 
 fn fixtureTexture(index: usize) !dvui.Texture {
-    if (io.getenv("OPAL_GALLERY_ART_DIR")) |directory| {
+    if (io.getenv("BANANAFLIX_GALLERY_ART_DIR")) |directory| {
         const names = [_][]const u8{ "tt2543164.jpg", "tt1856101.jpg", "tt0816692.jpg", "tt0245429.jpg" };
         const path = try std.fs.path.join(alloc, &.{ directory, names[index % names.len] });
         defer alloc.free(path);
@@ -195,7 +195,7 @@ fn renderQuery(width: u32, height: u32, rows: []const resolver.ResolvedItem, mov
             // Assert actual GPU capture bounds, including Retina/high-DPI scale.
             try std.testing.expectEqual(@as(u32, @intFromFloat(rect.w)), std.mem.readInt(u32, encoded[16..20], .big));
             try std.testing.expectEqual(@as(u32, @intFromFloat(rect.h)), std.mem.readInt(u32, encoded[20..24], .big));
-            if (io.getenv("OPAL_GALLERY_CAPTURE_DIR")) |directory| {
+            if (io.getenv("BANANAFLIX_GALLERY_CAPTURE_DIR")) |directory| {
                 try std.Io.Dir.cwd().createDirPath(io.io(), directory);
                 const name = try std.fmt.allocPrint(alloc, "gallery-{d}x{d}{s}{s}.png", .{ width, height, if (movies_only and frame == 5) "-movies-scrolled" else if (movies_only) "-movies" else "", suffix });
                 defer alloc.free(name);

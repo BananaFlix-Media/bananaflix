@@ -775,7 +775,7 @@ const transcode_profile =
 /// Begin a server-generated HLS fallback after both immediate direct-play URLs
 /// failed. Normal playback never waits for this request.
 pub fn requestTranscodeRecovery(identity: []const u8, player_idx: usize) bool {
-    const prefix = "opal://jellyfin/video/";
+    const prefix = "bananaflix://jellyfin/video/";
     if (!std.mem.startsWith(u8, identity, prefix) or player_idx >= state.app.players.items.len) return false;
     const item_id = identity[prefix.len..];
     if (!@import("jellyfin_pure.zig").validItemId(item_id)) return false;
@@ -903,7 +903,7 @@ pub fn playItemWithMetadata(item_id: []const u8, selected_title: []const u8, res
     const headers = [_]player.HttpHeader{.{ .name = "Authorization", .value = authorization }};
 
     var deep_buf: [128]u8 = undefined;
-    const deep = std.fmt.bufPrint(&deep_buf, "opal://jellyfin/video/{s}", .{item_id}) catch return;
+    const deep = std.fmt.bufPrint(&deep_buf, "bananaflix://jellyfin/video/{s}", .{item_id}) catch return;
     var title_buf: [256]u8 = undefined;
     const title = if (selected_title.len > 0) selected_title else cachedItemName(item_id, &title_buf);
     var art_buf: [512]u8 = undefined;
@@ -942,7 +942,7 @@ pub fn playAudioItem(item_id: []const u8) void {
     if (server.len == 0 or token.len == 0) return;
 
     var url_buf: [1024]u8 = undefined;
-    const url = @import("opal-fmt").bufPrintZ(&url_buf, "{s}/Audio/{s}/universal?UserId={s}", .{
+    const url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "{s}/Audio/{s}/universal?UserId={s}", .{
         server,
         item_id,
         state.app.jf.user_id[0..state.app.jf.user_id_len],
@@ -952,7 +952,7 @@ pub fn playAudioItem(item_id: []const u8) void {
     const headers = [_]player.HttpHeader{.{ .name = "Authorization", .value = authorization }};
 
     var deep_buf: [128]u8 = undefined;
-    const deep = std.fmt.bufPrint(&deep_buf, "opal://jellyfin/audio/{s}", .{item_id}) catch return;
+    const deep = std.fmt.bufPrint(&deep_buf, "bananaflix://jellyfin/audio/{s}", .{item_id}) catch return;
     var title_buf: [256]u8 = undefined;
     const title = cachedItemName(item_id, &title_buf);
     @import("browser.zig").playDirect(.{

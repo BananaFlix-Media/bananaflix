@@ -139,7 +139,7 @@ def test_music():
 
 @test("Music discovery (ListenBrainz + MusicBrainz)", "Audio")
 def test_music_discovery():
-    """Opal's first RECOMMENDATION source: seeds -> similar artists -> studio albums.
+    """BananaFlix's first RECOMMENDATION source: seeds -> similar artists -> studio albums.
 
     Guards the three things that make it safe to ship: it is INERT until the
     user opts in, MusicBrainz is addressed politely (rate limit + contactable
@@ -203,7 +203,7 @@ def test_music_discovery():
                        "cacheKey", "ttlFor", "cacheExpired", "backoffMs")
         ),
 
-        # ── Thread safety + Opal conventions ──
+        # ── Thread safety + BananaFlix conventions ──
         "atomic busy flag": "busy = std.atomic.Value(bool)" in s and "busy.load(.acquire)" in s,
         "mutex on published rows": "pub_mutex" in s and "sync.Mutex" in s,
         "worker buffers on the heap": "alloc.create(Work)" in s and "alloc.destroy(w)" in s,

@@ -3,7 +3,7 @@ arch: amd64
 platform: linux
 version: "${VERSION}"
 maintainer: "BananaFlix contributors"
-homepage: "https://github.com/salemnopturn/bananaflix"
+homepage: "https://github.com/BananaFlix-Media/bananaflix"
 license: "GPL-3.0-only"
 description: "BananaFlix media suite — private compatibility runtime for Ubuntu 20.04 and newer."
 contents:

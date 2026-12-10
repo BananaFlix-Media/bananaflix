@@ -262,7 +262,7 @@ pub fn copyReaderSnapshot(out: *ReaderSnapshot) void {
         @memcpy(row.title_buf[0..row.title_len], nr_titles[idx][0..row.title_len]);
         row.url_len = @min(nr_url_lens[idx], row.url_buf.len);
         @memcpy(row.url_buf[0..row.url_len], nr_urls[idx][0..row.url_len]);
-        row.source = @intFromEnum(nr_source[idx]);
+        row.source = @backingInt(nr_source[idx]);
         row.metadata = nr_metadata[idx];
     }
     out.chapter_count = @min(ch_count, MAX_CHAPTERS);
@@ -295,7 +295,7 @@ pub fn resultRow(i: usize) ?ListRow {
     @memcpy(out.title_buf[0..out.title_len], nr_titles[i][0..out.title_len]);
     out.url_len = @min(nr_url_lens[i], out.url_buf.len);
     @memcpy(out.url_buf[0..out.url_len], nr_urls[i][0..out.url_len]);
-    out.source = @intFromEnum(nr_source[i]);
+    out.source = @backingInt(nr_source[i]);
     out.metadata = nr_metadata[i];
     return out;
 }
@@ -315,7 +315,7 @@ pub fn chapterRow(i: usize) ?ListRow {
     @memcpy(out.title_buf[0..out.title_len], ch_titles[i][0..out.title_len]);
     out.url_len = @min(ch_url_lens[i], out.url_buf.len);
     @memcpy(out.url_buf[0..out.url_len], ch_urls[i][0..out.url_len]);
-    out.source = @intFromEnum(open_source);
+    out.source = @backingInt(open_source);
     return out;
 }
 
@@ -1078,7 +1078,7 @@ pub fn openNovel(idx: usize) void {
 
     // Snapshot the selected work (source + title + URL) BEFORE spawning — the
     // search grid can be reordered by a fresh search while chapters load.
-    open_source = @enumFromInt(row.source);
+    open_source = @fromBackingInt(@intCast(row.source));
 
     const tlen = @min(row.title_len, state.app.novels.work_title.len);
     @memcpy(state.app.novels.work_title[0..tlen], row.title_buf[0..tlen]);
@@ -2000,7 +2000,7 @@ fn saveResume(chapter: usize) void {
 pub fn openDeepLink(link: []const u8) void {
     const parsed = pure.parseDeepLink(link) orelse return;
     const src = std.meta.stringToEnum(NovelSource, parsed.source) orelse return;
-    openCatalogResult(@intFromEnum(src), parsed.title, parsed.url);
+    openCatalogResult(@backingInt(src), parsed.title, parsed.url);
 }
 
 /// Open an immutable universal-search identity without touching the browse
@@ -2014,7 +2014,7 @@ pub fn openConfiguredWork(source: []const u8, title: []const u8, url: []const u8
     const normalized = std.mem.trimEnd(u8, base, "/");
     if (!std.mem.startsWith(u8, url, normalized) or url.len <= normalized.len or url[normalized.len] != '/') return false;
     if (!std.mem.startsWith(u8, normalized, "https://") or std.mem.indexOfAny(u8, url, "\r\n\x00") != null) return false;
-    openCatalogResult(@intFromEnum(src), title, url);
+    openCatalogResult(@backingInt(src), title, url);
     return true;
 }
 
@@ -2414,7 +2414,7 @@ fn novelGrid(viewport_width: f32) media_card.pure.Columns {
 fn renderNovelCard(item: ListRow, index: usize, card_width: f32) void {
     var name_buf: [256]u8 = undefined;
     const name = safeUtf8Buf(item.title(), &name_buf);
-    const source: NovelSource = @enumFromInt(item.source);
+    const source: NovelSource = @fromBackingInt(@intCast(item.source));
 
     // min == max height (inside media_card.begin) → uniform row pitch.
     var card = media_card.begin(@src(), .{ .id = 52000 + index, .width = card_width, .aspect = .poster, .footer = NOVEL_FOOTER });

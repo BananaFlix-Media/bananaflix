@@ -1675,7 +1675,7 @@ fn loadMadaraPages(manga_url: []const u8) bool {
     return true;
 }
 
-/// Scan ~/.config/opal/plugins/comics/ for .lua/.py/.sh scripts,
+/// Scan ~/.config/bananaflix/plugins/comics/ for .lua/.py/.sh scripts,
 /// execute each with url as arg1, parse JSON stdout.
 fn tryPlugins(url: []const u8) bool {
     // 1) Try bundled plugins/ directory (shipped with app)
@@ -2585,9 +2585,9 @@ fn buildSearchUrl(out: []u8, base: []const u8, query: []const u8, paged: u32) ?[
     const enc_len = percentEncode(query, &encoded_query);
     const eq = encoded_query[0..enc_len];
     if (paged <= 1) {
-        return @import("opal-fmt").bufPrintZ(out, "{s}/?story={s}&s=&type=comic", .{ base, eq }) catch null;
+        return @import("bananaflix-fmt").bufPrintZ(out, "{s}/?story={s}&s=&type=comic", .{ base, eq }) catch null;
     }
-    return @import("opal-fmt").bufPrintZ(out, "{s}/?story={s}&s=&type=comic&paged={d}", .{ base, eq, paged }) catch null;
+    return @import("bananaflix-fmt").bufPrintZ(out, "{s}/?story={s}&s=&type=comic&paged={d}", .{ base, eq, paged }) catch null;
 }
 
 /// curl a search-results page into `dst`; returns bytes read (0 on failure).
@@ -4599,7 +4599,7 @@ pub fn renderPaneContent(pane_idx: usize) void {
     if (state.app.comic.is_loading.load(.acquire)) {
         // Show download progress
         var prog_buf: [64]u8 = undefined;
-        const prog_str = @import("opal-fmt").bufPrintZ(&prog_buf, "Loading comic... {d}/{d} pages", .{
+        const prog_str = @import("bananaflix-fmt").bufPrintZ(&prog_buf, "Loading comic... {d}/{d} pages", .{
             state.app.comic.dl_progress.load(.acquire), state.app.comic.page_count,
         }) catch "Loading...";
         _ = dvui.label(@src(), "{s}", .{prog_str}, .{
@@ -4631,7 +4631,7 @@ pub fn renderPaneContent(pane_idx: usize) void {
             if (publisherConfirmationUrl(comic.url_buf[0..comic.url_len], &publisher_buf)) |url| {
                 if (components.actionButton(@src(), "Open publisher website", .primary, 2)) {
                     var buf: [512]u8 = undefined;
-                    const link = @import("opal-fmt").bufPrintZ(&buf, "{s}", .{url}) catch return;
+                    const link = @import("bananaflix-fmt").bufPrintZ(&buf, "{s}", .{url}) catch return;
                     _ = @import("../core/c.zig").sdl.SDL_OpenURL(link.ptr);
                 }
             }
@@ -4650,7 +4650,7 @@ pub fn renderPaneContent(pane_idx: usize) void {
             var i: usize = 0;
             while (readerChapterRow(i, western_reader)) |row| : (i += 1) {
                 var label_buf: [161]u8 = undefined;
-                const label = @import("opal-fmt").bufPrintZ(&label_buf, "{s}", .{safeUtf8(row.title())}) catch continue;
+                const label = @import("bananaflix-fmt").bufPrintZ(&label_buf, "{s}", .{safeUtf8(row.title())}) catch continue;
                 if (reader_components.actionButton(@src(), label, if (row.selected) .primary else .secondary, 72100 + i)) {
                     md_chapter_picker = false;
                     loadComic(row.route());
@@ -5041,7 +5041,7 @@ fn renderPagePlaceholder(pg: usize, available_width: f32) void {
     page_decode_mutex.unlock();
     const status = reader_pure.pageStatusLabel(reader_pure.pageStatus(pageReady(pg), failed, missing));
     var label_buf: [80]u8 = undefined;
-    const label = @import("opal-fmt").bufPrintZ(&label_buf, "Page {d} {s}", .{ pg + 1, status }) catch "Preparing page…";
+    const label = @import("bananaflix-fmt").bufPrintZ(&label_buf, "Page {d} {s}", .{ pg + 1, status }) catch "Preparing page…";
     const width = @max(available_width - 4, 10);
     var placeholder = dvui.box(@src(), .{ .dir = .vertical }, .{
         .id_extra = pg + 12000,
@@ -5089,7 +5089,7 @@ fn decodePageTexture(pg: usize) void {
 // namespace otherwise so the @cImport never runs and onnxruntime isn't required.
 const ocr_build_options = @import("ocr_build_options");
 const has_ocr = ocr_build_options.has_ocr;
-const ocr_c = if (has_ocr) @import("opal-native-c") else struct {};
+const ocr_c = if (has_ocr) @import("bananaflix-native-c") else struct {};
 
 var ocr_initialized: bool = false;
 

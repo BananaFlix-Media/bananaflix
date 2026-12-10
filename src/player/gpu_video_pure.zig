@@ -11,7 +11,7 @@
 const std = @import("std");
 
 /// Whether to ask SDL for its OpenGL renderer so the GPU path can attach.
-/// `OPAL_VIDEO_RENDER` overrides: `gpu`/`1` forces it, `sw`/`software`/`0`
+/// `BANANAFLIX_VIDEO_RENDER` overrides: `gpu`/`1` forces it, `sw`/`software`/`0`
 /// keeps the software path. macOS defaults to GPU rendering. Linux defaults
 /// to software after a crash in Mesa during mpv OpenGL rendering. Windows
 /// defaults to software to preserve SDL’s Direct3D UI renderer.

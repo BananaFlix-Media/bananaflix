@@ -125,7 +125,7 @@ pub fn renderPlaybackTab() void {
             state.app.eq_preset = clicked;
             // Same spec that player.zig replays at init (shared av_pure mapping).
             var eq_buf: [96]u8 = undefined;
-            const eq_cmd = @import("opal-fmt").bufPrintZ(&eq_buf, "af set \"{s}\"", .{av_pure.eqFilterSpec(clicked)}) catch "af set \"\"";
+            const eq_cmd = @import("bananaflix-fmt").bufPrintZ(&eq_buf, "af set \"{s}\"", .{av_pure.eqFilterSpec(clicked)}) catch "af set \"\"";
             for (state.app.players.items) |p| {
                 _ = c.mpv.mpv_command_string(p.mpv_ctx, eq_cmd.ptr);
             }
@@ -386,7 +386,7 @@ pub fn renderPlaybackTab() void {
                 // under SW render), so read it directly — no mpv IPC.
                 const val: i32 = VF.field(f.idx).*;
                 var val_buf: [12]u8 = undefined;
-                const val_str = @import("opal-fmt").bufPrintZ(&val_buf, "{d}", .{val}) catch "0";
+                const val_str = @import("bananaflix-fmt").bufPrintZ(&val_buf, "{d}", .{val}) catch "0";
                 _ = dvui.label(@src(), "{s}", .{val_str}, .{
                     .id_extra = f.idx + 3030,
                     .color_text = @import("../color_compat.zig").wrap(theme.colors.text_primary),

@@ -423,7 +423,7 @@ pub const AppState = struct {
     sidebar_closed_groups: u8 = 0b11100, // Read, Web, and Manage start folded.
 
     // ── Page-shell redesign (see ui/shell.zig) ──
-    // The new website-like page router is the default UI. Set OPAL_PAGE_SHELL=0
+    // The new website-like page router is the default UI. Set BANANAFLIX_PAGE_SHELL=0
     // to fall back to the legacy header+grid+drawer layout.
     page_shell_enabled: bool = true,
     router: @import("router.zig").History = .{},
@@ -691,7 +691,7 @@ pub const AppState = struct {
     dropped_file_len: usize = 0,
     dropped_file_ready: std.atomic.Value(bool) = std.atomic.Value(bool).init(false),
     dropped_file_lock: @import("sync.zig").Mutex = .{},
-    // Paths/URLs forwarded by other `opal <file>` launches (remote /api/open,
+    // Paths/URLs forwarded by other `bananaflix <file>` launches (remote /api/open,
     // written on an API connection thread). A FIFO, not a single slot: Windows
     // Explorer fires one process per file when several are opened at once, and
     // each second instance POSTs before the UI thread runs its next frame — a
@@ -1599,15 +1599,15 @@ pub fn setTvdbKey(key: []const u8) void {
 }
 
 /// Load the TMDB + OMDb keys at startup. Precedence, highest first:
-///   1. environment vars ($OPAL_TMDB_TOKEN / $TMDB_API_TOKEN / legacy; and
-///      $OPAL_OMDB_KEY / $OMDB_API_KEY),
+///   1. environment vars ($BANANAFLIX_TMDB_TOKEN / $TMDB_API_TOKEN / legacy; and
+///      $BANANAFLIX_OMDB_KEY / $OMDB_API_KEY),
 ///   2. a `.env` file (cwd, then the config dir),
 ///   3. the keys embedded at build time (build_options) — so a fresh install
 ///      works with no setup. A later config.load() (a saved Settings key) still
 ///      overrides everything here.
 pub fn loadTmdbTokenFromEnv() void {
     // 1. Process env vars first.
-    const tmdb_env = [_][*:0]const u8{ "BANANAFLIX_TMDB_TOKEN", "OPAL_TMDB_TOKEN", "TMDB_API_TOKEN", "ZIGZAG_TMDB_TOKEN" };
+    const tmdb_env = [_][*:0]const u8{ "BANANAFLIX_TMDB_TOKEN", "BANANAFLIX_TMDB_TOKEN", "TMDB_API_TOKEN", "ZIGZAG_TMDB_TOKEN" };
     for (tmdb_env) |name| {
         if (if (std.c.getenv(name)) |raw| std.mem.span(raw) else null) |token| {
             if (token.len > 0) {
@@ -1616,7 +1616,7 @@ pub fn loadTmdbTokenFromEnv() void {
             }
         }
     }
-    const tvdb_env = [_][*:0]const u8{ "OPAL_TVDB_KEY", "TVDB_API_KEY" };
+    const tvdb_env = [_][*:0]const u8{ "BANANAFLIX_TVDB_KEY", "TVDB_API_KEY" };
     for (tvdb_env) |name| {
         if (if (std.c.getenv(name)) |raw| std.mem.span(raw) else null) |key| {
             if (key.len > 0) {
@@ -1625,7 +1625,7 @@ pub fn loadTmdbTokenFromEnv() void {
             }
         }
     }
-    const omdb_env = [_][*:0]const u8{ "BANANAFLIX_OMDB_KEY", "OPAL_OMDB_KEY", "OMDB_API_KEY" };
+    const omdb_env = [_][*:0]const u8{ "BANANAFLIX_OMDB_KEY", "BANANAFLIX_OMDB_KEY", "OMDB_API_KEY" };
     for (omdb_env) |name| {
         if (if (std.c.getenv(name)) |raw| std.mem.span(raw) else null) |key| {
             if (key.len > 0) {
@@ -1666,7 +1666,7 @@ fn readFileAll(dir_path: []const u8, name: []const u8, buf: []u8) ?[]const u8 {
 }
 
 fn loadTmdbFromDotEnv() void {
-    // Search order: cwd (dev: `zig build run`) → ~/.config/opal (bundle / installed).
+    // Search order: cwd (dev: `zig build run`) → ~/.config/bananaflix (bundle / installed).
     // First hit wins; later locations are fallbacks.
     var buf: [4096]u8 = undefined;
     var cfg_buf: [512]u8 = undefined;
@@ -1675,7 +1675,7 @@ fn loadTmdbFromDotEnv() void {
     const content = blk: {
         // Try cwd first
         if (readFileAll(".", ".env", &buf)) |bytes| break :blk bytes;
-        // Then ~/.config/opal/.env
+        // Then ~/.config/bananaflix/.env
         if (readFileAll(cfg_dir, ".env", &buf)) |bytes| break :blk bytes;
         return;
     };
@@ -1684,7 +1684,7 @@ fn loadTmdbFromDotEnv() void {
 
     // TMDB — only if not already set from process env
     if (app.tmdb.api_key_len == 0) {
-        const keys = [_][]const u8{ "BANANAFLIX_TMDB_TOKEN=", "TMDB_API_TOKEN=", "OPAL_TMDB_TOKEN=", "ZIGZAG_TMDB_TOKEN=" };
+        const keys = [_][]const u8{ "BANANAFLIX_TMDB_TOKEN=", "TMDB_API_TOKEN=", "BANANAFLIX_TMDB_TOKEN=", "ZIGZAG_TMDB_TOKEN=" };
         for (keys) |key| {
             if (env.findValue(content, key)) |token| {
                 setTmdbKey(token);
@@ -1695,7 +1695,7 @@ fn loadTmdbFromDotEnv() void {
 
     // OMDb key (IMDb / RT / Metacritic ratings) — same pattern
     if (app.omdb_api_key_len == 0) {
-        const keys = [_][]const u8{ "OMDB_API_KEY=", "OPAL_OMDB_KEY=" };
+        const keys = [_][]const u8{ "OMDB_API_KEY=", "BANANAFLIX_OMDB_KEY=" };
         for (keys) |key| {
             if (env.findValue(content, key)) |token| {
                 setOmdbKey(token);

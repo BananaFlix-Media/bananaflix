@@ -6,7 +6,7 @@
 # Boost, so its dependencies still resolve from the rolling repo.
 #
 # If that orphaned file is pruned from the mirror (or
-# OPAL_LIBTORRENT_FROM_SOURCE=1), build the same 2.1.2 from the upstream
+# BANANAFLIX_LIBTORRENT_FROM_SOURCE=1), build the same 2.1.2 from the upstream
 # release with MSYS2's own recipe (PKGBUILD patches and CMake flags), pinned
 # by SHA-256 like libmpv in install-mingw64-mpv.sh.
 set -euo pipefail
@@ -57,7 +57,7 @@ build_from_source() {
     cmake --install "$WORK_DIR/build"
 }
 
-if [ "${OPAL_LIBTORRENT_FROM_SOURCE:-0}" = 1 ] || ! install_package; then
+if [ "${BANANAFLIX_LIBTORRENT_FROM_SOURCE:-0}" = 1 ] || ! install_package; then
     build_from_source
 fi
 test -f "$MINGW_PREFIX/bin/libtorrent-rasterbar.dll" ||

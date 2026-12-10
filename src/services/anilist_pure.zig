@@ -29,7 +29,7 @@ pub fn browsePayload(out: []u8, page: u32, kind: BrowseKind, filter_enabled: boo
         .popular => "sort: POPULARITY_DESC",
         .upcoming => "status: NOT_YET_RELEASED, sort: POPULARITY_DESC",
     };
-    return @import("opal-fmt").bufPrintZ(out,
+    return @import("bananaflix-fmt").bufPrintZ(out,
         \\{{"query":"query ($page: Int) {{ Page(page: $page, perPage: 25) {{ pageInfo {{ hasNextPage }} media(type: ANIME, {s}{s}) {{ id idMal averageScore title {{ romaji english }} coverImage {{ large }} episodes seasonYear description(asHtml: false) }} }} }}","variables":{{"page":{d}}}}}
     , .{ selector, adultGate(filter_enabled), page }) catch null;
 }
@@ -99,7 +99,7 @@ pub fn searchPagePayload(out: []u8, title: []const u8, page: u32, filter_enabled
         n += extra;
     }
 
-    return @import("opal-fmt").bufPrintZ(out,
+    return @import("bananaflix-fmt").bufPrintZ(out,
         \\{{"query":"query ($search: String, $page: Int) {{ Page(page: $page, perPage: 25) {{ pageInfo {{ hasNextPage }} media(search: $search, type: ANIME{s}) {{ id idMal averageScore title {{ romaji english }} coverImage {{ large }} episodes seasonYear description(asHtml: false) }} }} }}","variables":{{"search":"{s}","page":{d}}}}}
     , .{ adultGate(filter_enabled), escaped[0..n], page }) catch null;
 }

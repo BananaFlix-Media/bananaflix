@@ -1,4 +1,4 @@
-"""Opal's build graph must not pull in DVUI's unused SDL3 backend.
+"""BananaFlix's build graph must not pull in DVUI's unused SDL3 backend.
 
 DVUI only reaches its SDL3 package through ``linkSdl3()``, which first
 declares the ``sdl3`` system integration option and only then calls
@@ -38,7 +38,7 @@ def system_integrations(help_text):
 
 
 class DvuiBackendTests(unittest.TestCase):
-    def test_opal_build_graph_does_not_require_unused_sdl3(self):
+    def test_bananaflix_build_graph_does_not_require_unused_sdl3(self):
         if not shutil.which('zig') or not (ROOT / 'zig-pkg').is_dir():
             self.skipTest('run zig build once to populate zig-pkg')
         # Generous timeout only covers a cold build-runner compile; a warm

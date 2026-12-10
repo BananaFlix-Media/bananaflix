@@ -1,6 +1,6 @@
 # Navigation and content map
 
-Opal navigation is organized around user tasks. Integrations are capabilities
+BananaFlix navigation is organized around user tasks. Integrations are capabilities
 and filters, not permanent primary destinations.
 
 | Task | Desktop route | Web route | Content/capabilities |

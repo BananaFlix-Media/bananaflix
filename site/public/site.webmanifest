@@ -1,7 +1,7 @@
 {
-  "name": "Opal Media Player",
-  "short_name": "Opal",
-  "description": "A free, open-source, local-first media player and universal media browser.",
+  "name": "BananaFlix",
+  "short_name": "BananaFlix",
+  "description": "A free, open-source, local-first media ecosystem.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

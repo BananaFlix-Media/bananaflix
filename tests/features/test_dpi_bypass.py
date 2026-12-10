@@ -101,7 +101,7 @@ def test_dpi_bypass_reaches_engines():
         "    supported_categories = {'all': ''}\n"
         "    def search(self, what, cat='all'):\n"
         "        seen.append(socket.socket is not helpers._original_socket)\n"
-        "nova2.run_search((probe, 'x', nova2.Category.all, 'opal_proxy_probe'))\n"
+        "nova2.run_search((probe, 'x', nova2.Category.all, 'bananaflix_proxy_probe'))\n"
         "print('PATCHED' if seen == [True] else 'DIRECT %r' % seen)\n"
     )
     env = dict(os.environ, qbt_socks_proxy="socks5h://127.0.0.1:8881")

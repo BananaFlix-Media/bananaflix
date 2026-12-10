@@ -9,7 +9,7 @@ const scrape = @import("scrape_fetch.zig");
 const browser = @import("source_browser.zig");
 const madara = @import("manga_madara_pure.zig");
 const themesia = @import("manga_themesia_pure.zig");
-const reflect = @import("opal-reflect");
+const reflect = @import("bananaflix-reflect");
 
 pub const Framework = comics.Framework;
 

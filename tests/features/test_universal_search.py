@@ -94,9 +94,9 @@ def test_universal_search_fanout():
         # ── Playback routing ──
         "public video/radio play direct": ".youtube, .stremio, .local, .radio => {" in res,
         "private music preserves connection identity": ".music => {" in res
-            and 'std.mem.startsWith(u8, url, "opal://music/")' in res
+            and 'std.mem.startsWith(u8, url, "bananaflix://music/")' in res
             and "playUniversalRoute(url" in res,
-        "private music classified as library": '.music => std.mem.startsWith(u8, url, "opal://music/")' in res,
+        "private music classified as library": '.music => std.mem.startsWith(u8, url, "bananaflix://music/")' in res,
         "podcasts resolve exact feed": "podcasts.searchPodcasts(item.url[0..item.url_len])" in res,
         "live tv replays its headers": ".livetv => {" in res and "loadContentDirectMetaHeaders(" in res and "originFromReferer(" in res,
         "podcast opens its tab": ".podcast => {" in res and "state.navigateToTab(.Podcasts)" in res,
@@ -290,7 +290,7 @@ def test_opds_universal_search():
         "connection-bound cached action": "w.u32v(@truncate(it.opds_connection_identity))" in res
             and "it.opds_connection_identity = @as(u64, lo)" in res
             and "snap.identity != connection_identity" in opds,
-        "credential-free public identity": '"opal://opds/{x}"' in res,
+        "credential-free public identity": '"bananaflix://opds/{x}"' in res,
         "actual metadata": "row.author[0..row.author_len]" in res
             and "row.summary[0..row.summary_len]" in res,
         "cross-origin credential isolation": "pure.sameOrigin(root, search_url)" in independent,

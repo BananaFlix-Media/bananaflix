@@ -1,7 +1,7 @@
 #!/bin/sh
 # BananaFlix — official one-command installer / updater / version manager.
 #
-#   curl -fsSL https://raw.githubusercontent.com/salemnopturn/bananaflix/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/BananaFlix-Media/bananaflix/main/scripts/install.sh | sh
 #
 # Commands (pass after the script, or via `sh -s -- <cmd>` when piping):
 #   install        install the latest release (default)
@@ -16,7 +16,7 @@
 #
 # Per-platform behavior:
 #   macOS (Apple silicon)  BananaFlix.app → /Applications  (Homebrew tap once live:
-#                          brew install salemnopturn/tap/bananaflix)
+#                          brew install BananaFlix-Media/tap/bananaflix)
 #   Debian/Ubuntu          verified .deb extracted under $BANANAFLIX_PREFIX
 #   other Linux            AppImage → $BANANAFLIX_PREFIX/bin + desktop entry
 #                          (both paths require no root)
@@ -24,7 +24,7 @@
 #   Windows                not handled by this script (deliberately — a sh
 #                          installer is the wrong tool there). Download the
 #                          .msi installer or the portable .zip from
-#                          https://github.com/salemnopturn/bananaflix/releases
+#                          https://github.com/BananaFlix-Media/bananaflix/releases
 #
 # Standard Linux artifacts require glibc 2.38+. Releases from v0.8.8 include
 # a private-runtime .deb for Debian/Ubuntu hosts with glibc 2.31–2.37.
@@ -33,7 +33,7 @@
 # Every download is verified against the release's SHA256SUMS.txt.
 set -eu
 
-REPO="salemnopturn/bananaflix"
+REPO="BananaFlix-Media/bananaflix"
 API="https://api.github.com/repos/$REPO"
 DL="https://github.com/$REPO/releases/download"
 STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/bananaflix"
@@ -98,11 +98,11 @@ install_macos() {
     #
     # The .app vendors its own mpv/SDL/etc, so it needs no Homebrew, no toolchain
     # and no compile. Homebrew is now opt-in for people who want the `bananaflix` CLI on
-    # PATH: OPAL_USE_BREW=1.
-    if [ "${OPAL_USE_BREW:-0}" = "1" ]; then
-        have brew || die "OPAL_USE_BREW=1 but brew is not installed"
-        say "installing the CLI via Homebrew tap (OPAL_USE_BREW=1)"
-        brew install salemnopturn/tap/bananaflix
+    # PATH: BANANAFLIX_USE_BREW=1.
+    if [ "${BANANAFLIX_USE_BREW:-0}" = "1" ]; then
+        have brew || die "BANANAFLIX_USE_BREW=1 but brew is not installed"
+        say "installing the CLI via Homebrew tap (BANANAFLIX_USE_BREW=1)"
+        brew install BananaFlix-Media/tap/bananaflix
         receipt brew
         say "done — run: bananaflix"
         return

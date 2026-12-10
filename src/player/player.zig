@@ -71,23 +71,23 @@ const MpvPlaybackSink = struct {
 
     pub fn setOption(self: *MpvPlaybackSink, name: []const u8, value: []const u8) void {
         var name_buf: [64]u8 = undefined;
-        const name_z = @import("opal-fmt").bufPrintZ(&name_buf, "{s}", .{name}) catch return;
+        const name_z = @import("bananaflix-fmt").bufPrintZ(&name_buf, "{s}", .{name}) catch return;
         var value_buf: [2049]u8 = undefined;
-        const value_z = @import("opal-fmt").bufPrintZ(&value_buf, "{s}", .{value}) catch return;
+        const value_z = @import("bananaflix-fmt").bufPrintZ(&value_buf, "{s}", .{value}) catch return;
         _ = c.mpv.mpv_set_option_string(self.ctx, name_z.ptr, value_z.ptr);
     }
 
     pub fn loadFile(self: *MpvPlaybackSink, url: []const u8, mode: LoadMode, options: playback_load.FileOptions) void {
         var url_buf: [MAX_LOAD_URL + 1]u8 = undefined;
-        const url_z = @import("opal-fmt").bufPrintZ(&url_buf, "{s}", .{url}) catch return;
+        const url_z = @import("bananaflix-fmt").bufPrintZ(&url_buf, "{s}", .{url}) catch return;
         var user_agent_buf: [2049]u8 = undefined;
-        const user_agent_z = @import("opal-fmt").bufPrintZ(&user_agent_buf, "{s}", .{options.user_agent}) catch return;
+        const user_agent_z = @import("bananaflix-fmt").bufPrintZ(&user_agent_buf, "{s}", .{options.user_agent}) catch return;
         var header_fields_buf: [2049]u8 = undefined;
-        const header_fields_z = @import("opal-fmt").bufPrintZ(&header_fields_buf, "{s}", .{options.header_fields}) catch return;
+        const header_fields_z = @import("bananaflix-fmt").bufPrintZ(&header_fields_buf, "{s}", .{options.header_fields}) catch return;
         var audio_file_buf: [MAX_LOAD_URL + 1]u8 = undefined;
-        const audio_file_z = @import("opal-fmt").bufPrintZ(&audio_file_buf, "{s}", .{options.audio_file}) catch return;
+        const audio_file_z = @import("bananaflix-fmt").bufPrintZ(&audio_file_buf, "{s}", .{options.audio_file}) catch return;
         var media_title_buf: [257]u8 = undefined;
-        const media_title_z = @import("opal-fmt").bufPrintZ(&media_title_buf, "{s}", .{options.media_title}) catch return;
+        const media_title_z = @import("bananaflix-fmt").bufPrintZ(&media_title_buf, "{s}", .{options.media_title}) catch return;
 
         // `loadfile`'s final argument is a native key/value map when invoked
         // through mpv_command_node. This avoids comma/string escaping and,
@@ -1306,7 +1306,7 @@ pub const MediaPlayer = struct {
             // FILE_LOADED by applyVideoGrade; mpv's eq props are no-ops under SW render.
         }
 
-        // ── Escape hatch: OPAL_MPV_OPTS="name=value;name=value" ──
+        // ── Escape hatch: BANANAFLIX_MPV_OPTS="name=value;name=value" ──
         // Raw mpv options applied last (they override everything above), for
         // diagnosing playback on a machine we cannot see. Not a user setting.
         applyEnvMpvOpts(self.mpv_ctx);
@@ -1350,7 +1350,7 @@ pub const MediaPlayer = struct {
             const path = state.app.script_paths[si][0..state.app.script_path_lens[si]];
             if (path.len == 0) continue;
             var path_z: [513]u8 = undefined;
-            const pz = @import("opal-fmt").bufPrintZ(&path_z, "{s}", .{path}) catch continue;
+            const pz = @import("bananaflix-fmt").bufPrintZ(&path_z, "{s}", .{path}) catch continue;
             var args = [_][*c]const u8{ "load-script", pz.ptr, null };
             _ = c.mpv.mpv_command(self.mpv_ctx, @ptrCast(&args));
         }
@@ -2407,7 +2407,7 @@ pub const MediaPlayer = struct {
         if (self.provider_resume_position) |position| {
             if (!playback_load.validMediaSeconds(position)) return;
             var command: [80]u8 = undefined;
-            const seek = @import("opal-fmt").bufPrintZ(&command, "seek {d:.3} absolute", .{position}) catch return;
+            const seek = @import("bananaflix-fmt").bufPrintZ(&command, "seek {d:.3} absolute", .{position}) catch return;
             // FILE_LOADED can precede seek readiness. Preserve the provider
             // intent after rejection so the duration-ready tick can retry.
             if (c.mpv.mpv_command_string(self.mpv_ctx, seek.ptr) >= 0) {
@@ -2443,7 +2443,7 @@ pub const MediaPlayer = struct {
             _ = c.mpv.mpv_set_property(self.mpv_ctx, "speed", c.mpv.MPV_FORMAT_DOUBLE, &speed);
             if (!playback_load.validMediaSeconds(position)) return;
             var command: [80]u8 = undefined;
-            const seek = @import("opal-fmt").bufPrintZ(&command, "seek {d:.3} absolute", .{position}) catch return;
+            const seek = @import("bananaflix-fmt").bufPrintZ(&command, "seek {d:.3} absolute", .{position}) catch return;
             _ = c.mpv.mpv_command_string(self.mpv_ctx, seek.ptr);
             return;
         }
@@ -2473,7 +2473,7 @@ pub const MediaPlayer = struct {
         _ = c.mpv.mpv_get_property(self.mpv_ctx, "duration", c.mpv.MPV_FORMAT_DOUBLE, &dur);
         if (playback_load.validMediaSeconds(saved_pos) and @import("watch_history_pure.zig").resumeEligible(saved_pos, dur)) {
             var seek_buf: [64]u8 = undefined;
-            const seek_cmd = @import("opal-fmt").bufPrintZ(&seek_buf, "seek {d:.1} absolute", .{saved_pos}) catch return;
+            const seek_cmd = @import("bananaflix-fmt").bufPrintZ(&seek_buf, "seek {d:.1} absolute", .{saved_pos}) catch return;
             _ = c.mpv.mpv_command_string(self.mpv_ctx, seek_cmd.ptr);
             var ts_buf: [16]u8 = undefined;
             const ts = @import("../services/youtube_pure.zig").formatDuration(@intFromFloat(saved_pos), &ts_buf);
@@ -2677,7 +2677,7 @@ pub const MediaPlayer = struct {
     pub fn cycleRotation(self: *MediaPlayer) void {
         self.rotation = @mod(self.rotation + 90, 360);
         var cmd_buf: [64]u8 = undefined;
-        if (@import("opal-fmt").bufPrintZ(&cmd_buf, "set video-rotate {d}", .{self.rotation})) |cmd| {
+        if (@import("bananaflix-fmt").bufPrintZ(&cmd_buf, "set video-rotate {d}", .{self.rotation})) |cmd| {
             _ = c.mpv.mpv_command_string(self.mpv_ctx, cmd.ptr);
         } else |_| {}
     }
@@ -2779,18 +2779,18 @@ pub const MediaPlayer = struct {
         @memcpy(ectx.src[0..self.current_url_len], self.current_url[0..self.current_url_len]);
         ectx.src_len = self.current_url_len;
 
-        const ss = @import("opal-fmt").bufPrintZ(&ectx.ss_buf, "{d:.2}", .{self.loop_a}) catch {
+        const ss = @import("bananaflix-fmt").bufPrintZ(&ectx.ss_buf, "{d:.2}", .{self.loop_a}) catch {
             ctx_alloc.destroy(ectx);
             return;
         };
         ectx.ss_len = ss.len;
-        const to = @import("opal-fmt").bufPrintZ(&ectx.to_buf, "{d:.2}", .{self.loop_b}) catch {
+        const to = @import("bananaflix-fmt").bufPrintZ(&ectx.to_buf, "{d:.2}", .{self.loop_b}) catch {
             ctx_alloc.destroy(ectx);
             return;
         };
         ectx.to_len = to.len;
 
-        const out_path = @import("opal-fmt").bufPrintZ(&ectx.out, "{s}/clip_{d:0>2}m{d:0>2}s-{d:0>2}m{d:0>2}s.mp4", .{
+        const out_path = @import("bananaflix-fmt").bufPrintZ(&ectx.out, "{s}/clip_{d:0>2}m{d:0>2}s-{d:0>2}m{d:0>2}s.mp4", .{
             dl_dir, a_sec / 60, a_sec % 60, b_sec / 60, b_sec % 60,
         }) catch {
             ctx_alloc.destroy(ectx);
@@ -3030,7 +3030,7 @@ pub fn applyPicturePreset(p: anytype) void {
     applyVideoGrade(p);
 }
 
-/// Sets the single labelled `@opal-eq` ffmpeg lutyuv filter (iOS has no `eq`) from picture preset +
+/// Sets the single labelled `@bananaflix-eq` ffmpeg lutyuv filter (iOS has no `eq`) from picture preset +
 /// manual sliders (combined, clamped). mpv's brightness/contrast/saturation/
 /// gamma properties do nothing under the SW render API, so the grade is a `vf`.
 /// Safe with hwdec: frames of `*-copy` decoders (auto/auto-safe on desktop,
@@ -3060,7 +3060,7 @@ pub fn applyVideoGrade(p: anytype) void {
     _ = c.mpv.mpv_command(p.mpv_ctx, @ptrCast(&rm));
     if (spec.len == 0) return;
     var arg_buf: [640]u8 = undefined;
-    const arg = @import("opal-fmt").bufPrintZ(&arg_buf, "{s}:lavfi=[{s}]", .{ av_pure.grade_filter_label, spec }) catch return;
+    const arg = @import("bananaflix-fmt").bufPrintZ(&arg_buf, "{s}:lavfi=[{s}]", .{ av_pure.grade_filter_label, spec }) catch return;
     var add = [_]?[*:0]const u8{ "vf", "add", arg.ptr, null };
     _ = c.mpv.mpv_command(p.mpv_ctx, @ptrCast(&add));
 }
@@ -3073,7 +3073,7 @@ pub fn colorGammaOf(p: anytype, buf: []u8) []const u8 {
 }
 
 // ── Playback perf probe ──
-// Enabled with OPAL_PLAYBACK_STATS=1. Times the two UI-thread costs of the
+// Enabled with BANANAFLIX_PLAYBACK_STATS=1. Times the two UI-thread costs of the
 // software render path (mpv render → RGBA buffer, then buffer → GPU texture)
 // and prints them with mpv's own drop counters every ~2s to stderr.
 pub const PerfProbe = struct {
@@ -3094,9 +3094,9 @@ pub const PerfProbe = struct {
 pub var perf: PerfProbe = .{};
 
 /// Render-target pixel format handed to mpv's software renderer. "rgb0" (the
-/// documented fast path) by default; OPAL_SW_FORMAT overrides it for testing.
+/// documented fast path) by default; BANANAFLIX_SW_FORMAT overrides it for testing.
 pub var sw_format: [*:0]const u8 = "rgb0";
-/// True when OPAL_SW_FORMAT pinned `sw_format`; the UI's native-format pick
+/// True when BANANAFLIX_SW_FORMAT pinned `sw_format`; the UI's native-format pick
 /// (ui/grid.zig chooseSwFormat) then leaves it alone.
 pub var sw_format_forced: bool = false;
 
@@ -3115,7 +3115,7 @@ pub fn swTextureFormat() dvui.enums.TexturePixelFormat {
 }
 
 fn applyEnvMpvOpts(ctx: *c.mpv.mpv_handle) void {
-    if (std.c.getenv("OPAL_SW_FORMAT")) |raw| {
+    if (std.c.getenv("BANANAFLIX_SW_FORMAT")) |raw| {
         const v = std.mem.span(raw);
         const known = [_][*:0]const u8{ "rgba", "rgb0", "bgr0", "bgra" };
         for (known) |k| {
@@ -3125,21 +3125,21 @@ fn applyEnvMpvOpts(ctx: *c.mpv.mpv_handle) void {
             }
         }
     }
-    const raw = std.c.getenv("OPAL_MPV_OPTS") orelse return;
+    const raw = std.c.getenv("BANANAFLIX_MPV_OPTS") orelse return;
     var it = std.mem.splitScalar(u8, std.mem.span(raw), ';');
     while (it.next()) |kv| {
         const eq = std.mem.indexOfScalar(u8, kv, '=') orelse continue;
         var kbuf: [128]u8 = undefined;
         var vbuf: [1024]u8 = undefined;
-        const k = @import("opal-fmt").bufPrintZ(&kbuf, "{s}", .{kv[0..eq]}) catch continue;
-        const v = @import("opal-fmt").bufPrintZ(&vbuf, "{s}", .{kv[eq + 1 ..]}) catch continue;
+        const k = @import("bananaflix-fmt").bufPrintZ(&kbuf, "{s}", .{kv[0..eq]}) catch continue;
+        const v = @import("bananaflix-fmt").bufPrintZ(&vbuf, "{s}", .{kv[eq + 1 ..]}) catch continue;
         const rc = c.mpv.mpv_set_option_string(ctx, k.ptr, v.ptr);
         std.debug.print("[mpv-opts] {s}={s} -> {d}\n", .{ k, v, rc });
     }
 }
 
 pub fn perfInit() void {
-    const raw = std.c.getenv("OPAL_PLAYBACK_STATS") orelse return;
+    const raw = std.c.getenv("BANANAFLIX_PLAYBACK_STATS") orelse return;
     const v = std.mem.span(raw);
     perf.enabled = v.len > 0 and v[0] != '0';
 }
@@ -3514,7 +3514,7 @@ pub fn updateTorrentBackgroundTasks() void {
                     var ti: i64 = 0;
                     while (ti < tc) : (ti += 1) {
                         var q: [48]u8 = undefined;
-                        const qz = @import("opal-fmt").bufPrintZ(&q, "track-list/{d}/type", .{ti}) catch continue;
+                        const qz = @import("bananaflix-fmt").bufPrintZ(&q, "track-list/{d}/type", .{ti}) catch continue;
                         const ts = c.mpv.mpv_get_property_string(p.mpv_ctx, qz.ptr);
                         if (ts != null) {
                             const ttype = std.mem.span(ts);
@@ -3582,7 +3582,7 @@ pub fn updateTorrentBackgroundTasks() void {
                     // retrying it, and never loop after that second attempt.
                     if (p.allow_source_fallback and p.tryAlternateSource()) continue;
                     const identity = p.history_identity[0..p.history_identity_len];
-                    if (std.mem.startsWith(u8, identity, "opal://jellyfin/video/") and p.beginServerRecovery()) {
+                    if (std.mem.startsWith(u8, identity, "bananaflix://jellyfin/video/") and p.beginServerRecovery()) {
                         const p_idx: usize = for (state.app.players.items, 0..) |candidate, idx| {
                             if (candidate == p) break idx;
                         } else state.app.players.items.len;
@@ -3591,7 +3591,7 @@ pub fn updateTorrentBackgroundTasks() void {
                             continue;
                         }
                     }
-                    if (std.mem.startsWith(u8, identity, "opal://plex/item/") and p.beginServerRecovery()) {
+                    if (std.mem.startsWith(u8, identity, "bananaflix://plex/item/") and p.beginServerRecovery()) {
                         var transcode_buf: [2048]u8 = undefined;
                         if (@import("../services/plex.zig").transcodeRecoveryUrl(identity, &transcode_buf)) |transcode_url| {
                             logs.pushLog("info", "plex", "Direct versions failed; using server transcode", false);
@@ -4165,13 +4165,13 @@ pub fn updateTorrentBackgroundTasks() void {
                     if (p.resume_position_secs > 0.0) {
                         // mpv "start" takes plain seconds — exact-second resume.
                         var start_opt: [32]u8 = undefined;
-                        if (@import("opal-fmt").bufPrintZ(&start_opt, "{d:.2}", .{p.resume_position_secs})) |so| {
+                        if (@import("bananaflix-fmt").bufPrintZ(&start_opt, "{d:.2}", .{p.resume_position_secs})) |so| {
                             _ = c.mpv.mpv_set_option_string(p.mpv_ctx, "start", so.ptr);
                         } else |_| {}
                         p.resume_position_secs = 0.0;
                     } else if (p.resume_percent > 0.0) {
                         var start_opt: [32]u8 = undefined;
-                        if (@import("opal-fmt").bufPrintZ(&start_opt, "{d:.2}%", .{p.resume_percent})) |so| {
+                        if (@import("bananaflix-fmt").bufPrintZ(&start_opt, "{d:.2}%", .{p.resume_percent})) |so| {
                             _ = c.mpv.mpv_set_option_string(p.mpv_ctx, "start", so.ptr);
                         } else |_| {}
                         p.resume_percent = 0.0;
@@ -4362,7 +4362,7 @@ fn applyVisualizer(p: *MediaPlayer) void {
     if (graph.len == 0) return; // .off, or it did not fit — leave mpv alone
 
     var z: [1025]u8 = undefined;
-    const gz = @import("opal-fmt").bufPrintZ(&z, "{s}", .{graph}) catch return;
+    const gz = @import("bananaflix-fmt").bufPrintZ(&z, "{s}", .{graph}) catch return;
 
     p.vis_applied = true;
     _ = c.mpv.mpv_set_property_string(p.mpv_ctx, "lavfi-complex", gz.ptr);

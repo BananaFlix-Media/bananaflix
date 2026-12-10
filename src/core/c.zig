@@ -1,8 +1,8 @@
-pub const mpv = @import("opal-native-c");
+pub const mpv = @import("bananaflix-native-c");
 
-pub const sdl = @import("opal-native-c");
+pub const sdl = @import("bananaflix-native-c");
 
-pub const sqlite = @import("opal-native-c");
+pub const sqlite = @import("bananaflix-native-c");
 
 const std = @import("std");
 
@@ -11,7 +11,7 @@ const std = @import("std");
 /// mpv_command_string parses its argument, and inside a quoted token a
 /// backslash starts an escape. A Windows path therefore fails to load:
 ///
-///     sub-add "C:\Users\me\AppData\Local\opal\cache\subs\current.srt"
+///     sub-add "C:\Users\me\AppData\Local\bananaflix\cache\subs\current.srt"
 ///     → Broken string escapes / Command sub-add: error in argument 1
 ///
 /// mpv_command takes a pre-split argv and does no unescaping at all, so any

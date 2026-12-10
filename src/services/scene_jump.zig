@@ -110,7 +110,7 @@ fn currentDoc() ?i64 {
 
 fn seekActive(secs: f64) bool {
     var cmd_buf: [64]u8 = undefined;
-    const cmd = @import("opal-fmt").bufPrintZ(&cmd_buf, "seek {d:.3} absolute+exact", .{secs}) catch return false;
+    const cmd = @import("bananaflix-fmt").bufPrintZ(&cmd_buf, "seek {d:.3} absolute+exact", .{secs}) catch return false;
     state.players_mutex.lock();
     defer state.players_mutex.unlock();
     if (state.app.active_player_idx >= state.app.players.items.len) return false;

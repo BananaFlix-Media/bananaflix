@@ -325,7 +325,7 @@ section#features {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, rgba(5, 5, 10, 0.86), rgba(5, 5, 10, 0.76)), url("/assets/home.jpg") center / cover no-repeat;
+  background: linear-gradient(180deg, rgba(5, 5, 10, 0.86), rgba(5, 5, 10, 0.76)), url("/assets/bananaflix2.jpg") center / cover no-repeat;
   --fg: #f4f2ec;
   color: var(--fg);
   --muted: #b3b3c2;
@@ -610,7 +610,7 @@ section.support {
   overflow: hidden;
   isolation: isolate;
   padding: 96px 0;
-  background: #05050a url("/assets/donate.jpg") right center / cover no-repeat;
+  background: #05050a url("/assets/bananaflix.jpg") right center / cover no-repeat;
   --fg: #f4f2ec;
   color: var(--fg);
   --muted: #b3b3c2;

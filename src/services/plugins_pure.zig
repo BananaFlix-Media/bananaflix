@@ -143,9 +143,9 @@ pub fn wrapBubblewrap(bwrap_bin: []const u8, plugin_dir: []const u8, roots: Sand
 
 test "seatbelt profile reads only the plugin directory inside the home" {
     var buf: [1024]u8 = undefined;
-    const profile = seatbeltProfile("/Users/u/.config/opal/plugins/demo", &buf).?;
+    const profile = seatbeltProfile("/Users/u/.config/bananaflix/plugins/demo", &buf).?;
     try std.testing.expect(std.mem.indexOf(u8, profile, "(deny file-read* (subpath \"/Users\")") != null);
-    try std.testing.expect(std.mem.indexOf(u8, profile, "(subpath \"/Users/u/.config/opal/plugins/demo\")") != null);
+    try std.testing.expect(std.mem.indexOf(u8, profile, "(subpath \"/Users/u/.config/bananaflix/plugins/demo\")") != null);
     try std.testing.expect(seatbeltProfile("/Users/u/plugin\")", &buf) == null);
     try std.testing.expect(seatbeltProfile("relative/plugin", &buf) == null);
     var argv_buf: [8][]const u8 = undefined;
@@ -157,7 +157,7 @@ test "seatbelt profile reads only the plugin directory inside the home" {
 
 test "bubblewrap does not mount the home directory" {
     var storage: [40][]const u8 = undefined;
-    const wrapped = wrapBubblewrap("/usr/bin/bwrap", "/opt/opal/plugins/demo", .{ .usr = true, .etc = true }, &.{ "search", "query" }, &storage).?;
+    const wrapped = wrapBubblewrap("/usr/bin/bwrap", "/opt/bananaflix/plugins/demo", .{ .usr = true, .etc = true }, &.{ "search", "query" }, &storage).?;
     try std.testing.expectEqualStrings("/usr/bin/bwrap", wrapped[0]);
     try std.testing.expect(std.mem.indexOf(u8, wrapped[wrapped.len - 1], "query") != null);
     for (wrapped) |arg| {

@@ -1,15 +1,15 @@
-//! `opal-cast-probe` — drives the app's native casting client (cast_net.zig,
+//! `bananaflix-cast-probe` — drives the app's native casting client (cast_net.zig,
 //! the same code the app runs) against LOOPBACK fake receivers, for the
 //! integration tests in tests/features/test_cast_native.py. It refuses any
 //! non-loopback target, so a test can never discover, cast to or command a
 //! real TV, speaker or Chromecast on the LAN.
 //!
-//!   opal-cast-probe mdns <127.x.x.x> <port> [wait_ms]
-//!   opal-cast-probe ssdp <127.x.x.x> <port> [wait_ms]
-//!   opal-cast-probe cc   <127.x.x.x> <port> load <url> [start] [content-type] [title]
-//!   opal-cast-probe cc   <127.x.x.x> <port> play|pause|stop|status|seek <secs>
-//!   opal-cast-probe dlna <http://127.x.x.x:port/control> load <url> [start] [mime] [title]
-//!   opal-cast-probe dlna <http://127.x.x.x:port/control> play|pause|stop|status|seek <secs>
+//!   bananaflix-cast-probe mdns <127.x.x.x> <port> [wait_ms]
+//!   bananaflix-cast-probe ssdp <127.x.x.x> <port> [wait_ms]
+//!   bananaflix-cast-probe cc   <127.x.x.x> <port> load <url> [start] [content-type] [title]
+//!   bananaflix-cast-probe cc   <127.x.x.x> <port> play|pause|stop|status|seek <secs>
+//!   bananaflix-cast-probe dlna <http://127.x.x.x:port/control> load <url> [start] [mime] [title]
+//!   bananaflix-cast-probe dlna <http://127.x.x.x:port/control> play|pause|stop|status|seek <secs>
 //!
 //! Prints one JSON object per result on stdout.
 const std = @import("std");
@@ -19,7 +19,7 @@ const dlna = @import("services/dlna_pure.zig");
 const pure = @import("services/cast_pure.zig");
 
 fn fail(comptime fmt: []const u8, args: anytype) noreturn {
-    std.debug.print("opal-cast-probe: " ++ fmt ++ "\n", args);
+    std.debug.print("bananaflix-cast-probe: " ++ fmt ++ "\n", args);
     std.process.exit(2);
 }
 

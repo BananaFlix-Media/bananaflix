@@ -117,7 +117,7 @@ fn perform(job: *Job) void {
             req.sendBodiless() catch |e| return failOf(job, e);
         }
         var response = req.receiveHead(&.{}) catch |e| return failOf(job, e);
-        const status: u16 = @intFromEnum(response.head.status);
+        const status: u16 = @backingInt(response.head.status);
         job.status = status;
         const hn = @min(response.head.bytes.len, job.headers_out.len);
         @memcpy(job.headers_out[0..hn], response.head.bytes[0..hn]);
@@ -335,7 +335,7 @@ pub fn stream(url: []const u8, opts: reliable.Opts, ctx: anytype, comptime onLin
     const started = io.monotonicMilliTimestamp();
     const fail = run(&job, pure.deadlineMs(opts.timeout_secs));
     const ok_end = fail == null and !job.stopped and !job.overflow;
-    _ = s.decoder.finish("\x00opal-no-marker", ok_end, ctx, onLine);
+    _ = s.decoder.finish("\x00bananaflix-no-marker", ok_end, ctx, onLine);
     var r: reliable.StreamResult = .{
         .status = job.status,
         .latency_ms = @intCast(@max(0, io.monotonicMilliTimestamp() - started)),

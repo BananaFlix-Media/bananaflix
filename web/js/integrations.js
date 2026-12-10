@@ -542,12 +542,12 @@ const watchSorts = ['smart','recent','title','progress'];
 const watchPageSizes = ['24','48','96'];
 let watchRows = null;
 let watchTotal = 0, watchCatalogTotal = 0;
-let watchFilter = watchSaved('opal.watch.filter', watchFilters, 'all');
-let watchKind = watchSaved('opal.watch.kind', watchKinds, 'all');
-let watchSort = watchSaved('opal.watch.sort', watchSorts, 'smart');
-let watchCompact = watchSaved('opal.watch.density', ['comfortable','compact'], 'comfortable') === 'compact';
-let watchPageSize = Number(watchSaved('opal.watch.pageSize', watchPageSizes, '48'));
-let watchPage = (() => { try { return Math.min(9, Math.max(1, Number.parseInt(localStorage.getItem('opal.watch.page') || '1', 10) || 1)); } catch { return 1; } })();
+let watchFilter = watchSaved('bananaflix.watch.filter', watchFilters, 'all');
+let watchKind = watchSaved('bananaflix.watch.kind', watchKinds, 'all');
+let watchSort = watchSaved('bananaflix.watch.sort', watchSorts, 'smart');
+let watchCompact = watchSaved('bananaflix.watch.density', ['comfortable','compact'], 'comfortable') === 'compact';
+let watchPageSize = Number(watchSaved('bananaflix.watch.pageSize', watchPageSizes, '48'));
+let watchPage = (() => { try { return Math.min(9, Math.max(1, Number.parseInt(localStorage.getItem('bananaflix.watch.page') || '1', 10) || 1)); } catch { return 1; } })();
 let watchSyncing = false;
 let watchSyncTimer = null, watchSyncPolls = 0;
 let watchVersion = null, watchRequestGeneration = 0;
@@ -676,27 +676,27 @@ function restoreWatchControls(){
 restoreWatchControls();
 $('watch-filters').addEventListener('click', e => {
   const b = e.target.closest('button[data-f]'); if (!b) return;
-  chooseWatchFilter($('watch-filters'), b); watchFilter = b.dataset.f; saveWatchChoice('opal.watch.filter', watchFilter); setWatchPage(1); loadWatch();
+  chooseWatchFilter($('watch-filters'), b); watchFilter = b.dataset.f; saveWatchChoice('bananaflix.watch.filter', watchFilter); setWatchPage(1); loadWatch();
 });
 $('watch-kind-filters').addEventListener('click', e => {
   const b = e.target.closest('button[data-f]'); if (!b) return;
-  chooseWatchFilter($('watch-kind-filters'), b); watchKind = b.dataset.f; saveWatchChoice('opal.watch.kind', watchKind); setWatchPage(1); loadWatch();
+  chooseWatchFilter($('watch-kind-filters'), b); watchKind = b.dataset.f; saveWatchChoice('bananaflix.watch.kind', watchKind); setWatchPage(1); loadWatch();
 });
 $('watch-sort').addEventListener('change', e => {
   watchSort = watchSorts.includes(e.target.value) ? e.target.value : 'smart';
-  saveWatchChoice('opal.watch.sort', watchSort); setWatchPage(1); loadWatch();
+  saveWatchChoice('bananaflix.watch.sort', watchSort); setWatchPage(1); loadWatch();
 });
 $('watch-page-size').addEventListener('change', e => {
   watchPageSize = Number(watchPageSizes.includes(e.target.value) ? e.target.value : '48');
-  saveWatchChoice('opal.watch.pageSize', String(watchPageSize)); setWatchPage(1); loadWatch();
+  saveWatchChoice('bananaflix.watch.pageSize', String(watchPageSize)); setWatchPage(1); loadWatch();
 });
 function setWatchPage(page){
-  watchPage = Math.min(9, Math.max(1, page)); saveWatchChoice('opal.watch.page', String(watchPage));
+  watchPage = Math.min(9, Math.max(1, page)); saveWatchChoice('bananaflix.watch.page', String(watchPage));
 }
 $('watch-prev').addEventListener('click', () => { setWatchPage(watchPage - 1); loadWatch(); $('watch-list').scrollIntoView({block:'start'}); });
 $('watch-next-page').addEventListener('click', () => { setWatchPage(watchPage + 1); loadWatch(); $('watch-list').scrollIntoView({block:'start'}); });
 $('watch-density').addEventListener('click', () => {
-  watchCompact = !watchCompact; saveWatchChoice('opal.watch.density', watchCompact ? 'compact' : 'comfortable');
+  watchCompact = !watchCompact; saveWatchChoice('bananaflix.watch.density', watchCompact ? 'compact' : 'comfortable');
   restoreWatchControls(); renderWatch();
 });
 $('watch-refresh').onclick = async () => {

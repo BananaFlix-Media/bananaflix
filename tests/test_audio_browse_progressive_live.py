@@ -59,10 +59,10 @@ class ProgressiveAudioBrowse(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.addCleanup(self.server.release.set)
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
         self.addCleanup(self.server.release.set)
-        profile = self.opal.config_root/'bananaflix'
+        profile = self.bananaflix.config_root/'bananaflix'
         sources = profile/'plugins'/'sources'
         sources.mkdir(parents=True)
         for provider, path in (('podcast-nasa', '/slow'), ('podcast-bbc', '/fast')):
@@ -70,14 +70,14 @@ class ProgressiveAudioBrowse(unittest.TestCase):
         with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('content_cache_enabled', '0'), ('search_sources', '0')])
-        with mock.patch.dict(os.environ, {'OPAL_PODCAST_TRACE': '1'}):
-            token = self.opal.start()
-        account = live.register('audio-browse-fixture', host=self.opal.loopback_authority, setup_token=token)
+        with mock.patch.dict(os.environ, {'BANANAFLIX_PODCAST_TRACE': '1'}):
+            token = self.bananaflix.start()
+        account = live.register('audio-browse-fixture', host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200)
         self.headers = (('Cookie', account.session_cookie()),)
 
     def api(self, path):
-        reply = live.request('GET', '/api/'+path, host=self.opal.loopback_authority, extra_headers=self.headers)
+        reply = live.request('GET', '/api/'+path, host=self.bananaflix.loopback_authority, extra_headers=self.headers)
         self.assertEqual(reply.status, 200)
         return reply.json()
 
@@ -91,7 +91,7 @@ class ProgressiveAudioBrowse(unittest.TestCase):
             time.sleep(.03)
         with self.server.events_lock:
             events = list(self.server.events)
-        self.fail(f'Owned podcast fixture state did not appear before deadline: {data}; provider events: {events}; app log: {self.opal.safe_log()}')
+        self.fail(f'Owned podcast fixture state did not appear before deadline: {data}; provider events: {events}; app log: {self.bananaflix.safe_log()}')
 
     def start_overlapping(self):
         started = time.monotonic()
@@ -109,10 +109,10 @@ class ProgressiveAudioBrowse(unittest.TestCase):
         self.until(lambda d: not d['loading'] and any(r.get('name') == 'Fresh replacement' for r in d['results']))
         self.api('podcasts/episodes?idx=0')
         self.until(lambda d: d['episode_total'] == 1 and not d['episodes_loading'])
-        process = self.opal.process
+        process = self.bananaflix.process
         self.assertIsNotNone(process)
-        self.opal.stop_process()
-        log = self.opal.safe_log()
+        self.bananaflix.stop_process()
+        log = self.bananaflix.safe_log()
         self.assertEqual(process.returncode, 0, log)
         self.assertNotIn('in publishEpisodes', log)
         self.assertIn('Clean shutdown: 0 memory leaks.', log)

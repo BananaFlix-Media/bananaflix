@@ -21,7 +21,7 @@ fn waitReady() !recap.Snapshot {
 }
 
 test "Horizon device validation recap excludes future and unwatched episodes before model submission" {
-    const root = io.getenv("OPAL_HORIZON_FIXTURE_DIR") orelse return error.SkipZigTest;
+    const root = io.getenv("BANANAFLIX_HORIZON_FIXTURE_DIR") orelse return error.SkipZigTest;
     var cfg_buf: [512]u8 = undefined;
     const cfg = @import("../core/paths.zig").configDir(&cfg_buf);
     try std.testing.expect(std.mem.startsWith(u8, cfg, root));

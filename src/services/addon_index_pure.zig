@@ -113,8 +113,7 @@ fn compareDotted(a: []const u8, b: []const u8) std.math.Order {
         const ord = if (na != null and nb != null)
             std.math.order(na.?, nb.?)
         else if (na != null) std.math.Order.lt // numeric identifiers sort first
-        else if (nb != null) std.math.Order.gt
-        else std.mem.order(u8, sa, sb);
+        else if (nb != null) std.math.Order.gt else std.mem.order(u8, sa, sb);
         if (ord != .eq) return ord;
     }
 }

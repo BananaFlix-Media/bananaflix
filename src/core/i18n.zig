@@ -18,7 +18,7 @@ var pref_buf: [16]u8 = @splat(0);
 var pref_len: usize = 0;
 
 pub fn t(key: Key) []const u8 {
-    return pure.resolved[current.load(.acquire)][@intFromEnum(key)];
+    return pure.resolved[current.load(.acquire)][@backingInt(key)];
 }
 
 /// Format a translated template (`{0}`, `{1}`, ...) into `buf`.

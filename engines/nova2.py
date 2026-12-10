@@ -57,9 +57,9 @@ if current_path not in sys.path:
 
 import helpers
 import novaprinter
-import opal_sources
+import bananaflix_sources
 
-# The SOCKS proxy (qbt_socks_proxy, set by Opal while its DPI bypass runs) is
+# The SOCKS proxy (qbt_socks_proxy, set by BananaFlix while its DPI bypass runs) is
 # installed per search in run_search, NOT here. enable_socks_proxy() patches the
 # global socket.socket, and engines are imported lazily AFTER this module loads:
 # engines/jackett.py calls enable_proxy(False) at import, which restores the
@@ -139,14 +139,14 @@ def list_engines() -> list[EngineModuleName]:
 
 
 def installed_engines() -> set[str]:
-    """Engine ids the user has explicitly installed via Opal's plugin manager
-    (a `sources/<id>.json` marker). Opal ships NEUTRAL — with nothing installed
+    """Engine ids the user has explicitly installed via BananaFlix's plugin manager
+    (a `sources/<id>.json` marker). BananaFlix ships NEUTRAL — with nothing installed
     this is empty and no engine runs, so no search source is live by default.
 
     The directory layout must mirror core/paths.zig configDir(), so it lives in
-    opal_sources alongside the base/mirrors lookup that reads the same files —
+    bananaflix_sources alongside the base/mirrors lookup that reads the same files —
     two copies of that path is how the two halves drift apart."""
-    return opal_sources.installed_ids()
+    return bananaflix_sources.installed_ids()
 
 
 def import_engine(engine_module_name: EngineModuleName) -> Optional[type[Engine]]:
@@ -219,7 +219,7 @@ def run_search(search_params: tuple[type[Engine], str, Category, EngineModuleNam
     The engine's ``url`` is taken from the source the user installed
     (``sources/<module_name>.json``) rather than the class attribute, and each
     configured mirror is tried in turn until one returns rows — see
-    opal_sources. With no source file, or one without a base, the engine keeps
+    bananaflix_sources. With no source file, or one without a base, the engine keeps
     its own hardcoded URL and this is a plain single-host search.
     """
 
@@ -235,7 +235,7 @@ def run_search(search_params: tuple[type[Engine], str, Category, EngineModuleNam
             if cat.name not in engine.supported_categories:
                 return True
             category = cat.name
-        return opal_sources.search_with_failover(
+        return bananaflix_sources.search_with_failover(
             engine, module_name, what, category, novaprinter.printed_count)
     except Exception:
         traceback.print_exc()
@@ -249,16 +249,16 @@ DEADLINE_GRACE_S = 3.0
 def run_parallel(params, workers: int, deadline: Optional[float], runner=run_search) -> bool:
     """Run search jobs using the pool compatible with the calling host.
 
-    Opal is identified by its app-only deadline and must stay entirely inside
+    BananaFlix is identified by its app-only deadline and must stay entirely inside
     this Python process. Plain nova2/qBittorrent calls retain the upstream
     multiprocessing behaviour.
     """
     if deadline is not None:
-        # Opal launches nova2 through Zig 0.16's std.Io.Threaded child runtime.
+        # BananaFlix launches nova2 through Zig 0.16's std.Io.Threaded child runtime.
         # A Python process created that way cannot start multiprocessing's
         # resource tracker reliably: its registration pipe is already broken by
         # the time Pool creates its first lock, so nova2 exits immediately with
-        # BrokenPipeError and Opal scans zero rows. concurrent.futures is
+        # BrokenPipeError and BananaFlix scans zero rows. concurrent.futures is
         # genuinely thread-only (multiprocessing.pool.ThreadPool is not on
         # Python 3.14), and these engines are network-bound.
         # Hard backstop for the deadline below. wait() runs on this thread and
@@ -309,7 +309,7 @@ if __name__ == "__main__":
             AppError = 1
             ArgError = 2
 
-        # Opal asks a large set of independent plugins to search in parallel.
+        # BananaFlix asks a large set of independent plugins to search in parallel.
         # A single scraper can still spend tens of seconds walking mirrors even
         # after fast API engines have printed plenty of useful rows.  Accept an
         # app-only deadline so the UI gets a bounded search without changing
@@ -323,10 +323,10 @@ if __name__ == "__main__":
                 print(f"Invalid timeout: {argv[0]}", file=sys.stderr)
                 return ExitCode.ArgError.value
             argv = argv[1:]
-            opal_sources.ENABLE_HEALTH = True  # Opal's own mode: see opal_sources
+            bananaflix_sources.ENABLE_HEALTH = True  # BananaFlix's own mode: see bananaflix_sources
 
         # Offline executable regression seam. This deliberately runs through
-        # the same deadline-mode dispatcher as a real Opal search, so spawning
+        # the same deadline-mode dispatcher as a real BananaFlix search, so spawning
         # it from Zig catches the Python resource-tracker BrokenPipe regression
         # without touching any torrent site.
         if argv == ["--pool-selftest"]:

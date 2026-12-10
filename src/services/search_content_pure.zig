@@ -304,8 +304,8 @@ pub fn categoryOrder(projection: *const Projection, visible: []const usize, out:
     for (visible) |index| {
         if (index >= projection.count) continue;
         const cat = projection.groups[index].category;
-        if (cat == .releases or seen[@intFromEnum(cat)] or count == out.len) continue;
-        seen[@intFromEnum(cat)] = true;
+        if (cat == .releases or seen[@backingInt(cat)] or count == out.len) continue;
+        seen[@backingInt(cat)] = true;
         out[count] = cat;
         count += 1;
     }
@@ -325,14 +325,14 @@ pub fn categoryOrder(projection: *const Projection, visible: []const usize, out:
 pub fn evictionIndex(rows: anytype, candidate: anytype) ?usize {
     if (rows.len == 0) return null;
     var counts: [@typeInfo(Category).@"enum".field_names.len]usize = @splat(0);
-    for (rows) |row| counts[@intFromEnum(category(row))] += 1;
+    for (rows) |row| counts[@backingInt(category(row))] += 1;
     const cat = category(candidate);
-    const under = counts[@intFromEnum(cat)] < 8;
+    const under = counts[@backingInt(cat)] < 8;
     var selected: ?usize = null;
     for (rows, 0..) |row, i| {
         const row_cat = category(row);
         if (under) {
-            if (counts[@intFromEnum(row_cat)] <= 8) continue;
+            if (counts[@backingInt(row_cat)] <= 8) continue;
         } else if (row_cat != cat) continue;
         if (selected == null or row.score > rows[selected.?].score) selected = i;
     }
@@ -434,14 +434,14 @@ test "persisted search excludes account identities while retaining public catalo
     inline for (.{ "jellyfin", "plex", "opds", "audiobooks", "plugin", "local" }) |source| {
         try std.testing.expect(!cacheEligible(.{ .source = source, .url = "opaque-item-id" }));
     }
-    try std.testing.expect(!cacheEligible(.{ .source = "music", .provider = "subsonic", .url = "opal://music/subsonic/item" }));
+    try std.testing.expect(!cacheEligible(.{ .source = "music", .provider = "subsonic", .url = "bananaflix://music/subsonic/item" }));
     try std.testing.expect(!cacheEligible(.{ .source = "stremio", .url = "https://server.test/private-token/stream" }));
-    try std.testing.expect(cacheEligible(.{ .source = "music", .provider = "audius", .url = "opal://music/audius/track" }));
+    try std.testing.expect(cacheEligible(.{ .source = "music", .provider = "audius", .url = "bananaflix://music/audius/track" }));
     try std.testing.expect(cacheEligible(.{ .source = "music", .provider = "openverse", .url = "https://audio.test/full.mp3" }));
     try std.testing.expect(cacheEligible(.{ .source = "music", .provider = "netlabels", .url = "https://archive.org/download/release/track.mp3" }));
     try std.testing.expect(cacheEligible(.{ .source = "music", .provider = "jiosaavn", .url = "https://public.test/track" }));
     try std.testing.expect(cacheEligible(.{ .source = "stremio", .provider = "nasa", .url = "https://public.test/video" }));
-    try std.testing.expect(cacheEligible(.{ .source = "tmdb", .url = "opal://catalog/tv/1" }));
+    try std.testing.expect(cacheEligible(.{ .source = "tmdb", .url = "bananaflix://catalog/tv/1" }));
     try std.testing.expect(!cacheEligible(.{ .source = "novels", .url = "novel|royalroad|https://user:pass@host.test/work|Book" }));
 }
 test "192 row admission reserves late works without growing the bounded wave" {

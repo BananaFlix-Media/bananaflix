@@ -11,7 +11,7 @@ def main():
         raise SystemExit("usage: zig-test.py SOURCE [zig test options]")
     root = Path(__file__).resolve().parent.parent
     command = [os.environ.get("ZIG", "zig"), "test", *sys.argv[2:]]
-    modules = {"opal-repeat": "repeat_pure.zig", "opal-fmt": "fmt_compat.zig", "opal-reflect": "enum_compat.zig"}
+    modules = {"bananaflix-repeat": "repeat_pure.zig", "bananaflix-fmt": "fmt_compat.zig", "bananaflix-reflect": "enum_compat.zig"}
     for name in modules:
         command.extend(["--dep", name])
     command.append("-Mroot=" + sys.argv[1])

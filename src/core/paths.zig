@@ -108,7 +108,7 @@ pub fn musicSavePath(buf: []u8) []const u8 {
     return std.fmt.bufPrint(buf, "{s}/Music/BananaFlix", .{home}) catch "/tmp/bananaflix_music";
 }
 
-/// `OPAL_DOWNLOAD_DIR`, when it names a usable absolute directory. The headless
+/// `BANANAFLIX_DOWNLOAD_DIR`, when it names a usable absolute directory. The headless
 /// image sets it to its `/media` mount: with HOME=/config the fallback below put
 /// downloads (and so /stream and the local library) on the config volume and
 /// left `/media` unused. Relative or `..`-bearing values are ignored, so a typo
@@ -122,9 +122,9 @@ pub fn downloadDirOverride(value: ?[]const u8) ?[]const u8 {
 }
 
 /// ~/Downloads/BananaFlix (default save path), or `BANANAFLIX_DOWNLOAD_DIR`
-/// (`OPAL_DOWNLOAD_DIR` is accepted as a migration alias).
+/// (`BANANAFLIX_DOWNLOAD_DIR` is accepted as a migration alias).
 pub fn defaultSavePath(buf: []u8) []const u8 {
-    if (!is_windows) if (downloadDirOverride(getenv("BANANAFLIX_DOWNLOAD_DIR") orelse getenv("OPAL_DOWNLOAD_DIR"))) |dir| {
+    if (!is_windows) if (downloadDirOverride(getenv("BANANAFLIX_DOWNLOAD_DIR") orelse getenv("BANANAFLIX_DOWNLOAD_DIR"))) |dir| {
         return std.fmt.bufPrint(buf, "{s}", .{dir}) catch "/tmp/bananaflix_downloads";
     };
     const home = getHome();
@@ -246,7 +246,7 @@ fn renameDbFiles(dir: []const u8, from: []const u8, to: []const u8) void {
 /// Move every entry from the legacy `old` dir into `new`, but only when `new`
 /// doesn't already have it (a pre-existing BananaFlix dir always wins). When
 /// `new` is absent entirely we do a fast atomic whole-dir rename. `db_from` /
-/// `db_to` rename the settings database on the way in (e.g. `opal` → `bananaflix`).
+/// `db_to` rename the settings database on the way in (e.g. `bananaflix` → `bananaflix`).
 fn mergeDir(old: []const u8, new: []const u8, db_from: ?[]const u8, db_to: []const u8) void {
     const io = @import("io_global.zig");
     if (old.len == 0 or new.len == 0) return;
@@ -285,8 +285,8 @@ fn mergeDir(old: []const u8, new: []const u8, db_from: ?[]const u8, db_to: []con
     }
 }
 
-/// One-time migration of the legacy ~/.config/zigzag and ~/.config/opal trees
-/// into ~/.config/bananaflix (+ cache, + zigzag.db/opal.db → bananaflix.db).
+/// One-time migration of the legacy ~/.config/zigzag and ~/.config/bananaflix trees
+/// into ~/.config/bananaflix (+ cache, + zigzag.db/bananaflix.db → bananaflix.db).
 /// Idempotent; robust to a pre-existing BananaFlix dir. MUST run before
 /// config/db are opened.
 pub fn migrateLegacyDir() void {
@@ -300,13 +300,13 @@ pub fn migrateLegacyDir() void {
         var wnb: [512]u8 = undefined;
         var wnc: [512]u8 = undefined;
         mergeDir(
-            std.fmt.bufPrint(&wb, "{s}/opal", .{winConfigBase(&ob)}) catch "",
+            std.fmt.bufPrint(&wb, "{s}/bananaflix", .{winConfigBase(&ob)}) catch "",
             std.fmt.bufPrint(&wnb, "{s}/bananaflix", .{winConfigBase(&nb)}) catch "",
-            "opal",
+            "bananaflix",
             "bananaflix",
         );
         mergeDir(
-            std.fmt.bufPrint(&wc, "{s}/opal/cache", .{winCacheBase(&ob2)}) catch "",
+            std.fmt.bufPrint(&wc, "{s}/bananaflix/cache", .{winCacheBase(&ob2)}) catch "",
             std.fmt.bufPrint(&wnc, "{s}/bananaflix/cache", .{winCacheBase(&nb2)}) catch "",
             null,
             "bananaflix",
@@ -315,13 +315,13 @@ pub fn migrateLegacyDir() void {
     }
     // BananaFlix users keep their settings, history and profiles.
     mergeDir(
-        legacyDir(&ob, "XDG_CONFIG_HOME", ".config", "opal"),
+        legacyDir(&ob, "XDG_CONFIG_HOME", ".config", "bananaflix"),
         legacyDir(&nb, "XDG_CONFIG_HOME", ".config", "bananaflix"),
-        "opal",
+        "bananaflix",
         "bananaflix",
     );
     mergeDir(
-        legacyDir(&ob2, "XDG_CACHE_HOME", ".cache", "opal"),
+        legacyDir(&ob2, "XDG_CACHE_HOME", ".cache", "bananaflix"),
         legacyDir(&nb2, "XDG_CACHE_HOME", ".cache", "bananaflix"),
         null,
         "bananaflix",
@@ -382,7 +382,7 @@ test "defaultSavePath contains Downloads" {
         std.mem.indexOf(u8, path, "bananaflix") != null);
 }
 
-test "OPAL_DOWNLOAD_DIR: absolute paths win, relative or traversal values are ignored" {
+test "BANANAFLIX_DOWNLOAD_DIR: absolute paths win, relative or traversal values are ignored" {
     // Regression: the headless image mounted /media but downloads landed in
     // $HOME/Downloads/bananaflix on the /config volume.
     try std.testing.expectEqualStrings("/media", downloadDirOverride("/media").?);

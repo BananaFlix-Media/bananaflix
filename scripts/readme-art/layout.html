@@ -77,7 +77,7 @@ document.querySelector("h1").innerHTML = view.title || "";
 document.querySelector(".description").innerHTML = view.description || "";
 document.querySelector("#window-title").textContent = view.window;
 const screen = document.querySelector(".screen");
-if (view.image) screen.src = "../../assets/screenshots/" + view.image;
+if (view.image) screen.src = "../../docs/upstream/legacy-visuals/screenshots/" + view.image;
 else { const matte = document.createElement("div"); matte.className = "screen"; screen.replaceWith(matte); }
 </script>
 </html>

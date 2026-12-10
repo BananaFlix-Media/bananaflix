@@ -18,7 +18,7 @@ Do not reuse an unrelated hero image to satisfy the check.
    `scripts/release-notes.sh vX.Y.Z`. Notes embed images from that immutable tag.
    The release workflow blocks publication if the visual manifest is missing or invalid.
 5. Run the unit and feature gates, build and launch the installed app, then merge,
-   run `OPAL_TEST_UPDATE_APP=dist/Opal.app python3 tests/test_update_install.py RealApp`
+   run `BANANAFLIX_TEST_UPDATE_APP=dist/BananaFlix.app python3 tests/test_update_install.py RealApp`
    on macOS, then tag and watch every required packaging job through publication. Verify download
    names and checksums. Never announce a published release before its assets exist.
 6. Refresh the README’s first screenshot when the main workflow changes. Put the
@@ -30,8 +30,8 @@ These are actual SDL-rendered app widgets with owned fixture state, not desktop
 screen recording. No private history or live network requests are needed:
 
 ```sh
-OPAL_NATIVE_CAPTURE_DIR=/tmp/opal-release-capture zig build test-native-updater
-python3 scripts/export-release-visuals.py vX.Y.Z /tmp/opal-release-capture
+BANANAFLIX_NATIVE_CAPTURE_DIR=/tmp/bananaflix-release-capture zig build test-native-updater
+python3 scripts/export-release-visuals.py vX.Y.Z /tmp/bananaflix-release-capture
 ```
 
 The update test uses an illustrative next version. Label it as a preview in the

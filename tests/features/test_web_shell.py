@@ -226,7 +226,7 @@ def test_web_discovery_and_party_workflows():
 def test_operation_level_web_parity_plan():
     plan = _src("docs/WEB-UI-PARITY.md")
     checks = {
-        "first-class goal": "first-class Opal client" in plan,
+        "first-class goal": "first-class BananaFlix client" in plan,
         "five maturity levels": all(f"| {level} |" in plan for level in range(5)),
         "honest baseline": "page-count test is only" in plan,
         "player operations": all(

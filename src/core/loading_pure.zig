@@ -30,14 +30,14 @@ pub const MediaKind = enum {
     /// Numeric form for the fixed-size state structs (they store plain
     /// integers, not tagged unions — see the state.zig buffer convention).
     pub fn toInt(self: MediaKind) u8 {
-        return @intFromEnum(self);
+        return @backingInt(self);
     }
 
     /// Reverse of `toInt`, saturating on a value from an older config or a
     /// corrupt row rather than panicking on an invalid enum tag.
     pub fn fromInt(v: u8) MediaKind {
         const max = @typeInfo(MediaKind).@"enum".field_names.len - 1;
-        return @enumFromInt(@min(v, max));
+        return @fromBackingInt(@intCast(@min(v, max)));
     }
 };
 

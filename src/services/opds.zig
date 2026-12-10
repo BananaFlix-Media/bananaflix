@@ -879,7 +879,7 @@ pub fn openCatalogEntry(row: pure.OpdsEntry, connection_identity: u64) void {
     if (href.len == 0) return;
 
     if (pure.gutenbergWorkId(href)) |id| {
-        @import("novels.zig").openCatalogResult(@intFromEnum(@import("novel_sources_pure.zig").NovelSource.gutenberg), e.titleSlice(), id);
+        @import("novels.zig").openCatalogResult(@backingInt(@import("novel_sources_pure.zig").NovelSource.gutenberg), e.titleSlice(), id);
         state.navigateToTab(.Novels);
         return;
     }

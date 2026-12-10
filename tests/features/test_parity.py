@@ -1,6 +1,6 @@
 """Desktop ⇄ web UI feature parity.
 
-Opal's goal is one all-in-one media system where the web companion is *almost*
+BananaFlix's goal is one all-in-one media system where the web companion is *almost*
 on par with the desktop app. This module makes that measurable instead of
 anecdotal:
 
@@ -104,7 +104,7 @@ GAPS = {
 NOT_APPLICABLE = {
     "file associations": "Registering the OS default handler for media files. A web page cannot do this.",
     # Deliberately never exposed, not merely unbuilt.
-    "scripts settings": "Settings › Scripts configures which local executables Opal runs. Exposing that to a remote session is a remote-code-execution surface, so it stays desktop-only.",
+    "scripts settings": "Settings › Scripts configures which local executables BananaFlix runs. Exposing that to a remote session is a remote-code-execution surface, so it stays desktop-only.",
 }
 
 # Every desktop navigation surface, read out of the source enums, mapped to the

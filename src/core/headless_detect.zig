@@ -13,35 +13,35 @@ const std = @import("std");
 /// Decide whether to run headless.
 ///
 /// Precedence:
-///  1. Explicit override via OPAL_HEADLESS (opal_headless_env):
+///  1. Explicit override via BANANAFLIX_HEADLESS (bananaflix_headless_env):
 ///     if non-null, headless = (value != "0"). So "1"/"true"/anything-but-"0"
 ///     => true; "0" => false. The explicit override wins both ways.
 ///  2. Otherwise, auto-detect: headless ONLY when running on Linux with no
 ///     DISPLAY and no WAYLAND_DISPLAY set (a typical headless Linux box).
 ///  3. Otherwise false (macOS desktop, or any DISPLAY/WAYLAND set).
 pub fn detect(
-    opal_headless_env: ?[]const u8,
+    bananaflix_headless_env: ?[]const u8,
     display_env: ?[]const u8,
     wayland_env: ?[]const u8,
     os_is_linux: bool,
 ) bool {
-    if (opal_headless_env) |v| {
+    if (bananaflix_headless_env) |v| {
         return !std.mem.eql(u8, v, "0");
     }
     return os_is_linux and display_env == null and wayland_env == null;
 }
 
-test "explicit override OPAL_HEADLESS=1 forces headless" {
+test "explicit override BANANAFLIX_HEADLESS=1 forces headless" {
     try std.testing.expect(detect("1", "x", "y", false));
 }
 
-test "explicit override OPAL_HEADLESS=0 on a headless linux box forces windowed" {
+test "explicit override BANANAFLIX_HEADLESS=0 on a headless linux box forces windowed" {
     // Even though display + wayland are null and we're on linux (which would
     // otherwise auto-detect headless), the explicit "0" wins => false.
     try std.testing.expect(!detect("0", null, null, true));
 }
 
-test "explicit override OPAL_HEADLESS=true forces headless" {
+test "explicit override BANANAFLIX_HEADLESS=true forces headless" {
     try std.testing.expect(detect("true", null, null, false));
 }
 

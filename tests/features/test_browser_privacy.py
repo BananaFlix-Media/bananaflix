@@ -93,7 +93,7 @@ def test_proxy_persistence_and_lifecycle():
     assert 'nw_proxy_config_create_socksv5' in native
     assert 'nw_proxy_config_create_http_connect' in native
     assert 'nw_proxy_config_set_failover_allowed(proxy, false)' in native
-    assert 'opal-browser-proxy-local-guard' in native
+    assert 'bananaflix-browser-proxy-local-guard' in native
     assert 'apply_proxy(config.websiteDataStore)' in native
     assert 'unloadExtensionContext:' in native and 'epoch != generation' in native
     return 'pass', 'browser-only profiles, protected password keys, proxy routing and lifecycle guards'

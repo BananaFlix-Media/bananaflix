@@ -161,7 +161,7 @@ parts:
       #!/bin/sh
       SNAP="${SNAP:-$(dirname "$(dirname "$(readlink -f "$0")")")}"
       export LD_LIBRARY_PATH="${SNAP}/usr/lib/bananaflix:${SNAP}/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
-      export OPAL_HOME="${SNAP}/usr/lib/bananaflix"
+      export BANANAFLIX_HOME="${SNAP}/usr/lib/bananaflix"
       exec "${SNAP}/usr/bin/bananaflix.bin" "$@"
       LAUNCHER
       chmod 755 "${CRAFT_PART_INSTALL}/bin/bananaflix"

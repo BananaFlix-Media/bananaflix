@@ -80,7 +80,7 @@ var ui_gl: ?Gl = null;
 /// path is wanted. SDL otherwise picks Metal on macOS and Direct3D on Windows.
 pub fn requestRendererHint() void {
     if (comptime !supported_build) return;
-    const env = std.c.getenv("OPAL_VIDEO_RENDER");
+    const env = std.c.getenv("BANANAFLIX_VIDEO_RENDER");
     const value: ?[]const u8 = if (env) |e| std.mem.span(e) else null;
     if (!pure.requested(@import("builtin").os.tag, value)) return;
     _ = c.sdl.SDL_SetHint("SDL_RENDER_DRIVER", "opengl");
@@ -110,7 +110,7 @@ pub fn isAvailable() bool {
     // Outside a frame there is no renderer to inspect yet; probe later.
     const window = dvui.current_window orelse return false;
     checked = true;
-    const env = std.c.getenv("OPAL_VIDEO_RENDER");
+    const env = std.c.getenv("BANANAFLIX_VIDEO_RENDER");
     const value: ?[]const u8 = if (env) |e| std.mem.span(e) else null;
     if (!pure.requested(@import("builtin").os.tag, value)) return false;
     const renderer: *c.sdl.SDL_Renderer = @ptrCast(@alignCast(window.backend.impl.renderer));

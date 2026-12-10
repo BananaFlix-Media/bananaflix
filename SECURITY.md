@@ -8,7 +8,7 @@ foundation builds are provided as-is.
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Use GitHub's private vulnerability
-reporting for `salemnopturn/bananaflix` if enabled, or contact the owner through
+reporting for `BananaFlix-Media/bananaflix` if enabled, or contact the owner through
 GitHub with:
 
 - Affected version and platform.

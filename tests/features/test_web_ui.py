@@ -554,14 +554,14 @@ def test_web_watching_library():
         # TV rows reuse the existing drill-down (season list + Play-latest).
         "reuses show drilldown": "openShow(r.tmdb_id, r.name)" in ui,
         "progress bar": "wbar" in ui,
-        "durable view state": "opal.watch.filter" in ui and "opal.watch.kind" in ui
-            and "opal.watch.sort" in ui and "opal.watch.density" in ui,
+        "durable view state": "bananaflix.watch.filter" in ui and "bananaflix.watch.kind" in ui
+            and "bananaflix.watch.sort" in ui and "bananaflix.watch.density" in ui,
         "sorting and density": 'id="watch-sort"' in ui and 'id="watch-density"' in ui
             and "pub const Sort = enum { smart, recent, title, progress };" in rm
             and "classList.toggle('compact'" in ui,
         "bounded persisted pagination": 'id="watch-page-size"' in ui
-            and 'id="watch-pager"' in ui and "opal.watch.pageSize" in ui
-            and "opal.watch.page" in ui and "offset:String((watchPage - 1) * watchPageSize)" in ui
+            and 'id="watch-pager"' in ui and "bananaflix.watch.pageSize" in ui
+            and "bananaflix.watch.page" in ui and "offset:String((watchPage - 1) * watchPageSize)" in ui
             and "limit:String(watchPageSize)" in ui and "watchPage > pages" in ui,
         "stale page bounded": "Math.min(9, Math.max(1" in ui,
         "bounded server page": 'wire.queryParam(query, "limit")' in rm
@@ -796,7 +796,7 @@ def test_web_executable_plugin_permissions():
         "mutation": "setContentTrust" in plugins and "plugin-trust" in plugins
             and "changeTrust" in projection,
         "identity and bytes bound": "approvalDigest" in trust
-            and 'hash.update("opal-plugin-approval-v1\\x00")' in trust
+            and 'hash.update("bananaflix-plugin-approval-v1\\x00")' in trust
             and "hash.update(plugin_id)" in trust and "hash.update(tree_digest)" in trust,
         "full tree fails closed": "digestTree" in trust and "UnsupportedFileType" in trust
             and "PathSetChanged" in trust,
@@ -840,8 +840,8 @@ def test_web_play_here():
         "stream accepts sessions": "if (!isAuthorized(t))" in rm,
         # Every play path goes through one dispatcher.
         "single dispatcher": ui.count("dispatchPlay(") >= 5,
-        "explicit destination switch persists": "opal_play_here" in ui and "function setPlayHere(" in ui
-            and 'id="dest-here"' in ui and 'id="dest-opal"' in ui
+        "explicit destination switch persists": "bananaflix_play_here" in ui and "function setPlayHere(" in ui
+            and 'id="dest-here"' in ui and 'id="dest-bananaflix"' in ui
             and "setAttribute('aria-pressed'" in ui,
         # HLS: Safari natively, others get the honest message.
         "hls handled separately": "NATIVE_HLS" in ui and "'hls'" in ui,
@@ -897,7 +897,7 @@ def test_web_ui_security_boundaries():
     checks = {
         "HttpOnly strict session cookie": all(x in remote for x in
             ("bananaflix_session", "HttpOnly", "SameSite=Strict", "extractSessionCookie")),
-        "browser token not persisted": "localStorage.setItem('opal_token'" not in scripts,
+        "browser token not persisted": "localStorage.setItem('bananaflix_token'" not in scripts,
         "credentials absent from media URLs": "&t=" not in scripts and "?t=" not in scripts,
         "CSP locks active content": all(x in static for x in
             ("default-src 'self'", "object-src 'none'", "frame-ancestors 'none'")),
@@ -1213,7 +1213,7 @@ def test_transcode_route():
         # then calling wait()/kill() closed the same descriptor twice — the
         # wrapper holds a copy, std's cleanup closes the original — and the
         # debug Io turns that EBADF into a panic. Every web "Play here" killed
-        # Opal mid-stream and delivered a 200 with zero bytes.
+        # BananaFlix mid-stream and delivered a 200 with zero bytes.
         "closes pipe to end encoder": "child.closeStdout()" in rs,
         "no hand-rolled close beside it": "so.close(io_g.io());\n        child.stdout = null;" not in rs,
         "reaps after closing": "child.wait() catch {}" in rs,

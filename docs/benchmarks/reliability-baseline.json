@@ -38,7 +38,7 @@
     "reader_page_advance": "next downloaded page bytes through /api/comics/page",
     "close": "player close action until status reports no active player",
     "cpu_ms": "process CPU time consumed during the phase",
-    "workers": "OS threads of the Opal process",
+    "workers": "OS threads of the BananaFlix process",
     "subprocesses": "live descendant processes"
   },
   "latency_ms": {

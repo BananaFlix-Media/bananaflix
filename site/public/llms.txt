@@ -6,21 +6,21 @@ BananaFlix ships with no content sources enabled and hosts no content.
 
 ## Pages
 
-- [Home](https://salemnopturn.github.io/bananaflix/): overview, screenshots and downloads
-- [Features](https://salemnopturn.github.io/bananaflix/features/): universal search, torrent streaming, live TV, manga, local AI
-- [Keyless Movies and TV guide](https://salemnopturn.github.io/bananaflix/guides/keyless-movies-tv/): browse, search, seasons and episodes without a TMDB key
-- [Compare](https://salemnopturn.github.io/bananaflix/compare/): capability matrix vs Jellyfin, Plex, Stremio, Kodi and qBittorrent
-- [BananaFlix vs Jellyfin](https://salemnopturn.github.io/bananaflix/compare/jellyfin/)
-- [BananaFlix vs Plex](https://salemnopturn.github.io/bananaflix/compare/plex/)
-- [BananaFlix vs Stremio](https://salemnopturn.github.io/bananaflix/compare/stremio/)
-- [BananaFlix vs Kodi](https://salemnopturn.github.io/bananaflix/compare/kodi/)
-- [BananaFlix vs qBittorrent](https://salemnopturn.github.io/bananaflix/compare/qbittorrent/)
-- [BananaFlix Connect extension](https://salemnopturn.github.io/bananaflix/extension/): browser extension for Chrome, Edge and Firefox
-- [Download](https://salemnopturn.github.io/bananaflix/download/): AppImage, DEB, RPM, DMG, MSI and portable builds
-- [Changelog](https://salemnopturn.github.io/bananaflix/changelog/): release notes and version history
-- [FAQ](https://salemnopturn.github.io/bananaflix/faq/)
-- [Privacy](https://salemnopturn.github.io/bananaflix/privacy/)
+- [Home](https://bananaflix-media.github.io/bananaflix/): overview, screenshots and downloads
+- [Features](https://bananaflix-media.github.io/bananaflix/features/): universal search, torrent streaming, live TV, manga, local AI
+- [Keyless Movies and TV guide](https://bananaflix-media.github.io/bananaflix/guides/keyless-movies-tv/): browse, search, seasons and episodes without a TMDB key
+- [Compare](https://bananaflix-media.github.io/bananaflix/compare/): capability matrix vs Jellyfin, Plex, Stremio, Kodi and qBittorrent
+- [BananaFlix vs Jellyfin](https://bananaflix-media.github.io/bananaflix/compare/jellyfin/)
+- [BananaFlix vs Plex](https://bananaflix-media.github.io/bananaflix/compare/plex/)
+- [BananaFlix vs Stremio](https://bananaflix-media.github.io/bananaflix/compare/stremio/)
+- [BananaFlix vs Kodi](https://bananaflix-media.github.io/bananaflix/compare/kodi/)
+- [BananaFlix vs qBittorrent](https://bananaflix-media.github.io/bananaflix/compare/qbittorrent/)
+- [BananaFlix Connect extension](https://bananaflix-media.github.io/bananaflix/extension/): browser extension for Chrome, Edge and Firefox
+- [Download](https://bananaflix-media.github.io/bananaflix/download/): AppImage, DEB, RPM, DMG, MSI and portable builds
+- [Changelog](https://bananaflix-media.github.io/bananaflix/changelog/): release notes and version history
+- [FAQ](https://bananaflix-media.github.io/bananaflix/faq/)
+- [Privacy](https://bananaflix-media.github.io/bananaflix/privacy/)
 
 ## Source
 
-- [GitHub repository](https://github.com/OpalPlayer/OpalPlayer): source code, issues and releases
+- [GitHub repository](https://github.com/BananaFlix-Media/bananaflix): source code, issues and releases

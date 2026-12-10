@@ -94,7 +94,7 @@ fn libraryItemAction(stream: std.Io.net.Stream, query: []const u8) void {
             return;
         }
         var link_buf: [544]u8 = undefined;
-        const deep_link = std.fmt.bufPrint(&link_buf, "opal://search/{s}", .{title}) catch "";
+        const deep_link = std.fmt.bufPrint(&link_buf, "bananaflix://search/{s}", .{title}) catch "";
         store.setFavorite(identity.kind, identity.id, is_on, title, poster, deep_link);
     } else if (std.mem.eql(u8, action, "rating")) {
         const raw = wire.queryParam(query, "value") orelse "";

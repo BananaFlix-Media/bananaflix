@@ -48,7 +48,7 @@ pub const Policy = struct {
     max_tier: Tier = .spend,
     allow_destructive: bool = false,
     /// Operations whose name starts with this are hidden from tools/list and
-    /// refused on call (`opal-mcp --deny-prefix agent_task` for unattended runs).
+    /// refused on call (`bananaflix-mcp --deny-prefix agent_task` for unattended runs).
     /// Empty denies nothing.
     deny_prefix: []const u8 = "",
     /// A named subset of tools. Every tool's schema is sent to the agent on every
@@ -153,7 +153,7 @@ pub fn check(policy: Policy, op: *const Op, is_confirmed: bool) Verdict {
         if (!is_confirmed) return .needs_confirm;
         return .allow;
     }
-    if (@intFromEnum(op.tier) > @intFromEnum(policy.max_tier)) return .tier_blocked;
+    if (@backingInt(op.tier) > @backingInt(policy.max_tier)) return .tier_blocked;
     return .allow;
 }
 
@@ -660,7 +660,7 @@ pub const ops = [_]Op{
     .{ .name = "browser_media_candidates", .summary = "Streams the user's browser found behind the shared page: an id, kind, host and path for each (no query string, no headers), with the page_id they belong to. Same gating as browser_page. Play one with browser_play_candidate.", .tier = .read, .method = .GET, .path = "/browser/context", .fixed = &.{.{ .key = "view", .value = "candidates" }} },
     .{
         .name = "agent_task_add",
-        .summary = "Schedule a recurring task for a coding agent: a prompt it runs unattended with the opal tools, e.g. \"Check the wanted list and queue anything stuck\". The task is created PAUSED: tell the user to review and enable it in the Agents page (Tasks); nothing runs until they do and have switched scheduled tasks on in Settings. Unattended runs cannot use the scheduling tools. Each task has a daily run cap, a ten minute timeout and, for claude, a dollar budget per run.",
+        .summary = "Schedule a recurring task for a coding agent: a prompt it runs unattended with the bananaflix tools, e.g. \"Check the wanted list and queue anything stuck\". The task is created PAUSED: tell the user to review and enable it in the Agents page (Tasks); nothing runs until they do and have switched scheduled tasks on in Settings. Unattended runs cannot use the scheduling tools. Each task has a daily run cap, a ten minute timeout and, for claude, a dollar budget per run.",
         .tier = .spend,
         .method = .POST,
         .path = "/agent/tasks/add",
@@ -823,13 +823,13 @@ pub const ops = [_]Op{
 pub const Resource = struct { uri: []const u8, name: []const u8, desc: []const u8, path: []const u8 };
 
 pub const resources = [_]Resource{
-    .{ .uri = "opal://status", .name = "Now playing", .desc = "Current playback state.", .path = "/status" },
-    .{ .uri = "opal://queue", .name = "Queue", .desc = "The playback queue.", .path = "/queue" },
-    .{ .uri = "opal://downloads", .name = "Downloads", .desc = "Active and finished downloads.", .path = "/downloads" },
-    .{ .uri = "opal://history", .name = "Search history", .desc = "Recent search queries and queue shuffle/repeat state.", .path = "/history" },
-    .{ .uri = "opal://agent-tasks", .name = "Scheduled agent tasks", .desc = "Recurring prompts coding agents run unattended, and how the last runs went.", .path = "/agent/tasks" },
-    .{ .uri = "opal://library", .name = "Library", .desc = "Tracked shows, anime and movies with watch progress.", .path = "/library" },
-    .{ .uri = "opal://wanted", .name = "Wanted list", .desc = "What BananaFlix is searching for and downloading automatically.", .path = "/wanted" },
+    .{ .uri = "bananaflix://status", .name = "Now playing", .desc = "Current playback state.", .path = "/status" },
+    .{ .uri = "bananaflix://queue", .name = "Queue", .desc = "The playback queue.", .path = "/queue" },
+    .{ .uri = "bananaflix://downloads", .name = "Downloads", .desc = "Active and finished downloads.", .path = "/downloads" },
+    .{ .uri = "bananaflix://history", .name = "Search history", .desc = "Recent search queries and queue shuffle/repeat state.", .path = "/history" },
+    .{ .uri = "bananaflix://agent-tasks", .name = "Scheduled agent tasks", .desc = "Recurring prompts coding agents run unattended, and how the last runs went.", .path = "/agent/tasks" },
+    .{ .uri = "bananaflix://library", .name = "Library", .desc = "Tracked shows, anime and movies with watch progress.", .path = "/library" },
+    .{ .uri = "bananaflix://wanted", .name = "Wanted list", .desc = "What BananaFlix is searching for and downloading automatically.", .path = "/wanted" },
 };
 
 pub fn findOp(name: []const u8) ?*const Op {
@@ -1254,7 +1254,7 @@ pub const Server = struct {
             .tier_blocked => {
                 self.record(op, .blocked, args);
                 var buf: [256]u8 = undefined;
-                const msg = std.fmt.bufPrint(&buf, "{s} is a '{s}' operation, which the current policy does not allow. Ask the user to enable it (opal-mcp --allow {s}).", .{ op.name, op.tier.id(), if (op.tier == .destructive) "destructive" else op.tier.id() }) catch "blocked by policy";
+                const msg = std.fmt.bufPrint(&buf, "{s} is a '{s}' operation, which the current policy does not allow. Ask the user to enable it (bananaflix-mcp --allow {s}).", .{ op.name, op.tier.id(), if (op.tier == .destructive) "destructive" else op.tier.id() }) catch "blocked by policy";
                 return writeToolText(out, id, msg, true);
             },
             .needs_confirm => {
@@ -1271,7 +1271,7 @@ pub const Server = struct {
         };
         const resp = self.caller.call(self.caller.ctx, a, op.method, tw.buffered()) catch {
             self.record(op, .unreachable_, args);
-            return writeToolText(out, id, "BananaFlix is not reachable. Start BananaFlix (windowed, or headless with OPAL_HEADLESS=1) and retry.", true);
+            return writeToolText(out, id, "BananaFlix is not reachable. Start BananaFlix (windowed, or headless with BANANAFLIX_HEADLESS=1) and retry.", true);
         };
         defer a.free(resp.body);
         const failed = resp.status >= 400;
@@ -1838,10 +1838,10 @@ test "resources/read serves a snapshot and unknown uris error" {
     var api = FakeApi{ .body = "{\"playing\":false}" };
     var server = Server{ .caller = api.caller() };
     var buf: [1024]u8 = undefined;
-    var out = try rpc(&server, "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"resources/read\",\"params\":{\"uri\":\"opal://status\"}}", &buf);
+    var out = try rpc(&server, "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"resources/read\",\"params\":{\"uri\":\"bananaflix://status\"}}", &buf);
     try testing.expectEqualStrings("/api/status", api.lastTarget());
     try testing.expect(std.mem.indexOf(u8, out, "application/json") != null);
-    out = try rpc(&server, "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"resources/read\",\"params\":{\"uri\":\"opal://secrets\"}}", &buf);
+    out = try rpc(&server, "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"resources/read\",\"params\":{\"uri\":\"bananaflix://secrets\"}}", &buf);
     try testing.expect(std.mem.indexOf(u8, out, "\"error\"") != null);
 }
 

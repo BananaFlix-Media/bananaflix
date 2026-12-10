@@ -1,7 +1,7 @@
 //! Headless Simulator UI/feature walk (`--ui-test`). Drives the SHARED desktop
 //! pages through the same state calls their buttons make, checks real state,
-//! and prints `OPAL_UITEST_SHOT <name>` so scripts/ios-uitest.py captures a
-//! screenshot. One line per check: `OPAL_UITEST <name> pass|fail <detail>`.
+//! and prints `BANANAFLIX_UITEST_SHOT <name>` so scripts/ios-uitest.py captures a
+//! screenshot. One line per check: `BANANAFLIX_UITEST <name> pass|fail <detail>`.
 const std = @import("std");
 const dvui = @import("dvui");
 const state = @import("../core/state.zig");
@@ -60,10 +60,10 @@ const steps = [_]Step{
 pub fn tick() void {
     const now = io.milliTimestamp();
     if (started_ms == 0) started_ms = now;
-    const only = io.getenv("OPAL_UITEST_ONLY") orelse "";
+    const only = io.getenv("BANANAFLIX_UITEST_ONLY") orelse "";
     while (step < steps.len and !entered and !pure.selected(steps[step].name, only)) step += 1;
     if (step >= steps.len) {
-        if (!done_logged) log("OPAL_UITEST_DONE failures={d}", .{failures});
+        if (!done_logged) log("BANANAFLIX_UITEST_DONE failures={d}", .{failures});
         done_logged = true;
         return;
     }
@@ -84,8 +84,8 @@ pub fn tick() void {
         .pass, .fail => |verdict| {
             if (verdict == .fail) failures += 1;
             var detail_buf: [768]u8 = undefined;
-            log("OPAL_UITEST {s} {s} {s} ms={d}", .{ s.name, @tagName(verdict), detail(s.name, &detail_buf), elapsed });
-            log("OPAL_UITEST_SHOT {s}", .{s.name});
+            log("BANANAFLIX_UITEST {s} {s} {s} ms={d}", .{ s.name, @tagName(verdict), detail(s.name, &detail_buf), elapsed });
+            log("BANANAFLIX_UITEST_SHOT {s}", .{s.name});
             step += 1;
             entered = false;
             step_ms = now;
@@ -342,17 +342,17 @@ fn comicCovers() bool {
 fn enterSettings() void {
     state.app.router.navigate(.settings);
 }
-extern fn opal_ios_set_landscape(landscape: bool) void;
+extern fn bananaflix_ios_set_landscape(landscape: bool) void;
 fn enterLandscape() void {
     state.app.router.navigate(.home);
-    opal_ios_set_landscape(true);
+    bananaflix_ios_set_landscape(true);
 }
 fn isLandscape() bool {
     const r = dvui.windowRect();
     return r.w > r.h;
 }
 fn enterPortrait() void {
-    opal_ios_set_landscape(false);
+    bananaflix_ios_set_landscape(false);
 }
 fn isPortrait() bool {
     const r = dvui.windowRect();
@@ -433,7 +433,7 @@ fn leftPlayer() bool {
     return state.app.router.current != .player;
 }
 var left_once = false;
-extern fn opal_ios_open_demo() void;
+extern fn bananaflix_ios_open_demo() void;
 fn always_enter() void {}
 /// Wake the player chrome so the shot shows the bar + Back button.
 fn wakeChrome() void {
@@ -449,7 +449,7 @@ var rot_to_landscape = true;
 fn rotateWithChrome() void {
     const r = dvui.windowRect();
     rot_to_landscape = r.h > r.w;
-    opal_ios_set_landscape(rot_to_landscape);
+    bananaflix_ios_set_landscape(rot_to_landscape);
     state.app.last_mouse_move_ms = io.milliTimestamp();
 }
 fn rotatedWithChrome() bool {
@@ -458,7 +458,7 @@ fn rotatedWithChrome() bool {
     return if (rot_to_landscape) r.w > r.h else r.h > r.w;
 }
 fn enterPlayerFile() void {
-    opal_ios_open_demo();
+    bananaflix_ios_open_demo();
 }
 fn playing() bool {
     if (state.app.active_player_idx >= state.app.players.items.len) return false;

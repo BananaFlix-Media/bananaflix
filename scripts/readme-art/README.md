@@ -15,7 +15,7 @@ python3 scripts/readme-art/capture-native.py
 This captures the actual production shell, video surface, and transport controls
 in hidden SDL windows with an isolated profile. It uses the checked-in, openly
 licensed film frames in `assets/readme/sources/`; no download or screen-recording
-permission is needed. The explicit `OPAL_README_CAPTURE=1` mode only runs when
+permission is needed. The explicit `BANANAFLIX_README_CAPTURE=1` mode only runs when
 requested and leaves the normal media layout checks unchanged. Review all three
 exports after regenerating them. Film credits, sources, and the distinction
 between paused-frame previews and live playback are in
@@ -45,8 +45,8 @@ Available views: `hero`, `hero-mobile`, `search`, `player`, `connect`, `browse`,
 `bananaflixReadmeOptions.task`; the caller finishes that space after review.
 
 The renderer captures HTML, exports WebP stills, and composites the original MP4
-recordings into their exact screen slots. Sources in `assets/screenshots/` and
-`assets/media/` stay intact. Temporary captures are printed for inspection.
+recordings into their exact screen slots. Sources in `docs/upstream/legacy-visuals/screenshots/` and
+`docs/upstream/legacy-visuals/media/` stay intact. Temporary captures are printed for inspection.
 
 ## Presentation
 

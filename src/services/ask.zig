@@ -315,7 +315,7 @@ const FailKind = enum { not_installed, no_mcp, setup, spawn, agent, timeout, can
 fn failText(kind: FailKind) []const u8 {
     return switch (kind) {
         .not_installed => "The coding agent is not installed (not on PATH).",
-        .no_mcp => "opal-mcp was not found next to BananaFlix, so the agent cannot reach the app's tools.",
+        .no_mcp => "bananaflix-mcp was not found next to BananaFlix, so the agent cannot reach the app's tools.",
         .setup => "Could not prepare the scratch folder for the agent.",
         .spawn => "Could not start the agent.",
         .agent => "The agent did not finish (not signed in, out of credit, or an error).",

@@ -1,4 +1,4 @@
-# Getting help with Opal
+# Getting help with BananaFlix
 
 **Before filing anything**, two minutes of triage:
 
@@ -26,12 +26,12 @@
 - **What you did, what happened, what you expected** — three sentences beat
   three paragraphs.
 - **Logs**: the relevant lines from the in-app Logs tab, and for crashes on
-  macOS the newest `opal-*.ips` from `~/Library/Logs/DiagnosticReports/`.
+  macOS the newest `bananaflix-*.ips` from `~/Library/Logs/DiagnosticReports/`.
 - Whether `just test-all` passes on your machine (`fail` count and names).
 
 ## Supporting the project
 
-Opal is built by volunteers. Stars, donations
+BananaFlix is built by volunteers. Stars, donations
 ([Ko-fi](https://ko-fi.com/debpalash) ·
 [PayPal](https://paypal.me/palashCoder)), and pull requests all genuinely
 help — see the *Support development* section in the README.

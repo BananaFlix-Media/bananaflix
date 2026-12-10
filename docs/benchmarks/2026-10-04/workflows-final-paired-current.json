@@ -8,8 +8,8 @@
     "startup_poll_interval_ms": 100,
     "cold_start": "fresh profile, OS cache retained",
     "playback": "duration validated and position advancing; not first visible frame",
-    "artwork": "encoded bytes through actual Opal proxy/cache; native GPU is measured separately",
-    "ambient": "User native Opal remained running; no owned compiler/build ran during this sequential pair",
+    "artwork": "encoded bytes through actual BananaFlix proxy/cache; native GPU is measured separately",
+    "ambient": "User native BananaFlix remained running; no owned compiler/build ran during this sequential pair",
     "comparison_order": "Baseline followed by current; one sequential pair, not randomized repetitions"
   },
   "timings": {

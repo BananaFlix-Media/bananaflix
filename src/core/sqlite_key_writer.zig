@@ -1,6 +1,6 @@
 //! One reusable statement per settings batch; ownership ends with the batch.
 const std = @import("std");
-pub const c = @import("opal-native-c");
+pub const c = @import("bananaflix-native-c");
 
 pub const Writer = struct {
     stmt: ?*c.sqlite3_stmt = null,

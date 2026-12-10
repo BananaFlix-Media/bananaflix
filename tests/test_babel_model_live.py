@@ -15,11 +15,11 @@ import test_setup_token_live as h
 
 def run(binary, model, port, model_port, embeddings=False):
     h.BINARY = Path(binary).resolve(); h.PORT = port
-    app = h.IsolatedOpal(unittest.TestCase())
+    app = h.IsolatedBananaFlix(unittest.TestCase())
     server = None
     original_root = h.REPO_ROOT
     log = None
-    old_embed = os.environ.get("OPAL_EMBED_URL")
+    old_embed = os.environ.get("BANANAFLIX_EMBED_URL")
     try:
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', model_port))
@@ -30,12 +30,12 @@ def run(binary, model, port, model_port, embeddings=False):
                 ('ai_backend','cloud'), ('ai_cloud_provider','openrouter'),
                 ('babel_translate_lang','es'), ('auto_download_subs','0'), ('search_sources','0')])
         # The cloud adapter points only at our local model; no credentials or
-        # environment from the repository are read and Opal does not own llama.
+        # environment from the repository are read and BananaFlix does not own llama.
         (app.root/'.env').write_text(f'OPENROUTER_API_KEY=local-fixture\nOPENROUTER_BASE_URL=http://127.0.0.1:{model_port}/v1\nOPENROUTER_MODEL=fixture\n')
         (app.root/'libtorrent_wrapper.so').symlink_to(original_root/'libtorrent_wrapper.so')
         h.REPO_ROOT = app.root
         log = (app.root/'model.log').open('w+b')
-        os.environ['OPAL_EMBED_URL'] = f'http://127.0.0.1:{model_port}/v1/embeddings'
+        os.environ['BANANAFLIX_EMBED_URL'] = f'http://127.0.0.1:{model_port}/v1/embeddings'
         server = subprocess.Popen(['llama-server','-m',str(Path(model).resolve()),'--host','127.0.0.1','--port',str(model_port),'-c','4096','--reasoning','off','--parallel','1'] + (['--embedding','--pooling','mean'] if embeddings else []),stdout=log,stderr=subprocess.STDOUT)
         deadline=time.monotonic()+90
         while time.monotonic()<deadline:
@@ -111,8 +111,8 @@ def run(binary, model, port, model_port, embeddings=False):
     finally:
         app.stop()
         h.REPO_ROOT=original_root
-        if old_embed is None: os.environ.pop("OPAL_EMBED_URL",None)
-        else: os.environ["OPAL_EMBED_URL"]=old_embed
+        if old_embed is None: os.environ.pop("BANANAFLIX_EMBED_URL",None)
+        else: os.environ["BANANAFLIX_EMBED_URL"]=old_embed
         if server and server.poll() is None:
             server.terminate()
             try: server.wait(timeout=10)

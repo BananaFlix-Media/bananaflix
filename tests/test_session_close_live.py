@@ -19,16 +19,16 @@ class SessionCloseTest(unittest.TestCase):
         ffmpeg = shutil.which("ffmpeg")
         if not ffmpeg:
             self.skipTest("ffmpeg required for generated video fixture")
-        opal = live.IsolatedOpal(self)
-        self.addCleanup(opal.stop)
-        media = opal.root / "seek.mp4"
+        bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(bananaflix.stop)
+        media = bananaflix.root / "seek.mp4"
         generated = subprocess.run([
             ffmpeg, "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24",
             "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "30",
             "-c:v", "mpeg4", "-q:v", "4", "-g", "24", "-c:a", "aac", str(media),
         ], capture_output=True, text=True, timeout=30)
         self.assertEqual(generated.returncode, 0, generated.stderr)
-        profile = opal.config_root / "bananaflix"
+        profile = bananaflix.config_root / "bananaflix"
         profile.mkdir(parents=True)
         with sqlite3.connect(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT)")
@@ -37,11 +37,11 @@ class SessionCloseTest(unittest.TestCase):
                 ("web_bind", "loopback"), ("dpi_bypass_enabled", "0"),
                 ("auto_download_subs", "0"), ("search_sources", "0"),
             ])
-        opal.start()
+        bananaflix.start()
         headers = (("Authorization", "Bearer " + (profile / "api.token").read_text().strip()),)
 
         def request(method, path):
-            response = live.request(method, path, host=opal.loopback_authority, extra_headers=headers)
+            response = live.request(method, path, host=bananaflix.loopback_authority, extra_headers=headers)
             self.assertEqual(response.status, 200, response.body)
             return response.json()
 
@@ -69,15 +69,15 @@ class SessionCloseTest(unittest.TestCase):
         wait_for(lambda s: not s["paused"] and s["pos"] > 7)
 
     def test_close_saves_media_and_restart_does_not_autoplay(self):
-        opal = live.IsolatedOpal(self)
-        self.addCleanup(opal.stop)
-        media = opal.root / "session.wav"
+        bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(bananaflix.stop)
+        media = bananaflix.root / "session.wav"
         with wave.open(str(media), "wb") as audio:
             audio.setnchannels(1)
             audio.setsampwidth(2)
             audio.setframerate(8000)
             audio.writeframes(b"\0\0" * 8000 * 60)
-        profile = opal.config_root / "bananaflix"
+        profile = bananaflix.config_root / "bananaflix"
         profile.mkdir(parents=True)
         with sqlite3.connect(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT)")
@@ -85,31 +85,31 @@ class SessionCloseTest(unittest.TestCase):
                 ("web_remote", "1"), ("web_port", str(live.PORT)),
                 ("web_bind", "loopback"), ("dpi_bypass_enabled", "0"),
             ])
-        token = opal.start()
-        account = live.register("session-test", host=opal.loopback_authority, setup_token=token)
+        token = bananaflix.start()
+        account = live.register("session-test", host=bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200, account.body)
         headers = (("Cookie", account.session_cookie()),)
         loaded = live.request("POST", "/api/open?path=" + urllib.parse.quote(str(media), safe=""),
-                              host=opal.loopback_authority, extra_headers=headers)
+                              host=bananaflix.loopback_authority, extra_headers=headers)
         self.assertEqual(loaded.status, 200, loaded.body)
         self.assertTrue(loaded.json()["ok"], loaded.body)
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            status = live.request("GET", "/api/status", host=opal.loopback_authority, extra_headers=headers).json()
+            status = live.request("GET", "/api/status", host=bananaflix.loopback_authority, extra_headers=headers).json()
             if status["active"] and status["pos"] > 1:
                 break
             time.sleep(0.1)
         else:
             self.fail("fixture did not start playing")
-        assert opal.process is not None
+        assert bananaflix.process is not None
         close_started = time.monotonic()
-        os.kill(opal.process.pid, signal.SIGTERM)
-        self.assertEqual(opal.process.wait(timeout=8), 0, opal.safe_log())
+        os.kill(bananaflix.process.pid, signal.SIGTERM)
+        self.assertEqual(bananaflix.process.wait(timeout=8), 0, bananaflix.safe_log())
         print(f"loaded-media shutdown: {time.monotonic() - close_started:.3f}s", flush=True)
         # The app has a documented 5s teardown ceiling; loaded media may reach
         # the safety valve while a worker drains. Require a bounded clean exit.
         self.assertLess(time.monotonic() - close_started, 6, "loaded media shutdown was slow")
-        database = opal.config_root / "bananaflix" / "bananaflix.db"
+        database = bananaflix.config_root / "bananaflix" / "bananaflix.db"
         with sqlite3.connect(database) as db:
             saved = dict(db.execute("SELECT key, value FROM config WHERE key LIKE 'session_%'"))
         self.assertEqual(saved["session_saved"], "1")
@@ -117,14 +117,14 @@ class SessionCloseTest(unittest.TestCase):
         self.assertGreaterEqual(float(saved["session_position"]), 0)
         self.assertIn(saved["session_paused"], ("0", "1"))
         self.assertGreater(float(saved["session_speed"]), 0)
-        opal.start(require_setup=False)
+        bananaflix.start(require_setup=False)
         time.sleep(2)
-        status = live.request("GET", "/api/status", host=opal.loopback_authority,
+        status = live.request("GET", "/api/status", host=bananaflix.loopback_authority,
                               extra_headers=headers)
         self.assertEqual(status.status, 200, status.body)
         self.assertNotIn(str(media), status.body.decode())
-        os.kill(opal.process.pid, signal.SIGTERM)
-        self.assertEqual(opal.process.wait(timeout=8), 0, opal.safe_log())
+        os.kill(bananaflix.process.pid, signal.SIGTERM)
+        self.assertEqual(bananaflix.process.wait(timeout=8), 0, bananaflix.safe_log())
         with sqlite3.connect(database) as db:
             unchanged = dict(db.execute("SELECT key, value FROM config WHERE key LIKE 'session_%'"))
         self.assertEqual(unchanged, saved, "an unanswered restore must survive another close")

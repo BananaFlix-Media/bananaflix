@@ -77,7 +77,7 @@ _RETRY_BACKOFF = (0.3, 0.7)
 #
 # urlopen() without `timeout` uses the global default socket timeout, which is
 # None -- so a host that completes the TCP handshake and then never answers
-# blocks the calling engine thread FOREVER. Opal's resolver drains nova2's
+# blocks the calling engine thread FOREVER. BananaFlix's resolver drains nova2's
 # stdout to EOF and then wait()s with no deadline of its own
 # (resolver.zig resolveTorrents), so one such host holds the whole torrent
 # search open. Measured: `ilcorsaronero.link` hung a single retrieve_url call
@@ -127,7 +127,7 @@ htmlentitydecode = html.unescape
 # Cloudflare "Just a moment..." interstitial on /search.php while its homepage
 # returns 200. No retry policy can fix either.
 #
-# Opal already defeats exactly this for its Zig scrapers, in
+# BananaFlix already defeats exactly this for its Zig scrapers, in
 # `src/services/scrape_fetch.zig`: plain curl first, and when the response is an
 # interstitial it re-fetches through the anti-detect browser (camoufox /
 # CloakBrowser over the Playwright bridge), which passes the challenge. The nova2
@@ -193,10 +193,10 @@ def _as_post_body(request_data: Optional[Any]) -> Optional[bytes]:
     return None  # file-like / iterable bodies cannot be replayed
 
 
-# ── Source health (Opal) ─────────────────────────────────────────────────────
+# ── Source health (BananaFlix) ─────────────────────────────────────────────────────
 #
 # Each engine runs on its own thread. `retrieve_url` notes how every fetch
-# ended, so opal_sources can tell "this host answers" from "this host is gone"
+# ended, so bananaflix_sources can tell "this host answers" from "this host is gone"
 # without the engines knowing. Only outcomes that say something about the
 # address are recorded: a challenge page served under 200 that could not be
 # unblocked, a read that broke halfway and an oversized body record nothing.
@@ -229,39 +229,39 @@ def _failure_kind(exc: Exception) -> tuple:
     return ('transport', 0)
 
 
-def _opal_api_token() -> Optional[str]:
-    """Opal's static API token, or None when the app has never written one."""
+def _bananaflix_api_token() -> Optional[str]:
+    """BananaFlix's static API token, or None when the app has never written one."""
     try:
-        import opal_sources  # same directory; imported lazily to avoid a cycle
-        base = opal_sources.config_base()
+        import bananaflix_sources  # same directory; imported lazily to avoid a cycle
+        base = bananaflix_sources.config_base()
     except Exception:
         return None
     try:
-        with open(os.path.join(base, 'opal', 'api.token'), encoding='utf-8') as fh:
+        with open(os.path.join(base, 'bananaflix', 'api.token'), encoding='utf-8') as fh:
             token = fh.read().strip()
         return token or None
     except OSError:
         return None
 
 
-def _opal_scrape(url: str, post_body: Optional[bytes] = None) -> Optional[str]:
-    """Re-fetch `url` through Opal's anti-block fetch. None if unavailable.
+def _bananaflix_scrape(url: str, post_body: Optional[bytes] = None) -> Optional[str]:
+    """Re-fetch `url` through BananaFlix's anti-block fetch. None if unavailable.
 
     `post_body` is replayed as a form POST from inside the unblocked page
     context. Some sites only emit what a scraper needs in response to one --
     EZTV gates its magnet links behind `layout=def_wlinks`, so an unblocked GET
     returns the rows and none of the links.
 
-    Two ports, in order. 41596 is the loopback-only listener Opal always runs and
+    Two ports, in order. 41596 is the loopback-only listener BananaFlix always runs and
     is the one to rely on; 41595 is the full JSON API, which only exists when the
     user has switched on Settings › Web Remote. Trying the always-on port first
     is what keeps the fallback working with the remote API off.
     """
-    token = _opal_api_token()
+    token = _bananaflix_api_token()
     if not token:
         return None
-    ports = [os.environ.get('OPAL_SCRAPE_PORT', '41596'),
-             os.environ.get('OPAL_REMOTE_PORT', '41595')]
+    ports = [os.environ.get('BANANAFLIX_SCRAPE_PORT', '41596'),
+             os.environ.get('BANANAFLIX_REMOTE_PORT', '41595')]
     for port in ports:
         api = 'http://127.0.0.1:{0}/api/scrape?url={1}'.format(
             port, urllib.parse.quote(url, safe=''))
@@ -302,8 +302,8 @@ def retrieve_url(url: str, custom_headers: Mapping[str, str] = {}, request_data:
     row rather than multiply the latency of a whole page.
 
     A bot wall (403/503, or a challenge interstitial under a 200) is not retried
-    -- it is re-fetched once through Opal's anti-detect browser, see
-    `_opal_scrape`. That is the only thing that gets `uindex` and `one337x` off
+    -- it is re-fetched once through BananaFlix's anti-detect browser, see
+    `_bananaflix_scrape`. That is the only thing that gets `uindex` and `one337x` off
     zero.
     """
 
@@ -332,7 +332,7 @@ def retrieve_url(url: str, custom_headers: Mapping[str, str] = {}, request_data:
         # downgraded to a GET (eztv posts `layout=def_wlinks`, and the GET
         # response carries the rows but none of the magnet links).
         if walled:
-            unblocked = _opal_scrape(url, _as_post_body(request_data))
+            unblocked = _bananaflix_scrape(url, _as_post_body(request_data))
             if unblocked and (max_bytes is None or len(unblocked.encode("utf-8")) <= max_bytes):
                 _health_note('ok', 200)  # the wall was passed: the address is alive
                 return html.unescape(unblocked) if unescape_html_entities else unblocked
@@ -369,7 +369,7 @@ def retrieve_url(url: str, custom_headers: Mapping[str, str] = {}, request_data:
     # engine parses the interstitial and reports zero rows on a fetch that looked
     # like it worked. uindex does exactly this on /search.php.
     if _looks_walled(0, dataStr):
-        unblocked = _opal_scrape(url, _as_post_body(request_data))
+        unblocked = _bananaflix_scrape(url, _as_post_body(request_data))
         if unblocked and (max_bytes is None or len(unblocked.encode("utf-8")) <= max_bytes):
             dataStr = unblocked
             _health_note('ok', 200)

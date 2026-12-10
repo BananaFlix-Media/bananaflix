@@ -40,10 +40,10 @@ for (const view of views) {
     const fps = view === "torrent" ? 6 : 8;
     const width = view === "torrent" ? 800 : geometry.width;
     const filter = `[1:v]fps=${fps},scale=${geometry.screenWidth}:${geometry.screenHeight}:flags=lanczos[screen];[0:v][screen]overlay=${geometry.x}:${geometry.y}:shortest=1,scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle[out]`;
-    execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", String(fps), "-i", capture, "-i", path.join(root, "assets/media", source + ".mp4"), "-filter_complex", filter, "-map", "[out]", "-loop", "0", path.join(output, view + ".gif")], { encoding: "utf8" });
+    execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", String(fps), "-i", capture, "-i", path.join(root, "docs/upstream/legacy-visuals/media", source + ".mp4"), "-filter_complex", filter, "-map", "[out]", "-loop", "0", path.join(output, view + ".gif")], { encoding: "utf8" });
     const posterFilter = `[1:v]scale=${geometry.screenWidth}:${geometry.screenHeight}:flags=lanczos[screen];[0:v][screen]overlay=${geometry.x}:${geometry.y},scale=${width}:-1:flags=lanczos[out]`;
     const poster = path.join(work, view + "-poster.png");
-    execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", capture, "-ss", "2", "-i", path.join(root, "assets/media", source + ".mp4"), "-filter_complex", posterFilter, "-map", "[out]", "-frames:v", "1", poster], { encoding: "utf8" });
+    execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", capture, "-ss", "2", "-i", path.join(root, "docs/upstream/legacy-visuals/media", source + ".mp4"), "-filter_complex", posterFilter, "-map", "[out]", "-frames:v", "1", poster], { encoding: "utf8" });
     execFileSync("magick", [poster, "-quality", "88", path.join(output, view + ".webp")]);
     console.log({ view, ...geometry });
   } else {

@@ -28,7 +28,7 @@ pub const supported = is_macos or is_linux;
 /// misleading (and merely duplicates CPU in the title bar).
 pub const energy_supported = is_macos;
 
-const mach = if (is_macos) @import("opal-native-c") else struct {};
+const mach = if (is_macos) @import("bananaflix-native-c") else struct {};
 
 pub const Snapshot = struct {
     /// Whole-machine CPU across all cores, 0-100.

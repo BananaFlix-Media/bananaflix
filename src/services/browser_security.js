@@ -1,10 +1,10 @@
 // Runs in an isolated WebKit content world. No browsing URLs leave the view.
 (() => {
-  const policy = __OPAL_POLICY__;
+  const policy = __BANANAFLIX_POLICY__;
   let bytes = 0, ads = 0, trackers = 0;
   const send = () => {
     if (!(bytes || ads || trackers)) return;
-    window.webkit.messageHandlers.opalPrivacy.postMessage({bytes, ads, trackers});
+    window.webkit.messageHandlers.bananaflixPrivacy.postMessage({bytes, ads, trackers});
     bytes = ads = trackers = 0;
   };
   const hostMatches = (host, names) => names.some(name => host === name || host.endsWith('.' + name));

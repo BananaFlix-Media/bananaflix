@@ -107,7 +107,7 @@ pub fn fetchedOutcome(got_body: bool, status: ?std.http.Status, started_ms: i64,
     const gone = tripped or @import("../core/workers.zig").isQuitting();
     const budget_ms = @as(i64, @import("../core/http.zig").effectiveTimeoutSecs(timeout_secs)) * 1000;
     const timed_out = io.monotonicMilliTimestamp() - started_ms + 250 >= budget_ms;
-    return repair.fetchOutcome(got_body, if (status) |st| @intFromEnum(st) else 0, gone, timed_out);
+    return repair.fetchOutcome(got_body, if (status) |st| @backingInt(st) else 0, gone, timed_out);
 }
 
 fn noteRaw(id: []const u8, base: []const u8, failure: repair.Failure, status: u16) void {

@@ -139,11 +139,11 @@ fn worker() void {
             const fp = std.fmt.bufPrint(&p, "{s}/{s}", .{ cfg, name }) catch continue;
             db += fileSize(fp);
         }
-        // Poster art is inside opal.db but is listed as its own removable row
+        // Poster art is inside bananaflix.db but is listed as its own removable row
         // below, so subtract it here — otherwise the same bytes are counted
         // twice and every percentage on the page is wrong. On a live install
         // that is not a rounding detail: 100 MB of poster art in a 120 MB
-        // opal.db meant the "not removable" row was 87% reclaimable cache.
+        // bananaflix.db meant the "not removable" row was 87% reclaimable cache.
         const db_only = if (db > posters) db - posters else 0;
         const fp = std.fmt.bufPrint(&p, "{s}/bananaflix.db", .{cfg}) catch "";
         add(&built, "Library database", fp, "Watch history, library, settings — not removable", .user_data, db_only);

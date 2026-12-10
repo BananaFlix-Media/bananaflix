@@ -364,7 +364,7 @@ pub fn stopAll() void {
     const t = @import("../core/workers.zig").spawnLegacy(struct {
         fn run() void {
             voice.stopAllAudio();
-            @import("../core/io_global.zig").killByCommandLine("rec.*opal_ai_mic", false);
+            @import("../core/io_global.zig").killByCommandLine("rec.*bananaflix_ai_mic", false);
         }
     }.run, .{}) catch {
         return;
@@ -834,9 +834,9 @@ fn renderControlPanel() void {
         defer row.deinit();
 
         var port_buf: [8]u8 = undefined;
-        const port_str = @import("opal-fmt").bufPrintZ(&port_buf, "{d}", .{server.server_port}) catch "41592";
+        const port_str = @import("bananaflix-fmt").bufPrintZ(&port_buf, "{d}", .{server.server_port}) catch "41592";
         var gpu_buf: [8]u8 = undefined;
-        const gpu_str = @import("opal-fmt").bufPrintZ(&gpu_buf, "{d}", .{server.gpu_layers}) catch "99";
+        const gpu_str = @import("bananaflix-fmt").bufPrintZ(&gpu_buf, "{d}", .{server.gpu_layers}) catch "99";
 
         _ = dvui.label(@src(), "Port", .{}, .{
             .color_text = .{ .color = theme.colors.text_tertiary },

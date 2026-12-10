@@ -491,11 +491,11 @@ pub fn setPreset(preset: ThemePreset) void {
 
 /// Cycle to next theme
 pub fn cycleTheme() void {
-    const next = @intFromEnum(active_preset) +% 1;
-    const preset: ThemePreset = if (next > @intFromEnum(ThemePreset.light))
+    const next = @backingInt(active_preset) +% 1;
+    const preset: ThemePreset = if (next > @backingInt(ThemePreset.light))
         .midnight
     else
-        @enumFromInt(next);
+        @fromBackingInt(@intCast(next));
     setPreset(preset);
 }
 

@@ -1,12 +1,12 @@
 //! Isolated shared-decoder/GPU proof. Synthetic lossless pixels are embedded;
-//! OPAL_WEBP_PROVIDER_FILE optionally supplies an independently fetched cover.
+//! BANANAFLIX_WEBP_PROVIDER_FILE optionally supplies an independently fetched cover.
 const std = @import("std");
 const dvui = @import("dvui");
 const decode = @import("image_decode.zig");
 const io = @import("io_global.zig");
 const alloc = @import("alloc.zig").allocator;
-extern fn opal_webp_info(data: [*]const u8, size: usize, width: *c_int, height: *c_int) c_int;
-extern fn opal_webp_decode_rgba(data: [*]const u8, size: usize, width: c_int, height: c_int, rgba_bytes: usize) [*c]u8;
+extern fn bananaflix_webp_info(data: [*]const u8, size: usize, width: *c_int, height: *c_int) c_int;
+extern fn bananaflix_webp_decode_rgba(data: [*]const u8, size: usize, width: c_int, height: c_int, rgba_bytes: usize) [*c]u8;
 const fixture = @embedFile("testdata/lossless-cover.webp");
 var textures: [2]?dvui.Texture = .{ null, null };
 var burst_pixels: [10]?[]u8 = @splat(null);
@@ -17,13 +17,13 @@ fn checkDecoder() !void {
     try std.testing.expect(@import("image_limits_pure.zig").isWebP(fixture));
     var header_width: c_int = 0;
     var header_height: c_int = 0;
-    try std.testing.expectEqual(@as(c_int, 1), opal_webp_info(fixture.ptr, fixture.len, &header_width, &header_height));
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_webp_info(fixture.ptr, fixture.len, &header_width, &header_height));
     try std.testing.expectEqual(@as(c_int, 32), header_width);
     try std.testing.expectEqual(@as(c_int, 32), header_height);
     const header_bytes = @import("image_limits_pure.zig").coverRgbaBytes(header_width, header_height) orelse return error.WebPBudgetFailed;
     // Exercise the C allocation path directly: a transitive no-libc stub once
     // made header probes pass while every real WebP decode returned null.
-    const probe_pixels = opal_webp_decode_rgba(fixture.ptr, fixture.len, header_width, header_height, header_bytes);
+    const probe_pixels = bananaflix_webp_decode_rgba(fixture.ptr, fixture.len, header_width, header_height, header_bytes);
     if (probe_pixels == null) return error.WebPRawDecodeFailed;
     dvui.c.stbi_image_free(probe_pixels);
     const cover = decode.cover(fixture) orelse return error.WebPDecodeFailed;
@@ -51,7 +51,7 @@ fn checkDecoder() !void {
     std.mem.writeInt(u32, oversized[21..25], dimensions, .little);
     var probed_width: c_int = 0;
     var probed_height: c_int = 0;
-    try std.testing.expectEqual(@as(c_int, 1), opal_webp_info(&oversized, oversized.len, &probed_width, &probed_height));
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_webp_info(&oversized, oversized.len, &probed_width, &probed_height));
     try std.testing.expectEqual(@as(c_int, 8192), probed_width);
     try std.testing.expectEqual(@as(c_int, 8192), probed_height);
     try std.testing.expect(decode.cover(&oversized) == null);
@@ -105,7 +105,7 @@ fn draw() !void {
         try checkGpuAlpha(textures[0].?);
     }
     if (textures[1] == null) {
-        if (io.getenv("OPAL_WEBP_PROVIDER_FILE")) |path| {
+        if (io.getenv("BANANAFLIX_WEBP_PROVIDER_FILE")) |path| {
             const bytes = try io.cwdReadFileAlloc(path, alloc, 1024 * 1024);
             defer alloc.free(bytes);
             const image = decode.cover(bytes) orelse return error.ProviderWebPDecodeFailed;

@@ -86,10 +86,10 @@ class ParallelBrowse(unittest.TestCase):
         threading.Thread(target=self.fixture.serve_forever, daemon=True).start()
         self.addCleanup(self.fixture.server_close)
         self.addCleanup(self.fixture.shutdown)
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
         self.addCleanup(self.fixture.release.set)
-        profile = self.opal.config_root/'bananaflix'
+        profile = self.bananaflix.config_root/'bananaflix'
         sources = profile/'plugins'/'sources'
         sources.mkdir(parents=True)
         for provider in ('comicfury', 'weebcentral', 'royalroad', 'novelfire'):
@@ -97,13 +97,13 @@ class ParallelBrowse(unittest.TestCase):
         with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('content_cache_enabled', '0'), ('search_sources', '0'), ('extraction_browser_opt_in', '0')])
-        env = {'HTTPS_PROXY': self.base, 'https_proxy': self.base, 'NO_PROXY': 'localhost,127.0.0.1,::1', 'no_proxy': 'localhost,127.0.0.1,::1', 'ALL_PROXY': '', 'all_proxy': '', 'OPAL_ALLOW_LOOPBACK_DOWNLOAD': '1'}
-        with patch.dict(os.environ, env): token = self.opal.start()
-        reply = live.register('browse-fixture', host=self.opal.loopback_authority, setup_token=token)
+        env = {'HTTPS_PROXY': self.base, 'https_proxy': self.base, 'NO_PROXY': 'localhost,127.0.0.1,::1', 'no_proxy': 'localhost,127.0.0.1,::1', 'ALL_PROXY': '', 'all_proxy': '', 'BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD': '1'}
+        with patch.dict(os.environ, env): token = self.bananaflix.start()
+        reply = live.register('browse-fixture', host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(reply.status, 200)
         self.headers = (('Cookie', reply.session_cookie()),)
     def api(self, path):
-        reply = live.request('GET', '/api/'+path, host=self.opal.loopback_authority, extra_headers=self.headers)
+        reply = live.request('GET', '/api/'+path, host=self.bananaflix.loopback_authority, extra_headers=self.headers)
         self.assertEqual(reply.status, 200, reply.body[:300])
         return reply.json()
     def snapshot(self, category):

@@ -45,7 +45,7 @@ pub const resolved: [locale_count][key_count][]const u8 = blk: {
     for (0..locale_count) |li| {
         var chain_buf: [max_chain]usize = undefined;
         const chain = localeChain(&tags, locales[li].tag, &chain_buf);
-        for (0..key_count) |ki| out[li][ki] = lookup(&tables, chain, @enumFromInt(ki));
+        for (0..key_count) |ki| out[li][ki] = lookup(&tables, chain, @fromBackingInt(@intCast(ki)));
     }
     break :blk out;
 };
@@ -63,7 +63,7 @@ pub fn table(comptime strings: anytype) Table {
         if (!@hasField(@TypeOf(en_strings), name))
             @compileError("locale key '" ++ name ++ "' is not in locales/en.zig");
         const key: Key = @field(Key, name);
-        out[@intFromEnum(key)] = @field(strings, name);
+        out[@backingInt(key)] = @field(strings, name);
     }
     return out;
 }
@@ -72,8 +72,8 @@ pub fn table(comptime strings: anytype) Table {
 /// (`tables[0]`) is the last resort. English is complete by construction, so
 /// the empty-string branch only guards a hand-built test table.
 pub fn lookup(tables: []const *const Table, chain: []const usize, key: Key) []const u8 {
-    for (chain) |i| if (tables[i][@intFromEnum(key)]) |s| return s;
-    return tables[0][@intFromEnum(key)] orelse "";
+    for (chain) |i| if (tables[i][@backingInt(key)]) |s| return s;
+    return tables[0][@backingInt(key)] orelse "";
 }
 
 pub const max_chain = 4;
@@ -258,8 +258,8 @@ test "macOS Finder launch with no LANG follows the platform language" {
 
 test "shipping tables resolve every key and Spanish overrides English" {
     for (resolved) |tbl| for (tbl) |s| try std.testing.expect(s.len > 0);
-    try std.testing.expectEqualStrings("Search", resolved[0][@intFromEnum(Key.nav_search)]);
-    try std.testing.expectEqualStrings("Buscar", resolved[1][@intFromEnum(Key.nav_search)]);
+    try std.testing.expectEqualStrings("Search", resolved[0][@backingInt(Key.nav_search)]);
+    try std.testing.expectEqualStrings("Buscar", resolved[1][@backingInt(Key.nav_search)]);
     // Brand-free chrome strings must all be translated in Spanish.
     var translated: usize = 0;
     for (locales[1].strings) |s| translated += @intFromBool(s != null);

@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """LinuxTracker: Linux distribution ISOs. The result table names each torrent
 by info hash and reports size plus tracker and external swarm counts.
 """
@@ -8,8 +8,8 @@ from urllib.parse import unquote, urlencode
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, MAX_ROWS
-from opal_torrent_util import magnet_from_hash, text_of
+from bananaflix_release_feed import MAX_BODY, MAX_ROWS
+from bananaflix_torrent_util import magnet_from_hash, text_of
 
 _NAME = re.compile(r'<a class="torrent-name" href="/torrents/([a-f0-9]{40})/">(.*?)</a>', re.S | re.I)
 _SIZE = re.compile(r'class="numeric muted-cell">\s*([\d.]+\s*[KMGT]?i?B)', re.I)

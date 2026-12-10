@@ -10,7 +10,7 @@ static NSOpenPanel *g_open_panel;
 static char g_selected_path[4096];
 static size_t g_selected_path_len;
 
-static void opal_finish_open_panel(NSModalResponse response) {
+static void bananaflix_finish_open_panel(NSModalResponse response) {
     if (response == NSModalResponseOK) {
         const char *path = g_open_panel.URL.path.fileSystemRepresentation;
         if (path) {
@@ -23,7 +23,7 @@ static void opal_finish_open_panel(NSModalResponse response) {
     g_open_panel = nil;
 }
 
-void opal_open_panel_show(void) {
+void bananaflix_open_panel_show(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         if (g_open_panel) {
             [g_open_panel makeKeyAndOrderFront:nil];
@@ -50,17 +50,17 @@ void opal_open_panel_show(void) {
         NSWindow *owner = NSApp.keyWindow ?: NSApp.mainWindow;
         if (owner) {
             [panel beginSheetModalForWindow:owner completionHandler:^(NSModalResponse response) {
-                opal_finish_open_panel(response);
+                bananaflix_finish_open_panel(response);
             }];
         } else {
             [panel beginWithCompletionHandler:^(NSModalResponse response) {
-                opal_finish_open_panel(response);
+                bananaflix_finish_open_panel(response);
             }];
         }
     });
 }
 
-size_t opal_open_panel_take(char *output, size_t capacity) {
+size_t bananaflix_open_panel_take(char *output, size_t capacity) {
     if (!output || capacity == 0 || g_selected_path_len == 0) return 0;
     const size_t length = g_selected_path_len < capacity - 1
         ? g_selected_path_len

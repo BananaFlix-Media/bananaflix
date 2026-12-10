@@ -204,7 +204,7 @@ $('queue-repeat').onclick = () => changeQueue('cycle-repeat');
 function downloadPlayButtons(item, name){
   const n = encodeURIComponent(name);
   return identityActions(item.identity)
-    .filter(action => action.id === 'play_here' || action.id === 'play_on_opal')
+    .filter(action => action.id === 'play_here' || action.id === 'play_on_bananaflix')
     .map(action => `<button class="play" data-file-play="${action.id}" data-n="${n}">${esc(action.label)}</button>`).join('');
 }
 

@@ -159,7 +159,7 @@ class ReleaseIpaTests(unittest.TestCase):
 
 
 class PlaybackSmokeTests(unittest.TestCase):
-    def test_physical_cleanup_terminates_only_opal_using_the_real_pid_argument(self):
+    def test_physical_cleanup_terminates_only_bananaflix_using_the_real_pid_argument(self):
         calls = []
         def run(command, **kwargs):
             calls.append(command)
@@ -182,15 +182,15 @@ class PlaybackSmokeTests(unittest.TestCase):
                 self.assertTrue(stopped.exists(), 'The test app must be stopped on every exit path')
 
     def test_requires_shared_player_clock_and_frame_verdict(self):
-        self.smoke('print("OPAL_IOS_SHARED_PLAYER_OK time=4.2 texture=1"); __import__("time").sleep(10)')
+        self.smoke('print("BANANAFLIX_IOS_SHARED_PLAYER_OK time=4.2 texture=1"); __import__("time").sleep(10)')
 
     def test_frozen_app_is_stopped_and_fails_instead_of_heating_indefinitely(self):
         with self.assertRaisesRegex(RuntimeError, 'timed out'):
-            self.smoke('print("OPAL_IOS_UI_READY"); __import__("time").sleep(10)', timeout=0.15)
+            self.smoke('print("BANANAFLIX_IOS_UI_READY"); __import__("time").sleep(10)', timeout=0.15)
 
     def test_failed_playback_or_crash_is_not_a_successful_launch(self):
         with self.assertRaisesRegex(RuntimeError, 'playback failed'):
-            self.smoke('print("OPAL_IOS_SHARED_PLAYER_FAILED time=0 texture=0")')
+            self.smoke('print("BANANAFLIX_IOS_SHARED_PLAYER_FAILED time=0 texture=0")')
         with self.assertRaisesRegex(RuntimeError, 'playback failed'):
             self.smoke('raise SystemExit(1)')
 

@@ -31,7 +31,7 @@ pub const Player = struct {
         if (self.handle != null and self.renderer != null and self.pixels != null) {
             self.stop();
             var ref: [2049]u8 = undefined;
-            const value = @import("opal-fmt").bufPrintZ(&ref, "{s}", .{referer}) catch return false;
+            const value = @import("bananaflix-fmt").bufPrintZ(&ref, "{s}", .{referer}) catch return false;
             _ = c.mpv_set_property_string(self.handle.?, "options/referrer", value);
             return @import("../player/player.zig").loadDetached(self.handle.?, .{ .url = url, .user_agent = user_agent });
         }
@@ -52,7 +52,7 @@ pub const Player = struct {
         // a looping 720p preview decoded in software kept a CPU core busy.
         _ = c.mpv_set_option_string(handle, "hwdec", @import("../player/hwdec_feedback_pure.zig").optionValue(@import("../core/state.zig").app.hwdec_enabled, @import("builtin").abi.isAndroid(), true));
         var ref: [2049]u8 = undefined;
-        if (referer.len > 0) if (@import("opal-fmt").bufPrintZ(&ref, "{s}", .{referer})) |z| {
+        if (referer.len > 0) if (@import("bananaflix-fmt").bufPrintZ(&ref, "{s}", .{referer})) |z| {
             _ = c.mpv_set_option_string(handle, "referrer", z);
         } else |_| {};
         if (c.mpv_initialize(handle) < 0) {

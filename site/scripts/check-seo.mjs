@@ -72,7 +72,7 @@ for (const route of builtRoutes) {
   if (!/<html[^>]+lang="en"/i.test(html)) errors.push(`${route}: missing html lang`);
   if (!/<title>[^<]{10,}[^<]*<\/title>/i.test(html)) errors.push(`${route}: missing or too-short title`);
   if (!/<meta[^>]+name="description"[^>]+content="[^"]{50,}"/i.test(html)) errors.push(`${route}: missing or too-short description`);
-  if (!/<link[^>]+rel="canonical"[^>]+href="https:\/\/opal\.palash\.dev\//i.test(html)) errors.push(`${route}: missing absolute canonical`);
+  if (!/<link[^>]+rel="canonical"[^>]+href="https:\/\/bananaflix\.palash\.dev\//i.test(html)) errors.push(`${route}: missing absolute canonical`);
   if (!/<link[^>]+rel="icon"[^>]+href="\/favicon\.ico"/i.test(html)) errors.push(`${route}: missing ICO favicon`);
   if (!/<link[^>]+rel="manifest"[^>]+href="\/site\.webmanifest"/i.test(html)) errors.push(`${route}: missing web manifest`);
   if (!/<meta[^>]+property="og:image"[^>]+content="https:\/\//i.test(html)) errors.push(`${route}: missing absolute og:image`);
@@ -80,7 +80,7 @@ for (const route of builtRoutes) {
   if (!expected.includes(route) && !noindex) errors.push(`${route}: utility page must be noindex`);
   if (expected.includes(route) && noindex) errors.push(`${route}: sitemap page is noindex`);
   if (expected.includes(route)) {
-    const expectedCanonical = `https://salemnopturn.github.io/bananaflix${route}`;
+    const expectedCanonical = `https://bananaflix-media.github.io/bananaflix${route}`;
     if (canonical !== expectedCanonical) errors.push(`${route}: canonical is ${canonical ?? "missing"}, expected ${expectedCanonical}`);
     for (const [value, seen, label] of [[title, seenTitles, "title"], [description, seenDescriptions, "description"], [canonical, seenCanonicals, "canonical"]]) {
       if (!value) continue;
@@ -101,7 +101,7 @@ for (const route of builtRoutes) {
 
   for (const [, href] of matches(html, /<a\b[^>]*\bhref="(\/[^"]*)"/gi)) {
     if (href.startsWith("//")) continue;
-    const target = new URL(href, "https://salemnopturn.github.io/bananaflix");
+    const target = new URL(href, "https://bananaflix-media.github.io/bananaflix");
     const targetRoute = target.pathname.endsWith("/") || /\.[a-z0-9]+$/i.test(target.pathname) ? target.pathname : `${target.pathname}/`;
     if (!/\.[a-z0-9]+$/i.test(targetRoute) && !existsSync(routeFile(targetRoute))) errors.push(`${route}: broken internal link ${href}`);
     if (target.pathname === route.replace(/index\.html$/, "") && target.hash) {

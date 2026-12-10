@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """DMHY public keyword RSS: actual magnets, unknown swarm counts remain -1.
 
 Provider identified in Prowlarr/Indexers definitions/v11/dmhy.yml; implementation
@@ -8,7 +8,7 @@ is original and consumes the provider's RSS rather than copying GPL selectors.
 from urllib.parse import unquote, urlencode
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import rss_rows
+from bananaflix_release_feed import rss_rows
 
 
 class dmhy:

@@ -1,6 +1,6 @@
 //! Catalog persistence shared by desktop and device builds.
 const std = @import("std");
-const c = @import("opal-native-c");
+const c = @import("bananaflix-native-c");
 const statements = [_][:0]const u8{
     \\CREATE TABLE IF NOT EXISTS tmdb_items (
     \\  id INTEGER PRIMARY KEY,

@@ -202,7 +202,7 @@ fn currentSeeds(out: []pure.Seed) usize {
 // ══════════════════════════════════════════════════════════
 // Disk cache (TTL'd, plain JSON — the payload is public CC0 metadata)
 // ══════════════════════════════════════════════════════════
-// `~/.cache/opal/music_discovery/<hash>.json`, each file prefixed with a
+// `~/.cache/bananaflix/music_discovery/<hash>.json`, each file prefixed with a
 // `<created_ts>\n` line. Freshness routes through pure.cacheExpired so the
 // shipped expiry IS the tested expiry.
 

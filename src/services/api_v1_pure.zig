@@ -53,7 +53,6 @@ pub const prefixes = [_]Mapping{
     .{ .v1 = "/localization/", .core = "/i18n/" },
     .{ .v1 = "/library/", .core = "/library/" },
     .{ .v1 = "/queue/", .core = "/queue/" },
-
 };
 
 pub fn isMeta(path: []const u8) bool {
@@ -77,13 +76,12 @@ pub fn rewrite(path: []const u8, buf: []u8) ?[]const u8 {
 /// Stable discovery document. Keep this JSON backward compatible; add fields,
 /// never repurpose them. The app version is injected from build metadata.
 pub fn metaJson(buf: []u8, app_version: []const u8) ![]const u8 {
-    return std.fmt.bufPrint(
-        buf,
+    return std.fmt.bufPrint(buf,
         \\{{"name":"BananaFlix","apiVersion":"{s}","appVersion":"{s}",
         \\"core":{{"name":"OpalPlayer","baseline":"0.9.10"}},
         \\"auth":{{"scheme":"Bearer","tokenFile":"api.token","loopbackOnlyByDefault":true}},
         \\"domains":["catalog","library","history","queue","search","collections","live-tv","anime","music","podcasts","sources","plugins","profiles","localization"],
-        \\"links":{{"openapi":"https://github.com/salemnopturn/bananaflix/blob/main/api/openapi/v1.json","legacy":"/api"}}}}
+        \\"links":{{"openapi":"https://github.com/BananaFlix-Media/bananaflix/blob/main/api/openapi/v1.json","legacy":"/api"}}}}
     , .{ version, app_version });
 }
 

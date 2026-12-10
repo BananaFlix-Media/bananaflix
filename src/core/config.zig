@@ -28,7 +28,7 @@ fn secretBit(key: []const u8) u16 {
     return 0;
 }
 
-/// Persistent config — saves/loads from opal.db config table.
+/// Persistent config — saves/loads from bananaflix.db config table.
 /// Migrates from old config.tsv on first run.
 pub fn ensureDir() void {
     var buf: [512]u8 = undefined;

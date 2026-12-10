@@ -116,7 +116,7 @@ test "percentOf clamps and never divides by zero" {
 
 test "user data is never one-click removable" {
     // REGRESSION GUARD: the library/watch-history row must never grow a delete
-    // button. Losing opal.db is unrecoverable — there is no backup of it.
+    // button. Losing bananaflix.db is unrecoverable — there is no backup of it.
     try std.testing.expect(!isRemovable(.user_data));
     try std.testing.expect(isRemovable(.cache));
     try std.testing.expect(isRemovable(.download));

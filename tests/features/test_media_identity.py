@@ -54,7 +54,7 @@ def test_identity_routed_native_and_remote():
         "remote rows carry identity": '@import("remote_identity.zig").writeSearchRow(&w, item)' in remote
             and "mi.writeJson(w, resolver.identityCard(item))" in projection,
         "downloads carry explicit targets": '@import("remote_identity.zig").writeFile(&w, entry.name, is_dir)' in remote
-            and ".here = mi.hereFor(name), .opal = !state.app.is_headless" in projection,
+            and ".here = mi.hereFor(name), .bananaflix = !state.app.is_headless" in projection,
         "native TV lookup uses selection tokens": "media_identity.titleResult(tv_selection, res.token, waiting)" in tmdb
             and "tv_selection.clear();" in tmdb and "selectTv(item.id);" in tmdb,
     }

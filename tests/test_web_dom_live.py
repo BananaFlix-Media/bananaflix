@@ -30,14 +30,14 @@ class WebDomLiveTest(unittest.TestCase):
 <div id=probe></div><pre id=result></pre>
 <script src=\"/core.js\"></script>
 <script>
-window.__opalExecuted = false;
-const provider = `<img src=x onerror=\"window.__opalExecuted=true\">` +
-  `<a href=\"javascript:window.__opalExecuted=true\" onclick=\"window.__opalExecuted=true\">quoted ' value</a>` +
-  `<iframe srcdoc=\"<script>window.__opalExecuted=true<\\/script>\"></iframe>` +
-  `<svg><a xlink:href=\"javascript:window.__opalExecuted=true\">bad</a></svg>`;
+window.__bananaflixExecuted = false;
+const provider = `<img src=x onerror=\"window.__bananaflixExecuted=true\">` +
+  `<a href=\"javascript:window.__bananaflixExecuted=true\" onclick=\"window.__bananaflixExecuted=true\">quoted ' value</a>` +
+  `<iframe srcdoc=\"<script>window.__bananaflixExecuted=true<\\/script>\"></iframe>` +
+  `<svg><a xlink:href=\"javascript:window.__bananaflixExecuted=true\">bad</a></svg>`;
 document.getElementById('probe').innerHTML = provider;
 const probe = document.getElementById('probe');
-const quoted = `title'\" data-action=\"delete\" onclick=\"window.__opalExecuted=true`;
+const quoted = `title'\" data-action=\"delete\" onclick=\"window.__bananaflixExecuted=true`;
 probe.insertAdjacentHTML('beforeend', `<button title="${{escAttr(quoted)}}">${{escText(quoted)}}</button>`);
 const encodedButton = probe.querySelector('button');
 const executable = probe.querySelector('script,iframe,object,embed,form') ||
@@ -54,7 +54,7 @@ const collisionRejected = !duplicate.querySelector('span').id;
 const localUnique = duplicate.querySelectorAll('#local-duplicate').length === 1;
 document.getElementById('result').textContent = JSON.stringify({{
   refreshPreserved, collisionRejected, localUnique,
-  executed: window.__opalExecuted,
+  executed: window.__bananaflixExecuted,
   executable: Boolean(executable),
   text: probe.textContent,
   title: encodedButton && encodedButton.title,
@@ -62,7 +62,7 @@ document.getElementById('result').textContent = JSON.stringify({{
 }});
 </script>"""
 
-        with tempfile.TemporaryDirectory(prefix="opal-dom-live-") as root:
+        with tempfile.TemporaryDirectory(prefix="bananaflix-dom-live-") as root:
             page = Path(root) / "case.html"
             page.write_text(document, encoding="utf-8")
             shutil.copy(REPO_ROOT / "web/js/core.js", Path(root) / "core.js")
@@ -137,7 +137,7 @@ document.getElementById('result').textContent = JSON.stringify({{
         self.assertFalse(result["executed"])
         self.assertFalse(result["executable"])
         self.assertFalse(result["injectedAction"])
-        self.assertEqual(result["title"], "title'\" data-action=\"delete\" onclick=\"window.__opalExecuted=true")
+        self.assertEqual(result["title"], "title'\" data-action=\"delete\" onclick=\"window.__bananaflixExecuted=true")
         self.assertIn("quoted ' value", result["text"])
 
 

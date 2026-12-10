@@ -1,4 +1,4 @@
-// Real loopback BitTorrent transfer through Opal's C API. No public swarm or
+// Real loopback BitTorrent transfer through BananaFlix's C API. No public swarm or
 // media fixture downloads. Built/run by test_torrent_memory.py.
 #include "../src/torrent_wrapper.cpp"
 #include <filesystem>

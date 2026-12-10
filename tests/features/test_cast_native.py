@@ -26,7 +26,7 @@ def _probe(step, name):
     """Build a probe tool once per run; returns (path, None) or (None, reason)."""
     if name in _PROBES:
         return _PROBES[name]
-    prefix = tempfile.mkdtemp(prefix="opal-probe-")
+    prefix = tempfile.mkdtemp(prefix="bananaflix-probe-")
     r = subprocess.run(["zig", "build", step, "--prefix", prefix], cwd=PROJECT_DIR,
                        capture_output=True, text=True, timeout=600)
     exe = os.path.join(prefix, "bin", name + (".exe" if os.name == "nt" else ""))
@@ -63,7 +63,7 @@ def test_chromecast_fake_receiver():
     exe, err = _probe("cast-probe", "bananaflix-cast-probe")
     if not exe:
         return "fail", "cast-probe build failed: " + (err or "")
-    with tempfile.TemporaryDirectory(prefix="opal-fake-cast-") as d:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-fake-cast-") as d:
         cert, key, log = (os.path.join(d, n) for n in ("cert.pem", "key.pem", "cast.log"))
         # RSA like a real Chromecast device certificate (and std's TLS 1.2 suites).
         mk = subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key,
@@ -121,7 +121,7 @@ def test_chromecast_fake_receiver():
     if bad:
         return "fail", "fake receiver saw: " + ", ".join(bad)
     # A receiver that rejects the media must surface as a failed cast.
-    with tempfile.TemporaryDirectory(prefix="opal-fake-cast-") as d:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-fake-cast-") as d:
         cert, key, log = (os.path.join(d, n) for n in ("cert.pem", "key.pem", "cast.log"))
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key,
                         "-out", cert, "-days", "1", "-subj", "/CN=fake-cast"], capture_output=True, timeout=60)
@@ -142,7 +142,7 @@ def test_dlna_fake_renderer():
     exe, err = _probe("cast-probe", "bananaflix-cast-probe")
     if not exe:
         return "fail", "cast-probe build failed: " + (err or "")
-    with tempfile.TemporaryDirectory(prefix="opal-fake-dlna-") as d:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-fake-dlna-") as d:
         log = os.path.join(d, "dlna.log")
         proc, ports = _start([sys.executable, os.path.join(PROJECT_DIR, "tests/tools/fake_dlna_renderer.py"), "--log", log])
         try:
@@ -240,13 +240,13 @@ def test_scene_jump_transcript():
     exe, err = _probe("scene-jump-probe", "bananaflix-scene-jump-probe")
     if not exe:
         return "fail", "scene-jump-probe build failed: " + (err or "")
-    with tempfile.TemporaryDirectory(prefix="opal-scene-") as d:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-scene-") as d:
         fx = os.path.join(d, "moments.json")
         with open(fx, "w") as f:
             json.dump(_SCENES, f)
         # Heat (doc 1) is playing.
         rc, out, errs = _run(exe, fx, 1,
-                             "Hey Opal, jump to the scene where they rob the bank.",
+                             "Hey BananaFlix, jump to the scene where they rob the bank.",
                              "skip to the part where the chase starts",
                              "the second one",
                              "pause",

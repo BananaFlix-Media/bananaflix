@@ -13,7 +13,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: "opal v0.1.0 · zig 0.17.0 · mpv 0.40"
+      placeholder: "bananaflix v0.1.0 · zig 0.17.0 · mpv 0.40"
     validations:
       required: true
   - type: textarea
@@ -29,7 +29,7 @@ body:
       label: Logs
       description: >
         Relevant lines from the in-app Logs tab (Logs & Plugins). For macOS
-        crashes, attach the newest `opal-*.ips` from
+        crashes, attach the newest `bananaflix-*.ips` from
         `~/Library/Logs/DiagnosticReports/`.
       render: text
   - type: input

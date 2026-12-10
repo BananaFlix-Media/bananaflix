@@ -1,7 +1,7 @@
 """Independent-server capability matrix: validation, evidence lookup, doc rendering.
 
 The matrix (docs/server-matrix.json) is the ceiling on what docs may claim
-about Opal as a self-hosted server. Pure functions take file contents as
+about BananaFlix as a self-hosted server. Pure functions take file contents as
 arguments; `check_repo` does the reading.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ ENVIRONMENTS = ("workstation", "nas_class")
 CAPABILITIES = ("library_imports", "metadata_fixes", "multiple_users", "permissions",
                 "backup_restore", "migrations", "transcode_limits", "concurrent_streams")
 
-# A sentence claiming Opal stands in for a media server. Allowed only when every
+# A sentence claiming BananaFlix stands in for a media server. Allowed only when every
 # workstation cell is verified, or when the line itself negates/scopes it.
 OVERCLAIM = re.compile(
     r"(replac(e|es|ing|ement)|drop-in|substitute)[^.\n]{0,30}(jellyfin|plex|emby|media server)"

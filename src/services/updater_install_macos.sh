@@ -22,7 +22,7 @@ failed() {
         mv "$backup" "$target" || exit 1
     fi
     "$target/Contents/MacOS/BananaFlix" >/dev/null 2>&1 &
-    if [ "${OPAL_UPDATE_TEST:-}" != 1 ]; then
+    if [ "${BANANAFLIX_UPDATE_TEST:-}" != 1 ]; then
         /usr/bin/osascript -e 'display alert "BananaFlix could not finish updating" message "Your previous app has been restored. Try again from Settings > About." as critical' >/dev/null 2>&1 || true
     fi
     exit 1
@@ -31,7 +31,7 @@ mv "$target" "$backup" || exit 1
 mv "$new_app" "$target" || failed
 # The new app acknowledges its first healthy GUI frames. Preserve the backup
 # until then so an app that cannot launch never destroys the working version.
-OPAL_UPDATE_ACK="$ready" "$target/Contents/MacOS/BananaFlix" >"$stage/launch.log" 2>&1 &
+BANANAFLIX_UPDATE_ACK="$ready" "$target/Contents/MacOS/BananaFlix" >"$stage/launch.log" 2>&1 &
 new_pid=$!
 i=0
 while [ ! -f "$ready" ]; do

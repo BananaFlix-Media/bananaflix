@@ -2,8 +2,8 @@ class BananaFlix < Formula
   # The release app bundles its media and torrent dylibs; the bare CLI tarball
   # needs a matching Homebrew mpv/FFmpeg and cannot be installed independently.
   desc "Pure-Zig desktop media browser and AI copilot"
-  homepage "https://github.com/salemnopturn/bananaflix"
-  url "https://github.com/salemnopturn/bananaflix/releases/download/v0.9.10/BananaFlix-0.9.10-macos-arm64.app.zip"
+  homepage "https://github.com/BananaFlix-Media/bananaflix"
+  url "https://github.com/BananaFlix-Media/bananaflix/releases/download/v0.9.10/BananaFlix-0.9.10-macos-arm64.app.zip"
   sha256 "e69f71e5882c40a02f9cdacccc3dbcde75a13a782d7d96c880b3641b8ad62cce"
   license "GPL-3.0-only"
 

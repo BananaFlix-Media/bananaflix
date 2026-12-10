@@ -45,7 +45,7 @@ pub fn renderLangLearnTab() void {
                     _ = c.mpv.mpv_command_string(p.mpv_ctx, "set sid no");
                     state.app.subtitles_enabled = false;
                 } else {
-                    if (@import("opal-fmt").bufPrintZ(&cmd_buf, "set sid {d}", .{clicked})) |cmd| {
+                    if (@import("bananaflix-fmt").bufPrintZ(&cmd_buf, "set sid {d}", .{clicked})) |cmd| {
                         _ = c.mpv.mpv_command_string(p.mpv_ctx, cmd.ptr);
                     } else |_| {}
                     _ = c.mpv.mpv_command_string(p.mpv_ctx, "set sub-visibility yes");

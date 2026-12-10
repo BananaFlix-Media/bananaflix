@@ -1,6 +1,6 @@
-# Opal headless hosting — execution spec
+# BananaFlix headless hosting — execution spec
 
-Goal: a Docker-hosted Opal with ONLY the web UI (qbittorrent-nox model):
+Goal: a Docker-hosted BananaFlix with ONLY the web UI (qbittorrent-nox model):
 one port, one binary, browser-first. Web UI reaches feature parity with the
 desktop wherever parity makes sense for a server (see "the playback pivot").
 
@@ -37,7 +37,7 @@ The Dockerfile exists but has never been gated on a Linux host.
    `web/index.html`, `plugins-manifest.json`, `engines/` into the image;
    confirm python3 present for nova2.
 3. Runtime hardening: non-root user, `HEALTHCHECK curl -f /health`,
-   `OPAL_PAIR_CODE` env override (fixed code for reverse-proxy setups),
+   `BANANAFLIX_PAIR_CODE` env override (fixed code for reverse-proxy setups),
    volumes per headless-deploy.md.
 4. Gate: GitHub Actions job (ubuntu) that `docker build`s and smoke-tests
    `/health` + `/pair` inside the container. This is the ONLY reliable

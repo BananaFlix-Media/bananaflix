@@ -209,8 +209,8 @@ test "weighted scrape cost and expensive route allowlist exclude polling" {
     try std.testing.expectEqual(@as(u16, 2), expensiveCost("/api/browser/fetch", "url=https%3A%2F%2Fexample.org"));
     try std.testing.expectEqual(@as(u16, 0), expensiveCost("/api/browser/jobs", "wait=20"));
     try std.testing.expectEqual(@as(u16, 0), expensiveCost("/api/browser/jobs/3", ""));
-    try std.testing.expectEqual(@as(u16, 1), expensiveCost("/api/tmdb/search", "q=opal"));
-    try std.testing.expectEqual(@as(u16, 1), expensiveCost("/api/unified_search", "q=opal"));
+    try std.testing.expectEqual(@as(u16, 1), expensiveCost("/api/tmdb/search", "q=bananaflix"));
+    try std.testing.expectEqual(@as(u16, 1), expensiveCost("/api/unified_search", "q=bananaflix"));
     try std.testing.expectEqual(@as(u16, 1), expensiveCost("/api/unified_search/preview", "generation=2&key=ab"));
     try std.testing.expectEqual(@as(u16, 0), expensiveCost("/api/unified_search/cancel", "generation=2"));
     try std.testing.expectEqual(@as(u16, 1), expensiveCost("/api/recommendations", "refresh=1"));

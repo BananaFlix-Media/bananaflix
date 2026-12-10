@@ -202,7 +202,7 @@ def render(width: int) -> dict:
     server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    with tempfile.TemporaryDirectory(prefix="opal-tap-live-") as profile:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-tap-live-") as profile:
         proc = subprocess.Popen(
             [CHROMIUM, "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
              "--disable-background-networking", "--disable-component-update", "--disable-extensions",

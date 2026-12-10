@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reliability workload and soak against an isolated headless Opal.
+"""Reliability workload and soak against an isolated headless BananaFlix.
 
 Measures launch, navigation, search cancellation, artwork, stream start, seek,
 reader page advance and close (p50/p95), plus CPU, resident memory, worker
@@ -13,8 +13,8 @@ external HTTPS is rejected by an owned proxy. Gating is relative: with
 and its unit's noise floor (tests/reliability_budget.py). Never compare
 against a baseline recorded on a different machine class.
 
-    zig build -Dheadless=true --prefix /tmp/opal-headless
-    python3 tests/bench_reliability_live.py --binary /tmp/opal-headless/bin/opal \\
+    zig build -Dheadless=true --prefix /tmp/bananaflix-headless
+    python3 tests/bench_reliability_live.py --binary /tmp/bananaflix-headless/bin/bananaflix \\
         --results /tmp/reliability.json --baseline docs/benchmarks/reliability-baseline.json
     python3 tests/bench_reliability_live.py --check /tmp/reliability.json \\
         --baseline docs/benchmarks/reliability-baseline.json
@@ -207,12 +207,12 @@ class Workload:
         self.resources = {}
         self.seen_children = {}
         self.cpu_mark = 0.0
-        self.opal = None
+        self.bananaflix = None
         self.headers = ()
 
     # ── HTTP helpers ──
     def request(self, path, method="GET", expect=200):
-        response = live.request(method, path, host=self.opal.loopback_authority, extra_headers=self.headers)
+        response = live.request(method, path, host=self.bananaflix.loopback_authority, extra_headers=self.headers)
         self.check.assertEqual(response.status, expect, f"{method} {path}: {response.body[:256]!r}")
         return response
 
@@ -237,7 +237,7 @@ class Workload:
 
     # ── Resource snapshots ──
     def snapshot(self, phase):
-        pid = self.opal.process.pid
+        pid = self.bananaflix.process.pid
         children = descendants(pid)
         self.seen_children.update(children)
         total = cpu_ms(pid)
@@ -249,7 +249,7 @@ class Workload:
 
     # ── Phases ──
     def launch(self):
-        profile = self.opal.config_root / "bananaflix"
+        profile = self.bananaflix.config_root / "bananaflix"
         sources = profile / "plugins/sources"
         sources.mkdir(parents=True)
         for source in ("openverse", "comicbookplus"):
@@ -262,8 +262,8 @@ class Workload:
                 ("content_cache_enabled", "0"), ("dpi_bypass_enabled", "0")])
         for index in range(self.args.launches):
             if index:
-                self.opal.stop_process()
-            self.timed("launch", lambda first=index == 0: self.opal.start(require_setup=first))
+                self.bananaflix.stop_process()
+            self.timed("launch", lambda first=index == 0: self.bananaflix.start(require_setup=first))
         self.headers = (("Authorization", "Bearer " + (profile / "api.token").read_text().strip()),)
         self.cpu_mark = 0.0  # "ready" reports CPU used by the final launch itself
         self.snapshot("ready")
@@ -334,7 +334,7 @@ class Workload:
         self.snapshot("after_reader")
 
     def soak(self):
-        pid = self.opal.process.pid
+        pid = self.bananaflix.process.pid
         before = descendants(pid)
         failed = orphan_players = 0
         for cycle in range(self.args.soak_cycles):
@@ -364,7 +364,7 @@ class Workload:
     def shutdown(self):
         """Graceful quit of the app alone (never the process group), then look
         for any subprocess it ever spawned that outlived it."""
-        process = self.opal.process
+        process = self.bananaflix.process
         process.send_signal(signal.SIGTERM)
         try:
             process.wait(timeout=10)
@@ -372,7 +372,7 @@ class Workload:
             process.kill()
             process.wait(timeout=3)
             return None
-        self.opal.process = None
+        self.bananaflix.process = None
         time.sleep(0.2)
         return sorted(pid for pid, comm in self.seen_children.items() if alive(pid, comm))
 
@@ -381,7 +381,7 @@ def run(args):
     load_before = [round(v, 2) for v in os.getloadavg()]
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg is required to generate the owned media fixture")
-    with tempfile.TemporaryDirectory(prefix="opal-reliability-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-reliability-") as temporary:
         media = Path(temporary)
         shutil.copyfile(live.REPO_ROOT / "src/core/testdata/lossless-cover.webp", media / "cover.webp")
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24",
@@ -400,7 +400,7 @@ def run(args):
                  "NO_PROXY": "localhost,127.0.0.1,::1", "no_proxy": "localhost,127.0.0.1,::1",
                  "ALL_PROXY": "", "all_proxy": ""}
         workload = Workload(args, fixture, media)
-        workload.opal = live.IsolatedOpal(workload.check)
+        workload.bananaflix = live.IsolatedBananaFlix(workload.check)
         try:
             with patch.dict(os.environ, proxy):
                 workload.launch()
@@ -411,7 +411,7 @@ def run(args):
             soak = workload.soak()
             survivors = workload.shutdown()
         finally:
-            workload.opal.stop()
+            workload.bananaflix.stop()
             fixture.shutdown()
             fixture.server_close()
     soak["orphan_subprocesses"] = soak.pop("lingering_after_close") + (len(survivors) if survivors is not None else 1)
@@ -429,7 +429,7 @@ def run(args):
                    "reader_page_advance": "next downloaded page bytes through /api/comics/page",
                    "close": "player close action until status reports no active player",
                    "cpu_ms": "process CPU time consumed during the phase",
-                   "workers": "OS threads of the Opal process", "subprocesses": "live descendant processes"},
+                   "workers": "OS threads of the BananaFlix process", "subprocesses": "live descendant processes"},
         "latency_ms": {step: budget.summarize(values) for step, values in workload.timings.items()},
         "resources": workload.resources,
         "soak": soak,
@@ -468,7 +468,7 @@ def main(argv=None):
     parser.add_argument("--baseline", type=Path, help="gate against this report (relative budget)")
     parser.add_argument("--threshold", type=float, default=budget.DEFAULT_THRESHOLD,
                         help="allowed relative increase over baseline (default %(default)s)")
-    parser.add_argument("--check", type=Path, help="gate an existing report; does not launch Opal")
+    parser.add_argument("--check", type=Path, help="gate an existing report; does not launch BananaFlix")
     args = parser.parse_args(argv)
     if args.threshold < 0:
         parser.error("--threshold must be non-negative")

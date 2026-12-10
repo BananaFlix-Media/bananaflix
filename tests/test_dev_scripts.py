@@ -27,7 +27,7 @@ class DevScriptsTest(unittest.TestCase):
         p.chmod(0o755)
 
     def test_install_consumes_option_values_and_installs_to_requested_destination(self):
-        src = self.root / 'dist/Opal.app'
+        src = self.root / 'dist/BananaFlix.app'
         src.mkdir(parents=True)
         (src / 'marker').write_text('release')
         (self.root / 'scripts/stop-dev.sh').write_text('#!/bin/bash\nexit 0\n')
@@ -46,13 +46,13 @@ class DevScriptsTest(unittest.TestCase):
                 capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for name in ('split', 'mixed', 'equals'):
-            self.assertEqual((self.root / name / 'Opal.app/marker').read_text(), 'release')
+            self.assertEqual((self.root / name / 'BananaFlix.app/marker').read_text(), 'release')
 
     def test_failed_copy_preserves_installed_app(self):
-        src = self.root / 'dist/Opal.app'
+        src = self.root / 'dist/BananaFlix.app'
         src.mkdir(parents=True)
         dest = self.root / 'installed'
-        old = dest / 'Opal.app'
+        old = dest / 'BananaFlix.app'
         old.mkdir(parents=True)
         (old / 'marker').write_text('working version')
         self.tool('ditto', 'exit 1')
@@ -62,10 +62,10 @@ class DevScriptsTest(unittest.TestCase):
             capture_output=True, text=True, timeout=10)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((old / 'marker').read_text(), 'working version')
-        self.assertEqual(list(dest.glob('.opal-install.*')), [])
+        self.assertEqual(list(dest.glob('.bananaflix-install.*')), [])
 
     def test_install_rejects_source_as_destination(self):
-        src = self.root / 'dist/Opal.app'
+        src = self.root / 'dist/BananaFlix.app'
         src.mkdir(parents=True)
         (src / 'marker').write_text('source')
         result = subprocess.run(

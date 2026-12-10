@@ -46,7 +46,7 @@ pub fn start(key: u64, url: []const u8, start_seconds: u32) bool {
     const handle = c.mpv_create() orelse return fail();
     mpv = handle;
     var start_buf: [24]u8 = undefined;
-    const start_z = @import("opal-fmt").bufPrintZ(&start_buf, "{d}", .{start_seconds}) catch "0";
+    const start_z = @import("bananaflix-fmt").bufPrintZ(&start_buf, "{d}", .{start_seconds}) catch "0";
     const opts = [_]struct { name: [*:0]const u8, value: [*:0]const u8 }{
         .{ .name = "config", .value = "no" },
         .{ .name = "terminal", .value = "no" },

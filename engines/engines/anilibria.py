@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """AniLibria (AniLiberty) public JSON API: Russian-dub anime releases with
 provider magnets, sizes and swarm counts. One title search, then the torrent
 list of each of the first few matching releases.
@@ -11,8 +11,8 @@ from urllib.parse import quote, unquote, urlencode
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, canonical_magnet, clean_title, count
-from opal_torrent_util import fetch_many
+from bananaflix_release_feed import MAX_BODY, canonical_magnet, clean_title, count
+from bananaflix_torrent_util import fetch_many
 
 MAX_RELEASES = 6
 

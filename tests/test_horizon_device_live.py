@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two isolated Opal processes, real stream modes and child-profile restrictions."""
+"""Two isolated BananaFlix processes, real stream modes and child-profile restrictions."""
 import argparse
 from pathlib import Path
 import shutil
@@ -10,7 +10,7 @@ import test_setup_token_live as h
 
 class App:
     def __init__(self,binary,port):
-        self.port=port;self.host=f'127.0.0.1:{port}';self.app=h.IsolatedOpal(unittest.TestCase())
+        self.port=port;self.host=f'127.0.0.1:{port}';self.app=h.IsolatedBananaFlix(unittest.TestCase())
         h.BINARY=Path(binary).resolve();h.PORT=port
         token=self.app.start(); account=h.register(f'owner-{port}',host=self.host,setup_token=token)
         assert account.status==200
@@ -64,7 +64,7 @@ def run(binary,port):
         a.req('POST','/api/handoff/send',{'peer':'http://'+b.host,'token':b.token})
         received=b.wait('/api/status',lambda x:x.get('dur',0)>45 and 19<=x.get('pos',0)<=27)
         assert received.get('active'),received
-        print('PASS: two independent Opal processes hand off signed media and resume around 20 seconds')
+        print('PASS: two independent BananaFlix processes hand off signed media and resume around 20 seconds')
         # The receiving instance plays through the sender's signed endpoint;
         # bring exercises the inverse authenticated request and pause offer.
         refused=b.req('GET','/api/handoff/offer',status=409)

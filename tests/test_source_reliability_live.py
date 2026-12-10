@@ -44,8 +44,8 @@ class SourceReliabilityTest(unittest.TestCase):
             threading.Thread(target=s.serve_forever,daemon=True).start(); self.servers.append(s)
             self.addCleanup(s.server_close); self.addCleanup(s.shutdown)
         self.good,self.bad=self.servers
-        self.opal=live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        profile=self.opal.config_root/'bananaflix'; sources=profile/'plugins'/'sources'; sources.mkdir(parents=True)
+        self.bananaflix=live.IsolatedBananaFlix(self); self.addCleanup(self.bananaflix.stop)
+        profile=self.bananaflix.config_root/'bananaflix'; sources=profile/'plugins'/'sources'; sources.mkdir(parents=True)
         (sources/'openverse.json').write_text(json.dumps({'base':self.good.base,'_v':'1.0.0'}))
         (sources/'somafm.json').write_text(json.dumps({'base':self.bad.base if self._testMethodName.endswith('failover') else self.good.base,'mirrors':self.good.base,'_v':'1.0.0'}))
         with sqlite3.connect(profile/'bananaflix.db') as db:
@@ -55,11 +55,11 @@ class SourceReliabilityTest(unittest.TestCase):
                    'NO_PROXY':'localhost,127.0.0.1,::1', 'no_proxy':'localhost,127.0.0.1,::1',
                    'ALL_PROXY':'', 'all_proxy':''}
         with patch.dict(os.environ,proxy_env):
-            token=self.opal.start()
-        account=live.register('reliability-fixture',host=self.opal.loopback_authority,setup_token=token)
+            token=self.bananaflix.start()
+        account=live.register('reliability-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200); self.headers=(('Cookie',account.session_cookie()),)
     def api(self,path,method='GET'):
-        r=live.request(method,'/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers)
+        r=live.request(method,'/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(r.status,200,r.body[:512]); return r.json()
     def search(self,q):
         self.api('unified_search?q='+q)

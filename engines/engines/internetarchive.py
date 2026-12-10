@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """Internet Archive items with downloadable BitTorrent bundles.
 
 One bounded search request, no per-result detail requests. Unknown swarm counts

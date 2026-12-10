@@ -8,7 +8,7 @@ function make(host, exceptions) {
     class GL { readPixels() { return 'gpu'; } }
     class Offscreen { convertToBlob() {} transferToImageBitmap() {} }
     const context = { location: {hostname:host}, DOMException, HTMLCanvasElement: Canvas, CanvasRenderingContext2D: Context, WebGLRenderingContext: GL, OffscreenCanvas: Offscreen };
-    vm.runInNewContext(source.replace('__OPAL_EXCEPTIONS__', JSON.stringify(exceptions)), context);
+    vm.runInNewContext(source.replace('__BANANAFLIX_EXCEPTIONS__', JSON.stringify(exceptions)), context);
     return {Canvas, Context, GL, Offscreen};
 }
 let p = make('tracking.example', []);

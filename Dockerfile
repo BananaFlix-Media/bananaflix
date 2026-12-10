@@ -135,9 +135,9 @@ ENV XDG_CONFIG_HOME=/config \
     XDG_CACHE_HOME=/cache \
     HOME=/config \
     BANANAFLIX_DOWNLOAD_DIR=/media \
-    OPAL_DOWNLOAD_DIR=/media \
-    OPAL_HEADLESS=1 \
-    OPAL_WEB_BIND=lan
+    BANANAFLIX_DOWNLOAD_DIR=/media \
+    BANANAFLIX_HEADLESS=1 \
+    BANANAFLIX_WEB_BIND=lan
 
 # One port: web UI + JSON API, served by bananaflix itself. First-admin creation also
 # requires the one-time, owner-only /config/bananaflix/setup.token credential. The

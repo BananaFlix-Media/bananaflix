@@ -52,7 +52,7 @@ Final sequential paired reports: [baseline](benchmarks/2026-10-04/workflows-fina
 and [current](benchmarks/2026-10-04/workflows-final-paired-current.json).
 The earlier [baseline](benchmarks/2026-10-04/workflows-baseline.json) and
 [current](benchmarks/2026-10-04/workflows-current.json) reports remain retained.
-No owned compiler ran during the final pair; the user's native Opal remained
+No owned compiler ran during the final pair; the user's native BananaFlix remained
 running. Baseline ran first, then current, rather than a randomized crossover.
 
 | Workflow | Samples | Baseline p50 / p95 | Current p50 / p95 |
@@ -85,10 +85,10 @@ provider resume fixes or guarantee absolute performance.
 ## Reproduce the checks
 
 ```sh
-zig build -Dheadless=true --prefix /tmp/opal-workflow-bench
+zig build -Dheadless=true --prefix /tmp/bananaflix-workflow-bench
 python3 tests/bench_media_workflows_live.py \
-  --binary /tmp/opal-workflow-bench/bin/opal --port 41831 \
-  --repetitions 20 --startup-pairs 5 --results /tmp/opal-workflow-bench.json
+  --binary /tmp/bananaflix-workflow-bench/bin/bananaflix --port 41831 \
+  --repetitions 20 --startup-pairs 5 --results /tmp/bananaflix-workflow-bench.json
 zig build test-native-http test-native-downloads test-search-performance
 zig build test-native-ui
 ```
@@ -138,8 +138,8 @@ the stall.
 
 ```sh
 zig build test-native-torrent-handoff
-python3 tests/test_media_servers_live.py --binary /path/to/opal
-python3 tests/test_headless_playback_live.py --binary /path/to/headless/opal
+python3 tests/test_media_servers_live.py --binary /path/to/bananaflix
+python3 tests/test_headless_playback_live.py --binary /path/to/headless/bananaflix
 ```
 
 ## Browse threading audit
@@ -179,8 +179,8 @@ The desktop loading fixture captures eleven states (including both anime modes a
 
 ```sh
 zig build test-browse-fanout
-python3 tests/test_browse_parallel_live.py --binary /path/to/opal
-python3 tests/test_audio_browse_progressive_live.py --binary /path/to/opal
+python3 tests/test_browse_parallel_live.py --binary /path/to/bananaflix
+python3 tests/test_audio_browse_progressive_live.py --binary /path/to/bananaflix
 node --test tests/test_web_lifecycle.mjs
 ```
 
@@ -226,8 +226,8 @@ Resident memory was 57 MiB when ready, 87 MiB at its peak (after search) and
 subprocesses.
 
 ```sh
-zig build -Dheadless=true --prefix /tmp/opal-headless
-python3 tests/bench_reliability_live.py --binary /tmp/opal-headless/bin/opal \
+zig build -Dheadless=true --prefix /tmp/bananaflix-headless
+python3 tests/bench_reliability_live.py --binary /tmp/bananaflix-headless/bin/bananaflix \
   --results /tmp/reliability.json --baseline docs/benchmarks/reliability-baseline.json
 python3 tests/bench_reliability_live.py --check /tmp/reliability.json \
   --baseline docs/benchmarks/reliability-baseline.json   # gate only, no launch

@@ -11,11 +11,11 @@ pub const pure = @import("updater_pure.zig");
 pub const APP_VERSION: []const u8 = @import("build_options").app_version;
 const native = builtin.os.tag == .macos and !@import("build_options").headless;
 const api = struct {
-    extern fn opal_update_target(out: [*]u8, cap: usize) usize;
-    extern fn opal_update_prepare(archive: [*:0]const u8, target: [*:0]const u8, version: [*:0]const u8, out: [*]u8, cap: usize) usize;
-    extern fn opal_update_restart(target: [*:0]const u8, stage: [*:0]const u8, version: [*:0]const u8, script: [*:0]const u8) c_int;
-    extern fn opal_update_ack() void;
-    extern fn opal_update_discard(stage: [*:0]const u8) void;
+    extern fn bananaflix_update_target(out: [*]u8, cap: usize) usize;
+    extern fn bananaflix_update_prepare(archive: [*:0]const u8, target: [*:0]const u8, version: [*:0]const u8, out: [*]u8, cap: usize) usize;
+    extern fn bananaflix_update_restart(target: [*:0]const u8, stage: [*:0]const u8, version: [*:0]const u8, script: [*:0]const u8) c_int;
+    extern fn bananaflix_update_ack() void;
+    extern fn bananaflix_update_discard(stage: [*:0]const u8) void;
 };
 pub const Snapshot = struct {
     selection: pure.Selection = .{},
@@ -99,8 +99,8 @@ fn check(manual: bool) void {
 }
 pub fn tick() void {
     if (builtin.is_test or state.app.is_headless) return;
-    if (comptime native) if (healthy_frames < 2 and io.getenv("OPAL_UPDATE_ACK") != null and state.app.config_loaded.load(.acquire)) {
-        if (healthy_frames == 0) state.wakeUi() else api.opal_update_ack();
+    if (comptime native) if (healthy_frames < 2 and io.getenv("BANANAFLIX_UPDATE_ACK") != null and state.app.config_loaded.load(.acquire)) {
+        if (healthy_frames == 0) state.wakeUi() else api.bananaflix_update_ack();
         healthy_frames += 1;
     };
     if (!state.app.config_loaded.load(.acquire)) return;
@@ -136,7 +136,7 @@ fn checkWorker(manual: bool) void {
         .{ .name = "Accept", .value = "application/vnd.github+json" },
         .{ .name = "User-Agent", .value = "BananaFlix-Updater" },
     };
-    const payload = fetch.fetch("https://api.github.com/repos/salemnopturn/bananaflix/releases/latest", body, options) orelse {
+    const payload = fetch.fetch("https://api.github.com/repos/BananaFlix-Media/bananaflix/releases/latest", body, options) orelse {
         fail("Could not check for updates. Try again when connected.", manual);
         return;
     };
@@ -151,7 +151,7 @@ fn checkWorker(manual: bool) void {
     }
     var target: [2048:0]u8 = @splat(0);
     var can_install = false;
-    if (comptime native) can_install = api.opal_update_target(&target, target.len) > 0;
+    if (comptime native) can_install = api.bananaflix_update_target(&target, target.len) > 0;
     const platform: pure.Platform = if (builtin.os.tag == .macos) (if (builtin.cpu.arch == .aarch64) .mac_arm64 else .mac_intel) else if (builtin.os.tag == .windows) .windows else .linux;
     var selected: pure.Selection = undefined;
     const available = pure.select(alloc, payload, APP_VERSION, platform, can_install, &selected);
@@ -241,7 +241,7 @@ fn downloadWorker(release: Snapshot) void {
         if (comptime native) {
             var version: [65:0]u8 = @splat(0);
             @memcpy(version[0..release.latestTag().len], release.latestTag());
-            if (api.opal_update_prepare(&path, &release.target, &version, &prepared, prepared.len) == 0) {
+            if (api.bananaflix_update_prepare(&path, &release.target, &version, &prepared, prepared.len) == 0) {
                 fail("Could not prepare the update. Your app has not changed.", true);
                 return;
             }
@@ -288,7 +288,7 @@ pub fn restartAndInstall() void {
         if (comptime native) {
             var version: [65:0]u8 = @splat(0);
             @memcpy(version[0..value.latestTag().len], value.latestTag());
-            if (api.opal_update_restart(&value.target, &value.prepared, &version, @embedFile("updater_install_macos.sh")) == 0) {
+            if (api.bananaflix_update_restart(&value.target, &value.prepared, &version, @embedFile("updater_install_macos.sh")) == 0) {
                 fail("Could not start installation. Your app has not changed.", true);
                 return;
             }
@@ -313,7 +313,7 @@ pub fn restartRequested() bool {
 pub fn openRelease() void {
     const value = snapshot();
     var url: [256]u8 = undefined;
-    const link = std.fmt.bufPrint(&url, "https://github.com/salemnopturn/bananaflix/releases/tag/v{s}", .{value.latestTag()}) catch return;
+    const link = std.fmt.bufPrint(&url, "https://github.com/BananaFlix-Media/bananaflix/releases/tag/v{s}", .{value.latestTag()}) catch return;
     const c = @import("../core/c.zig");
     var z: [257:0]u8 = @splat(0);
     @memcpy(z[0..link.len], link);
@@ -323,7 +323,7 @@ pub fn shutdown() void {
     if (restartRequested()) return;
     const value = snapshot();
     if (value.is_ready and value.selection.mode == .bundle) {
-        if (comptime native) api.opal_update_discard(&value.prepared);
+        if (comptime native) api.bananaflix_update_discard(&value.prepared);
     }
     if (value.is_ready and value.selection.mode == .installer) io.deleteFileAbsolute(std.mem.sliceTo(&value.prepared, 0)) catch {};
 }

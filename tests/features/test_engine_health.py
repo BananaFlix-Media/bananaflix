@@ -189,7 +189,7 @@ def test_engine_declares_url_and_categories():
 def engine_reachable_from_manifest():
     """Every shipped engine must have a manifest id, or it can never run.
 
-    nova2.py filters engines through `opal_sources.installed_ids()`. An engine
+    nova2.py filters engines through `bananaflix_sources.installed_ids()`. An engine
     with no manifest id gets no install entry, so the gate drops it silently --
     indistinguishable at the CLI from a dead site. `piratebay.py` sat in the
     repo in exactly that state: it parsed fine and returned a full result set
@@ -261,7 +261,7 @@ def engines_do_not_pollute_stdout():
     """stdout is the result channel; a stray print() becomes a malformed row.
 
     nova2 engines emit results by calling prettyPrinter(), which writes one
-    pipe-delimited row per torrent to stdout. Opal's resolver parses that
+    pipe-delimited row per torrent to stdout. BananaFlix's resolver parses that
     stream line by line, so any other print() injects a bogus row.
     `torrentfunk.py` shipped a debug `print(url)` in search(): every query
     prefixed the result set with a bare URL line. It survived because the
@@ -318,7 +318,7 @@ def engines_do_not_pollute_stdout():
 def scrape_endpoint_is_always_reachable():
     """The wall fallback was off by default, behind an unrelated switch.
 
-    nova2 engines reach Opal's anti-detect browser over HTTP because they are a
+    nova2 engines reach BananaFlix's anti-detect browser over HTTP because they are a
     child process. Hanging that on `remote.start()` tied it to Settings › Web
     Remote — off by default — so the fallback that gets `1337x` and `uindex` off
     zero was itself off by default, and the only way to enable it was to also
@@ -348,8 +348,8 @@ def scrape_endpoint_is_always_reachable():
         "still requires authorization": "principalForBearer(presented)" in rm.split("fn handleLocalRequest")[1],
         "does not reuse handleApi": "handleApi(" not in rm.split("fn handleLocalRequest")[1].split("\n}")[0],
         # Client prefers the always-on port, falls back to the opt-in one.
-        "client tries loopback port first": "OPAL_SCRAPE_PORT" in hp and
-                                            hp.index("OPAL_SCRAPE_PORT") < hp.index("OPAL_REMOTE_PORT"),
+        "client tries loopback port first": "BANANAFLIX_SCRAPE_PORT" in hp and
+                                            hp.index("BANANAFLIX_SCRAPE_PORT") < hp.index("BANANAFLIX_REMOTE_PORT"),
         "client has both ports": "41596" in hp and "41595" in hp,
     }
     missing = [k for k, v in checks.items() if not v]
@@ -600,7 +600,7 @@ def torrent_only_nova2_is_contained():
 def nova2_app_mode_uses_threads():
     """Zig 0.16 child processes cannot safely launch Python's resource tracker.
 
-    Opal's nova2 invocation is identified by its app-only ``--timeout`` flag.
+    BananaFlix's nova2 invocation is identified by its app-only ``--timeout`` flag.
     It must use a thread pool for the network-bound engines; otherwise Pool's
     first semaphore registration raises BrokenPipeError and every search ends
     with ``scanned=0 pushed=0``.  The no-deadline qBittorrent CLI keeps the
@@ -630,7 +630,7 @@ def nova2_app_mode_uses_threads():
     missing = [name for name, ok in checks.items() if not ok]
     if missing:
         return "fail", "nova2 pool-mode regression: " + ", ".join(missing)
-    return "pass", ("Opal --timeout mode uses network threads; the compatible "
+    return "pass", ("BananaFlix --timeout mode uses network threads; the compatible "
                     "no-deadline CLI retains multiprocessing")
 
 
@@ -643,7 +643,7 @@ def retrieve_url_routes_walls_to_the_browser():
     returns 200. `_is_retryable` is right to refuse both — a bot wall is the
     server's considered answer — but that left no path at all for those engines.
 
-    Opal already defeats exactly this for its Zig scrapers in
+    BananaFlix already defeats exactly this for its Zig scrapers in
     `src/services/scrape_fetch.zig` (plain curl, then the anti-detect browser
     when the response is an interstitial). nova2 runs in a child process and
     cannot call it, so `GET /api/scrape` exposes it and `retrieve_url` falls back
@@ -658,7 +658,7 @@ def retrieve_url_routes_walls_to_the_browser():
     except Exception as exc:  # pragma: no cover
         return "skip", f"cannot import helpers: {exc}"
 
-    for sym in ("_looks_walled", "_opal_scrape", "_opal_api_token"):
+    for sym in ("_looks_walled", "_bananaflix_scrape", "_bananaflix_api_token"):
         if not hasattr(helpers, sym):
             return "fail", f"helpers.{sym} is gone; walled engines have no path"
 
@@ -682,7 +682,7 @@ def retrieve_url_routes_walls_to_the_browser():
         return "fail", ("429 is transient and _is_retryable already handles it — "
                         "sending it to the browser wastes ~45s on a 0.7s problem")
 
-    # A 403 must reach _opal_scrape exactly once, and its body must be returned.
+    # A 403 must reach _bananaflix_scrape exactly once, and its body must be returned.
     calls = {"scrape": 0, "open": 0}
 
     def _walled(_req, **_kw):
@@ -694,10 +694,10 @@ def retrieve_url_routes_walls_to_the_browser():
         return "<html>unblocked rows</html>"
 
     real_open, real_sleep = helpers.urllib.request.urlopen, helpers.time.sleep
-    real_scrape = helpers._opal_scrape
+    real_scrape = helpers._bananaflix_scrape
     helpers.urllib.request.urlopen = _walled
     helpers.time.sleep = lambda _s: None
-    helpers._opal_scrape = _fake_scrape
+    helpers._bananaflix_scrape = _fake_scrape
     try:
         body = helpers.retrieve_url("https://walled.invalid/search")
         if "unblocked rows" not in body:
@@ -718,7 +718,7 @@ def retrieve_url_routes_walls_to_the_browser():
     finally:
         helpers.urllib.request.urlopen = real_open
         helpers.time.sleep = real_sleep
-        helpers._opal_scrape = real_scrape
+        helpers._bananaflix_scrape = real_scrape
 
     # A walled POST must be replayed as a POST, never downgraded to a GET.
     # EZTV gates its magnet links behind `layout=def_wlinks`; an unblocked GET
@@ -741,7 +741,7 @@ def retrieve_url_routes_walls_to_the_browser():
 
     helpers.urllib.request.urlopen = _walled2
     helpers.time.sleep = lambda _s: None
-    helpers._opal_scrape = _scrape_capture
+    helpers._bananaflix_scrape = _scrape_capture
     try:
         helpers.retrieve_url("https://walled.invalid/s", request_data=b"layout=def_wlinks")
         if seen_body.get("b") != b"layout=def_wlinks":
@@ -753,7 +753,7 @@ def retrieve_url_routes_walls_to_the_browser():
     finally:
         helpers.urllib.request.urlopen = real_open
         helpers.time.sleep = real_sleep
-        helpers._opal_scrape = real_scrape
+        helpers._bananaflix_scrape = real_scrape
 
     # The server half must exist, and must not hold the API mutex while it blocks.
     rm = open(os.path.join(PROJECT_DIR, "src/services/remote.zig"),

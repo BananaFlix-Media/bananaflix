@@ -245,7 +245,7 @@ fn cacheStore(key: i64, encoded: []const u8, w: u32, h: u32) void {
 }
 
 /// Total bytes of cached poster art. This is the number the Storage page shows
-/// — it lives inside opal.db, so it is invisible to a filesystem walk.
+/// — it lives inside bananaflix.db, so it is invisible to a filesystem walk.
 pub fn cacheBytes() u64 {
     cache_lock.lock();
     defer cache_lock.unlock();

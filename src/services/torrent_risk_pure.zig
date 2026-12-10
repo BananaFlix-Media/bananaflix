@@ -19,8 +19,8 @@ pub const Assessment = struct {
 /// Extensions that are Windows/scripting executables. A torrent named like a
 /// video but ending in one of these is malware, full stop.
 const exec_exts = [_][]const u8{
-    "exe", "scr", "msi", "bat", "cmd", "pif", "vbs", "vbe",
-    "js",  "jse", "wsf", "hta", "lnk", "jar", "ps1", "apk",
+    "exe", "scr", "msi", "bat",     "cmd", "pif", "vbs", "vbe",
+    "js",  "jse", "wsf", "hta",     "lnk", "jar", "ps1", "apk",
     "cpl", "scf", "msp", "command",
 };
 
@@ -73,7 +73,7 @@ pub fn assessText(text: []const u8, size_bytes: f64) Assessment {
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
         const a = assess(std.mem.trim(u8, line, " \t\r"), size_bytes);
-        if (@intFromEnum(a.risk) > @intFromEnum(worst.risk)) worst = a;
+        if (@backingInt(a.risk) > @backingInt(worst.risk)) worst = a;
         if (worst.risk == .block) break;
     }
     return worst;

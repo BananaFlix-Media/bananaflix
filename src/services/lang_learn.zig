@@ -492,7 +492,7 @@ fn asrWorker() void {
 
     // Extract 5 seconds of audio using ffmpeg
     var start_buf: [32]u8 = undefined;
-    const start_str = @import("opal-fmt").bufPrintZ(&start_buf, "{d:.1}", .{time_pos}) catch return;
+    const start_str = @import("bananaflix-fmt").bufPrintZ(&start_buf, "{d:.1}", .{time_pos}) catch return;
 
     var extract_child = @import("../core/io_global.zig").Child.init(
         &.{ "ffmpeg", "-y", "-ss", start_str, "-i", media_path, "-t", "5", "-ar", "16000", "-ac", "1", "-f", "wav", wav_path },
@@ -506,7 +506,7 @@ fn asrWorker() void {
     // POST to /transcribe via curl
     const asr_lang = state.app.translate_lang_buf[0..state.app.translate_lang_len];
     var url_buf: [256]u8 = undefined;
-    const url = @import("opal-fmt").bufPrintZ(&url_buf, "http://127.0.0.1:{d}/transcribe?lang={s}", .{ LANG_SERVER_PORT, asr_lang }) catch return;
+    const url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "http://127.0.0.1:{d}/transcribe?lang={s}", .{ LANG_SERVER_PORT, asr_lang }) catch return;
 
     // WAV uploads from the private workspace file (post_body_file) through
     // the reliable-fetch seam; local server → no DPI proxy / impersonation.
@@ -903,7 +903,7 @@ pub fn saveSubtitleFlashcard() void {
     // Prepare CSV Path
     var csv_path_buf: [4096]u8 = undefined;
     const save_dir = state.app.save_path_buf[0..state.app.save_path_len];
-    const csv_path = @import("opal-fmt").bufPrintZ(&csv_path_buf, "{s}/anki_export.csv", .{save_dir}) catch return;
+    const csv_path = @import("bananaflix-fmt").bufPrintZ(&csv_path_buf, "{s}/anki_export.csv", .{save_dir}) catch return;
 
     @import("../core/io_global.zig").cwdMakePath(save_dir) catch {};
 

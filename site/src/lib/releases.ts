@@ -8,10 +8,10 @@
  * in a single unauthenticated request, which matters: api.github.com allows 60
  * an hour per IP, and every island firing its own would burn that on one visit.
  */
-const REPO_API = "https://api.github.com/repos/OpalPlayer/OpalPlayer";
+const REPO_API = "https://api.github.com/repos/BananaFlix-Media/bananaflix";
 const LIST = `${REPO_API}/releases?per_page=100`;
 
-export const REPO = "https://github.com/OpalPlayer/OpalPlayer";
+export const REPO = "https://github.com/BananaFlix-Media/bananaflix";
 
 export type Asset = {
   name: string;
@@ -161,8 +161,8 @@ export const PLATFORMS: Platform[] = [
     title: "BananaFlix Connect",
     short: "Extension (Chrome · Edge)",
     meta: "Chrome · Edge",
-    match: [["opal-connect", "chrome"]],
-    files: [{ label: "chrome.zip", hint: "load unpacked", needles: ["opal-connect", "chrome"] }],
+    match: [["bananaflix-connect", "chrome"]],
+    files: [{ label: "chrome.zip", hint: "load unpacked", needles: ["bananaflix-connect", "chrome"] }],
     counts: /bananaflix-connect.*chrome/,
     next: [
       "Unzip it, open `chrome://extensions`, turn on Developer mode, then “Load unpacked”.",
@@ -175,8 +175,8 @@ export const PLATFORMS: Platform[] = [
     title: "BananaFlix Connect",
     short: "Extension (Firefox)",
     meta: "Firefox",
-    match: [["opal-connect", "firefox"]],
-    files: [{ label: "firefox.zip", hint: "temporary add-on", needles: ["opal-connect", "firefox"] }],
+    match: [["bananaflix-connect", "firefox"]],
+    files: [{ label: "firefox.zip", hint: "temporary add-on", needles: ["bananaflix-connect", "firefox"] }],
     counts: /bananaflix-connect.*firefox/,
     next: [
       "Open `about:debugging` › This Firefox › Load Temporary Add-on, and pick the zip.",

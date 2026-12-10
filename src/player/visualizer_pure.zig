@@ -50,8 +50,8 @@ pub const Style = enum {
     }
 
     pub fn fromLabel(s: []const u8) Style {
-        inline for (comptime @import("opal-reflect").fields(Style)) |f| {
-            const v: Style = @enumFromInt(f.value);
+        inline for (comptime @import("bananaflix-reflect").fields(Style)) |f| {
+            const v: Style = @fromBackingInt(@intCast(f.value));
             if (std.mem.eql(u8, v.label(), s)) return v;
         }
         return .bars;
@@ -238,8 +238,8 @@ test "regression: mobile libmpv without showfreqs/drawgrid never gets the graph"
 }
 
 test "headless audio skips every visualization style" {
-    inline for (comptime @import("opal-reflect").fields(Style)) |field| {
-        const style: Style = @enumFromInt(field.value);
+    inline for (comptime @import("bananaflix-reflect").fields(Style)) |field| {
+        const style: Style = @fromBackingInt(@intCast(field.value));
         try std.testing.expect(!shouldApply(style, true, false));
         try std.testing.expect(!shouldApply(style, true, true));
         try std.testing.expect(!shouldApply(style, false, true));

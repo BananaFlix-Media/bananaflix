@@ -803,7 +803,7 @@ pub fn segment(
 /// border.  Returns true on click.  Tooltip uses `dvui.tooltip` via the local
 /// `tip` helper.
 // ══════════════════════════════════════════════════════════
-// Premium surfaces — artwork-led detail pages ("black opal")
+// Premium surfaces — artwork-led detail pages ("black bananaflix")
 // ══════════════════════════════════════════════════════════
 
 const artwork_tint = @import("../core/artwork_tint_pure.zig");

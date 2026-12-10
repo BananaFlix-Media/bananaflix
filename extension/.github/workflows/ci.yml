@@ -1,0 +1,32 @@
+name: Extension
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run typecheck
+      - name: Package Chrome and Firefox
+        run: |
+          npx extension build --browser chrome --zip --polyfill
+          npx extension build --browser firefox --zip --polyfill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bananaflix-connect
+          path: dist/**/*.zip
+          if-no-files-found: error

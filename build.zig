@@ -2,7 +2,7 @@ const Translator = @import("translate_c").Translator;
 const std = @import("std");
 var windows_c_module: ?*std.Build.Module = null;
 var compatibility_modules: [3]?*std.Build.Module = @splat(null);
-const compatibility_names = [_][]const u8{ "opal-repeat", "opal-fmt", "opal-reflect" };
+const compatibility_names = [_][]const u8{ "bananaflix-repeat", "bananaflix-fmt", "bananaflix-reflect" };
 
 pub fn build(b: *std.Build) void {
     const version = @import("builtin").zig_version;
@@ -38,7 +38,7 @@ fn buildSupported(b: *std.Build) void {
     // Expose the headless flag to the app as a `build_options` import.
     const build_options = b.addOptions();
     build_options.addOption(bool, "headless", headless);
-    // -Dfixture-seams: honour OPAL_ALLOW_LOOPBACK_DOWNLOAD outside Debug, for
+    // -Dfixture-seams: honour BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD outside Debug, for
     // CI's ReleaseSafe hermetic fixture binary. Release artifacts leave it off.
     build_options.addOption(bool, "fixture_seams", b.option(bool, "fixture-seams", "Honour test-only loopback fixture env vars in non-Debug builds (CI only)") orelse false);
 
@@ -59,8 +59,8 @@ fn buildSupported(b: *std.Build) void {
     // latest GitHub tag (issue #21).
     build_options.addOption([]const u8, "app_version", zonVersion(b));
 
-    build_options.addOption([]const u8, "tmdb_default_token", embeddedKey(b, &.{ "BANANAFLIX_TMDB_TOKEN", "OPAL_TMDB_TOKEN", "TMDB_API_TOKEN" }));
-    build_options.addOption([]const u8, "omdb_default_key", embeddedKey(b, &.{ "BANANAFLIX_OMDB_KEY", "OPAL_OMDB_KEY", "OMDB_API_KEY" }));
+    build_options.addOption([]const u8, "tmdb_default_token", embeddedKey(b, &.{ "BANANAFLIX_TMDB_TOKEN", "TMDB_API_TOKEN" }));
+    build_options.addOption([]const u8, "omdb_default_key", embeddedKey(b, &.{ "BANANAFLIX_OMDB_KEY", "OMDB_API_KEY" }));
     const build_options_module = build_options.createModule();
 
     const exe = addBoundExecutable(b, .{
@@ -74,11 +74,11 @@ fn buildSupported(b: *std.Build) void {
     });
     exe.use_llvm = true;
     const native_bindings: Translator = .init(b.dependency("translate_c", .{}), .{
-        .name = "opal-native-c",
+        .name = "bananaflix-native-c",
         .c_source_file = b.path("src/core/native_bindings.h"),
         .target = target,
         .optimize = optimize,
-        .extra_args = if (headless) &.{"-DOPAL_HEADLESS=1"} else &.{},
+        .extra_args = if (headless) &.{"-DBANANAFLIX_HEADLESS=1"} else &.{},
     });
     native_bindings.addIncludePath(b.path("src"));
     native_bindings.addIncludePath(b.path("ort"));
@@ -117,8 +117,8 @@ fn buildSupported(b: *std.Build) void {
         windows_bindings.addIncludePath(.{ .cwd_relative = b.fmt("{s}/include", .{bindings_prefix}) });
         windows_c_module = windows_bindings.mod;
     }
-    exe.root_module.addImport("opal-native-c", native_bindings.mod);
-    if (target.result.os.tag == .windows) exe.root_module.addImport("opal-windows-c", native_bindings.mod);
+    exe.root_module.addImport("bananaflix-native-c", native_bindings.mod);
+    if (target.result.os.tag == .windows) exe.root_module.addImport("bananaflix-windows-c", native_bindings.mod);
     // Keep local debugging intact; shipping builds omit debug symbols.
     exe.root_module.strip = b.option(bool, "strip", "Strip executable debug symbols (default: release builds)") orelse (optimize != .debug);
 
@@ -202,7 +202,7 @@ fn buildSupported(b: *std.Build) void {
         const about_compile = b.addSystemCommand(&.{ "clang", "-fobjc-arc", "-framework", "AppKit" });
         about_compile.addFileArg(b.path("tests/native_about.m"));
         about_compile.addArg("-o");
-        const about_binary = about_compile.addOutputFileArg("opal-about-test");
+        const about_binary = about_compile.addOutputFileArg("bananaflix-about-test");
         const about_run = b.addSystemCommand(&.{"env"});
         about_run.addFileArg(about_binary);
         about_run.setCwd(b.path("."));
@@ -294,7 +294,7 @@ fn buildSupported(b: *std.Build) void {
         // The stub's one real dependency: poster.zig decodes cover art through
         // dvui.c.stbi_*, and /poster serves it over HTTP. Compile dvui's OWN
         // vendored stb_image so the decoder is byte-for-byte the desktop one.
-        stub.addImport("opal-native-c", native_bindings.mod);
+        stub.addImport("bananaflix-native-c", native_bindings.mod);
         stub.addIncludePath(dvui_dep.path("vendor/stb"));
         stub.addCSourceFile(.{
             .file = dvui_dep.path("vendor/stb/stb_image_impl.c"),
@@ -408,7 +408,7 @@ fn buildSupported(b: *std.Build) void {
     b.step("test-native-browser-popover", "Verify native extension popup sizing and lifecycle").dependOn(&b.addRunArtifact(popover_tests).step);
     const privacy_tests = addBoundTest(b, .{ .root_module = exe.root_module, .filters = &.{"Native browser protections"} });
     const run_privacy_tests = b.addRunArtifact(privacy_tests);
-    if (b.graph.environ_map.get("OPAL_UBOL_TEST_PACKAGE")) |package| run_privacy_tests.setEnvironmentVariable("OPAL_UBOL_TEST_PACKAGE", package);
+    if (b.graph.environ_map.get("BANANAFLIX_UBOL_TEST_PACKAGE")) |package| run_privacy_tests.setEnvironmentVariable("BANANAFLIX_UBOL_TEST_PACKAGE", package);
     b.step("test-native-browser-privacy", "Verify actual WebKit extensions and browser protections").dependOn(&run_privacy_tests.step);
     const native_browser_tests = addBoundTest(b, .{ .root_module = exe.root_module, .filters = &.{"Native embedded browser"} });
     const run_native_browser_tests = b.addRunArtifact(native_browser_tests);
@@ -448,7 +448,7 @@ fn buildSupported(b: *std.Build) void {
     } });
     const run_native_suite = b.addRunArtifact(native_suite);
     // The OpenGL readback fixture exercises the opt-in GPU renderer on Linux.
-    if (target.result.os.tag == .linux) run_native_suite.setEnvironmentVariable("OPAL_VIDEO_RENDER", "gpu");
+    if (target.result.os.tag == .linux) run_native_suite.setEnvironmentVariable("BANANAFLIX_VIDEO_RENDER", "gpu");
     if (is_windows) run_native_suite.setEnvironmentVariable("PATH", b.fmt("{s};{s}", .{ msys_path_prefix, b.graph.environ_map.get("PATH") orelse "" }));
     b.step("test-native-ui", "Verify all native desktop fixtures with one compilation").dependOn(&run_native_suite.step);
     // CI runs this binary directly (no --listen): the runner then prints
@@ -535,7 +535,7 @@ fn buildSupported(b: *std.Build) void {
 
     // DPI-bypass sidecar (debpalash/zig-bypassdpi): a cross-platform userspace
     // proxy that fragments the TLS ClientHello so ISP DPI can't read the SNI.
-    // Built as its own exe here and installed alongside `opal`; the app spawns it
+    // Built as its own exe here and installed alongside `bananaflix`; the app spawns it
     // as a managed subprocess when the Settings toggle is on (see
     // services/dpi_bypass.zig), and build-app.sh bundles it into Resources.
     // Built for every target now — the sidecar compiles on Windows since
@@ -564,18 +564,18 @@ fn buildSupported(b: *std.Build) void {
     if (!headless) addGhosttyVt(b, exe.root_module, target);
     exe.root_module.addCSourceFile(.{ .file = b.path("src/core/webp_decode.c"), .flags = &.{"-O2"} });
     // Distros often ship no libwebp.a. An explicit -Dwebp-prefix or
-    // $OPAL_WEBP_PREFIX wins. Otherwise auto-detect the first prefix that
+    // $BANANAFLIX_WEBP_PREFIX wins. Otherwise auto-detect the first prefix that
     // really holds lib/libwebp.a: ~/.local/bananaflix-webp, then Homebrew
     // ($HOMEBREW_PREFIX, /opt/homebrew, /usr/local). Never add a missing
     // prefix: addSearchPrefix on an absent dir fails the build with
     // "unable to open prefix directory".
     if (b.option([]const u8, "webp-prefix", "Prefix holding lib/libwebp.a and include/webp")) |p| {
         b.addSearchPrefix(p);
-    } else if (b.graph.environ_map.get("OPAL_WEBP_PREFIX")) |p| {
+    } else if (b.graph.environ_map.get("BANANAFLIX_WEBP_PREFIX")) |p| {
         b.addSearchPrefix(p);
     } else {
         const local_webp: ?[]const u8 = if (b.graph.environ_map.get("HOME")) |home|
-            b.fmt("{s}/.local/opal-webp", .{home})
+            b.fmt("{s}/.local/bananaflix-webp", .{home})
         else
             null;
         const webp_candidates = [_]?[]const u8{ local_webp, brew_prefix, "/opt/homebrew", "/usr/local" };
@@ -756,7 +756,7 @@ fn buildSupported(b: *std.Build) void {
 
     b.installArtifact(exe);
 
-    // opal-mcp: the Model Context Protocol server agents launch over stdio. It
+    // bananaflix-mcp: the Model Context Protocol server agents launch over stdio. It
     // is std-only on purpose (no GUI, no libmpv/libtorrent), so it starts
     // instantly and cannot become a second player. See docs/agent-native.md.
     const mcp_exe = addBoundExecutable(b, .{
@@ -779,6 +779,7 @@ fn buildSupported(b: *std.Build) void {
             .root_source_file = b.path("src/cast_probe_main.zig"),
             .target = target,
             .optimize = optimize,
+            .link_libc = true,
         }),
     });
     b.step("cast-probe", "Build the loopback-only native casting probe used by the cast integration tests").dependOn(&b.addInstallArtifact(cast_probe, .{}).step);
@@ -810,7 +811,7 @@ fn buildSupported(b: *std.Build) void {
 
     const run_cmd = b.addRunArtifact(exe);
     run_cmd.step.dependOn(b.getInstallStep());
-    // opal.exe imports libmpv-2.dll / libsqlite3-0.dll, and torrent_wrapper.dll
+    // bananaflix.exe imports libmpv-2.dll / libsqlite3-0.dll, and torrent_wrapper.dll
     // pulls in libtorrent, boost, openssl and libstdc++ — all MSYS2 DLLs. A GUI
     // (subsystem:windows) exe that can't resolve them dies in a modal loader
     // dialog with nothing on stderr, so give the child the MSYS2 bin dir even
@@ -839,7 +840,7 @@ fn buildSupported(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     }) });
-    test_key_writer.root_module.addImport("opal-native-c", sqlite_bindings.mod);
+    test_key_writer.root_module.addImport("bananaflix-native-c", sqlite_bindings.mod);
     if (is_windows) {
         test_key_writer.root_module.addIncludePath(.{ .cwd_relative = b.fmt("{s}/include", .{mingw_prefix}) });
         test_key_writer.root_module.addObjectFile(.{ .cwd_relative = b.fmt("{s}/lib/libsqlite3.dll.a", .{mingw_prefix}) });
@@ -960,7 +961,7 @@ fn buildSupported(b: *std.Build) void {
         .optimize = optimize,
     });
     terminal_bindings.addIncludePath(b.dependency("ghostty", .{ .target = target, .optimize = .fast, .@"emit-lib-vt" = true, .simd = false }).path("include"));
-    test_terminal.root_module.addImport("opal-native-c", terminal_bindings.mod);
+    test_terminal.root_module.addImport("bananaflix-native-c", terminal_bindings.mod);
     addGhosttyVt(b, test_terminal.root_module, target);
     test_terminal.use_llvm = true;
     const run_test_terminal = b.addRunArtifact(test_terminal);
@@ -2233,7 +2234,7 @@ fn buildSupported(b: *std.Build) void {
 
     // Storage page accounting: byte formatting at every unit boundary, the
     // percent-of-total clamp, and the guard that user data is never one-click
-    // removable (losing opal.db is unrecoverable).
+    // removable (losing bananaflix.db is unrecoverable).
     const test_storage_pure = addBoundTest(b, .{
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/core/storage_usage_pure.zig"),
@@ -2650,7 +2651,7 @@ fn buildSupported(b: *std.Build) void {
             .link_libc = true,
         }),
     });
-    test_tv_merge.root_module.addImport("opal-native-c", sqlite_bindings.mod);
+    test_tv_merge.root_module.addImport("bananaflix-native-c", sqlite_bindings.mod);
     test_tv_merge.use_llvm = true;
     if (is_windows) {
         test_tv_merge.root_module.addIncludePath(.{ .cwd_relative = b.fmt("{s}/include", .{mingw_prefix}) });
@@ -2904,7 +2905,7 @@ fn buildSupported(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     }) });
-    test_catalog_schema.root_module.addImport("opal-native-c", sqlite_bindings.mod);
+    test_catalog_schema.root_module.addImport("bananaflix-native-c", sqlite_bindings.mod);
     if (is_windows) {
         test_catalog_schema.root_module.addObjectFile(.{ .cwd_relative = b.fmt("{s}/lib/libsqlite3.dll.a", .{mingw_prefix}) });
     } else test_catalog_schema.root_module.linkSystemLibrary("sqlite3", .{});
@@ -3724,16 +3725,16 @@ fn addGhosttyVt(b: *std.Build, module: *std.Build.Module, target: std.Build.Reso
 }
 
 fn addAgentAssets(b: *std.Build, module: *std.Build.Module) void {
-    module.addAnonymousImport("skill_md", .{ .root_source_file = b.path("skills/opal-media/SKILL.md") });
-    module.addAnonymousImport("agent_workspace_md", .{ .root_source_file = b.path("skills/opal-media/AGENT_WORKSPACE.md") });
+    module.addAnonymousImport("skill_md", .{ .root_source_file = b.path("skills/bananaflix-media/SKILL.md") });
+    module.addAnonymousImport("agent_workspace_md", .{ .root_source_file = b.path("skills/bananaflix-media/AGENT_WORKSPACE.md") });
 }
 
 /// Standalone suites share the compatibility helpers used by production.
 fn addBoundTest(b: *std.Build, options: std.Build.TestOptions) *std.Build.Step.Compile {
     const test_compile = b.addTest(options);
     attachCompatibility(test_compile.root_module);
-    if (!test_compile.root_module.import_table.contains("opal-windows-c")) {
-        if (windows_c_module) |module| test_compile.root_module.addImport("opal-windows-c", module);
+    if (!test_compile.root_module.import_table.contains("bananaflix-windows-c")) {
+        if (windows_c_module) |module| test_compile.root_module.addImport("bananaflix-windows-c", module);
     }
     return test_compile;
 }

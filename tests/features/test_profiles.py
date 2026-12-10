@@ -1,7 +1,7 @@
 """Household profiles (ROADMAP 7.3) — per-person data dirs, PIN, kid mode.
 
-A profile is a data directory: the default keeps <config>/opal.db, others live
-in <config>/profiles/<id>/ with their own opal.db + sync_device. The registry is
+A profile is a data directory: the default keeps <config>/bananaflix.db, others live
+in <config>/profiles/<id>/ with their own bananaflix.db + sync_device. The registry is
 a global owner-only file; switching is a controlled restart. Pure rules (PIN
 hashing/backoff, maturity, validation) are unit-tested in profiles_pure.zig.
 
@@ -90,7 +90,7 @@ def test_profiles_isolation():
         "seed copies shared config only": "pure.seedsConfigKey(k)" in _src("src/services/profiles.zig"),
     }
     r = _fail(checks, "profile isolation")
-    return r or ("pass", "own opal.db per profile; web accounts/paired browsers in the household db")
+    return r or ("pass", "own bananaflix.db per profile; web accounts/paired browsers in the household db")
 
 
 @test("Profiles: per-profile sync identity (device id + clone file never re-rolled by switching)", "Profiles")

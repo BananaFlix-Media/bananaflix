@@ -8,18 +8,18 @@ pub const Brand = enum { youtube, youtubemusic, plex, jellyfin, emby, audiobooks
 const count = @typeInfo(Brand).@"enum".field_names.len;
 const artwork = blk: {
     var entries: [count][]const u8 = undefined;
-    for (@import("opal-reflect").fields(Brand), 0..) |field, i| entries[i] = @embedFile("brands/" ++ field.name ++ ".tvg");
+    for (@import("bananaflix-reflect").fields(Brand), 0..) |field, i| entries[i] = @embedFile("brands/" ++ field.name ++ ".tvg");
     break :blk entries;
 };
 
 /// Preconverted vector bytes: no allocation, conversion, or network access.
 pub fn icon(brand: Brand) []const u8 {
-    return artwork[@intFromEnum(brand)];
+    return artwork[@backingInt(brand)];
 }
 
 pub fn forName(name: []const u8) ?Brand {
     const names = [_][]const u8{ "YouTube", "YouTube Music", "Plex", "Jellyfin", "Emby", "Audiobookshelf", "Openverse", "Trakt.tv", "GitHub", "Firefox", "Chrome", "Brave", "Safari" };
-    for (names, 0..) |candidate, i| if (std.ascii.eqlIgnoreCase(name, candidate)) return @enumFromInt(i);
+    for (names, 0..) |candidate, i| if (std.ascii.eqlIgnoreCase(name, candidate)) return @fromBackingInt(@intCast(i));
     if (std.ascii.eqlIgnoreCase(name, "Google Chrome")) return .googlechrome;
     if (std.ascii.eqlIgnoreCase(name, "Firefox Browser")) return .firefoxbrowser;
     if (std.ascii.eqlIgnoreCase(name, "Trakt")) return .trakt;
@@ -28,7 +28,7 @@ pub fn forName(name: []const u8) ?Brand {
 
 pub fn verifyForTest() !void {
     for (0..count) |i| {
-        const width = try dvui.iconWidth(@tagName(@as(Brand, @enumFromInt(i))), icon(@enumFromInt(i)), 24);
+        const width = try dvui.iconWidth(@tagName(@as(Brand, @fromBackingInt(@intCast(i)))), icon(@fromBackingInt(@intCast(i))), 24);
         try std.testing.expect(width > 0 and width <= 48);
     }
 }

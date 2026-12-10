@@ -31,9 +31,9 @@ pub fn renderStorageTab() void {
         var tmp_path_buf: [576]u8 = undefined;
         const tmp_path = std.fmt.bufPrint(
             &tmp_path_buf,
-            "{s}/opal_torrents",
+            "{s}/bananaflix_torrents",
             .{@import("../../core/io_global.zig").tmpDir(&tmp_dir_buf)},
-        ) catch "opal_torrents";
+        ) catch "bananaflix_torrents";
         const preset_paths = [_][]const u8{ dl_path, vid_path, tmp_path };
         const path_names = [_][]const u8{ "~/Downloads (default)", "~/Videos", "Temp (scratch)" };
 
@@ -58,7 +58,7 @@ pub fn renderStorageTab() void {
     {
         const watch = @import("../../player/watch_history.zig");
         var count_buf: [48]u8 = undefined;
-        const count_str = @import("opal-fmt").bufPrintZ(&count_buf, "{d} entries saved", .{watch.getCount()}) catch "?";
+        const count_str = @import("bananaflix-fmt").bufPrintZ(&count_buf, "{d} entries saved", .{watch.getCount()}) catch "?";
         _ = dvui.label(@src(), "{s}", .{count_str}, .{
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_secondary),
         });
@@ -105,8 +105,8 @@ pub fn renderStorageTab() void {
 /// Storage → Disk usage: every store BananaFlix owns, with a size and (where safe) a
 /// remove action.
 ///
-/// This replaced a static label that read "SQLite: ~/.config/opal/opal.db" —
-/// which was wrong on Windows and Linux (the path is %APPDATA%\opal there, and
+/// This replaced a static label that read "SQLite: ~/.config/bananaflix/bananaflix.db" —
+/// which was wrong on Windows and Linux (the path is %APPDATA%\bananaflix there, and
 /// $XDG_CONFIG_HOME elsewhere), showed no size, and accounted for none of the
 /// rest. A real install measured 1.3 GB while this page reported 0.3 MB.
 ///

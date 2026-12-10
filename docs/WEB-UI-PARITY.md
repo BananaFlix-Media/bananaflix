@@ -1,8 +1,8 @@
-# Opal Web UI parity plan
+# BananaFlix Web UI parity plan
 
 ## Goal
 
-The browser is a first-class Opal client, not a remote-control afterthought.
+The browser is a first-class BananaFlix client, not a remote-control afterthought.
 Anything a user can safely do in the native app must be discoverable and
 operable in the web UI on desktop, tablet, and phone. A capability is only
 "at parity" when its complete user workflow works, not merely when a page and
@@ -11,7 +11,7 @@ an HTTP route exist.
 Two native-only exceptions remain intentional:
 
 - operating-system file-association registration;
-- configuration that grants Opal permission to execute arbitrary local scripts.
+- configuration that grants BananaFlix permission to execute arbitrary local scripts.
 
 Everything else is in scope. Local-file picking uses the browser's file APIs or
 an explicit upload/open flow instead of exposing the host filesystem.
@@ -72,7 +72,7 @@ happy-path button does not cover every operation behind that native page.
         bounded execution, exact-content trust, and stable opaque actions.
 - [x] Open or queue an arbitrary URL/magnet with an optional title
 - [x] Watch-party status, peer count, chat history/send, host, join, and leave
-- [x] Consistent Play here / Play on Opal labels on playable cards, with Queue
+- [x] Consistent Play here / Play on BananaFlix labels on playable cards, with Queue
       wherever the source exposes a durable media target; opaque provider items
       clearly identify their desktop-only handoff
 
@@ -122,7 +122,7 @@ commands, non-finite numbers, out-of-range values, and unknown actions.
       progress/favorite mutations, and failure recovery — stable Plex hierarchy,
       resume playback, Jellyfin user-state mutations, Plex watched mutations,
       and both recovery paths are shipped; unified server-item details plus
-      and failure recovery; Plex favorites use Opal's unified library because
+      and failure recovery; Plex favorites use BananaFlix's unified library because
       Plex Media Server has no equivalent server-library favorite mutation
 - [x] Source endpoint catalog with accurate installed state, grouping/filtering,
       bounded refresh, version update, install/remove, and integration config
@@ -187,7 +187,7 @@ queue policy.
 |---|---|---|---|---|---|---|
 | `identity.key` (kind + provider ids + season/episode or absolute) | `search_content_pure.sameWork` compares through `compareTitle`; IMDb spelling normalised | `/api/unified_search` `results[].identity.key` | `searchWorkIdentity` groups by it | Key regex-validated in the browser; no provider secrets | `Shared identity: grouping keys…` (web), `parseId`/`compare` pure tests | Level 3 |
 | `identity.actions` (primary verb + Queue) | `search.zig` row verb, icon, tooltip, and queue from `resolver.identityCard` | `results[].identity.actions` | Search cards and the source list read labels from it | Unknown action ids dropped | `Shared identity: search verbs…` (web), `actions`/`primaryFor` pure tests | Level 3 |
-| `identity.targets` (Play here / Play on Opal / Queue) | Queue offered for every durable target, not torrents only | `/api/downloads` `files[].identity` (`here` from `playback_target_pure`, `opal` false when headless) | Downloads show separate Play here and Play on Opal buttons | Headless hosts never offer Play on Opal | `Shared identity: downloads…` (web) | Level 3 |
+| `identity.targets` (Play here / Play on BananaFlix / Queue) | Queue offered for every durable target, not torrents only | `/api/downloads` `files[].identity` (`here` from `playback_target_pure`, `bananaflix` false when headless) | Downloads show separate Play here and Play on BananaFlix buttons | Headless hosts never offer Play on BananaFlix | `Shared identity: downloads…` (web) | Level 3 |
 | `identity.resume` / `watched` | Same ≥95% rule as server progress sync | `results[].identity.resume/duration/watched` | Read through `identityProgress` | n/a | `progressFrom` pure test | Level 2 |
 | Selection tokens (late results never retarget) | TV detail IMDb lookup applies only via `titleResult`; a stranded next show is re-fetched | Unified search actions stay generation-checked (409 on a stale wave) | `createSelection` guards the shared source-details dialog (drama episode lists) | n/a | `titleResult` + `Selection` pure tests, `Shared identity: a late drama episode list…` (web) | Level 3 |
 

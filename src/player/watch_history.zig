@@ -710,14 +710,14 @@ pub fn load() void {
     }
 }
 
-/// Export watch history as JSON to ~/Downloads/opal/watch_history.json
+/// Export watch history as JSON to ~/Downloads/bananaflix/watch_history.json
 pub fn exportJson() void {
     var dir_buf: [512]u8 = undefined;
     const dl_dir = paths.defaultSavePath(&dir_buf);
     @import("../core/io_global.zig").cwdMakePath(dl_dir) catch {};
 
     var out_buf: [512]u8 = undefined;
-    const out_path = @import("opal-fmt").bufPrintZ(&out_buf, "{s}/watch_history.json", .{dl_dir}) catch return;
+    const out_path = @import("bananaflix-fmt").bufPrintZ(&out_buf, "{s}/watch_history.json", .{dl_dir}) catch return;
 
     // Build JSON manually (no JSON library needed for simple format)
     const alloc = @import("../core/alloc.zig").allocator;

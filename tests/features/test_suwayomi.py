@@ -1,6 +1,6 @@
 """Suwayomi-Server (Tachidesk) source engine.
 
-Opal talks to a user-run Suwayomi-Server over its REST API (`/api/v1`), which
+BananaFlix talks to a user-run Suwayomi-Server over its REST API (`/api/v1`), which
 runs the actual Mihon/Aniyomi extension APKs — so the whole extension ecosystem
 works without reimplementing each engine. Structural twin of the MangaDex
 engine: a keyed search → chapters → pages JSON chain, cards carry a

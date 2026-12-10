@@ -118,19 +118,19 @@ class ContentMaturityLive(unittest.TestCase):
         threading.Thread(target=self.fixture.serve_forever, daemon=True).start()
         self.addCleanup(self.fixture.server_close)
         self.addCleanup(self.fixture.shutdown)
-        self.opal = harness.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
-        config = self.opal.config_root/'bananaflix'
+        self.bananaflix = harness.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
+        config = self.bananaflix.config_root/'bananaflix'
         config.mkdir(parents=True)
         with sqlite3.connect(config/'bananaflix.db') as conn:
             conn.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             conn.executemany('INSERT INTO config VALUES(?,?)', [('web_port',str(harness.PORT)),('web_bind','loopback'),('search_sources','32768'),('auto_download_subs','0'),('playback_volume','0')])
-        token = self.opal.start()
-        response = harness.register('fixture-admin', host=self.opal.loopback_authority, setup_token=token)
+        token = self.bananaflix.start()
+        response = harness.register('fixture-admin', host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(response.status, 200)
         self.cookie = response.session_cookie()
     def api(self, path, method='GET', form=None, status=200):
-        response = harness.request(method, '/api/'+path, host=self.opal.loopback_authority, origin='http://'+self.opal.loopback_authority if method=='POST' else None, form=form, extra_headers=(('Cookie',self.cookie),))
+        response = harness.request(method, '/api/'+path, host=self.bananaflix.loopback_authority, origin='http://'+self.bananaflix.loopback_authority if method=='POST' else None, form=form, extra_headers=(('Cookie',self.cookie),))
         self.assertEqual(response.status, status, f'{path}: unexpected HTTP status')
         return response.json()
     def wait(self, path, ready, timeout=25):

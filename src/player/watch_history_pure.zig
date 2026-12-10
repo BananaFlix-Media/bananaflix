@@ -337,7 +337,7 @@ test "persistedTarget does not retain opaque URI payloads" {
 
 test "credentialSafeIdentity preserves normal browser queries but strips auth" {
     var buf: [256]u8 = undefined;
-    const search = "https://example.test/search?q=opal&page=2";
+    const search = "https://example.test/search?q=bananaflix&page=2";
     try std.testing.expectEqualStrings(search, credentialSafeIdentity(search, &buf));
     try std.testing.expect(hasCredentialMaterial("https://user:pass@example.test/a"));
     try std.testing.expect(hasCredentialMaterial("https://example.test/a?X-Plex-Token=secret"));

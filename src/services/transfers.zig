@@ -94,7 +94,7 @@ pub fn applyDiskAction(rel: []const u8, action: DiskAction) DiskActionError!void
     }
     const kind = found_kind orelse return error.NotFound;
     var full_buf: [1024]u8 = undefined;
-    const full = @import("opal-fmt").bufPrintZ(&full_buf, "{s}/{s}", .{ root, rel }) catch return error.InvalidPath;
+    const full = @import("bananaflix-fmt").bufPrintZ(&full_buf, "{s}/{s}", .{ root, rel }) catch return error.InvalidPath;
     switch (action) {
         .remove => unreachable,
         .reveal => openInFileManager(full),
@@ -343,7 +343,7 @@ fn rowDiskPath(r: *const tp.Row, out: *[1024]u8) ?[:0]const u8 {
     if (!r.hasFile() or !tp.safeDiskRelative(relative)) return null;
     const save_path = state.app.save_path_buf[0..state.app.save_path_len];
     if (save_path.len == 0) return null;
-    return @import("opal-fmt").bufPrintZ(out, "{s}/{s}", .{ save_path, relative }) catch null;
+    return @import("bananaflix-fmt").bufPrintZ(out, "{s}/{s}", .{ save_path, relative }) catch null;
 }
 
 fn isExpanded(r: *const tp.Row) bool {
@@ -374,13 +374,13 @@ fn renderControlBar() void {
     // browse view has its own path bar and shows only that folder). ──
     if (browse_subdir_len == 0) {
         const chips = [_]page_controls.Item{
-            .{ .id = @intFromEnum(tp.Filter.all), .label = "All downloads", .icon = icons.tvg.lucide.@"layout-grid" },
-            .{ .id = @intFromEnum(tp.Filter.downloading), .label = "Downloading", .icon = icons.tvg.lucide.download },
-            .{ .id = @intFromEnum(tp.Filter.seeding), .label = "Seeding", .icon = icons.tvg.lucide.upload },
-            .{ .id = @intFromEnum(tp.Filter.on_disk), .label = "On disk", .icon = icons.tvg.lucide.folder },
-            .{ .id = @intFromEnum(tp.Filter.history), .label = "History", .icon = icons.tvg.lucide.history },
+            .{ .id = @backingInt(tp.Filter.all), .label = "All downloads", .icon = icons.tvg.lucide.@"layout-grid" },
+            .{ .id = @backingInt(tp.Filter.downloading), .label = "Downloading", .icon = icons.tvg.lucide.download },
+            .{ .id = @backingInt(tp.Filter.seeding), .label = "Seeding", .icon = icons.tvg.lucide.upload },
+            .{ .id = @backingInt(tp.Filter.on_disk), .label = "On disk", .icon = icons.tvg.lucide.folder },
+            .{ .id = @backingInt(tp.Filter.history), .label = "History", .icon = icons.tvg.lucide.history },
         };
-        if (row.menu(@src(), .{ .items = &chips, .selected = @intFromEnum(filter) })) |id| filter = @enumFromInt(id);
+        if (row.menu(@src(), .{ .items = &chips, .selected = @backingInt(filter) })) |id| filter = @fromBackingInt(@intCast(id));
     }
 
     // ── Paste-a-URL download: the HTTP downloader otherwise only has the
@@ -420,7 +420,7 @@ fn renderControlBar() void {
         if (agg.active + agg.queued > 0) {
             var tb: [64]u8 = undefined;
             var rb: [24]u8 = undefined;
-            const txt = @import("opal-fmt").bufPrintZ(&tb, "Down {s} · {d} active · {d} queued", .{
+            const txt = @import("bananaflix-fmt").bufPrintZ(&tb, "Down {s} · {d} active · {d} queued", .{
                 httpdl.dp.fmtSpeed(agg.rate, &rb), agg.active, agg.queued,
             }) catch "";
             _ = dvui.label(@src(), "{s}", .{txt}, .{
@@ -1419,9 +1419,9 @@ fn renderExpandedFiles(torrent_id: i32) void {
             var sbuf: [16]u8 = undefined;
             const mb = @as(f64, @floatFromInt(f_size)) / 1048576.0;
             const s = if (mb > 1024)
-                @import("opal-fmt").bufPrintZ(&sbuf, "{d:.1}G", .{mb / 1024.0}) catch "?"
+                @import("bananaflix-fmt").bufPrintZ(&sbuf, "{d:.1}G", .{mb / 1024.0}) catch "?"
             else
-                @import("opal-fmt").bufPrintZ(&sbuf, "{d:.0}M", .{mb}) catch "?";
+                @import("bananaflix-fmt").bufPrintZ(&sbuf, "{d:.0}M", .{mb}) catch "?";
             _ = dvui.label(@src(), "{s}", .{s}, .{
                 .id_extra = cid + 300,
                 .color_text = .{ .color = theme.colors.text_tertiary },
@@ -1469,7 +1469,7 @@ fn renderExpandedFiles(torrent_id: i32) void {
 fn renderFolderBrowse() void {
     const save_path = state.app.save_path_buf[0..state.app.save_path_len];
     var effective_buf: [1024]u8 = undefined;
-    const effective_path = @import("opal-fmt").bufPrintZ(&effective_buf, "{s}/{s}", .{ save_path, browse_subdir_buf[0..browse_subdir_len] }) catch save_path;
+    const effective_path = @import("bananaflix-fmt").bufPrintZ(&effective_buf, "{s}/{s}", .{ save_path, browse_subdir_buf[0..browse_subdir_len] }) catch save_path;
 
     // Rescan immediately on a path change, otherwise at most every 5s.
     const now = io_global.timestamp();
@@ -1498,7 +1498,7 @@ fn renderFolderBrowse() void {
         defer prow.deinit();
 
         var lbuf: [256]u8 = undefined;
-        const lbl = @import("opal-fmt").bufPrintZ(&lbuf, "  {s}  ({d} items)", .{ effective_path, snap_count }) catch effective_path;
+        const lbl = @import("bananaflix-fmt").bufPrintZ(&lbuf, "  {s}  ({d} items)", .{ effective_path, snap_count }) catch effective_path;
         var lsafe: [256]u8 = undefined;
         if (dvui.button(@src(), safeUtf8Buf(lbl, &lsafe), .{}, .{
             .expand = .horizontal,
@@ -1636,7 +1636,7 @@ fn renderFolderBrowse() void {
                 .gravity_y = 0.5,
             })) {
                 var fp: [1024]u8 = undefined;
-                if (@import("opal-fmt").bufPrintZ(&fp, "{s}/{s}", .{ effective_path, name })) |full| {
+                if (@import("bananaflix-fmt").bufPrintZ(&fp, "{s}/{s}", .{ effective_path, name })) |full| {
                     if (state.app.active_player_idx < state.app.players.items.len) {
                         state.app.players.items[state.app.active_player_idx].load_file(full);
                         @import("../player/watch_history.zig").savePosition(name, 1.0, full);
@@ -1663,7 +1663,7 @@ fn renderFolderBrowse() void {
             .gravity_y = 0.5,
         })) {
             var dp: [1024]u8 = undefined;
-            if (@import("opal-fmt").bufPrintZ(&dp, "{s}/{s}", .{ effective_path, name })) |del| {
+            if (@import("bananaflix-fmt").bufPrintZ(&dp, "{s}/{s}", .{ effective_path, name })) |del| {
                 if (is_dir) io_global.cwdDeleteTree(del) catch {} else io_global.cwdDeleteFile(del) catch {};
                 browse_path_changed = true;
                 rows_dirty.store(true, .release);
@@ -1915,8 +1915,8 @@ fn bgRefreshFiles(_: void) void {
         if (@import("download_pure.zig").isInternalFile(entry.name)) continue;
         // In-flight HTTP downloads (data + resume sidecar) — the downloader
         // shows these as live rows; listing them as files would double them.
-        if (std.mem.endsWith(u8, entry.name, ".opal-part")) continue;
-        if (std.mem.endsWith(u8, entry.name, ".opal-part.json")) continue;
+        if (std.mem.endsWith(u8, entry.name, ".bananaflix-part")) continue;
+        if (std.mem.endsWith(u8, entry.name, ".bananaflix-part.json")) continue;
         const nlen = @min(entry.name.len, MAX_NAME_LEN);
         @memcpy(tmp_names[cnt][0..nlen], entry.name[0..nlen]);
         tmp_lens[cnt] = nlen;

@@ -323,7 +323,7 @@ def test_cloud_llm_backend():
         "voice models are explicit": "fetchWhisperModelAsync" not in main
             and 'modelRow("Whisper Tiny' in stg
             and "deps.fetchWhisperModelAsync();" in stg,
-        "voice models publish transactionally": ".opal-model-stage" in deps
+        "voice models publish transactionally": ".bananaflix-model-stage" in deps
             and "downloadVerified" in deps
             and "processSucceeded(term)" in deps
             and "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f" in deps

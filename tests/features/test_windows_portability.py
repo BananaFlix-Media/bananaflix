@@ -239,7 +239,7 @@ def test_bridge_path_windows_aware():
     if not m:
         return "fail", "browser.zig has no fn getBridgePath()"
     body = _strip_comments(m.group(1))
-    if '.config/opal' in body:
+    if '.config/bananaflix' in body:
         return "fail", "getBridgePath hardcodes ~/.config/bananaflix — wrong on Windows"
     if 'getenv("HOME")' in body:
         return "fail", 'getBridgePath uses getenv("HOME") — unset on Windows'
@@ -389,7 +389,7 @@ def test_no_tmp_in_feature_caches():
     # /tmp does not exist on Windows, so any unconditional write there fails and
     # the feature dies silently. This killed scrub thumbnails and subtitle
     # download on Windows (issue #21 reported both). paths.cacheFile maps to
-    # %LOCALAPPDATA%\opal\cache there.
+    # %LOCALAPPDATA%\bananaflix\cache there.
     #
     # paths.zig itself is exempt: its /tmp strings are last-resort fallbacks for
     # when HOME/APPDATA are unset, not the normal path. ai_voice/voice_backend
@@ -450,8 +450,8 @@ def test_browser_managed_python():
 @test("storage: page accounts for every store, not just one cache", "Storage")
 def test_storage_page_itemised():
     # The page used to render a single hardcoded line —
-    # "SQLite: ~/.config/bananaflix/opal.db" — which was the WRONG PATH on Windows
-    # (%APPDATA%\opal) and Linux ($XDG_CONFIG_HOME), carried no size, and
+    # "SQLite: ~/.config/bananaflix/bananaflix.db" — which was the WRONG PATH on Windows
+    # (%APPDATA%\bananaflix) and Linux ($XDG_CONFIG_HOME), carried no size, and
     # ignored everything else. A real install measured 1.3 GB while the page
     # reported 0.3 MB (models 715M, venv 248M, Suwayomi jar 166M, db 113M).
     ui = _src("src/ui/settings.zig")
@@ -501,7 +501,7 @@ def test_storage_scan_is_async():
 
 @test("storage: user data cannot be deleted from the page", "Storage")
 def test_storage_user_data_protected():
-    # opal.db holds watch history, library and settings and has no backup.
+    # bananaflix.db holds watch history, library and settings and has no backup.
     # The refusal lives in removeEntry, not just in whether a button is drawn.
     svc = _read("src/core/storage_usage.zig")
     m = _re.search(r"pub fn removeEntry\(.*?\n\}", svc, _re.S)
@@ -517,7 +517,7 @@ def test_storage_user_data_protected():
 
 @test("storage: recursive scan is bounded and skips symlinks", "Storage")
 def test_storage_scan_bounded():
-    # A symlink into the media library would make Opal appear to occupy the
+    # A symlink into the media library would make BananaFlix appear to occupy the
     # whole disk; a link loop would hang the worker outright.
     svc = _read("src/core/storage_usage.zig")
     m = _re.search(r"fn dirSize\(.*?\n\}", svc, _re.S)
@@ -564,7 +564,7 @@ def test_poster_cache_row():
         "eviction wired": "evictToBudgetLocked(su_pure.POSTER_CACHE_BUDGET)" in po,
         "evicts oldest first": "ORDER BY cached_at ASC" in po,
         "eviction terminates": "guard < 16" in po,
-        # The poster bytes are inside opal.db, so the library-database row must
+        # The poster bytes are inside bananaflix.db, so the library-database row must
         # subtract them or the same bytes are counted twice and every % is off.
         "no double count": "const db_only = if (db > posters)" in su and ".user_data, db_only)" in su,
         # Regression tests name both holes.
@@ -606,7 +606,7 @@ def test_no_raw_home_env():
 
 @test("yt-dlp: a present-but-unrunnable binary stands itself down", "Windows")
 def test_ytdlp_verifies_execution():
-    # Issue #23: Opal logged "yt-dlp binary found" while mpv's ytdl_hook
+    # Issue #23: BananaFlix logged "yt-dlp binary found" while mpv's ytdl_hook
     # reported "youtube-dl failed: not found or not enough permissions" for the
     # same path, and the reporter had to install yt-dlp by hand. Existence and
     # executability are different questions — a download interrupted partway
@@ -642,9 +642,9 @@ def test_ytdlp_verifies_execution():
 
 @test("portability: no hand-built ~/.config/bananaflix paths", "Windows")
 def test_no_hardcoded_config_path():
-    # paths.configDir() is %APPDATA%\opal on Windows and honours XDG_CONFIG_HOME
-    # on POSIX. Building "{home}/.config/opal/..." by hand bypassed both, so
-    # Windows split its state across two trees — config.tsv in %APPDATA%\opal,
+    # paths.configDir() is %APPDATA%\bananaflix on Windows and honours XDG_CONFIG_HOME
+    # on POSIX. Building "{home}/.config/bananaflix/..." by hand bypassed both, so
+    # Windows split its state across two trees — config.tsv in %APPDATA%\bananaflix,
     # everything else under a literal C:\Users\x\.config\bananaflix — and an
     # XDG_CONFIG_HOME user got the same split on Linux.
     #
@@ -655,10 +655,10 @@ def test_no_hardcoded_config_path():
         if rel.endswith("core/paths.zig"):
             continue
         for i, ln in enumerate(_strip_comments(text).splitlines(), 1):
-            if "/.config/opal" not in ln:
+            if "/.config/bananaflix" not in ln:
                 continue
             # A format placeholder means this line is CONSTRUCTING a path.
-            if "{s}/.config/opal" in ln:
+            if "{s}/.config/bananaflix" in ln:
                 offenders.append(f"{rel}:{i}")
     if offenders:
         return "fail", ("hand-built config path (bypasses %APPDATA% and "

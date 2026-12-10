@@ -1,4 +1,4 @@
-// Seek-aware deadline FFI and transfer-policy inputs, exercised through Opal's
+// Seek-aware deadline FFI and transfer-policy inputs, exercised through BananaFlix's
 // C API against a real loopback seed. Legal generated fixture, no public swarm.
 // Built/run by test_torrent_deadline.py.
 #include "../src/torrent_wrapper.cpp"

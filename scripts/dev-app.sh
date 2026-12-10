@@ -45,7 +45,7 @@ if [ ! -f "$APP/Contents/Info.plist" ]; then
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>dev</string>
     <key>CFBundleVersion</key><string>dev</string>
-    <key>NSHumanReadableCopyright</key><string>© 2026 BananaFlix contributors · OpalPlayer by Palash Deb · GPL-3.0.</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 BananaFlix · OpalPlayer by Palash Deb · GPL-3.0.</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>CFBundleDocumentTypes</key>

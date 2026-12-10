@@ -70,7 +70,7 @@ fn posterFor(r: *const tp.Row) *state.TmdbItem {
     // Wyhash of kind+id gives a stable non-zero key across kinds, so an anime and
     // a TV show that happen to share a numeric id can't collide on one slot.
     const key: i32 = @bitCast(@as(u32, @truncate(std.hash.Wyhash.hash(0x7147, r.idSlice()) ^
-        @as(u64, @intFromEnum(r.kind)) *% 0x9E3779B1)) | 1);
+        @as(u64, @backingInt(r.kind)) *% 0x9E3779B1)) | 1);
 
     for (&poster_items) |*it| {
         if (it.id == key) return it;
@@ -913,8 +913,8 @@ const POSTER_H: f32 = CARD_W * 1.5;
 
 pub fn renderContent() void {
     if (state.app.config_loaded.load(.acquire)) {
-        filter = @enumFromInt(state.app.watching_filter);
-        kind_filter = @enumFromInt(state.app.watching_kind_filter);
+        filter = @fromBackingInt(@intCast(state.app.watching_filter));
+        kind_filter = @fromBackingInt(@intCast(state.app.watching_kind_filter));
     }
     syncOnce();
     // Hold the snapshot lock for the whole frame's read. buildSnapshot alone
@@ -965,8 +965,8 @@ fn renderControlBar() void {
         .{ .id = 2, .label = "Anime", .icon = icons.tvg.lucide.sparkles },
         .{ .id = 3, .label = "Movies", .icon = icons.tvg.lucide.film },
     };
-    if (bar.menu(@src(), .{ .items = &kinds, .selected = @intFromEnum(kind_filter) })) |id| {
-        kind_filter = @enumFromInt(id);
+    if (bar.menu(@src(), .{ .items = &kinds, .selected = @backingInt(kind_filter) })) |id| {
+        kind_filter = @fromBackingInt(@intCast(id));
         state.app.watching_kind_filter = @intCast(id);
         state.markConfigDirty();
     }
@@ -979,8 +979,8 @@ fn renderControlBar() void {
         .{ .id = 4, .label = "Done", .icon = icons.tvg.lucide.@"circle-check" },
         .{ .id = 5, .label = "Dropped", .icon = icons.tvg.lucide.x },
     };
-    if (bar.menu(@src(), .{ .items = &progress, .selected = @intFromEnum(filter) })) |id| {
-        filter = @enumFromInt(id);
+    if (bar.menu(@src(), .{ .items = &progress, .selected = @backingInt(filter) })) |id| {
+        filter = @fromBackingInt(@intCast(id));
         state.app.watching_filter = @intCast(id);
         state.markConfigDirty();
     }

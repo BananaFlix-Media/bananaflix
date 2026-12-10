@@ -20,7 +20,7 @@
 #include <memory>
 #include <cstring>
 
-namespace opal {
+namespace bananaflix {
 namespace lt = libtorrent;
 #if LIBTORRENT_VERSION_NUM >= 20100
 namespace disk_status = lt::disk_status;
@@ -204,7 +204,7 @@ public:
             }
         }
         // Reserved RAM paths must never fall back to a disk implementation.
-        if (!m && std::filesystem::path(p.path).filename().string().find(".opal-memory-") == 0)
+        if (!m && std::filesystem::path(p.path).filename().string().find(".bananaflix-memory-") == 0)
             m = std::make_shared<MemoryStorage>(0);
         if (!m) return disk->new_torrent(p, t);
         { std::lock_guard<std::mutex> lock(m->mutex); m->files = p.files; }
@@ -310,4 +310,4 @@ public:
     void submit_jobs() override { disk->submit_jobs(); }
     void settings_updated() override { disk->settings_updated(); }
 };
-} // namespace opal
+} // namespace bananaflix

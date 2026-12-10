@@ -22,8 +22,8 @@ spec.loader.exec_module(ios)
 
 
 def parse(line):
-    """`OPAL_UITEST <name> <pass|fail> <detail…>` → dict, else None."""
-    marker = line.find('OPAL_UITEST ')
+    """`BANANAFLIX_UITEST <name> <pass|fail> <detail…>` → dict, else None."""
+    marker = line.find('BANANAFLIX_UITEST ')
     if marker < 0:
         return None
     parts = line[marker:].strip().split(' ', 3)
@@ -68,7 +68,7 @@ def main():
     subprocess.run(['xcrun', 'simctl', 'uninstall', udid, ios.BUNDLE], capture_output=True)
     ios.run(['xcrun', 'simctl', 'install', udid, app])
     command = ['xcrun', 'simctl', 'launch', '--console-pty', '--terminate-running-process', udid, ios.BUNDLE, '--ui-test']
-    env = {**os.environ, 'SIMCTL_CHILD_OPAL_UITEST_ONLY': args.only}
+    env = {**os.environ, 'SIMCTL_CHILD_BANANAFLIX_UITEST_ONLY': args.only}
     process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     results, transcript, done = [], [], False
     deadline = time.monotonic() + args.timeout
@@ -94,8 +94,8 @@ def main():
             if row:
                 results.append(row)
                 print(f"{row['status']:4} {row['name']:16} {row['detail']}", flush=True)
-            if 'OPAL_UITEST_SHOT ' in line:
-                name = line.split('OPAL_UITEST_SHOT ', 1)[1].split()[0]
+            if 'BANANAFLIX_UITEST_SHOT ' in line:
+                name = line.split('BANANAFLIX_UITEST_SHOT ', 1)[1].split()[0]
                 # A screenshot is evidence, not a step result: a simulator busy
                 # enough to stall `simctl io` (another tool driving it, first-boot
                 # migration) used to raise here and abort the whole walk.
@@ -103,7 +103,7 @@ def main():
                     subprocess.run(['xcrun', 'simctl', 'io', udid, 'screenshot', str(out / f'{name}.png')], capture_output=True, timeout=20)
                 except subprocess.TimeoutExpired:
                     print(f'warning: screenshot {name} timed out', file=sys.stderr, flush=True)
-            if 'OPAL_UITEST_DONE' in line:
+            if 'BANANAFLIX_UITEST_DONE' in line:
                 done = True
                 break
             if time.monotonic() > deadline:

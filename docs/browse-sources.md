@@ -1,6 +1,6 @@
 # Browse sources and verification
 
-Opal separates catalog discovery, episode/chapter metadata, and playback. A
+BananaFlix separates catalog discovery, episode/chapter metadata, and playback. A
 catalog entry or passing fixture test alone does not demonstrate that a source
 can play a title. Source availability also depends on the network and region.
 
@@ -47,7 +47,7 @@ Additional source probes:
 
 ## Earlier supplied links
 
-The source manifest, lists, and research are maintained in the [Opal plugins repository](https://github.com/OpalPlayer/plugins).
+The source manifest, lists, and research are maintained in the [BananaFlix plugins repository](https://github.com/OpalPlayer/plugins).
 
 - `catalog/SCAN_LOG.md`: aggregator coverage, user-pasted Reddit lists and gaps.
 - `catalog/anime-sources.json`: anime source candidates and exclusions.
@@ -112,7 +112,7 @@ already returned remain usable while slower sources finish.
 | Anime | Installed anime connector plus torrent/Stremio providers | Open anime discovery; playback still requires an accessible source |
 | Comics and manga | Installed comic connector and trusted executable source plugins | Open the comics reader |
 | Novels | Independent Wikisource and Internet Archive readable-text searches, plus compatible installed executable plugins | Open the built-in reader by copied work identity |
-| Visual novels | Independent public VNDB lookup with the existing cover filter | Open VNDB details; Opal does not run or download a visual novel from a metadata result |
+| Visual novels | Independent public VNDB lookup with the existing cover filter | Open VNDB details; BananaFlix does not run or download a visual novel from a metadata result |
 | Drama | Movie/TV catalog searches include drama titles; playback uses the normal configured resolver | Catalog details or source discovery; no dedicated drama streaming scraper is built in |
 | YouTube | Independent bounded yt-dlp search | Play the canonical video URL |
 | Live television | Loaded IPTV catalog matched against the query | Play with the channel's required headers |
@@ -296,12 +296,12 @@ Reproducible checks:
 zig build test
 node --test tests/test_web_lifecycle.mjs
 zig build test-search-gallery
-python3 tests/test_features.py --database /tmp/opal-feature-fixture.sqlite --results /tmp/opal-feature-results.json
+python3 tests/test_features.py --database /tmp/bananaflix-feature-fixture.sqlite --results /tmp/bananaflix-feature-results.json
 ```
 
 The optional native gallery check renders a hidden SDL window with generated
-offline artwork; `OPAL_GALLERY_ART_DIR` can supply local poster fixtures and
-`OPAL_GALLERY_CAPTURE_DIR` can retain PNG captures. It exercises shelves, filtered
+offline artwork; `BANANAFLIX_GALLERY_ART_DIR` can supply local poster fixtures and
+`BANANAFLIX_GALLERY_CAPTURE_DIR` can retain PNG captures. It exercises shelves, filtered
 grids, and scrolling at 1360×1000 and 640×800. No provider request or playback
 occurs. Web regressions cover grouping, stale actions, filters, saving, and
 verified preview lifecycle. Isolated API cases in
@@ -356,15 +356,15 @@ excluded from this batch after blocked, timed-out, or unusable responses.
 The earlier supplied links remain in the sibling source repository's
 `catalog/SCAN_LOG.md` and `catalog/{anime,reading,music,torrent,ddl}-sources.json`.
 Those are research inventories; catalog presence alone does not mean a working
-Opal adapter. Torrent research provenance is in `engines/source-provenance.json`; reading and
+BananaFlix adapter. Torrent research provenance is in `engines/source-provenance.json`; reading and
 audio research is in `data/source-research.json`.
 
 Opt-in isolated app checks (fresh HOME/XDG; no user profile changes):
 
 ```sh
-zig build -Dheadless=true --prefix /tmp/opal-sources-headless
-python3 tests/test_github_reading_live.py --binary /tmp/opal-sources-headless/bin/opal --port 41707 --live-providers
-python3 tests/test_github_audio_live.py --binary /tmp/opal-sources-headless/bin/opal --port 41709
+zig build -Dheadless=true --prefix /tmp/bananaflix-sources-headless
+python3 tests/test_github_reading_live.py --binary /tmp/bananaflix-sources-headless/bin/bananaflix --port 41707 --live-providers
+python3 tests/test_github_audio_live.py --binary /tmp/bananaflix-sources-headless/bin/bananaflix --port 41709
 python3 tests/test_github_torrent_sources.py
 ```
 
@@ -384,7 +384,7 @@ PNG was verified HTTP 200 (792,452 bytes, 2480×3508). Contract research:
 (Apache-2.0; no implementation copied).
 
 Waveform uses the publisher's [Megaphone RSS feed](https://feeds.megaphone.fm/STU4418364045)
-and the existing native/web episode selector and Opal player. The 2.03 MiB feed
+and the existing native/web episode selector and BananaFlix player. The 2.03 MiB feed
 fits the 4 MiB limit; a real episode returned HTTP 206, audio/mpeg, and 1,024 ID3
 bytes. Episode windows remain capped at 200 rows with pagination. RSS parsing now
 skips image/HTML enclosures and selects audio instead; publishers without enclosure
@@ -399,7 +399,7 @@ HEAD returned HTTP 200, video/mp2t (238,008 bytes). The stream requires Referer
 servers, malformed responses, cancellations and unavailable media fall through to
 other providers. Contract research:
 [ani-cli](https://github.com/pystardust/ani-cli/blob/3ad53631ef2433b0c26e25ab011a5b149706c120/ani-cli)
-(GPL-3.0; original Opal implementation). Live HTTP evidence establishes provider
+(GPL-3.0; original BananaFlix implementation). Live HTTP evidence establishes provider
 reachability, not uninterrupted playback or future availability.
 
 Public metadata uses bounded requests, configured mirrors, brief caching and
@@ -426,8 +426,8 @@ Deterministic checks:
 
 ```sh
 zig build test-native-images
-python3 tests/test_source_reliability_live.py --binary /tmp/opal-v2-headless/bin/opal
-python3 tests/test_novel_windows_live.py --binary /tmp/opal-v2-headless/bin/opal
+python3 tests/test_source_reliability_live.py --binary /tmp/bananaflix-v2-headless/bin/bananaflix
+python3 tests/test_novel_windows_live.py --binary /tmp/bananaflix-v2-headless/bin/bananaflix
 ```
 
 The source catalog is a set of installable choices. Provider uptime, regional
@@ -438,13 +438,13 @@ no installation or status label guarantees every title is available.
 Isolated category action check:
 
 ```sh
-python3 tests/test_github_categories_live.py --binary /tmp/opal-v2-headless/bin/opal --port 41712 --live-providers
+python3 tests/test_github_categories_live.py --binary /tmp/bananaflix-v2-headless/bin/bananaflix --port 41712 --live-providers
 ```
 
 Verified 2/2: ComicFury universal Search returned 12 works, opened six oldest
 reader pages, preserved Browse results and served a real 439,024-byte PNG through
-Opal's page API. The podcast test uses owned synthetic RSS and silence WAV and
-verifies Opal's actual decoder is active with a positive duration; it proves the
+BananaFlix's page API. The podcast test uses owned synthetic RSS and silence WAV and
+verifies BananaFlix's actual decoder is active with a positive duration; it proves the
 new enclosure selection without streaming the live publisher episode.
 
 
@@ -453,7 +453,7 @@ new enclosure selection without streaming the live publisher episode.
 Install **xkcd** or **Saturday Morning Breakfast Cereal** to enable their native
 Comics source chips, web Comics source selector and independent universal Search
 adapters. Both actions open
-Opal's existing native/web comic reader with the publisher's complete main image;
+BananaFlix's existing native/web comic reader with the publisher's complete main image;
 searching does not replace Comics Browse results. Universal cards retain real
 artwork, creator and hover text where supplied. Neither is an audio/video source.
 
@@ -472,15 +472,15 @@ Primary contracts: [xkcd official JSON](https://xkcd.com/json.html),
 [xkcd archive](https://xkcd.com/archive/), and
 [SMBC publisher RSS](https://www.smbc-comics.com/comic/rss). Maintained GitHub
 references are pinned in `data/source-research.json` (Keiyoushi, Apache-2.0,
-contract research only; independent Opal implementation).
+contract research only; independent BananaFlix implementation).
 
 Both metadata and advertised image paths returned success in bounded live probes.
 The retained integration fixture uses original generated PNG pixels, verifies
-universal search to opaque action to Opal reader, exact served image bytes and
+universal search to opaque action to BananaFlix reader, exact served image bytes and
 unchanged Browse results:
 
 ```sh
-python3 tests/test_webcomic_sources_live.py --binary /path/to/opal --port 41807
+python3 tests/test_webcomic_sources_live.py --binary /path/to/bananaflix --port 41807
 ```
 
 Rechecking earlier user links also found KHInsider search reachable while two album
@@ -524,9 +524,9 @@ Thinner than the TMDB version, honestly:
 
 ### Keyless identities after a key is added (2026-10-05)
 
-A show tracked while Opal had no TMDB key is stored under a catalog id that is a
+A show tracked while BananaFlix had no TMDB key is stored under a catalog id that is a
 hash of its IMDb id; the same show tracked after adding a key uses the real TMDB
-id. Both rows remember the IMDb id, and at startup and after a library sync Opal
+id. Both rows remember the IMDb id, and at startup and after a library sync BananaFlix
 merges such a pair into the TMDB-keyed row (`tv_merge_pure.zig` plans, `tv_merge.zig`
 executes). Only a hash row folds into a real row with exactly the same IMDb id;
 rows with different or unknown IMDb ids, and ambiguous cases, are never touched.
@@ -582,5 +582,5 @@ Limits measured on 2026-11-18:
 
 Open **Plugins → Sources** and install **Internet Archive** to search for
 streamable video. Use **All content** to search, then choose an Internet Archive
-result. Opal also supports Stremio add-ons that return direct HTTP video streams.
+result. BananaFlix also supports Stremio add-ons that return direct HTTP video streams.
 An add-on that only supplies catalogs or metadata still needs a playback source.

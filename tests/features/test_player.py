@@ -34,7 +34,7 @@ def test_audio_connection_policy():
     return "pass", ("arrival/reorder/removal/reconnect, device parser, "
                     "and silent-video recovery regressions")
 
-@test("Playback stays in Opal without external player handoffs", "Player")
+@test("Playback stays in BananaFlix without external player handoffs", "Player")
 def test_no_external_player_handoff():
     obsolete = os.path.join(PROJECT_DIR, "src/services/external_player.zig")
     if os.path.exists(obsolete):
@@ -374,7 +374,7 @@ def test_web_companion():
         # The bind address is now selectable (web UI › Setup › Access), so the
         # safe default is loopback; deployment policy can explicitly select LAN.
         "explicit LAN bind with loopback default": 'bind_mode: access_pure.BindMode = .loopback' in rm
-            and 'OPAL_WEB_BIND' in rm and "effectiveBindMode().address()" in rm
+            and 'BANANAFLIX_WEB_BIND' in rm and "effectiveBindMode().address()" in rm
             and "effectiveBindMode().address()" in _between(rm, "fn serverLoop", "std.debug.print")
             and '.lan => "0.0.0.0"' in open(os.path.join(PROJECT_DIR, "src/services/access_pure.zig")).read(),
         "bundled serving": "resourceRoot" in rm and "web/index.html" in rm,
@@ -388,7 +388,7 @@ def test_web_companion():
         # The web UI authenticates via accounts, not a pairing code.
         "client uses accounts": "/api/auth/status" in web and "/api/auth/" in web
             and "submitAuth" in web and "HttpOnly" in rm
-            and "localStorage.setItem('opal_token'" not in web and 'id="pair-code"' not in web,
+            and "localStorage.setItem('bananaflix_token'" not in web and 'id="pair-code"' not in web,
     }
     missing = [k for k, v in checks.items() if not v]
     if not missing:
@@ -799,8 +799,8 @@ def test_macos_now_playing():
     zp = _src("src/player/media_remote_pure.zig")
     bz = _src("build.zig")
     mn = _src("src/main.zig")
-    externs = ("opal_media_remote_init", "opal_media_remote_poll",
-               "opal_nowplaying_update", "opal_nowplaying_clear")
+    externs = ("bananaflix_media_remote_init", "bananaflix_media_remote_poll",
+               "bananaflix_nowplaying_update", "bananaflix_nowplaying_clear")
     checks = {
         "objc centers": "MPNowPlayingInfoCenter" in m and "MPRemoteCommandCenter" in m,
         "objc handlers ack": "MPRemoteCommandHandlerStatusSuccess" in m,
@@ -838,7 +838,7 @@ def test_macos_native_open_panel():
         "usable minimum size": "contentMinSize = NSMakeSize(720.0, 460.0)" in objc,
         "open and cancel complete": "NSModalResponseOK" in objc and "g_open_panel = nil" in objc,
         "file-only selection": "canChooseFiles = YES" in objc and "canChooseDirectories = NO" in objc,
-        "selection crosses boundary": "opal_open_panel_take" in objc and "opal_open_panel_take" in zig,
+        "selection crosses boundary": "bananaflix_open_panel_take" in objc and "bananaflix_open_panel_take" in zig,
         "desktop build wiring": "src/macos/open_panel.m" in build,
         "UI uses native panel": 'macos/open_panel.zig").show()' in ui
             and 'macos/open_panel.zig").take(' in ui,
@@ -909,7 +909,7 @@ def test_http_downloader():
         "if-range validation": '"If-Range"' in eng,
         "range probe": "bytes=0-0" in eng and "partial_content" in eng,
         # Persistence: sidecar written during download, parsed on restart.
-        "sidecar persistence": ".opal-part.json" in eng and "writePartMeta" in pure,
+        "sidecar persistence": ".bananaflix-part.json" in eng and "writePartMeta" in pure,
         "sidecar restore on launch": "restoreSidecar" in glue and "parsePartMeta" in glue,
         # Retry + stall detection.
         "per-segment retry budget": "MAX_RETRIES" in eng and "retryWait" in eng,
@@ -1304,7 +1304,7 @@ def test_scrubber_paint_layers():
 
     (b) dvui's slider paints its filled portion with
         `color_bar orelse theme.highlight.fill` — it ignores color_fill. Left
-        unset, that default blue bar covered all five Opal-styled layers, so
+        unset, that default blue bar covered all five BananaFlix-styled layers, so
         the buffered fill, accent played fill and chapter pips were computed
         and painted every frame and then hidden."""
     ft = _src("src/ui/footer.zig")
@@ -1559,14 +1559,14 @@ def test_loading_screen_progress():
 def test_picture_presets():
     """One switch for colour/contrast/shadows, with an HDR-aware Auto.
 
-    Opal renders via `vo=libmpv` + MPV_RENDER_API_TYPE_SW: mpv rasterises to a
+    BananaFlix renders via `vo=libmpv` + MPV_RENDER_API_TYPE_SW: mpv rasterises to a
     CPU buffer that SDL blits, so there is no swapchain to hand HDR metadata to
     and `target-colorspace-hint` has nothing to act on -- true HDR passthrough is
     not reachable from this architecture. What IS reachable, and is what people
     actually complain about, is that HDR material shown through an SDR path
     looks flat and grey because it was graded for a far higher peak luminance.
 
-    The preset drives the same four equalizer properties Opal's Video Filters
+    The preset drives the same four equalizer properties BananaFlix's Video Filters
     settings already drive, so this is a new way to set existing controls rather
     than a second pipeline.
     """
@@ -1931,7 +1931,7 @@ def self_hosted_playback_version_fallback():
         "Plex playback token is a header": "X-Plex-Token" in plex_play
             and "?X-Plex-Token=" not in plex_play,
         "Plex server transcode is failure-only": "transcodeRecoveryUrl" in plex
-            and "opal://plex/item/" in player
+            and "bananaflix://plex/item/" in player
             and "Direct versions failed; using server transcode" in player,
         "Plex transcode URL remains token-free": "pub fn transcodeUrl" in _src("src/services/plex_pure.zig")
             and "?X-Plex-Token=" not in _between(_src("src/services/plex_pure.zig"), "pub fn transcodeUrl", "pub const DeepLink"),

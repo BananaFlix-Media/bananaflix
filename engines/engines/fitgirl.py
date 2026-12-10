@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """FitGirl Repacks: the site's own WordPress search feed, which embeds each
 repack's magnet link. Posts without a magnet (news, update digests) are skipped.
 Swarm counts are not published there, so seeds/leech stay -1.
@@ -10,8 +10,8 @@ from urllib.parse import unquote, urlencode
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, canonical_magnet, clean_title, provider_url
-from opal_torrent_util import rfc822_epoch, text_of
+from bananaflix_release_feed import MAX_BODY, canonical_magnet, clean_title, provider_url
+from bananaflix_torrent_util import rfc822_epoch, text_of
 
 _CONTENT = '{http://purl.org/rss/1.0/modules/content/}encoded'
 _MAGNET = re.compile(r'href="(magnet:\?xt=urn:btih:[^"]+)"', re.I)

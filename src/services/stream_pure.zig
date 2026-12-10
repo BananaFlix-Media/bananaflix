@@ -140,7 +140,7 @@ pub fn parseCaps(text: []const u8) Caps {
     var any = false;
     var it = std.mem.tokenizeAny(u8, text, ", ");
     while (it.next()) |word| {
-        inline for (comptime @import("opal-reflect").fields(Caps)) |f| {
+        inline for (comptime @import("bananaflix-reflect").fields(Caps)) |f| {
             if (std.mem.eql(u8, word, f.name)) {
                 @field(c, f.name) = true;
                 any = true;
@@ -534,7 +534,7 @@ fn tokenShape(tok: []const u8) bool {
 
 fn tokenMac(key: *const [KEY_LEN]u8, sid: []const u8, expires_at: i64) [Hmac.mac_length]u8 {
     var h = Hmac.init(key);
-    h.update("opal-stream-v1|");
+    h.update("bananaflix-stream-v1|");
     h.update(sid);
     var num: [24]u8 = undefined;
     h.update("|");

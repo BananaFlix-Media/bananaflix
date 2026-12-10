@@ -566,7 +566,7 @@ jobs:
 
           Windows support is alpha: it is the newest port and is not yet at
           parity with macOS and Linux. Expect rough edges. Bug reports at
-          https://github.com/salemnopturn/bananaflix/issues are what move it forward.
+          https://github.com/BananaFlix-Media/bananaflix/issues are what move it forward.
 
           Run bananaflix.exe. Keep every DLL in this folder next to it — they are
           the MSYS2/MINGW64 runtime (plus Microsoft's onnxruntime and the
@@ -575,7 +575,7 @@ jobs:
           Prefer a normal installer? Grab BananaFlix-${VERSION}-windows-x86_64.msi
           from the same release page (Start Menu shortcut included).
 
-          https://github.com/salemnopturn/bananaflix
+          https://github.com/BananaFlix-Media/bananaflix
           EOF
           echo "--- staged payload ---"
           ls -l staging/
@@ -807,12 +807,12 @@ jobs:
           npx extension build --browser firefox --zip --polyfill
           VER=$(node -p "require('./manifest.json').version")
           mkdir -p out
-          cp "dist/chrome/opal-connect-${VER}.zip"  "out/opal-connect-${VER}-chrome.zip"
-          cp "dist/firefox/opal-connect-${VER}.zip" "out/opal-connect-${VER}-firefox.zip"
+          cp "dist/chrome/bananaflix-connect-${VER}.zip"  "out/bananaflix-connect-${VER}-chrome.zip"
+          cp "dist/firefox/bananaflix-connect-${VER}.zip" "out/bananaflix-connect-${VER}-firefox.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: extension
-          path: extension/out/opal-connect-*.zip
+          path: extension/out/bananaflix-connect-*.zip
           if-no-files-found: error
 
   linux-compat:

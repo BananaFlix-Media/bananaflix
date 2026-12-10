@@ -2,7 +2,7 @@
 """Headless resolver publication must reach mpv without a GUI frame.
 
 Uses an owned profile, copied binary, fake Streamlink helper and local HTTP WAV.
-Run with --binary /path/to/headless/opal --port <unused port>.
+Run with --binary /path/to/headless/bananaflix --port <unused port>.
 """
 import functools
 import http.server
@@ -26,8 +26,8 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 class HeadlessPlaybackTests(unittest.TestCase):
     def setUp(self):
         if harness.BINARY is None:
-            self.skipTest('pass --binary or OPAL_HEADLESS_BIN')
-        self.fixture = tempfile.TemporaryDirectory(prefix='opal-headless-playback-')
+            self.skipTest('pass --binary or BANANAFLIX_HEADLESS_BIN')
+        self.fixture = tempfile.TemporaryDirectory(prefix='bananaflix-headless-playback-')
         self.addCleanup(self.fixture.cleanup)
         self.root = Path(self.fixture.name)
         self.original_binary = harness.BINARY
@@ -54,10 +54,10 @@ class HeadlessPlaybackTests(unittest.TestCase):
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.addCleanup(self.server.shutdown)
-        self.opal = harness.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = harness.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
         # The default visualizer must not synthesize video on a headless host.
-        profile = self.opal.config_root / 'bananaflix'
+        profile = self.bananaflix.config_root / 'bananaflix'
         profile.mkdir(parents=True, exist_ok=True)
         with harness.database(profile / 'bananaflix.db') as database:
             database.execute('CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT NOT NULL)')
@@ -75,18 +75,18 @@ class HeadlessPlaybackTests(unittest.TestCase):
         # Some platforms use the process cwd fallback for bundled helpers.
         (self.root / 'bin').mkdir()
         (self.root / 'bin' / 'streamlink_resolve.py').write_text(helper)
-        token = self.opal.start()
-        claimed = harness.register('playback-owner', host=self.opal.loopback_authority, setup_token=token)
+        token = self.bananaflix.start()
+        claimed = harness.register('playback-owner', host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(claimed.status, 200, claimed.body)
         headers = (("Cookie", claimed.session_cookie()),)
-        loaded = harness.request('POST', '/api/load', host=self.opal.loopback_authority,
-                                 extra_headers=headers, form={'url': 'https://www.twitch.tv/opal-local-fixture'})
+        loaded = harness.request('POST', '/api/load', host=self.bananaflix.loopback_authority,
+                                 extra_headers=headers, form={'url': 'https://www.twitch.tv/bananaflix-local-fixture'})
         self.assertEqual(loaded.status, 200, loaded.body)
         deadline = time.monotonic() + 15
         last = None
         first_progress = None
         while time.monotonic() < deadline:
-            result = harness.request('GET', '/api/status', host=self.opal.loopback_authority, extra_headers=headers)
+            result = harness.request('GET', '/api/status', host=self.bananaflix.loopback_authority, extra_headers=headers)
             self.assertEqual(result.status, 200, result.body)
             last = result.json()
             if (marker.exists() and last.get('dur', 0) >= 29
@@ -102,7 +102,7 @@ class HeadlessPlaybackTests(unittest.TestCase):
         # Only include engine warnings from this isolated, local-media fixture;
         # authentication and setup logs must never enter CI output.
         logs = harness.request('GET', '/api/logs?limit=200',
-                               host=self.opal.loopback_authority, extra_headers=headers)
+                               host=self.bananaflix.loopback_authority, extra_headers=headers)
         engine_logs = [entry for entry in logs.json().get('entries', [])
                        if entry.get('prefix', '').split('/')[0] in
                        {'mpv', 'cplayer', 'ao', 'vo', 'ad', 'vd', 'af', 'vf',

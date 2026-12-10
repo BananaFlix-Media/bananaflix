@@ -42,7 +42,7 @@ def test_dvui_stub_surface():
     # comics) actually references. Widening this list means the desktop and
     # server builds have started to diverge — gate the CALLER instead.
     surface = [
-        'pub const c = @import("opal-native-c")',       # generated image decoder bindings
+        'pub const c = @import("bananaflix-native-c")',       # generated image decoder bindings
         "pub const Window = opaque {}",                  # state.dvui_win
         "pub var current_window",                        # comics.zig texture-free guard
         "pub const Texture = struct",                    # ?Texture fields everywhere
@@ -119,7 +119,7 @@ def test_docker_slim_runtime():
         # real aarch64 image: 8 GUI libs via libmpv, 0 in the binary's own
         # DT_NEEDED). The gate now reads DT_NEEDED via scripts/elf-needed.py.
         "S1 gate checks DT_NEEDED": "scripts/docker-smoke.sh" in wf and "elf-needed.py" in smoke,
-        "S1 gate not ldd-based": "ldd /usr/local/bin/opal" not in smoke
+        "S1 gate not ldd-based": "ldd /usr/local/bin/bananaflix" not in smoke
             and "sdl|libx11|libxext|libgl|libpulse|libasound" in smoke
             and "exit 1" in smoke,
     }
@@ -186,7 +186,7 @@ def test_docker_manual_version():
 @test("GHCR image name is lowercase", "Headless")
 def test_ghcr_image_lowercase():
     # REGRESSION: v0.9.10's Docker build failed after the move to the
-    # OpalPlayer org: `ghcr.io/${{ github.repository_owner }}/opal` expanded to
+    # OpalPlayer org: `ghcr.io/${{ github.repository_owner }}/bananaflix` expanded to
     # an uppercase repository name, which registries reject.
     import re as _re
     wf = _src(".github/workflows/docker.yml")

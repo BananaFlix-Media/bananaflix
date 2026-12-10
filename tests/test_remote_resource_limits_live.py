@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box socket framing, deadline, and throttling tests for headless Opal.
+"""Black-box socket framing, deadline, and throttling tests for headless BananaFlix.
 
 Run after a headless build::
 
@@ -69,19 +69,19 @@ def exact_size_login(authority: str, target_size: int = 4096) -> bytes:
 class RemoteResourceLimitsLiveTest(unittest.TestCase):
     def setUp(self) -> None:
         if BINARY is None:
-            self.skipTest("pass --binary or set OPAL_HEADLESS_BIN")
+            self.skipTest("pass --binary or set BANANAFLIX_HEADLESS_BIN")
         if not BINARY.is_file():
             self.fail(f"headless binary does not exist: {BINARY}")
         setup_live.BINARY = BINARY
         setup_live.PORT = DEFAULT_PORT
-        self.opal = setup_live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = setup_live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
 
     def claim_admin(self, username: str = "Admin") -> str:
-        token = self.opal.start()
+        token = self.bananaflix.start()
         response = setup_live.register(
             username,
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
             setup_token=token,
         )
         self.assertEqual(response.status, 200, response.body)
@@ -92,7 +92,7 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
         return setup_live.request(
             "POST",
             "/api/auth/login",
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
             form={"username": username, "password": password},
         )
 
@@ -100,13 +100,13 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
         return setup_live.request(
             "GET",
             path,
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
             extra_headers=(("Cookie", session_cookie),),
         )
 
     def test_exact_full_framing_and_transfer_encoding_rejection(self) -> None:
-        self.opal.start()
-        authority = self.opal.loopback_authority
+        self.bananaflix.start()
+        authority = self.bananaflix.loopback_authority
 
         wire = exact_size_login(authority)
         self.assertEqual(len(wire), 4096)
@@ -124,10 +124,10 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
             self.assertEqual(status, 400, (value, body))
 
     def test_incomplete_declared_body_hits_body_deadline(self) -> None:
-        self.opal.start()
+        self.bananaflix.start()
         request = (
             "POST /api/auth/login HTTP/1.1\r\n"
-            f"Host: {self.opal.loopback_authority}\r\n"
+            f"Host: {self.bananaflix.loopback_authority}\r\n"
             "Content-Type: application/x-www-form-urlencoded\r\n"
             "Content-Length: 64\r\n"
             "Connection: close\r\n\r\n"
@@ -140,11 +140,11 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
         self.assertGreaterEqual(elapsed, 9.0)
         self.assertLess(elapsed, 12.5)
 
-        health = setup_live.request("GET", "/health", host=self.opal.loopback_authority)
+        health = setup_live.request("GET", "/health", host=self.bananaflix.loopback_authority)
         self.assertEqual(health.status, 200, health.body)
 
     def test_partial_clients_release_all_remote_and_local_slots(self) -> None:
-        self.opal.start()
+        self.bananaflix.start()
 
         # startLocal initializes on the startup worker; wait without sending a
         # complete request that could perturb the slot count.
@@ -172,7 +172,7 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
             # progress. Give cancellation/close a small scheduling margin.
             time.sleep(6.5)
 
-            health = setup_live.request("GET", "/health", host=self.opal.loopback_authority)
+            health = setup_live.request("GET", "/health", host=self.bananaflix.loopback_authority)
             self.assertEqual(health.status, 200, health.body)
             status, _, _ = raw_request(
                 LOCAL_PORT,
@@ -240,7 +240,7 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
             stalled.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1024)
             stalled.sendall((
                 "GET /api/player HTTP/1.1\r\n"
-                f"Host: {self.opal.loopback_authority}\r\n"
+                f"Host: {self.bananaflix.loopback_authority}\r\n"
                 f"Cookie: {cookie}\r\n"
                 "Connection: close\r\n\r\n"
             ).encode("ascii"))
@@ -251,7 +251,7 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
 
         unauth = setup_live.request(
             "GET", "/api/podcasts/poster?idx=999",
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
         )
         self.assertEqual(unauth.status, 401, unauth.body)
         authorized = self.authenticated("/api/podcasts/poster?idx=999", cookie)
@@ -264,7 +264,7 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
             sock.settimeout(4)
             sock.sendall((
                 "GET /events HTTP/1.1\r\n"
-                f"Host: {self.opal.loopback_authority}\r\n"
+                f"Host: {self.bananaflix.loopback_authority}\r\n"
                 f"Cookie: {cookie}\r\n"
                 "Connection: close\r\n\r\n"
             ).encode("ascii"))
@@ -291,7 +291,7 @@ class RemoteResourceLimitsLiveTest(unittest.TestCase):
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             trigger = pool.submit(
-                self.authenticated, "/api/podcasts/search?q=opal", cookie,
+                self.authenticated, "/api/podcasts/search?q=bananaflix", cookie,
             )
             generations = list(pool.map(reader, range(48)))
             self.assertEqual(trigger.result(timeout=10).status, 200)
@@ -302,8 +302,8 @@ def parse_args() -> tuple[argparse.Namespace, list[str]]:
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument(
         "--binary",
-        default=os.environ.get("OPAL_HEADLESS_BIN"),
-        help="path to a -Dheadless=true Opal binary (or set OPAL_HEADLESS_BIN)",
+        default=os.environ.get("BANANAFLIX_HEADLESS_BIN"),
+        help="path to a -Dheadless=true BananaFlix binary (or set BANANAFLIX_HEADLESS_BIN)",
     )
     return parser.parse_known_args()
 

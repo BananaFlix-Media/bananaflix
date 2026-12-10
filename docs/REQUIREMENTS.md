@@ -7,7 +7,7 @@ Status vocabulary: **implemented**, **tested**, **validated**, **planned**,
 
 | ID | Requirement | State |
 | --- | --- | --- |
-| R1.1 | Repository `salemnopturn/bananaflix` is the only official destination | Implemented |
+| R1.1 | Repository `BananaFlix-Media/bananaflix` is the only official destination | Implemented |
 | R1.2 | Official icon and mascot preserved byte-for-byte in `assets/brand/` | Implemented |
 | R1.3 | README displays both official images with working relative paths | Implemented |
 | R1.4 | App window, About, web UI, packaging and store use BananaFlix identity | Implemented |

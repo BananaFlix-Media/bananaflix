@@ -14,7 +14,7 @@ Date: 2026-12-10 · Version: 0.10.0 (pre-release)
   name and package identities changed to BananaFlix.
 - Brand theme preset (`bananaflix`) with yellow accent and violet/blue dark
   surfaces; compile-time contrast gate passes.
-- Data migration from `opal`/`zigzag` config, cache and database names.
+- Data migration from `bananaflix`/`zigzag` config, cache and database names.
 
 ### Localization
 

@@ -814,7 +814,7 @@ test "decodeMessage: skips unknown fields, rejects truncation" {
     const m = decodeMessage(&body).?;
     try testing.expectEqualStrings("hi", m.payload);
     try testing.expect(decodeMessage(&.{ 0x32, 5, 'a' }) == null);
-    try testing.expect(decodeMessage(&.{ 0x33 }) == null); // wire type 3 unsupported
+    try testing.expect(decodeMessage(&.{0x33}) == null); // wire type 3 unsupported
 }
 
 test "frameLen bounds" {

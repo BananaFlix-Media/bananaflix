@@ -166,7 +166,7 @@ pub const interval_presets = [_]IntervalPreset{
 };
 
 /// One-click example that prefills the Add form. Prompts are self-contained: an
-/// unattended run cannot ask a question, and the agent has the opal tools.
+/// unattended run cannot ask a question, and the agent has the bananaflix tools.
 pub const Example = struct {
     /// Button label in the empty state.
     title: []const u8,
@@ -181,7 +181,7 @@ pub const examples = [_]Example{
     .{
         .title = "Daily digest of what's stuck",
         .name = "Daily digest",
-        .prompt = "Use the opal tools to list the active downloads and the wanted list. " ++
+        .prompt = "Use the bananaflix tools to list the active downloads and the wanted list. " ++
             "Find anything that looks stuck: a download with no progress or no peers, a wanted item that has been searched many times without a match, a failed transfer. " ++
             "Do not change, pause, remove or retry anything. " ++
             "End with one line: how many items are stuck and the name of the worst one, or that nothing is stuck.",
@@ -192,7 +192,7 @@ pub const examples = [_]Example{
     .{
         .title = "Check the wanted list",
         .name = "Check wanted list",
-        .prompt = "Use the opal tools to read the wanted list. " ++
+        .prompt = "Use the bananaflix tools to read the wanted list. " ++
             "For each item that is still waiting and has been searched at least twice without a result, search once more using a different phrasing of the title (for example the original title or without the year). " ++
             "Do not start any download yourself; only report. " ++
             "End with one line: how many waiting items you re-checked and which ones now have a result.",
@@ -203,7 +203,7 @@ pub const examples = [_]Example{
     .{
         .title = "Tidy finished downloads report",
         .name = "Finished downloads report",
-        .prompt = "Use the opal tools to list the downloads and the history. " ++
+        .prompt = "Use the bananaflix tools to list the downloads and the history. " ++
             "Report the finished downloads that are not in the library or not yet watched, and any duplicates by name. " ++
             "Do not delete, move or cancel anything. " ++
             "End with one line: how many finished downloads are waiting and the total size if the tools report it.",
@@ -285,7 +285,7 @@ test "outcomes map to a label and a tone, and unknown text never crashes" {
     try std.testing.expectEqual(OutcomeKind.Tone.active, OutcomeKind.running.tone());
     try std.testing.expectEqual(OutcomeKind.Tone.muted, OutcomeKind.never.tone());
     // Every outcome the scheduler can write is understood.
-    inline for (comptime @import("opal-reflect").fields(pure.Outcome)) |f| {
+    inline for (comptime @import("bananaflix-reflect").fields(pure.Outcome)) |f| {
         try std.testing.expect(OutcomeKind.parse(f.name) != .unknown);
     }
 }
@@ -308,7 +308,7 @@ test "summary keeps the closing line, flattens it and truncates on a character b
 
     // A limit larger than the buffer is clamped to it.
     var small: [8]u8 = undefined;
-    try std.testing.expect(summaryLine(&small, @import("opal-repeat").bytes("x", 100), 1000).len <= 8);
+    try std.testing.expect(summaryLine(&small, @import("bananaflix-repeat").bytes("x", 100), 1000).len <= 8);
     // Tiny limits do not underflow.
     try std.testing.expectEqualStrings("..", summaryLine(&b, "abcdef", 2));
     try std.testing.expectEqualStrings("", summaryLine(&b, "abcdef", 0));

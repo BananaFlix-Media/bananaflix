@@ -198,7 +198,7 @@ def test_ios_shared_host():
 def _run_py(script):
     """Run a snippet against a THROWAWAY config/cache root so the suite never
     reads or writes the developer's real installed sources."""
-    tmp = tempfile.mkdtemp(prefix="opal-src-layer-")
+    tmp = tempfile.mkdtemp(prefix="bananaflix-src-layer-")
     env = dict(os.environ)
     env["XDG_CONFIG_HOME"] = os.path.join(tmp, "cfg")
     env["XDG_CACHE_HOME"] = os.path.join(tmp, "cache")
@@ -261,11 +261,11 @@ def test_jackett_single_config():
     problems = []
     src = _src("engines/engines/jackett.py")
 
-    if "import opal_sources" not in src:
+    if "import bananaflix_sources" not in src:
         problems.append("jackett.py does not use the shared source config")
-    if "opal_sources.sources_dir()" not in src:
+    if "bananaflix_sources.sources_dir()" not in src:
         problems.append("jackett.py CONFIG_PATH is not the installed-source path")
-    if "opal_sources.load(SOURCE_ID)" not in src:
+    if "bananaflix_sources.load(SOURCE_ID)" not in src:
         problems.append("jackett.py does not load the installed source file")
     # Both key spellings accepted, so install ({base, apikey}) works unchanged.
     if "'base'" not in src or "'apikey'" not in src:
@@ -290,8 +290,8 @@ def test_jackett_single_config():
     # Functional: an installed source file drives the engine's url + key.
     r = _run_py("""
         import json, os
-        import opal_sources
-        sd = opal_sources.sources_dir()
+        import bananaflix_sources
+        sd = bananaflix_sources.sources_dir()
         os.makedirs(sd, exist_ok=True)
         json.dump({"base": "http://10.0.0.9:9117/", "apikey": "ABC123"},
                   open(os.path.join(sd, "jackett.json"), "w"))
@@ -313,25 +313,25 @@ def test_jackett_single_config():
 def test_nova2_engines_read_source_config():
     problems = []
 
-    helper = os.path.join(PROJECT_DIR, "engines", "opal_sources.py")
+    helper = os.path.join(PROJECT_DIR, "engines", "bananaflix_sources.py")
     if not os.path.exists(helper):
-        return "fail", "engines/opal_sources.py missing"
+        return "fail", "engines/bananaflix_sources.py missing"
 
     nova2 = _src("engines/nova2.py")
-    if "import opal_sources" not in nova2:
+    if "import bananaflix_sources" not in nova2:
         problems.append("nova2.py does not import the shared source config")
-    if "opal_sources.search_with_failover" not in nova2:
+    if "bananaflix_sources.search_with_failover" not in nova2:
         problems.append("nova2.py run_search does not apply the installed base")
-    if "opal_sources.installed_ids()" not in nova2:
+    if "bananaflix_sources.installed_ids()" not in nova2:
         problems.append("nova2.py keeps its own copy of the sources path")
 
     # Functional, end to end: an installed base overrides the engine's hardcoded
     # url; with nothing installed the hardcoded url still applies.
     r = _run_py("""
         import json, os
-        import opal_sources, novaprinter, nova2
+        import bananaflix_sources, novaprinter, nova2
 
-        sd = opal_sources.sources_dir()
+        sd = bananaflix_sources.sources_dir()
         os.makedirs(sd, exist_ok=True)
         json.dump({"base": "https://installed.example"},
                   open(os.path.join(sd, "stubengine.json"), "w"))
@@ -350,7 +350,7 @@ def test_nova2_engines_read_source_config():
         assert nova2.run_search((stubengine, "q", nova2.Category.all, "stubengine"))
         assert novaprinter.printed_count() == 1, "installed base was not applied"
         # Not installed -> the engine keeps its own url (no behaviour change).
-        assert opal_sources.candidates_for("nosuch", stubengine.url) == ["https://hardcoded.example"]
+        assert bananaflix_sources.candidates_for("nosuch", stubengine.url) == ["https://hardcoded.example"]
         print("OK")
     """)
     if "OK" not in r.stdout:
@@ -396,9 +396,9 @@ def test_source_mirrors():
     # 4) Python side: ordered failover + last-good memory, end to end.
     r = _run_py("""
         import json, os
-        import opal_sources, novaprinter, nova2
+        import bananaflix_sources, novaprinter, nova2
 
-        sd = opal_sources.sources_dir()
+        sd = bananaflix_sources.sources_dir()
         os.makedirs(sd, exist_ok=True)
         json.dump({"base": "https://dead.example",
                    "mirrors": ["https://live.example", "https://other.example"]},
@@ -414,18 +414,18 @@ def test_source_mirrors():
                                                "size": "1 MB", "seeds": 1, "leech": 0,
                                                "engine_url": self.url, "desc_link": ""})
 
-        assert opal_sources.candidates_for("stubengine", stubengine.url) == [
+        assert bananaflix_sources.candidates_for("stubengine", stubengine.url) == [
             "https://dead.example", "https://live.example", "https://other.example"]
         assert nova2.run_search((stubengine, "q", nova2.Category.all, "stubengine"))
         assert novaprinter.printed_count() == 1, "dead base did not fail over"
         # Last-good is remembered and tried first next time.
-        assert opal_sources.last_good("stubengine") == "https://live.example"
-        assert opal_sources.candidates_for("stubengine", stubengine.url)[0] == "https://live.example"
+        assert bananaflix_sources.last_good("stubengine") == "https://live.example"
+        assert bananaflix_sources.candidates_for("stubengine", stubengine.url)[0] == "https://live.example"
         # A comma-separated string is the same list as a JSON array.
-        assert opal_sources.parse_mirrors("a, b;c\\nd") == ["a", "b", "c", "d"]
+        assert bananaflix_sources.parse_mirrors("a, b;c\\nd") == ["a", "b", "c", "d"]
         # Trailing-slash shape follows the engine's own url (404s otherwise).
-        assert opal_sources.normalize_base("https://a/", "https://b/") == "https://a/"
-        assert opal_sources.normalize_base("https://a/", "https://b") == "https://a"
+        assert bananaflix_sources.normalize_base("https://a/", "https://b/") == "https://a/"
+        assert bananaflix_sources.normalize_base("https://a/", "https://b") == "https://a"
         print("OK")
     """)
     if "OK" not in r.stdout:
@@ -441,23 +441,23 @@ def test_index_engine_health_reports():
     problems = []
     r = _run_py("""
         import io, json, os
-        import helpers, opal_sources, novaprinter
+        import helpers, bananaflix_sources, novaprinter
 
         # Pure verdicts.
-        S = opal_sources.summarize_health
+        S = bananaflix_sources.summarize_health
         assert S([[("http", 503)], [("transport", 0)]]) == ("transport", 0)
         assert S([[("http", 503)], [("ok", 200)]]) == ("ok", 200)
         assert S([[("http", 503)], []]) is None          # unknown host: no verdict
         assert S([[]]) is None and S([]) is None
         assert S([[("timeout", 0), ("http", 404)]]) == ("http", 404)
-        assert opal_sources.format_health("nyaa", ("http", 503)) == "#opal-health\\tnyaa\\thttp\\t503"
+        assert bananaflix_sources.format_health("nyaa", ("http", 503)) == "#bananaflix-health\\tnyaa\\thttp\\t503"
 
         # retrieve_url records how a refused connection ended (local port, no network).
         helpers.health_reset()
         assert helpers.retrieve_url("http://127.0.0.1:1/", attempts=1) == ""
         assert helpers.health_events() == [("transport", 0)], helpers.health_events()
 
-        sd = opal_sources.sources_dir()
+        sd = bananaflix_sources.sources_dir()
         os.makedirs(sd, exist_ok=True)
         json.dump({"base": "https://dead.example", "token": "SECRET-TOKEN"},
                   open(os.path.join(sd, "deadidx.json"), "w"))
@@ -470,21 +470,21 @@ def test_index_engine_health_reports():
                 def search(self, what):
                     behave(self)
             lines = []
-            opal_sources._emit_health = lambda sid, v: lines.append(opal_sources.format_health(sid, v))
-            opal_sources.search_with_failover(eng(), source_id, "q", "", novaprinter.printed_count)
+            bananaflix_sources._emit_health = lambda sid, v: lines.append(bananaflix_sources.format_health(sid, v))
+            bananaflix_sources.search_with_failover(eng(), source_id, "q", "", novaprinter.printed_count)
             return lines
 
         def dead(self):
             helpers._health_note("http", 502)
-        opal_sources.ENABLE_HEALTH = False
-        assert run("deadidx", dead) == []                  # off outside Opal's mode
-        opal_sources.ENABLE_HEALTH = True
-        assert run("deadidx", dead) == ["#opal-health\\tdeadidx\\thttp\\t502"]
+        bananaflix_sources.ENABLE_HEALTH = False
+        assert run("deadidx", dead) == []                  # off outside BananaFlix's mode
+        bananaflix_sources.ENABLE_HEALTH = True
+        assert run("deadidx", dead) == ["#bananaflix-health\\tdeadidx\\thttp\\t502"]
         assert run("nobase", dead) == []                   # no base: nothing to repair
         assert run("notinstalled", dead) == []             # never configured
         def alive(self):
             helpers._health_note("ok", 200)
-        assert run("deadidx", alive) == ["#opal-health\\tdeadidx\\tok\\t200"]
+        assert run("deadidx", alive) == ["#bananaflix-health\\tdeadidx\\tok\\t200"]
         def silent(self):
             pass                                           # no fetch happened: no verdict
         assert run("deadidx", silent) == []
@@ -496,7 +496,7 @@ def test_index_engine_health_reports():
         problems.append("health reporting failed: " + (r.stderr or r.stdout)[-600:])
     nova = _src("engines/nova2.py")
     if "ENABLE_HEALTH = True" not in nova:
-        problems.append("nova2 does not enable health lines in Opal mode")
+        problems.append("nova2 does not enable health lines in BananaFlix mode")
     for path in ("src/services/search.zig", "src/services/resolver.zig"):
         if "noteHealthLine(line)" not in _src(path):
             problems.append(path + " does not consume health lines")

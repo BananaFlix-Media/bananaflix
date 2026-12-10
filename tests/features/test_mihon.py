@@ -92,7 +92,7 @@ def test_mihon():
         "server config on plugins page": "fn renderSuwayomi(" in _src("src/services/plugins.zig")
             and 'sc.install("suwayomi"' in _src("src/services/plugins.zig")
             and "extension/list" in _src("src/services/plugins.zig"),
-        # Opal runs the server itself: download jar + launch headless + stop.
+        # BananaFlix runs the server itself: download jar + launch headless + stop.
         "embedded server manager": bool(_src("src/services/suwayomi_server.zig"))
             and "pub fn startEmbedded(" in _src("src/services/suwayomi_server.zig")
             and "pub fn stopEmbedded(" in _src("src/services/suwayomi_server.zig")

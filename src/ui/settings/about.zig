@@ -149,7 +149,7 @@ pub fn renderAboutTab() void {
         }
 
         // Credits line — who built it, under what terms.
-        _ = dvui.label(@src(), "BananaFlix contributors · free and open source, GPL-3.0-only · built on OpalPlayer by Palash Deb (@debpalash) and contributors", .{}, .{
+        _ = dvui.label(@src(), "BananaFlix · free and open source, GPL-3.0-only · built on OpalPlayer by Palash Deb (@debpalash) and contributors", .{}, .{
             .id_extra = 2530,
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
             .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = 0 },
@@ -164,10 +164,10 @@ pub fn renderAboutTab() void {
                 .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = 0 },
             });
             defer links.deinit();
-            aboutLink(2540, brands.icon(.github), "GitHub", "https://github.com/salemnopturn/bananaflix", theme.colors.text_secondary);
+            aboutLink(2540, brands.icon(.github), "GitHub", "https://github.com/BananaFlix-Media/bananaflix", theme.colors.text_secondary);
             aboutLink(2541, icons.tvg.lucide.scale, "License (GPL-3.0)", "https://www.gnu.org/licenses/gpl-3.0.html", theme.colors.text_secondary);
             aboutLink(2544, icons.tvg.lucide.globe, "OpalPlayer core", "https://github.com/OpalPlayer/OpalPlayer", theme.colors.text_secondary);
-            aboutLink(2549, icons.tvg.lucide.book, "Documentation", "https://github.com/salemnopturn/bananaflix/tree/main/docs", theme.colors.text_secondary);
+            aboutLink(2549, icons.tvg.lucide.book, "Documentation", "https://github.com/BananaFlix-Media/bananaflix/tree/main/docs", theme.colors.text_secondary);
         }
         // No telemetry, no accounts, no cloud dependency in the default path.
         _ = dvui.label(@src(), "The icon and mascot are official BananaFlix assets. The playback core, catalogue and source adapters come from OpalPlayer under GPL-3.0.", .{}, .{

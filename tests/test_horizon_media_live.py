@@ -12,7 +12,7 @@ import test_setup_token_live as h
 def run(binary, port, model):
     h.BINARY = Path(binary).resolve()
     h.PORT = port
-    app = h.IsolatedOpal(unittest.TestCase())
+    app = h.IsolatedBananaFlix(unittest.TestCase())
     try:
         profile = app.config_root / 'bananaflix'
         profile.mkdir(parents=True)

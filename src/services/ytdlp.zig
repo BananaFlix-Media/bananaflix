@@ -198,17 +198,17 @@ pub fn discoverExisting() bool {
     cleanupStaleOnce();
 
     // Install under the app's REAL config dir (paths.configDir), not a
-    // hand-rolled HOME + "/.config/opal".
+    // hand-rolled HOME + "/.config/bananaflix".
     //
     // WINDOWS BUG THIS FIXES: getenv("HOME") is null on Windows (it's
     // USERPROFILE), so this function returned on the very first line — yt-dlp
     // was NEVER downloaded and YouTube silently never worked. Windows also
     // needs the .exe extension or the file can't be executed, and its config
-    // lives in %APPDATA%\opal rather than ~/.config/opal.
+    // lives in %APPDATA%\bananaflix rather than ~/.config/bananaflix.
     var cfg_buf: [512]u8 = undefined;
     const cfg = @import("../core/paths.zig").configDir(&cfg_buf);
     const exe_name = if (@import("builtin").os.tag == .windows) "yt-dlp.exe" else "yt-dlp";
-    const path = @import("opal-fmt").bufPrintZ(&bin_path_buf, "{s}/bin/{s}", .{ cfg, exe_name }) catch return false;
+    const path = @import("bananaflix-fmt").bufPrintZ(&bin_path_buf, "{s}/bin/{s}", .{ cfg, exe_name }) catch return false;
     bin_path_len = path.len;
 
     // Check if binary already exists. Existing is NOT the same as working: a

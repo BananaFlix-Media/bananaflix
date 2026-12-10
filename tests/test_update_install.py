@@ -7,14 +7,14 @@ class Install(unittest.TestCase):
  def bundle(self,path,body):
   exe=path/'Contents/MacOS/BananaFlix';exe.parent.mkdir(parents=True);exe.write_text('#!/bin/sh\n'+body+'\n');exe.chmod(0o700)
  def run_case(self,works):
-  with tempfile.TemporaryDirectory(prefix='opal-update-fixture-') as raw:
-   root=pathlib.Path(raw);target=root/'BananaFlix with spaces.app';stage=root/'.opal-update.owned';stage.mkdir()
+  with tempfile.TemporaryDirectory(prefix='bananaflix-update-fixture-') as raw:
+   root=pathlib.Path(raw);target=root/'BananaFlix with spaces.app';stage=root/'.bananaflix-update.owned';stage.mkdir()
    self.bundle(target,'exit 0')
    (target/'Contents/old-marker').write_text('original')
-   self.bundle(stage/'BananaFlix.app', 'printf ready > "$OPAL_UPDATE_ACK"; exit 0' if works else 'exit 1')
+   self.bundle(stage/'BananaFlix.app', 'printf ready > "$BANANAFLIX_UPDATE_ACK"; exit 0' if works else 'exit 1')
    (stage/'BananaFlix.app/Contents/new-marker').write_text('new')
    parent=subprocess.Popen(['sleep','20'])
-   child=subprocess.Popen(['/bin/sh',str(HELPER),str(parent.pid),str(target),str(stage),'2'],env={**os.environ,'OPAL_UPDATE_TEST':'1'},stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+   child=subprocess.Popen(['/bin/sh',str(HELPER),str(parent.pid),str(target),str(stage),'2'],env={**os.environ,'BANANAFLIX_UPDATE_TEST':'1'},stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
    try:
     time.sleep(.2);self.assertTrue((target/'Contents/old-marker').exists(),'must wait for user-approved parent shutdown')
     parent.terminate();parent.wait(timeout=2)
@@ -33,14 +33,14 @@ class Staging(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   import ctypes
-  cls.temporary=tempfile.TemporaryDirectory(prefix='opal-native-update-')
+  cls.temporary=tempfile.TemporaryDirectory(prefix='bananaflix-native-update-')
   cls.root=pathlib.Path(cls.temporary.name)
   lib=cls.root/'updater.dylib'
   subprocess.run(['clang','-dynamiclib','-fobjc-arc','-framework','Foundation',str(ROOT/'src/macos/updater.m'),'-o',str(lib)],check=True,capture_output=True)
   cls.api=ctypes.CDLL(str(lib))
-  cls.api.opal_update_prepare.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_char_p,ctypes.c_void_p,ctypes.c_size_t]
-  cls.api.opal_update_prepare.restype=ctypes.c_size_t
-  cls.api.opal_update_discard.argtypes=[ctypes.c_char_p]
+  cls.api.bananaflix_update_prepare.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_char_p,ctypes.c_void_p,ctypes.c_size_t]
+  cls.api.bananaflix_update_prepare.restype=ctypes.c_size_t
+  cls.api.bananaflix_update_discard.argtypes=[ctypes.c_char_p]
  @classmethod
  def tearDownClass(cls):cls.temporary.cleanup()
  def test_health_ack_preserves_child_environment_snapshot(self):
@@ -53,14 +53,14 @@ libc._NSGetEnviron.restype=ctypes.POINTER(ctypes.POINTER(ctypes.c_char_p))
 saved=libc._NSGetEnviron().contents
 count=0
 while saved[count] is not None: count+=1
-api=ctypes.CDLL(os.environ['OPAL_ACK_TEST_LIB'])
-api.opal_update_ack()
-assert pathlib.Path(os.environ['OPAL_ACK_TEST_PATH']).exists(), 'healthy frame was not acknowledged'
+api=ctypes.CDLL(os.environ['BANANAFLIX_ACK_TEST_LIB'])
+api.bananaflix_update_ack()
+assert pathlib.Path(os.environ['BANANAFLIX_ACK_TEST_PATH']).exists(), 'healthy frame was not acknowledged'
 assert all(saved[i] is not None for i in range(count)), 'ACK invalidated the cached child environment table'
 """
   with tempfile.TemporaryDirectory(dir=self.root) as raw:
-   stage=pathlib.Path(raw)/'.opal-update.environment';stage.mkdir()
-   env={**os.environ,'OPAL_ACK_TEST_LIB':str(self.root/'updater.dylib'),'OPAL_ACK_TEST_PATH':str(stage/'ready'),'OPAL_UPDATE_ACK':str(stage/'ready')}
+   stage=pathlib.Path(raw)/'.bananaflix-update.environment';stage.mkdir()
+   env={**os.environ,'BANANAFLIX_ACK_TEST_LIB':str(self.root/'updater.dylib'),'BANANAFLIX_ACK_TEST_PATH':str(stage/'ready'),'BANANAFLIX_UPDATE_ACK':str(stage/'ready')}
    result=subprocess.run([__import__('sys').executable,'-c',probe],env=env,capture_output=True,text=True,timeout=10)
    self.assertEqual(result.returncode,0,(result.stderr or result.stdout)[-1200:])
  def test_signed_bundle_is_staged_without_replacing_installed_app(self):
@@ -74,11 +74,11 @@ assert all(saved[i] is not None for i in range(count)), 'ACK invalidated the cac
    archive=root/'update.zip'
    subprocess.run(['ditto','-c','-k','--keepParent',str(new),str(archive)],check=True)
    out=ctypes.create_string_buffer(2048)
-   self.assertEqual(self.api.opal_update_prepare(os.fsencode(archive),os.fsencode(target),b'9.9.9',out,len(out)),0,'wrong release must not stage')
-   self.assertGreater(self.api.opal_update_prepare(os.fsencode(archive),os.fsencode(target),b'0.9.3',out,len(out)),0)
+   self.assertEqual(self.api.bananaflix_update_prepare(os.fsencode(archive),os.fsencode(target),b'9.9.9',out,len(out)),0,'wrong release must not stage')
+   self.assertGreater(self.api.bananaflix_update_prepare(os.fsencode(archive),os.fsencode(target),b'0.9.3',out,len(out)),0)
    stage=pathlib.Path(os.fsdecode(out.value));self.assertTrue((stage/'BananaFlix.app/Contents/MacOS/BananaFlix').exists())
    self.assertEqual(plistlib.loads((target/'Contents/Info.plist').read_bytes())['CFBundleShortVersionString'],'0.9.2')
-   self.api.opal_update_discard(os.fsencode(stage));self.assertFalse(stage.exists())
+   self.api.bananaflix_update_discard(os.fsencode(stage));self.assertFalse(stage.exists())
  def test_archive_path_traversal_rejected(self):
   import ctypes, plistlib, zipfile
   with tempfile.TemporaryDirectory(dir=self.root) as raw:
@@ -87,21 +87,21 @@ assert all(saved[i] is not None for i in range(count)), 'ACK invalidated the cac
    archive=root/'bad.zip'
    with zipfile.ZipFile(archive,'w') as z:z.writestr('BananaFlix.app/../../escape','no')
    out=ctypes.create_string_buffer(2048)
-   self.assertEqual(self.api.opal_update_prepare(os.fsencode(archive),os.fsencode(target),b'0.9.3',out,len(out)),0)
+   self.assertEqual(self.api.bananaflix_update_prepare(os.fsencode(archive),os.fsencode(target),b'0.9.3',out,len(out)),0)
    self.assertFalse((root/'escape').exists())
 
-@unittest.skipUnless(__import__('sys').platform == 'darwin' and os.environ.get('OPAL_TEST_UPDATE_APP'), 'set OPAL_TEST_UPDATE_APP to a built macOS app')
+@unittest.skipUnless(__import__('sys').platform == 'darwin' and os.environ.get('BANANAFLIX_TEST_UPDATE_APP'), 'set BANANAFLIX_TEST_UPDATE_APP to a built macOS app')
 class RealApp(unittest.TestCase):
  def test_actual_app_reopens_and_survives_healthy_ack(self):
   import re, shutil, signal, plistlib
-  source=pathlib.Path(os.environ['OPAL_TEST_UPDATE_APP']).resolve()
+  source=pathlib.Path(os.environ['BANANAFLIX_TEST_UPDATE_APP']).resolve()
   self.assertTrue((source/'Contents/MacOS/BananaFlix').is_file())
-  root=pathlib.Path(tempfile.mkdtemp(prefix='opal-real-restart-'))
-  target=root/'BananaFlix.app';stage=root/'.opal-update.real-launch';stage.mkdir()
+  root=pathlib.Path(tempfile.mkdtemp(prefix='bananaflix-real-restart-'))
+  target=root/'BananaFlix.app';stage=root/'.bananaflix-update.real-launch';stage.mkdir()
   old=target/'Contents/MacOS/BananaFlix';old.parent.mkdir(parents=True);old.write_text('#!/bin/sh\nexit 0\n');old.chmod(0o700)
   subprocess.run(['ditto',str(source),str(stage/'BananaFlix.app')],check=True)
   parent=subprocess.Popen(['sleep','30']);new_pid=None;success=False
-  env={**os.environ,'OPAL_UPDATE_TEST':'1','XDG_CONFIG_HOME':str(root/'config'),'XDG_CACHE_HOME':str(root/'cache'),'XDG_DATA_HOME':str(root/'data')}
+  env={**os.environ,'BANANAFLIX_UPDATE_TEST':'1','XDG_CONFIG_HOME':str(root/'config'),'XDG_CACHE_HOME':str(root/'cache'),'XDG_DATA_HOME':str(root/'data')}
   helper=subprocess.Popen(['/bin/sh','-x',str(HELPER),str(parent.pid),str(target),str(stage),'20'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
   try:
    time.sleep(.2);parent.terminate();parent.wait(timeout=2)

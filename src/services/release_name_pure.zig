@@ -51,8 +51,8 @@ pub const Parsed = struct {
 // ── Source → bare name ──────────────────────────────────────────────────────
 
 const EXTENSIONS = [_][]const u8{
-    "mkv",  "mp4", "m4v",  "avi",  "mov",  "wmv", "flv", "webm", "ts",   "m2ts", "mts", "mpg",
-    "mpeg", "vob", "ogv",  "3gp",  "iso",  "rmvb", "divx", "mp3", "flac", "m4a", "aac", "ogg",
+    "mkv",  "mp4", "m4v", "avi",     "mov",  "wmv",  "flv",  "webm", "ts",   "m2ts", "mts", "mpg",
+    "mpeg", "vob", "ogv", "3gp",     "iso",  "rmvb", "divx", "mp3",  "flac", "m4a",  "aac", "ogg",
     "opus", "wav", "srt", "torrent", "strm", "part",
 };
 
@@ -216,7 +216,7 @@ fn tokenize(name: []const u8, out: []Tok) usize {
         while (j < name.len and !isSep(name[j]) and closer(name[j]) == null) j += 1;
         const text = name[i..j];
         // A token of only dashes (or an en/em dash) separates, it never titles.
-        const only_dash = std.mem.trim(u8, text, "-") .len == 0 or
+        const only_dash = std.mem.trim(u8, text, "-").len == 0 or
             std.mem.eql(u8, text, "\xe2\x80\x93") or std.mem.eql(u8, text, "\xe2\x80\x94");
         out[n] = .{ .kind = if (only_dash) .dash else .word, .text = text };
         n += 1;
@@ -307,23 +307,27 @@ fn animeEpisode(tok: []const u8) ?u16 {
 
 const TAGS = [_][]const u8{
     // resolution / video
-    "4k",       "8k",        "uhd",      "fhd",       "x264",     "x265",     "h264",    "h265",
-    "hevc",     "avc",       "xvid",     "divx",      "av1",      "vp9",      "10bit",   "8bit",
-    "hdr",      "hdr10",     "dovi",     "sdr",       "3d",       "60fps",
+    "4k",      "8k",       "uhd",      "fhd",        "x264",     "x265",   "h264",    "h265",
+    "hevc",    "avc",      "xvid",     "divx",       "av1",      "vp9",    "10bit",   "8bit",
+    "hdr",     "hdr10",    "dovi",     "sdr",        "3d",       "60fps",
     // source
-    "webrip",   "web-dl",    "webdl",    "web-rip",   "bluray",   "blu-ray",  "bdrip",   "brrip",
-    "bdremux",  "remux",     "dvdrip",   "dvdscr",    "dvd",      "dvd5",     "dvd9",    "hdtv",
-    "hdrip",    "hdcam",     "camrip",   "telesync",  "tvrip",    "pdtv",     "sdtv",    "ppv",
-    "amzn",     "dsnp",      "hmax",     "atvp",      "hulu",     "pcok",     "pmtp",    "itunes",
+     "webrip",  "web-dl",
+    "webdl",   "web-rip",  "bluray",   "blu-ray",    "bdrip",    "brrip",  "bdremux", "remux",
+    "dvdrip",  "dvdscr",   "dvd",      "dvd5",       "dvd9",     "hdtv",   "hdrip",   "hdcam",
+    "camrip",  "telesync", "tvrip",    "pdtv",       "sdtv",     "ppv",    "amzn",    "dsnp",
+    "hmax",    "atvp",     "hulu",     "pcok",       "pmtp",     "itunes",
     // audio
-    "aac",      "aac2",      "ac3",      "eac3",      "ddp",      "ddp5",     "ddp2",    "dd5",
-    "dd2",      "dts",       "dts-hd",   "truehd",    "atmos",    "dts-x",
+    "aac",     "aac2",
+    "ac3",     "eac3",     "ddp",      "ddp5",       "ddp2",     "dd5",    "dd2",     "dts",
+    "dts-hd",  "truehd",   "atmos",    "dts-x",
     // edition / release
-    "proper",   "repack",    "rerip",    "internal",  "limited",  "unrated",  "extended", "remastered",
-    "uncut",    "imax",      "hybrid",   "multi",     "dual",     "dubbed",   "subbed",   "hardsub",
-    "multisub", "esub",      "esubs",    "complete",  "readnfo",  "nfofix",
+         "proper",   "repack", "rerip",   "internal",
+    "limited", "unrated",  "extended", "remastered", "uncut",    "imax",   "hybrid",  "multi",
+    "dual",    "dubbed",   "subbed",   "hardsub",    "multisub", "esub",   "esubs",   "complete",
+    "readnfo", "nfofix",
     // well-known groups / sites that appear without a dash
-    "yts",      "yify",      "rarbg",    "eztv",      "ettv",     "tgx",      "psa",      "qxr",
+      "yts",      "yify",       "rarbg",    "eztv",   "ettv",    "tgx",
+    "psa",     "qxr",
 };
 
 /// Case-sensitive tags: common words in lower case, tags in upper case.

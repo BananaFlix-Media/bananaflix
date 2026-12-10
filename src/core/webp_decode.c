@@ -6,12 +6,12 @@
 #include <limits.h>
 #include <stdlib.h>
 
-int opal_webp_info(const unsigned char *data, size_t size, int *width, int *height) {
+int bananaflix_webp_info(const unsigned char *data, size_t size, int *width, int *height) {
     if (!data || !width || !height) return 0;
     return WebPGetInfo(data, size, width, height);
 }
 
-unsigned char *opal_webp_decode_rgba(const unsigned char *data, size_t size,
+unsigned char *bananaflix_webp_decode_rgba(const unsigned char *data, size_t size,
                                     int width, int height, size_t rgba_bytes) {
     if (!data || width <= 0 || height <= 0 || width > INT_MAX / 4) return NULL;
     const size_t stride = (size_t)width * 4;

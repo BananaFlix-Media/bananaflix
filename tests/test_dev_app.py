@@ -9,7 +9,7 @@ import unittest
 
 class DevBundleTest(unittest.TestCase):
     def test_finder_bundle_copies_before_relinking_and_exposes_resources(self):
-        with tempfile.TemporaryDirectory(prefix="opal-dev-bundle-") as directory:
+        with tempfile.TemporaryDirectory(prefix="bananaflix-dev-bundle-") as directory:
             root = Path(directory)
             script = root / "scripts/dev-app.sh"
             script.parent.mkdir()
@@ -25,7 +25,7 @@ class DevBundleTest(unittest.TestCase):
             os.link(binary, executable)
             resources = app / "Contents/Resources"
             resources.mkdir()
-            (resources / "opal.icns").touch()
+            (resources / "bananaflix.icns").touch()
             for name in ("engines", "bin", "web", "assets/browser-integration", "data"):
                 (root / name).mkdir(parents=True)
             (root / "engines/nova2.py").write_text("# fixture")

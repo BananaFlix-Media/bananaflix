@@ -18,7 +18,7 @@ pub fn capture(width: u32, height: u32, name: []const u8, setup: ?Draw, draw: Dr
     };
     // Interaction/stress runs can exercise the same widgets without recording
     // render targets, reading GPU pixels, or creating image artifacts.
-    if (io.getenv("OPAL_NATIVE_NO_CAPTURE") != null) {
+    if (io.getenv("BANANAFLIX_NATIVE_NO_CAPTURE") != null) {
         for (0..8) |frame| {
             try window.begin(@as(i128, @intCast(frame + 1)) * 16_666_667);
             errdefer _ = window.end(.{}) catch null;
@@ -78,7 +78,7 @@ pub fn capture(width: u32, height: u32, name: []const u8, setup: ?Draw, draw: Dr
         window.endRendering(.{});
         picture.stop();
         recording = false;
-        if (frame == 7 and io.getenv("OPAL_NATIVE_CAPTURE_DIR") == null) {
+        if (frame == 7 and io.getenv("BANANAFLIX_NATIVE_CAPTURE_DIR") == null) {
             // Validate the real GPU result without encoding a PNG that will
             // immediately be discarded. Artifact runs still encode below.
             const pixels = try dvui.textureReadTarget(window.lifo(), picture.texture);
@@ -101,7 +101,7 @@ pub fn capture(width: u32, height: u32, name: []const u8, setup: ?Draw, draw: Dr
             try std.testing.expectEqualSlices(u8, "\x89PNG\r\n\x1a\n", encoded[0..8]);
             try std.testing.expectEqual(@as(u32, @intFromFloat(rect.w)), std.mem.readInt(u32, encoded[16..20], .big));
             try std.testing.expectEqual(@as(u32, @intFromFloat(rect.h)), std.mem.readInt(u32, encoded[20..24], .big));
-            if (io.getenv("OPAL_NATIVE_CAPTURE_DIR")) |directory| {
+            if (io.getenv("BANANAFLIX_NATIVE_CAPTURE_DIR")) |directory| {
                 try std.Io.Dir.cwd().createDirPath(io.io(), directory);
                 const filename = try std.fmt.allocPrint(alloc, "{s}-{d}x{d}.png", .{ name, width, height });
                 defer alloc.free(filename);

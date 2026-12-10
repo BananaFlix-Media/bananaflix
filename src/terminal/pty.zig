@@ -89,7 +89,7 @@ const PosixPty = struct {
             if (n > 0) return .{ .data = @intCast(n) };
             if (n < 0) {
                 const err = std.c._errno().*;
-                if (err == @intFromEnum(std.c.E.AGAIN) or err == @intFromEnum(std.c.E.INTR)) return .idle;
+                if (err == @backingInt(std.c.E.AGAIN) or err == @backingInt(std.c.E.INTR)) return .idle;
             }
             return .closed;
         }
@@ -109,7 +109,7 @@ const PosixPty = struct {
                 stalled = 0;
                 continue;
             }
-            if (n < 0 and std.c._errno().* != @intFromEnum(std.c.E.AGAIN) and std.c._errno().* != @intFromEnum(std.c.E.INTR)) return false;
+            if (n < 0 and std.c._errno().* != @backingInt(std.c.E.AGAIN) and std.c._errno().* != @backingInt(std.c.E.INTR)) return false;
             var fds = [_]PollFd{.{ .fd = self.master, .events = POLLOUT, .revents = 0 }};
             if (c.poll(&fds, 1, 50) <= 0) {
                 stalled += 1;

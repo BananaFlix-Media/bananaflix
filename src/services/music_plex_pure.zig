@@ -89,7 +89,7 @@ pub fn buildCoverUrl(out: []u8, base: []const u8, token: []const u8, thumb: []co
     return buildStreamUrl(out, base, token, thumb);
 }
 
-// ── Persisted credentials (~/.config/opal/plex.json, written by plex.zig) ──
+// ── Persisted credentials (~/.config/bananaflix/plex.json, written by plex.zig) ──
 
 /// Server URI + access token read out of the file `plex.zig` saves, so the Music
 /// tab reuses the existing Plex sign-in instead of asking for a second one.

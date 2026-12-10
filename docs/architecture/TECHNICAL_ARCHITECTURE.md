@@ -35,12 +35,12 @@
 ## Identity boundaries
 
 - `src/core/paths.zig` owns config/cache/data paths. BananaFlix uses
-  `bananaflix`; a one-time migration copies `opal`/`zigzag` data when the new
+  `bananaflix`; a one-time migration copies `bananaflix`/`zigzag` data when the new
   directory does not already have it.
 - `src/core/app_meta.zig` owns version, User-Agent and repository URL.
 - `src/ui/theme.zig` owns the brand preset and the compile-time contrast gate.
 - Packaging and CI own the external slug: `bananaflix`, `app.bananaflix`.
-- Internal module aliases such as `opal-native-c` and `opal-fmt` remain as
+- Internal module aliases such as `bananaflix-native-c` and `bananaflix-fmt` remain as
   technical namespace inherited from upstream; they are not product names.
 
 ## API facade

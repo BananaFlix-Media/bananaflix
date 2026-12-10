@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """AudioBook Bay: audiobook search. The result list gives title and size; the
 info hash and tracker list are only on each book's page, so the first few
 results are opened (bounded, in parallel) to build real magnets.
@@ -10,8 +10,8 @@ from urllib.parse import unquote, urlencode
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY
-from opal_torrent_util import TRACKERS, fetch_many, magnet_from_hash, text_of
+from bananaflix_release_feed import MAX_BODY
+from bananaflix_torrent_util import TRACKERS, fetch_many, magnet_from_hash, text_of
 
 MAX_DETAILS = 12
 

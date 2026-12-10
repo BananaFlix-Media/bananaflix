@@ -34,7 +34,7 @@ fn hasAudioTrack(p: *player.MediaPlayer) bool {
     var i: i64 = 0;
     while (i < count and i < 64) : (i += 1) {
         var q: [64]u8 = undefined;
-        const query = @import("opal-fmt").bufPrintZ(&q, "track-list/{d}/type", .{i}) catch break;
+        const query = @import("bananaflix-fmt").bufPrintZ(&q, "track-list/{d}/type", .{i}) catch break;
         const typ = c.mpv.mpv_get_property_string(p.mpv_ctx, query.ptr);
         if (typ == null) continue;
         defer c.mpv.mpv_free(@ptrCast(typ));

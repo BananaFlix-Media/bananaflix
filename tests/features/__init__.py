@@ -1,4 +1,4 @@
-# Opal feature test suite — chunked into per-category modules.
+# BananaFlix feature test suite — chunked into per-category modules.
 #
 # `test_features.py` (repo entry point) is a thin shim that imports every
 # module in this package so their @test decorators register, then calls

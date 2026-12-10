@@ -17,11 +17,11 @@ from features import harness
 
 class FeatureHarnessTest(unittest.TestCase):
     def test_help_does_not_run_checks_or_write_report(self):
-        with tempfile.TemporaryDirectory(prefix="opal-harness-") as root:
+        with tempfile.TemporaryDirectory(prefix="bananaflix-harness-") as root:
             report = Path(root) / "report.json"
             proc = subprocess.run(
                 [sys.executable, str(Path(__file__).with_name("test_features.py")), "--help"],
-                env={**os.environ, "OPAL_TEST_RESULTS": str(report)},
+                env={**os.environ, "BANANAFLIX_TEST_RESULTS": str(report)},
                 capture_output=True, text=True, timeout=5,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -30,13 +30,13 @@ class FeatureHarnessTest(unittest.TestCase):
             self.assertFalse(report.exists())
 
     def test_explicit_database_and_xdg_paths(self):
-        with patch.dict(os.environ, {"OPAL_TEST_DB": "/tmp/fixture.db", "XDG_CONFIG_HOME": "/tmp/other"}):
+        with patch.dict(os.environ, {"BANANAFLIX_TEST_DB": "/tmp/fixture.db", "XDG_CONFIG_HOME": "/tmp/other"}):
             self.assertEqual(harness.database_path(), os.path.abspath("/tmp/fixture.db"))
-        with patch.dict(os.environ, {"OPAL_TEST_DB": "", "XDG_CONFIG_HOME": "/tmp/fixture-config"}):
+        with patch.dict(os.environ, {"BANANAFLIX_TEST_DB": "", "XDG_CONFIG_HOME": "/tmp/fixture-config"}):
             self.assertEqual(harness.database_path(), os.path.join("/tmp/fixture-config", "bananaflix", "bananaflix.db"))
 
     def test_database_is_read_only_and_uri_path_is_escaped(self):
-        with tempfile.TemporaryDirectory(prefix="opal-harness-") as root:
+        with tempfile.TemporaryDirectory(prefix="bananaflix-harness-") as root:
             # `?` is a useful URI edge on POSIX but is not a legal Windows
             # filename. Space + `#` still prove path-to-URI escaping on every OS.
             db_path = Path(root) / "fixture # library.db"
@@ -59,14 +59,14 @@ class FeatureHarnessTest(unittest.TestCase):
                     db.close()
 
     def test_missing_database_is_not_created(self):
-        with tempfile.TemporaryDirectory(prefix="opal-harness-") as root:
+        with tempfile.TemporaryDirectory(prefix="bananaflix-harness-") as root:
             db_path = Path(root) / "missing.db"
             with patch.object(harness, "DB_PATH", str(db_path)):
                 self.assertIsNone(harness.get_db())
             self.assertFalse(db_path.exists())
 
     def test_repeated_runs_have_fresh_results_and_failure_exit_status(self):
-        with tempfile.TemporaryDirectory(prefix="opal-harness-") as root:
+        with tempfile.TemporaryDirectory(prefix="bananaflix-harness-") as root:
             report = Path(root) / "report.json"
             def passing():
                 harness.results.append(harness.TestResult("fixture", "Harness", "pass"))

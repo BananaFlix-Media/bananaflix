@@ -33,16 +33,16 @@ test "MockIo: cwd file wrappers stay inside the sandbox" {
     var mock = MockIo.init();
     mock.install();
     defer mock.deinit();
-    try io_global.cwdMakePath("cfg/opal");
-    try io_global.cwdWriteFile(.{ .sub_path = "cfg/opal/state.json", .data = "{\"ok\":true}" });
-    const got = try io_global.cwdReadFileAlloc("cfg/opal/state.json", std.testing.allocator, 1024);
+    try io_global.cwdMakePath("cfg/bananaflix");
+    try io_global.cwdWriteFile(.{ .sub_path = "cfg/bananaflix/state.json", .data = "{\"ok\":true}" });
+    const got = try io_global.cwdReadFileAlloc("cfg/bananaflix/state.json", std.testing.allocator, 1024);
     defer std.testing.allocator.free(got);
     try std.testing.expectEqualStrings("{\"ok\":true}", got);
     // The file landed in the MockIo temp dir, not the process CWD.
-    _ = try mock.dir().statFile(std.testing.io, "cfg/opal/state.json", .{});
-    try std.testing.expectError(error.FileNotFound, std.Io.Dir.cwd().statFile(std.testing.io, "cfg/opal/state.json", .{}));
-    try io_global.cwdDeleteFile("cfg/opal/state.json");
-    try std.testing.expectError(error.FileNotFound, io_global.cwdStatFile("cfg/opal/state.json"));
+    _ = try mock.dir().statFile(std.testing.io, "cfg/bananaflix/state.json", .{});
+    try std.testing.expectError(error.FileNotFound, std.Io.Dir.cwd().statFile(std.testing.io, "cfg/bananaflix/state.json", .{}));
+    try io_global.cwdDeleteFile("cfg/bananaflix/state.json");
+    try std.testing.expectError(error.FileNotFound, io_global.cwdStatFile("cfg/bananaflix/state.json"));
 }
 
 test "MockIo: uninstall restores the real clock" {

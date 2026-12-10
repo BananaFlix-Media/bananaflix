@@ -17,8 +17,8 @@ import test_setup_token_live as live
 
 class NovelWindowsTest(unittest.TestCase):
     def setUp(self):
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
         self.prepend = False
         owner = self
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -39,8 +39,8 @@ class NovelWindowsTest(unittest.TestCase):
             def log_message(self, *args): pass
         self.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         self.addCleanup(self.server.server_close)
-        cert = self.opal.config_root / 'fixture.pem'
-        key = self.opal.config_root / 'fixture.key'
+        cert = self.bananaflix.config_root / 'fixture.pem'
+        key = self.bananaflix.config_root / 'fixture.key'
         cert.parent.mkdir(parents=True, exist_ok=True)
         cert_config = cert.parent / 'fixture-openssl.cnf'
         cert_config.write_text('[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=localhost\n[ext]\nsubjectAltName=DNS:localhost\nbasicConstraints=CA:TRUE\n')
@@ -52,23 +52,23 @@ class NovelWindowsTest(unittest.TestCase):
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.shutdown)
         self.base = f'https://localhost:{self.server.server_port}'
-        profile = self.opal.config_root / 'bananaflix'
+        profile = self.bananaflix.config_root / 'bananaflix'
         sources = profile / 'plugins' / 'sources'; sources.mkdir(parents=True)
         (sources / 'wuxiaclick.json').write_text(json.dumps({'base':self.base,'_v':'1.0.0'}))
         with sqlite3.connect(profile / 'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port',str(live.PORT)),('web_bind','loopback'),('content_cache_enabled','0'),('auto_download_subs','0')])
         old = os.environ.get('CURL_CA_BUNDLE'); os.environ['CURL_CA_BUNDLE'] = str(cert)
-        try: token = self.opal.start()
+        try: token = self.bananaflix.start()
         finally:
             if old is None: os.environ.pop('CURL_CA_BUNDLE', None)
             else: os.environ['CURL_CA_BUNDLE'] = old
-        account = live.register('chapter-window-fixture',host=self.opal.loopback_authority,setup_token=token)
+        account = live.register('chapter-window-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200,account.body)
         self.headers = (('Cookie',account.session_cookie()),)
 
     def request(self, path, status=200):
-        reply=live.request('POST' if '?' in path else 'GET','/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers)
+        reply=live.request('POST' if '?' in path else 'GET','/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(reply.status,status,reply.body[:1024]); return reply.json()
 
     def settled(self, predicate=lambda d:True):

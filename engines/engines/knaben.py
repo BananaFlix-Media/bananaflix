@@ -1,5 +1,5 @@
 # VERSION: 1.2
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 # Knaben — a torrent metasearch aggregator (JSON POST API, no scraping needed)
 
 import json
@@ -57,7 +57,7 @@ class knaben:
             raw = retrieve_url(self.url, {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                'User-Agent': 'Opal',
+                'User-Agent': 'BananaFlix',
             }, body, unescape_html_entities=False)
             data = json.loads(raw)
         except Exception:

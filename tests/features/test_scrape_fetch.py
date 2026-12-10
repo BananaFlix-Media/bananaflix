@@ -194,7 +194,7 @@ def test_private_fetch_targets():
         "download route is administer_host": '"/download/url",' in acc[acc.find("const host_routes"):acc.find("for (host_routes)")],
         "guarded download entry": "startGuarded(" in dl and "stringPermitted(" in dl,
         "loopback fixtures are address literals only": (
-            "OPAL_ALLOW_LOOPBACK_DOWNLOAD" in ft
+            "BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD" in ft
             and '@import("builtin").mode != .debug' in ft
             and "pub fn isLoopbackAddress(" in pure
             and "downloadPermitted(url, false)" in pure

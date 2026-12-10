@@ -212,7 +212,7 @@ pub fn renderSubtitlesTab() void {
         // Keyless rows — source-tagged; no key required.
         if (engine.result_count > 0) {
             var count_buf: [48]u8 = undefined;
-            const count_str = @import("opal-fmt").bufPrintZ(&count_buf, "{d} results \xC2\xB7 open providers", .{engine.result_count}) catch "results";
+            const count_str = @import("bananaflix-fmt").bufPrintZ(&count_buf, "{d} results \xC2\xB7 open providers", .{engine.result_count}) catch "results";
             _ = dvui.label(@src(), "{s}", .{count_str}, .{
                 .id_extra = 4402,
                 .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
@@ -361,7 +361,7 @@ pub fn renderSubtitlesTab() void {
                 // Download count — quiet metadata, no glyph.
                 if (r.download_count > 0) {
                     var dc_buf: [16]u8 = undefined;
-                    const dc_str = @import("opal-fmt").bufPrintZ(&dc_buf, "{d}", .{r.download_count}) catch "";
+                    const dc_str = @import("bananaflix-fmt").bufPrintZ(&dc_buf, "{d}", .{r.download_count}) catch "";
                     _ = dvui.label(@src(), "{s}", .{dc_str}, .{
                         .id_extra = ri + 5800,
                         .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),

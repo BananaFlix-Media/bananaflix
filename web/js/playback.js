@@ -139,7 +139,7 @@ async function loadSetup(){
 // a refusal. `unsupported` is only for what nothing can play. This page used to
 // call every one of those `unsupported`, which meant "Play here" turned away
 // almost every real release while a working transcoder sat unused.
-let PLAY_HERE = localStorage.getItem('opal_play_here') === '1';
+let PLAY_HERE = localStorage.getItem('bananaflix_play_here') === '1';
 // Set from /api/transcode/available at load: without ffmpeg on the server the
 // transcode branch has to degrade to the honest message instead of pointing
 // <video> at a 501.
@@ -296,7 +296,7 @@ function toast(msg){
   clearTimeout(toast._h); toast._h = setTimeout(() => t.className = '', 4000);
 }
 $('dest-here').onclick = () => setPlayHere(true);
-$('dest-opal').onclick = () => setPlayHere(false);
+$('dest-bananaflix').onclick = () => setPlayHere(false);
 // Wrapping the credential fields in <form> gives password managers something
 // to attach to and silences the browser warning; these forward Enter to the
 // existing button handlers rather than ever navigating.
@@ -307,9 +307,9 @@ $('dest-opal').onclick = () => setPlayHere(false);
 
 function setPlayHere(on){
   PLAY_HERE = !!on;
-  localStorage.setItem('opal_play_here', PLAY_HERE ? '1' : '0');
+  localStorage.setItem('bananaflix_play_here', PLAY_HERE ? '1' : '0');
   $('dest-here').setAttribute('aria-pressed', PLAY_HERE ? 'true' : 'false');
-  $('dest-opal').setAttribute('aria-pressed', PLAY_HERE ? 'false' : 'true');
+  $('dest-bananaflix').setAttribute('aria-pressed', PLAY_HERE ? 'false' : 'true');
   refreshDestinationLabels();
 }
 

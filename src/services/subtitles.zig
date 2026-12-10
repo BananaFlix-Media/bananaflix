@@ -338,7 +338,7 @@ fn doDownload(file_id: i64) void {
 
     // POST body: {"file_id": 12345}
     var body_buf: [64]u8 = undefined;
-    const body = @import("opal-fmt").bufPrintZ(&body_buf, "{{\"file_id\":{d}}}", .{file_id}) catch return;
+    const body = @import("bananaflix-fmt").bufPrintZ(&body_buf, "{{\"file_id\":{d}}}", .{file_id}) catch return;
 
     var resp_buf: [4096]u8 = undefined;
     var hdrs: [8192]u8 = undefined;
@@ -375,12 +375,12 @@ fn doDownload(file_id: i64) void {
 
     // Download the .srt into the cache dir, NOT "/tmp": that path does not exist
     // on Windows, so the write failed and subtitle download was dead there
-    // (issue #21). paths.cacheFile maps to %LOCALAPPDATA%\opal\cache.
+    // (issue #21). paths.cacheFile maps to %LOCALAPPDATA%\bananaflix\cache.
     var subs_root: [512]u8 = undefined;
     const subs_dir = @import("../core/paths.zig").cacheFile(&subs_root, "subs");
     @import("../core/io_global.zig").cwdMakePath(subs_dir) catch {};
     var path_buf: [640]u8 = undefined;
-    const sub_path = @import("opal-fmt").bufPrintZ(&path_buf, "{s}/opal_sub_{d}.srt", .{ subs_dir, file_id }) catch return;
+    const sub_path = @import("bananaflix-fmt").bufPrintZ(&path_buf, "{s}/bananaflix_sub_{d}.srt", .{ subs_dir, file_id }) catch return;
 
     const link_slice: []const u8 = link[0..@min(link.len, 511)];
     @import("../core/rate_limit.zig").acquireUrl(link_slice, 1.0);
@@ -513,7 +513,7 @@ fn doSubdlSearch(query: []const u8, lang: []const u8) void {
     // NB: Subdl takes the key in the query string (its API has no header form).
     // Never log this URL — it carries the key.
     var url_buf: [896]u8 = undefined;
-    const url = @import("opal-fmt").bufPrintZ(&url_buf, "https://api.subdl.com/api/v1/subtitles?api_key={s}&film_name={s}&languages={s}&subs_per_page=30", .{ api_key, encoded, subdl_lang }) catch {
+    const url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "https://api.subdl.com/api/v1/subtitles?api_key={s}&film_name={s}&languages={s}&subs_per_page=30", .{ api_key, encoded, subdl_lang }) catch {
         setSubdlError("Query too long");
         return;
     };
@@ -633,13 +633,13 @@ fn doSubdlDownload(url_path: []const u8) void {
     io_g.cwdMakePath(subs_dir) catch {};
 
     var url_buf: [640]u8 = undefined;
-    const url = @import("opal-fmt").bufPrintZ(&url_buf, "https://dl.subdl.com{s}", .{url_path}) catch {
+    const url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "https://dl.subdl.com{s}", .{url_path}) catch {
         state.showToast("Bad subtitle link");
         return;
     };
 
     var zip_buf: [640]u8 = undefined;
-    const zip_path = @import("opal-fmt").bufPrintZ(&zip_buf, "{s}/subdl.zip", .{subs_dir}) catch {
+    const zip_path = @import("bananaflix-fmt").bufPrintZ(&zip_buf, "{s}/subdl.zip", .{subs_dir}) catch {
         state.showToast("Path error");
         return;
     };

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     with tempfile.TemporaryDirectory(prefix='bananaflix-readme-native-') as directory:
         env = os.environ.copy()
-        env.update(OPAL_README_CAPTURE='1', OPAL_NATIVE_CAPTURE_DIR=directory)
+        env.update(BANANAFLIX_README_CAPTURE='1', BANANAFLIX_NATIVE_CAPTURE_DIR=directory)
         subprocess.run(
             ['zig', 'build', 'test-native-media', '-Doptimize=ReleaseFast'],
             cwd=ROOT, env=env, check=True,

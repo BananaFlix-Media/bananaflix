@@ -186,16 +186,16 @@ def test_helper_install_fixture():
             return "fail", f"verified update did not publish: {r}"
         if os.name != "nt" and not os.access(live, os.X_OK):
             return "fail", "published helper is not executable"
-        if read(os.path.join(d, "tool.opal-prev")) != b"working":
+        if read(os.path.join(d, "tool.bananaflix-prev")) != b"working":
             return "fail", "previous version not kept"
         if run("rollback", d, "tool").get("ok") != "1" or read(live) != b"working":
             return "fail", "rollback did not restore the previous version"
 
         # A crash: partial downloads beside the helper and the live file moved aside.
-        for n in ("tool.opal-stage", "tool.opal-stage.part", "tool.new", "tool.part"):
+        for n in ("tool.bananaflix-stage", "tool.bananaflix-stage.part", "tool.new", "tool.part"):
             with open(os.path.join(d, n), "wb") as f:
                 f.write(b"partial")
-        os.replace(live, os.path.join(d, "tool.opal-prev"))
+        os.replace(live, os.path.join(d, "tool.bananaflix-prev"))
         r = run("cleanup", d, "tool")
         if r.get("removed") != "4" or r.get("restored") != "1" or read(live) != b"working":
             return "fail", f"startup cleanup did not recover: {r}"

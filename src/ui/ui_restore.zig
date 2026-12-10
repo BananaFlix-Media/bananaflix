@@ -72,7 +72,7 @@ fn restore(launched_with_target: bool) void {
     const r = &state.app.router;
     const env: pure.Env = .{
         .now = io.timestamp(),
-        .dev_reload = io.getenv("OPAL_DEV_RELOAD") != null,
+        .dev_reload = io.getenv("BANANAFLIX_DEV_RELOAD") != null,
         .launched_with_target = launched_with_target or state.app.players.items.len > 0,
         .already_navigated = r.current != .home or r.back_len > 0,
         .onboarding = !state.app.onboarded,

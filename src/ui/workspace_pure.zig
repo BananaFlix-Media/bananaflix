@@ -11,7 +11,7 @@ const std = @import("std");
 ///   • result capped at out.len.
 /// Returns the sanitized slice — empty means the name was unusable.
 /// Previously the raw name was interpolated straight into
-/// "~/.config/opal/workspaces/{name}.json", so "../foo" silently wrote
+/// "~/.config/bananaflix/workspaces/{name}.json", so "../foo" silently wrote
 /// foo.json OUTSIDE the workspaces dir and "a/b" failed with a generic
 /// "Failed to create workspace file".
 pub fn sanitizeName(out: []u8, raw: []const u8) []const u8 {

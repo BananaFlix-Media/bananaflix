@@ -1,4 +1,4 @@
-//! Ambient tint from cover artwork — the "black opal" colour flash behind a
+//! Ambient tint from cover artwork — the "black bananaflix" colour flash behind a
 //! title. Pure: sampled RGBA in, one RGB out, so the shipped logic is tested.
 const std = @import("std");
 

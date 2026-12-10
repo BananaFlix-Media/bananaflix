@@ -91,12 +91,12 @@ test "Native activity offline SDL pixel capture" {
     workers.beginShutdownAndDrain(0);
     defer workers.finishShutdown();
     for ([_]bool{ true, false }) |is_queue| {
-        if (@import("../core/io_global.zig").getenv("OPAL_ACTIVITY_CASE")) |value| {
+        if (@import("../core/io_global.zig").getenv("BANANAFLIX_ACTIVITY_CASE")) |value| {
             if (!std.mem.eql(u8, value, if (is_queue) "queue" else "downloads")) continue;
         }
         queue_case = is_queue;
         for ([_][2]u32{ .{ 1360, 1000 }, .{ 640, 800 } }) |size| {
-            if (@import("../core/io_global.zig").getenv("OPAL_ACTIVITY_WIDTH")) |value| {
+            if (@import("../core/io_global.zig").getenv("BANANAFLIX_ACTIVITY_WIDTH")) |value| {
                 if ((std.fmt.parseInt(u32, value, 10) catch 0) != size[0]) continue;
             }
             try capture.capture(size[0], size[1], if (is_queue) "queue-populated" else "downloads-populated", setup, draw, cleanup);

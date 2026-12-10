@@ -14,7 +14,7 @@ from urllib.request import Request,urlopen
 
 
 def run(binary, model, port):
-    with tempfile.TemporaryDirectory(prefix='opal-recap-model-') as temp:
+    with tempfile.TemporaryDirectory(prefix='bananaflix-recap-model-') as temp:
         root=Path(temp); requests=[]; server=None; proxy=None
         with socket.socket() as s: s.bind(('127.0.0.1',port))
         log=(root/'model.log').open('w+b')
@@ -39,7 +39,7 @@ def run(binary, model, port):
             (root/'.env').write_text(f'OPENROUTER_API_KEY=fixture\nOPENROUTER_BASE_URL=http://127.0.0.1:{proxy.server_port}/v1\nOPENROUTER_MODEL=fixture\n')
             repo=Path(__file__).resolve().parents[1]
             (root/'libtorrent_wrapper.so').symlink_to(repo/'libtorrent_wrapper.so')
-            env=os.environ.copy();env.update(HOME=str(root/'home'),XDG_CONFIG_HOME=str(root/'config'),XDG_CACHE_HOME=str(root/'cache'),XDG_DATA_HOME=str(root/'data'),OPAL_HORIZON_FIXTURE_DIR=str(root),OPAL_MPV_OPTS='ao=null;vo=null')
+            env=os.environ.copy();env.update(HOME=str(root/'home'),XDG_CONFIG_HOME=str(root/'config'),XDG_CACHE_HOME=str(root/'cache'),XDG_DATA_HOME=str(root/'data'),BANANAFLIX_HORIZON_FIXTURE_DIR=str(root),BANANAFLIX_MPV_OPTS='ao=null;vo=null')
             result=subprocess.run([str(Path(binary).resolve())],cwd=root,env=env,capture_output=True,text=True,timeout=180)
             assert result.returncode==0,result.stderr[-4000:]
             assert len(requests)==1, f'cache should avoid a second model call: {len(requests)}'

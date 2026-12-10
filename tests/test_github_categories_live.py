@@ -118,9 +118,9 @@ class CategoryActions(unittest.TestCase):
         threading.Thread(target=self.fixture.serve_forever, daemon=True).start()
         self.addCleanup(self.fixture.server_close)
         self.addCleanup(self.fixture.shutdown)
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root / 'bananaflix'
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
+        profile = self.bananaflix.config_root / 'bananaflix'
         sources = profile / 'plugins' / 'sources'
         sources.mkdir(parents=True)
         (sources / 'comicfury.json').write_text(json.dumps({'base': 'https://comicfury.com'}))
@@ -130,13 +130,13 @@ class CategoryActions(unittest.TestCase):
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('search_sources', '32'), ('auto_download_subs', '0'), ('playback_volume', '0'), ('content_cache_enabled', '0')])
             if WINDOWED:
                 db.executemany('INSERT INTO config VALUES(?,?)', [('web_remote', '1'), ('onboarded', '1')])
-        token = self.opal.start(windowed=WINDOWED)
-        account = live.register('category-fixture', host=self.opal.loopback_authority, setup_token=token)
+        token = self.bananaflix.start(windowed=WINDOWED)
+        account = live.register('category-fixture', host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200, account.body)
         self.headers = (('Cookie', account.session_cookie()),)
 
     def api(self, path, method='GET'):
-        reply = live.request(method, '/api/' + path, host=self.opal.loopback_authority, extra_headers=self.headers)
+        reply = live.request(method, '/api/' + path, host=self.bananaflix.loopback_authority, extra_headers=self.headers)
         self.assertEqual(reply.status, 200, reply.body[:1024])
         return reply.json()
 
@@ -149,7 +149,7 @@ class CategoryActions(unittest.TestCase):
             time.sleep(.15)
         self.fail(f'{path} did not settle: {data}')
 
-    def test_podcast_audio_selection_reaches_opal_decoder(self):
+    def test_podcast_audio_selection_reaches_bananaflix_decoder(self):
         self.api('podcasts/search?' + urlencode({'q': self.fixture.base + '/feed.xml'}))
         self.until('podcasts', lambda d: bool(d['results']) and not d.get('loading'))
         self.api('podcasts/episodes?idx=0')
@@ -158,7 +158,7 @@ class CategoryActions(unittest.TestCase):
         self.assertEqual(data['episodes'][0]['url'], self.fixture.base + '/silence.wav')
         self.api('podcasts/play?' + urlencode({'idx': 0, 'generation': data['generation']}), 'POST')
         self.until('status', lambda d: d.get('active') and d.get('dur', 0) > 0)
-        print('Podcast fixture: real Opal decoder active, duration > 0; image enclosure skipped', flush=True)
+        print('Podcast fixture: real BananaFlix decoder active, duration > 0; image enclosure skipped', flush=True)
 
     def play_test_feed(self, feed):
         self.api('podcasts/search?' + urlencode({'q': self.fixture.base + feed}))
@@ -178,7 +178,7 @@ class CategoryActions(unittest.TestCase):
                 self.assertFalse(status['retryable'])
                 self.assertEqual(status['alternate_label'], '')
                 reply = live.request('POST', '/api/player/action?action=retry',
-                                     host=self.opal.loopback_authority, extra_headers=self.headers)
+                                     host=self.bananaflix.loopback_authority, extra_headers=self.headers)
                 self.assertEqual(reply.status, 409)
                 self.assertEqual(self.fixture.missing_requests, count)
 
@@ -193,19 +193,19 @@ class CategoryActions(unittest.TestCase):
                               ('idx=-1', 400), ('idx=999999', 404)):
             with self.subTest(query=query):
                 reply = live.request('GET', '/api/podcasts/episodes?' + query,
-                                     host=self.opal.loopback_authority, extra_headers=self.headers)
+                                     host=self.bananaflix.loopback_authority, extra_headers=self.headers)
                 self.assertEqual(reply.status, status, reply.body)
                 self.assertTrue(reply.json()['error'])
         self.play_test_feed('/feed.xml')
         self.until('status', lambda d: d.get('pos', 0) > .3)
 
     def test_corrupt_numeric_settings_survive_restart(self):
-        self.opal.stop_process()
-        with live.database(self.opal.config_root / 'bananaflix' / 'bananaflix.db') as db:
+        self.bananaflix.stop_process()
+        with live.database(self.bananaflix.config_root / 'bananaflix' / 'bananaflix.db') as db:
             db.executemany('INSERT OR REPLACE INTO config(key,value) VALUES(?,?)',
                            [('tts_speed', 'NaN'), ('drawer_width_px', 'inf'),
                             ('session_position', '1e200')])
-        self.opal.start(require_setup=False, windowed=WINDOWED)
+        self.bananaflix.start(require_setup=False, windowed=WINDOWED)
         settings = {row['name']: row['value'] for row in self.api('settings')['settings']}
         self.assertEqual(settings['tts_speed'], 100)
         self.play_test_feed('/feed.xml')
@@ -221,7 +221,7 @@ class CategoryActions(unittest.TestCase):
         self.until('status', lambda d: d.get('pos', 0) > .3)
         self.api('player/action?action=seek&value=42', 'POST')
         self.until('status', lambda d: 35 <= d.get('pos', 0) < 65)
-        profile_db = self.opal.config_root / 'bananaflix' / 'bananaflix.db'
+        profile_db = self.bananaflix.config_root / 'bananaflix' / 'bananaflix.db'
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
             with live.database(profile_db) as db:
@@ -232,12 +232,12 @@ class CategoryActions(unittest.TestCase):
             time.sleep(.2)
         self.assertIsNotNone(row, 'Continue never received the podcast position')
         key, link = row
-        self.assertTrue(key.startswith('opal://podcast/'))
+        self.assertTrue(key.startswith('bananaflix://podcast/'))
         self.assertIn(key, link)
         self.assertNotIn('ticket=', link)
-        self.opal.stop_process()
+        self.bananaflix.stop_process()
         self.fixture.audio_ticket = 'second-' + 'b' * 3000
-        self.opal.start(require_setup=False, windowed=WINDOWED)
+        self.bananaflix.start(require_setup=False, windowed=WINDOWED)
         self.play_test_feed('/rotating.xml')
         self.until('status', lambda d: d.get('pos', 0) >= 35, timeout=15)
         self.assertEqual(self.fixture.accepted_ticket, self.fixture.audio_ticket)
@@ -282,7 +282,7 @@ class CategoryActions(unittest.TestCase):
         reader = self.until('comics', lambda d: d.get('pages', 0) > 0 and d.get('downloaded', 0) > 0 and not d['loading'])
         after = self.api('comics/results')
         self.assertEqual(after['results'], before['results'])
-        reply = live.request('GET', '/api/comics/page?i=0', host=self.opal.loopback_authority, extra_headers=self.headers)
+        reply = live.request('GET', '/api/comics/page?i=0', host=self.bananaflix.loopback_authority, extra_headers=self.headers)
         self.assertEqual(reply.status, 200)
         self.assertTrue(reply.body.startswith(b'\x89PNG\r\n\x1a\n'), reply.body[:40])
         print(f'ComicFury: {len(rows)} universal works; {reader["pages"]} reader pages; PNG {len(reply.body)} bytes; Browse preserved', flush=True)

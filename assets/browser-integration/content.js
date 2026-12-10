@@ -27,19 +27,19 @@
       const existing = media.get(video);
       if (existing?.isConnected && existing.parentElement === host) {existing.hidden=host.classList.contains('ad-showing');continue;}
       const button = document.createElement('button');
-      button.type='button';button.dataset.opalPlay='true';button.textContent='Play in Opal';
-      button.title='Continue this video in Opal from the current position';
+      button.type='button';button.dataset.bananaflixPlay='true';button.textContent='Play in BananaFlix';
+      button.title='Continue this video in BananaFlix from the current position';
       button.style.cssText='position:absolute;top:12px;left:12px;z-index:2147483646;padding:9px 13px;border-radius:8px;border:1px solid currentColor;background:var(--yt-spec-raised-background,Canvas);color:var(--yt-spec-text-primary,CanvasText);font:600 13px system-ui;cursor:pointer;box-shadow:0 2px 10px #0004;opacity:.96';
       host.append(button);media.set(video,button);button.hidden=host.classList.contains('ad-showing');
       button.addEventListener('click',async event => {
         if (!event.isTrusted) return;
-        event.preventDefault();event.stopPropagation();button.disabled=true;button.textContent='Opening in Opal…';
+        event.preventDefault();event.stopPropagation();button.disabled=true;button.textContent='Opening in BananaFlix…';
         try {
           const reply = await api.runtime.sendMessage({what:'play-youtube',url:location.href,title:document.title,time:video.currentTime,duration:Number.isFinite(video.duration)?video.duration:0,rate:video.playbackRate,volume:video.volume,muted:video.muted,paused:video.paused,height:video.videoHeight,userAgent:navigator.userAgent});
           if (!reply?.ok) throw new Error(reply?.error || 'handoff failed');
-          video.pause();button.textContent='Opened in Opal';
-        } catch (_) {button.textContent='Try Play in Opal again';}
-        setTimeout(()=>{button.disabled=false;button.textContent='Play in Opal'},2200);
+          video.pause();button.textContent='Opened in BananaFlix';
+        } catch (_) {button.textContent='Try Play in BananaFlix again';}
+        setTimeout(()=>{button.disabled=false;button.textContent='Play in BananaFlix'},2200);
       });
     }
   }
@@ -49,14 +49,14 @@
     enhance();
   }
   void favicon();
-  const comics=globalThis.OpalComicDetection;
+  const comics=globalThis.BananaFlixComicDetection;
   if(comics){
     let button=null,candidate=null,queued=false;
     function comicAction(){
       queued=false;candidate=comics.detect(comics.snapshot(document,location.href));
       if(!candidate){button?.remove();button=null;return;}
       if(!button||!button.isConnected){
-        button=document.createElement('button');button.type='button';button.dataset.opalRead='true';button.textContent='Read in Opal';
+        button=document.createElement('button');button.type='button';button.dataset.bananaflixRead='true';button.textContent='Read in BananaFlix';
         button.style.cssText='display:inline-flex;align-items:center;padding:10px 16px;margin:12px 0;border:1px solid currentColor;border-radius:8px;background:Canvas;color:CanvasText;font:600 14px system-ui;cursor:pointer;position:relative;z-index:10';
         const heading=document.querySelector('main h1,article h1,h1');
         if(heading)heading.after(button);else {button.style.cssText+=';position:fixed;right:20px;bottom:20px;z-index:2147483646';document.body.append(button);}
@@ -64,9 +64,9 @@
           if(!event.isTrusted)return;event.preventDefault();event.stopPropagation();
           const target=comics.detect(comics.snapshot(document,location.href));if(!target)return;
           button.disabled=true;button.textContent='Finding comic…';
-          try{const reply=await api.runtime.sendMessage({what:'read-comic',url:location.href,...target});if(!reply?.ok)throw new Error('handoff');button.textContent='Opened in Opal';}
-          catch{button.textContent='Try Read in Opal again';}
-          setTimeout(()=>{if(button){button.disabled=false;button.textContent='Read in Opal'}},2200);
+          try{const reply=await api.runtime.sendMessage({what:'read-comic',url:location.href,...target});if(!reply?.ok)throw new Error('handoff');button.textContent='Opened in BananaFlix';}
+          catch{button.textContent='Try Read in BananaFlix again';}
+          setTimeout(()=>{if(button){button.disabled=false;button.textContent='Read in BananaFlix'}},2200);
         });
       }
       button.title=`Find ${candidate.title||candidate.series} in your comic sources`;

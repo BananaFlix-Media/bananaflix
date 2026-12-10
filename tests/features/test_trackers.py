@@ -9,7 +9,7 @@ def test_live_tracker_list():
     # The wrapper used to hard-code 8 trackers in TWO places (torrent_add_magnet
     # and torrent_add_file, verbatim duplicates) with a dead `int tier` counter.
     # Now: one injection helper in C++, one runtime-fetched list in Zig, parsed
-    # by a pure tested module, cached under ~/.cache/opal.
+    # by a pure tested module, cached under ~/.cache/bananaflix.
     cpp = _src("src/torrent_wrapper.cpp")
     hdr = _src("src/torrent_wrapper.h")
     svc = _src("src/services/trackers.zig")
@@ -35,7 +35,7 @@ def test_live_tracker_list():
         "secondary source (cf)": "cf.trackerslist.com/best.txt" in svc,
         "_ip variant as DNS-blocklist fallback": "trackers_best_ip.txt" in svc,
         "list not vendored": not os.path.exists(os.path.join(PROJECT_DIR, "data", "trackers.txt")),
-        # 5. Cached daily under ~/.cache/opal via paths.zig + io_global wrappers.
+        # 5. Cached daily under ~/.cache/bananaflix via paths.zig + io_global wrappers.
         "cache via paths.cacheFile": "paths.cacheFile(" in svc and '"trackers.txt"' in svc,
         "cache write via io_global": "io_g.cwdWriteFile(" in svc,
         "daily TTL decision is pure": "pure.needsRefresh(" in svc and "pub fn needsRefresh(" in pure,
@@ -63,7 +63,7 @@ def test_live_tracker_list():
 
 @test("Stalled torrents detected and reannounced", "Torrents")
 def test_stall_reannounce():
-    # Before this, `grep -rn reannounce src/` returned nothing: Opal could not
+    # Before this, `grep -rn reannounce src/` returned nothing: BananaFlix could not
     # detect or recover from a wedged torrent. A stalled download is an
     # inconvenience; a stalled stream is a frozen film.
     cpp = _src("src/torrent_wrapper.cpp")

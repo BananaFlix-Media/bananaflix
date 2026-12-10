@@ -114,7 +114,7 @@ def test_voice_socket():
     import socket as sock
     t0 = time.time()
     try:
-        sockets = glob.glob(os.path.join(tempfile.gettempdir(), "opal-voice-runtime-*", "voice.sock"))
+        sockets = glob.glob(os.path.join(tempfile.gettempdir(), "bananaflix-voice-runtime-*", "voice.sock"))
         if not sockets:
             raise FileNotFoundError("private voice socket not found")
         s = sock.socket(sock.AF_UNIX, sock.SOCK_STREAM)

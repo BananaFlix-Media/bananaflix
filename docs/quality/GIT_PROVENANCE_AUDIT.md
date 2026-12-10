@@ -77,3 +77,10 @@ evidence of a false human identity or a compromised repository.
   all signed.
 - This audit does not infer nationality or any personal attribute from an email
   address or profile.
+
+## Migration note (2026-12-10)
+
+This audit records the original personal-repository state. The official
+repository is now `https://github.com/BananaFlix-Media/bananaflix`; the old
+remote is retained as `previous-origin` and the old URL in this document is
+historical evidence, not the current destination.

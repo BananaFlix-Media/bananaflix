@@ -294,5 +294,3 @@ test "banner fades at the end of its window" {
     try std.testing.expect(mid > 0.45 and mid < 0.55);
     try std.testing.expectEqual(@as(f32, 0), bannerAlpha(1000, 1000 + BANNER_MS));
 }
-
-

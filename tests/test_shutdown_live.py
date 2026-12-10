@@ -21,17 +21,17 @@ BINARY: Path | None = None
 class ShutdownLiveTest(unittest.TestCase):
     def test_repeated_shutdown_with_network_work_and_partial_clients(self) -> None:
         if BINARY is None or not BINARY.is_file():
-            self.skipTest("pass --binary or set OPAL_HEADLESS_BIN")
+            self.skipTest("pass --binary or set BANANAFLIX_HEADLESS_BIN")
         setup_live.BINARY = BINARY
 
         for iteration in range(3):
-            opal = setup_live.IsolatedOpal(self)
+            bananaflix = setup_live.IsolatedBananaFlix(self)
             slow_clients: list[socket.socket] = []
             try:
-                setup_token = opal.start()
+                setup_token = bananaflix.start()
                 claimed = setup_live.register(
                     f"shutdown-{iteration}",
-                    host=opal.loopback_authority,
+                    host=bananaflix.loopback_authority,
                     setup_token=setup_token,
                 )
                 self.assertEqual(claimed.status, 200, claimed.body)
@@ -41,12 +41,12 @@ class ShutdownLiveTest(unittest.TestCase):
                 # the owned supervisor must cancel/join their network work.
                 for path in (
                     "/api/about?action=check",
-                    "/api/podcasts/search?q=opal",
-                    "/api/anime/search?q=opal",
-                    "/api/youtube/search?q=opal",
+                    "/api/podcasts/search?q=bananaflix",
+                    "/api/anime/search?q=bananaflix",
+                    "/api/youtube/search?q=bananaflix",
                 ):
                     response = setup_live.request(
-                        "GET", path, host=opal.loopback_authority,
+                        "GET", path, host=bananaflix.loopback_authority,
                         extra_headers=(("Cookie", cookie),),
                     )
                     self.assertEqual(response.status, 200, (path, response.body[:200]))
@@ -57,18 +57,18 @@ class ShutdownLiveTest(unittest.TestCase):
                     sock.sendall(b"GET /api/status HTTP/1.1\r\nHost:")
                     slow_clients.append(sock)
 
-                assert opal.process is not None
-                os.killpg(opal.process.pid, signal.SIGTERM)
+                assert bananaflix.process is not None
+                os.killpg(bananaflix.process.pid, signal.SIGTERM)
                 try:
-                    return_code = opal.process.wait(timeout=20)
+                    return_code = bananaflix.process.wait(timeout=20)
                 except subprocess.TimeoutExpired:
-                    self.fail(f"iteration {iteration}: shutdown did not join active work\n{opal.safe_log()}")
-                self.assertIn(return_code, (0, -signal.SIGTERM), opal.safe_log())
-                opal.process = None
+                    self.fail(f"iteration {iteration}: shutdown did not join active work\n{bananaflix.safe_log()}")
+                self.assertIn(return_code, (0, -signal.SIGTERM), bananaflix.safe_log())
+                bananaflix.process = None
             finally:
                 for sock in slow_clients:
                     sock.close()
-                opal.stop()
+                bananaflix.stop()
 
 
 def main() -> int:
@@ -81,7 +81,7 @@ def main() -> int:
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     setup_live.PORT = args.port
-    env_binary = os.environ.get("OPAL_HEADLESS_BIN")
+    env_binary = os.environ.get("BANANAFLIX_HEADLESS_BIN")
     BINARY = (args.binary or (Path(env_binary) if env_binary else None))
     if BINARY is not None:
         BINARY = BINARY.resolve()

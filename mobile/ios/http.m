@@ -11,10 +11,10 @@ typedef struct {
     uint16_t status;
     bool follow_redirects, https_only;
     bool (*cancelled)(void *); void *cancel_context;
-} OpalHttpRequest;
+} BananaFlixHttpRequest;
 
-@interface OpalHttpTransfer : NSObject <NSURLSessionDataDelegate>
-@property(nonatomic) OpalHttpRequest *request;
+@interface BananaFlixHttpTransfer : NSObject <NSURLSessionDataDelegate>
+@property(nonatomic) BananaFlixHttpRequest *request;
 @property(nonatomic) dispatch_semaphore_t finished;
 @property(atomic) int failure;
 @end
@@ -24,7 +24,7 @@ static BOOL same_origin(NSURL *a, NSURL *b) {
         [(a.port ?: ([a.scheme.lowercaseString isEqual:@"https"] ? @443 : @80)) isEqual:(b.port ?: ([b.scheme.lowercaseString isEqual:@"https"] ? @443 : @80))];
 }
 
-@implementation OpalHttpTransfer
+@implementation BananaFlixHttpTransfer
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completion {
     NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
     self.request->status = (uint16_t)http.statusCode;
@@ -65,7 +65,7 @@ static BOOL same_origin(NSURL *a, NSURL *b) {
 }
 @end
 
-int opal_apple_http_request(OpalHttpRequest *request) {
+int bananaflix_apple_http_request(BananaFlixHttpRequest *request) {
     @autoreleasepool {
         // Shared source functions are blocking worker operations. Refuse a
         // main-thread network wait instead of freezing touch/navigation.
@@ -79,7 +79,7 @@ int opal_apple_http_request(OpalHttpRequest *request) {
         NSArray *headers = [NSJSONSerialization JSONObjectWithData:json options:0 error:nil];
         for (NSDictionary *header in headers) [native setValue:header[@"value"] forHTTPHeaderField:header[@"name"]];
         if (request->payload_len) native.HTTPBody = [NSData dataWithBytes:request->payload length:request->payload_len];
-        OpalHttpTransfer *transfer = [OpalHttpTransfer new];
+        BananaFlixHttpTransfer *transfer = [BananaFlixHttpTransfer new];
         transfer.request = request; transfer.finished = dispatch_semaphore_create(0);
         NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.defaultSessionConfiguration;
         configuration.timeoutIntervalForResource = request->timeout_seconds;

@@ -671,7 +671,7 @@ fn transfer(job: *const Job, msg: *[pure.ERR_LEN]u8) TransferOut {
     while (hit.next()) |h| {
         if (std.ascii.eqlIgnoreCase(h.name, "Content-Range")) content_range = h.value;
     }
-    const status: u16 = @intFromEnum(response.head.status);
+    const status: u16 = @backingInt(response.head.status);
     const plan = pure.planResponse(status, have, content_range, response.head.content_length);
     var total: ?u64 = null;
     switch (plan) {

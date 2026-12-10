@@ -201,7 +201,7 @@ def test_docker_numeric_uid():
     checks = {
         # k8s runAsNonRoot inspects USER and cannot prove a NAME is non-root, so
         # a name-only USER makes the pod fail to schedule.
-        "numeric USER": "USER 10001:10001" in df and "USER opal" not in df,
+        "numeric USER": "USER 10001:10001" in df and "USER bananaflix" not in df,
         "uid+gid pinned": "-u 10001" in df and "groupadd -g 10001" in df,
         "volumes owned numerically": "chown -R 10001:10001" in df,
     }

@@ -3,7 +3,7 @@
 //! BananaFlix's bottleneck when you press play on a magnet is time-to-first-piece.
 //! The wrapper used to inject 8 hard-coded trackers that had not been reviewed
 //! since they were typed; this replaces them with 20-75 CURRENT ones from the
-//! daily-regenerated public lists, cached in ~/.cache/opal/trackers.txt.
+//! daily-regenerated public lists, cached in ~/.cache/bananaflix/trackers.txt.
 //!
 //! All parsing/validation/dedupe/cap decisions live in `trackers_pure.zig` and
 //! are unit-tested against the real upstream files — this module only does I/O:

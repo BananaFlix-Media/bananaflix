@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """NekoBT public anime releases, using its JSON search endpoint."""
 import html
 import json

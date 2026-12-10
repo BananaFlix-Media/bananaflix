@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const context=vm.createContext({URL});
 vm.runInContext(fs.readFileSync('assets/browser-integration/comic-detection.js','utf8'),context);
-const api=context.OpalComicDetection;
+const api=context.BananaFlixComicDetection;
 const marvel='https://www.marvel.com/comics/issue/133101/queen_in_black_2026_1';
 let target=api.detect({url:marvel,heading:'Queen in Black (2026) #1',title:'Queen in Black (2026) #1 | Comic Issues | Marvel'});
 assert.equal(target.series,'Queen in Black');assert.equal(target.issue,1);assert.equal(target.year,2026);assert.equal(target.kind,'comic_issue');
@@ -34,7 +34,7 @@ const document={title:heading.textContent,documentElement:{},body:{append(){}},q
 const window={addEventListener(){}};window.top=window;
 Object.assign(context,{document,window,location:new URL(marvel),fetch:async()=>({ok:false}),requestAnimationFrame(fn){fn()},setTimeout(fn){fn()},MutationObserver:class{constructor(fn){observer=fn}observe(){}},browser:{runtime:{async sendMessage(value){sent=value;return {ok:true}}}}});
 vm.runInContext(fs.readFileSync('assets/browser-integration/content.js','utf8'),context);
-assert.equal(button.textContent,'Read in Opal');const original=button;observer();assert.equal(button,original);
+assert.equal(button.textContent,'Read in BananaFlix');const original=button;observer();assert.equal(button,original);
 (async()=>{
  await click({isTrusted:false});assert.equal(sent,undefined);
  await click({isTrusted:true,preventDefault(){},stopPropagation(){}});assert.equal(sent.what,'read-comic');assert.equal(sent.year,2026);assert.equal(sent.issue,1);

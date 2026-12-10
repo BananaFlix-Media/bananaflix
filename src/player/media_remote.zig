@@ -24,16 +24,16 @@ const pure = @import("media_remote_pure.zig");
 /// the externs below are never referenced in the emitted server binary.
 const enabled = builtin.os.tag == .macos and !@import("build_options").headless;
 
-extern fn opal_media_remote_init() void;
-extern fn opal_media_remote_poll(arg_out: *f64) c_int;
-extern fn opal_nowplaying_update(
+extern fn bananaflix_media_remote_init() void;
+extern fn bananaflix_media_remote_poll(arg_out: *f64) c_int;
+extern fn bananaflix_nowplaying_update(
     title: [*c]const u8,
     artist: [*c]const u8,
     duration_s: f64,
     position_s: f64,
     rate: f64,
 ) void;
-extern fn opal_nowplaying_clear() void;
+extern fn bananaflix_nowplaying_clear() void;
 
 var inited: bool = false; // remote-command handlers registered
 var np_active: bool = false; // a Now Playing card is currently published
@@ -59,7 +59,7 @@ pub fn clear() void {
 fn clearIfActive() void {
     if (!np_active) return;
     np_active = false;
-    opal_nowplaying_clear();
+    bananaflix_nowplaying_clear();
 }
 
 fn pollCommands() void {
@@ -67,7 +67,7 @@ fn pollCommands() void {
     var budget: u8 = 8;
     while (budget > 0) : (budget -= 1) {
         var arg: f64 = 0;
-        const cmd = pure.decode(opal_media_remote_poll(&arg));
+        const cmd = pure.decode(bananaflix_media_remote_poll(&arg));
         if (cmd == .none) return; // queue empty (or garbage code — dropped)
 
         // Guard the active-player index (players can close between frames);
@@ -85,13 +85,13 @@ fn pollCommands() void {
                 _ = c.mpv.mpv_get_property(p.mpv_ctx, "duration", c.mpv.MPV_FORMAT_DOUBLE, &dur);
                 const target = pure.clampSeekTarget(arg, dur);
                 var buf: [64]u8 = undefined;
-                const seek_cmd = @import("opal-fmt").bufPrintZ(&buf, "seek {d:.2} absolute", .{target}) catch continue;
+                const seek_cmd = @import("bananaflix-fmt").bufPrintZ(&buf, "seek {d:.2} absolute", .{target}) catch continue;
                 _ = c.mpv.mpv_command_string(p.mpv_ctx, seek_cmd.ptr);
             },
             .seek_relative => {
                 if (std.math.isNan(arg)) continue;
                 var buf: [64]u8 = undefined;
-                const seek_cmd = @import("opal-fmt").bufPrintZ(&buf, "seek {d:.1}", .{arg}) catch continue;
+                const seek_cmd = @import("bananaflix-fmt").bufPrintZ(&buf, "seek {d:.1}", .{arg}) catch continue;
                 _ = c.mpv.mpv_command_string(p.mpv_ctx, seek_cmd.ptr);
             },
         }
@@ -139,10 +139,10 @@ fn updateNowPlaying() void {
     // with nothing playing shouldn't sit in the media-key routing chain.
     if (!inited) {
         inited = true;
-        opal_media_remote_init();
+        bananaflix_media_remote_init();
         logs.pushLog("info", "macos", "Now Playing + media keys active", false);
     }
-    opal_nowplaying_update(&title_buf, &artist_buf, dur, p.last_seen_pos, pure.playbackRate(paused));
+    bananaflix_nowplaying_update(&title_buf, &artist_buf, dur, p.last_seen_pos, pure.playbackRate(paused));
     np_active = true;
     last_paused = paused;
 }

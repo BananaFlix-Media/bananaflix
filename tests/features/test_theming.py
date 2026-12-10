@@ -267,7 +267,7 @@ def test_browser_cloak_engine():
 @test("Every widget follows the active theme (no bare-options dvui widgets)", "Theming")
 def test_no_unthemed_widgets():
     """RULE (CLAUDE.md): a raw dvui widget with empty options paints with dvui's
-    built-in palette, not Opal's — near-invisible text on dark presets, and it
+    built-in palette, not BananaFlix's — near-invisible text on dark presets, and it
     ignores theme switching. Use the themed helpers in ui/components.zig.
 
     Regression: the Settings > Web UI page shipped six bare dvui.button calls

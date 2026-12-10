@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """SubsPlease's public JSON release search, not a generic website detail link.
 
 Adds Nova universal search to the existing installed SubsPlease source marker.
@@ -10,7 +10,7 @@ import re
 from urllib.parse import quote, unquote, urlencode
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, MAX_ROWS, canonical_magnet, clean_title
+from bananaflix_release_feed import MAX_BODY, MAX_ROWS, canonical_magnet, clean_title
 
 
 class subsplease:

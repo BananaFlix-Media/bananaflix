@@ -562,8 +562,8 @@ test "environment block replaces names case-insensitively and sorts" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const inherited = comptime utf16Lit("=C:=C:\\work\x00Path=C:\\Windows\x00TERM=dumb\x00\x00");
-    const block = try buildEnvBlock(arena_state.allocator(), inherited, &.{ "term=xterm-256color", "OPAL_X=1", "NOEQUALS" });
-    const want = comptime utf16Lit("=C:=C:\\work\x00OPAL_X=1\x00Path=C:\\Windows\x00term=xterm-256color\x00\x00");
+    const block = try buildEnvBlock(arena_state.allocator(), inherited, &.{ "term=xterm-256color", "BANANAFLIX_X=1", "NOEQUALS" });
+    const want = comptime utf16Lit("=C:=C:\\work\x00BANANAFLIX_X=1\x00Path=C:\\Windows\x00term=xterm-256color\x00\x00");
     try std.testing.expectEqualSlices(u16, want, block);
 }
 

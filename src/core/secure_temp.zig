@@ -35,7 +35,7 @@ pub const Workspace = struct {
             const hex = std.fmt.bytesToHex(random, .lower);
             const dir_path = std.fmt.bufPrint(
                 &result.dir_buf,
-                "{s}/opal-{s}-{s}",
+                "{s}/bananaflix-{s}-{s}",
                 .{ temp_root, purpose, &hex },
             ) catch return error.NameTooLong;
 

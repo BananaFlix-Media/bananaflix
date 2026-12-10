@@ -2,7 +2,7 @@
 //! shell running inside BananaFlix, in a terminal drawn by libghostty-vt.
 //!
 //! The terminal state lives in `terminal/session.zig`; this file starts
-//! sessions in the BananaFlix workspace (already wired to the opal MCP server), draws
+//! sessions in the BananaFlix workspace (already wired to the bananaflix MCP server), draws
 //! the cell grid with dvui, and turns key, text, mouse and clipboard events into
 //! bytes for the program. While the terminal has focus it owns the keyboard, so
 //! BananaFlix's single-key shortcuts stay quiet; click outside it to get them back.
@@ -285,7 +285,7 @@ fn renderToolbar() void {
 
     var tab_label: [24]u8 = undefined;
     const activity_label = operator_view.tabLabel(&tab_label, operator_ui.pendingCount());
-    if (tasks_ui.tabSwitch(@intFromEnum(view), activity_label)) |i| view = @enumFromInt(i);
+    if (tasks_ui.tabSwitch(@backingInt(view), activity_label)) |i| view = @fromBackingInt(@intCast(i));
     if (view != .terminal) return;
 
     if (note_len > 0) {
@@ -463,7 +463,7 @@ fn renderEmpty() void {
         .gravity_x = 0.5,
         .margin = .{ .x = 0, .y = 0, .w = 0, .h = 6 },
     });
-    _ = dvui.label(@src(), "Opens in BananaFlix's workspace with the opal tools already connected.", .{}, .{
+    _ = dvui.label(@src(), "Opens in BananaFlix's workspace with the bananaflix tools already connected.", .{}, .{
         .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
         .gravity_x = 0.5,
     });

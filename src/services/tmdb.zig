@@ -1375,7 +1375,7 @@ fn renderCard(item: *state.TmdbItem, idx: usize) void {
             const pct = @as(u8, @intFromFloat(std.math.clamp(item.rating * 10.0, 0.0, 100.0)));
             const sc = if (pct >= 70) theme.colors.success else if (pct >= 50) theme.colors.warning else theme.colors.danger;
             var pb: [8]u8 = undefined;
-            if (@import("opal-fmt").bufPrintZ(&pb, "{d}%", .{pct})) |ps| {
+            if (@import("bananaflix-fmt").bufPrintZ(&pb, "{d}%", .{pct})) |ps| {
                 _ = dvui.label(@src(), "{s}", .{ps}, .{ .id_extra = idx + 310, .color_text = .{ .color = sc } });
             } else |_| {}
         }

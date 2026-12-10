@@ -126,7 +126,7 @@ var hud_samples: [HUD_WINDOW]f32 = std.mem.zeroes([HUD_WINDOW]f32);
 var hud_cursor: usize = 0;
 var hud_last_ms: i64 = 0;
 
-/// OPAL_UI_DEBUG is read once, on the first frame (Window.begin is required
+/// BANANAFLIX_UI_DEBUG is read once, on the first frame (Window.begin is required
 /// before dvui.toggleDebugWindow is legal).
 var ui_debug_requested = false;
 
@@ -136,7 +136,7 @@ var dvui_win: ?*dvui.Window = null;
 // ── CLI open-file deferred queue ──
 // Parsed in appInit, consumed in appFrame once the UI thread is up.
 // Multi-slot: opening several files at once (Explorer multi-select,
-// `opal a.mkv b.mkv`) plays the first and queues the rest instead of
+// `bananaflix a.mkv b.mkv`) plays the first and queues the rest instead of
 // silently dropping all but one.
 const MAX_CLI_ARGS: usize = 8;
 var cli_args: [MAX_CLI_ARGS][2048]u8 = std.mem.zeroes([MAX_CLI_ARGS][2048]u8);
@@ -317,7 +317,7 @@ pub fn coreInit() !void {
     // spawn, and is drained before shared state in appDeinit.
     @import("core/workers.zig").init();
 
-    // One-time legacy rename: ~/.config/zigzag → ~/.config/opal (+ cache + the
+    // One-time legacy rename: ~/.config/zigzag → ~/.config/bananaflix (+ cache + the
     // db file). MUST run before any path is read. Idempotent.
     @import("core/paths.zig").migrateLegacyDir();
     // Household profile: point paths at the running profile's data dir. MUST
@@ -528,8 +528,8 @@ pub fn coreInit() !void {
             @import("core/content_cache.zig").init();
 
             // Page-shell preview opt-in (redesign, WIP). Enable with
-            // OPAL_PAGE_SHELL=1 to render the new website-like layout.
-            if (@import("core/io_global.zig").getenv("OPAL_PAGE_SHELL")) |v| {
+            // BANANAFLIX_PAGE_SHELL=1 to render the new website-like layout.
+            if (@import("core/io_global.zig").getenv("BANANAFLIX_PAGE_SHELL")) |v| {
                 state.app.page_shell_enabled = !(v.len == 1 and v[0] == '0');
             }
             hist.loadSearchHistory();
@@ -645,7 +645,7 @@ fn detectResourceRoot() void {
     // Dev / launched-from-project: engines/ is already reachable from the CWD.
     if (io_g.cwdAccess("engines/nova2.py", .{})) |_| return else |_| {}
 
-    // A direct launch of zig-out/bin/opal (or a distro wrapper) does not have
+    // A direct launch of zig-out/bin/bananaflix (or a distro wrapper) does not have
     // the repository/package root as its CWD. Probe the executable directory
     // and its parents before falling back to SDL's bundle path; otherwise the
     // child is started in zig-out/bin and `engines/nova2.py` cannot be found.
@@ -737,7 +737,7 @@ fn appInit(win: *dvui.Window) !void {
     // launch segfaults in the allocator vtable.
     @import("core/logs.zig").logs_allocator = @import("core/alloc.zig").allocator;
     // ── CLI argument handling (before anything heavy starts) ──
-    // `opal /path/to/file.mp4` or `opal https://example.com/stream`.
+    // `bananaflix /path/to/file.mp4` or `bananaflix https://example.com/stream`.
     // Every argument is normalized and deferred: appFrame plays the first and
     // queues the rest once the UI thread is up.
     if (dvui.App.main_init) |init_data| {
@@ -1084,13 +1084,13 @@ pub fn appDeinit() void {
 
     // Kill any spawned child processes that may still be running
     const kill_targets = [_][]const u8{
-        "aplay.*opal",
+        "aplay.*bananaflix",
         "kittentts",
-        "opal-stt",
-        "opal-tts-server",
-        "opal-stt-server",
-        "opal-voice-server",
-        "rec.*opal_ai_mic",
+        "bananaflix-stt",
+        "bananaflix-tts-server",
+        "bananaflix-stt-server",
+        "bananaflix-voice-server",
+        "rec.*bananaflix_ai_mic",
     };
 
     // One process-table scan instead of seven serial scans. On Windows each
@@ -1302,7 +1302,7 @@ fn appFrame() !dvui.App.Result {
         const signal_tick = dvui.Id.extendId(null, @src(), 0);
         if (dvui.timerDoneOrNone(signal_tick)) dvui.timer(signal_tick, interval);
     }
-    // dvui's widget inspector — the UI debugger. OPAL_UI_DEBUG=1 opens it on
+    // dvui's widget inspector — the UI debugger. BANANAFLIX_UI_DEBUG=1 opens it on
     // the first frame (scripts/ui-debug.sh sets it); Ctrl/Cmd+Shift+D toggles it
     // at runtime in Debug builds (ui/input.zig). It shows the widget tree with
     // ids and rects, a per-widget options editor, frame times, and refresh /
@@ -1311,7 +1311,7 @@ fn appFrame() !dvui.App.Result {
     const debug_state = &dvui.debug;
     if (!ui_debug_requested) {
         ui_debug_requested = true;
-        if (@import("core/io_global.zig").getenv("OPAL_UI_DEBUG") != null) dvui.toggleDebugWindow();
+        if (@import("core/io_global.zig").getenv("BANANAFLIX_UI_DEBUG") != null) dvui.toggleDebugWindow();
     }
     // Suppress dvui's debug widget outline (red 1px rect) — shows when
     // debug.widget_id matches a rendered widget. Can get stuck if user
@@ -1526,7 +1526,7 @@ fn appFrame() !dvui.App.Result {
     // Process CLI file arguments (deferred from appInit).
     // No player-exists precondition: windowed startup no longer creates a
     // player (only headless does), so gating on `players.items.len > 0` meant
-    // `opal <file>` silently never opened the file on the desktop. loadContent
+    // `bananaflix <file>` silently never opened the file on the desktop. loadContent
     // → playDirect creates the player on demand.
     // First argument plays; the rest join the watch queue. Directories go
     // through the folder ingest (background scan + playlist drawer), exactly
@@ -1721,7 +1721,7 @@ fn appFrame() !dvui.App.Result {
                 const drift = @abs(master_pos - their_pos);
                 if (drift > 0.5) {
                     var cmd: [64]u8 = undefined;
-                    if (@import("opal-fmt").bufPrintZ(&cmd, "seek {d:.2} absolute", .{master_pos})) |cv| {
+                    if (@import("bananaflix-fmt").bufPrintZ(&cmd, "seek {d:.2} absolute", .{master_pos})) |cv| {
                         _ = c.mpv.mpv_command_string(p.mpv_ctx, cv.ptr);
                     } else |_| {}
                 }
@@ -1888,7 +1888,7 @@ fn appFrame() !dvui.App.Result {
         }
     }
 
-    // Frame-time HUD: Debug builds AND opt-in (OPAL_HUD=1).
+    // Frame-time HUD: Debug builds AND opt-in (BANANAFLIX_HUD=1).
     //
     // It is opt-in because it has to overlay the chrome to be seen, and the only
     // conventional spot (top-right) is where the header's search field lives — so
@@ -1896,7 +1896,7 @@ fn appFrame() !dvui.App.Result {
     // by defaulting it off: it never actually rendered until now (it was laid out
     // with zero height — see renderHudOverlay), so no workflow depends on it.
     if (builtin.mode == .debug and
-        @import("core/io_global.zig").getenv("OPAL_HUD") != null) renderHudOverlay();
+        @import("core/io_global.zig").getenv("BANANAFLIX_HUD") != null) renderHudOverlay();
 
     if (comptime builtin.os.tag == .windows) {
         if (!startup_frame_submitted) {
@@ -1922,7 +1922,7 @@ fn appFrame() !dvui.App.Result {
     return .ok;
 }
 
-// v2: lightweight frame-time overlay. Debug + OPAL_HUD=1 — ~30 LOC, no allocs.
+// v2: lightweight frame-time overlay. Debug + BANANAFLIX_HUD=1 — ~30 LOC, no allocs.
 fn renderHudOverlay() void {
     const io_g = @import("core/io_global.zig");
     const t = io_g.milliTimestamp();

@@ -94,7 +94,7 @@ class torrentproject:
                                 except Exception:  # pylint: disable=broad-exception-caught
                                     # Was print(...) to stdout: a failed row got
                                     # dumped as a Python dict repr into the
-                                    # result stream, where Opal parsed it as a
+                                    # result stream, where BananaFlix parsed it as a
                                     # torrent. Diagnostics go to the app log.
                                     print(self.singleResData, file=sys.stderr)
                                 self.pageRes.append(self.singleResData)

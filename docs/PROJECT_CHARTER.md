@@ -3,8 +3,8 @@
 ## Identity
 
 - **Product:** BananaFlix
-- **Repository:** https://github.com/salemnopturn/bananaflix
-- **Owner:** salemnopturn
+- **Repository:** https://github.com/BananaFlix-Media/bananaflix
+- **Owner:** BananaFlix-Media
 - **License:** GPL-3.0-only (pending final compatibility audit; see `docs/licensing/`)
 - **Core:** OpalPlayer, preserved as a fork with full upstream history
 - **Version at charter:** 0.10.0 (pre-release foundation)

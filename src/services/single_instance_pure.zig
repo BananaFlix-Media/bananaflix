@@ -3,7 +3,7 @@ const std = @import("std");
 // ══════════════════════════════════════════════════════════
 // Single-instance open forwarding — pure helpers
 //
-// A second `opal <file|url>` launch hands its argument to the already-running
+// A second `bananaflix <file|url>` launch hands its argument to the already-running
 // instance via POST /api/open?path=… on the local JSON API (remote.zig) and
 // exits. This module owns the request-URL construction so the encoding rules
 // are testable: the argument may be a filesystem path, an http(s) URL, or a

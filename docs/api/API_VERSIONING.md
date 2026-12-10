@@ -57,7 +57,7 @@ On Linux/macOS `<config>` is `~/.config/bananaflix`; on Windows it is
 `%APPDATA%\bananaflix`. Do not paste tokens into issue reports. Rotate from
 Settings → Web UI.
 
-## Compatibility with Opal clients
+## Compatibility with BananaFlix clients
 
 The unversioned `/api` prefix remains served. A client written for the upstream
 core continues to work, but new integrations should target `/api/v1` and the

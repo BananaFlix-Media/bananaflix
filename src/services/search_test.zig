@@ -251,8 +251,8 @@ fn presetName(preset: ThemePreset) []const u8 {
 }
 
 test "presetName: all variants return non-empty strings" {
-    inline for (comptime @import("opal-reflect").fields(ThemePreset)) |field| {
-        const name = presetName(@enumFromInt(field.value));
+    inline for (comptime @import("bananaflix-reflect").fields(ThemePreset)) |field| {
+        const name = presetName(@fromBackingInt(@intCast(field.value)));
         try std.testing.expect(name.len > 0);
     }
 }

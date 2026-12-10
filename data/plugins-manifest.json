@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "name": "Opal Plugins",
-  "description": "Source endpoints for Opal. The app holds the connector code; these supply the URLs and enable the source. Install writes ~/.config/opal/plugins/sources/<id>.json. Torrent ids match the nova2 engine that runs them; stremio entries add a Stremio add-on (one URL, many sources). Two optional endpoint fields apply to any source: \"mirrors\" (a list, or a comma-separated string, of alternate origins tried in order when \"base\" is unreachable/blocked) and, for torznab, \"path\" (the endpoint template, \"{indexer}\" substituted).",
+  "name": "BananaFlix Plugins",
+  "description": "Source endpoints for BananaFlix. The app holds the connector code; these supply the URLs and enable the source. Install writes ~/.config/bananaflix/plugins/sources/<id>.json. Torrent ids match the nova2 engine that runs them; stremio entries add a Stremio add-on (one URL, many sources). Two optional endpoint fields apply to any source: \"mirrors\" (a list, or a comma-separated string, of alternate origins tried in order when \"base\" is unreachable/blocked) and, for torznab, \"path\" (the endpoint template, \"{indexer}\" substituted).",
   "plugins": [
     {
       "id": "radio-paradise-main",
@@ -317,7 +317,7 @@
       "endpoints": {
         "base": "https://subsplease.org"
       },
-      "note": "Exact title and episode release lookup; playback uses the torrent player. Requires an Opal build with the SubsPlease connector."
+      "note": "Exact title and episode release lookup; playback uses the torrent player. Requires an BananaFlix build with the SubsPlease connector."
     },
     {
       "id": "animepahe",
@@ -864,7 +864,7 @@
       "endpoints": {
         "base": "https://nekobt.to"
       },
-      "note": "Public JSON release search and magnets. Requires an Opal build with this connector."
+      "note": "Public JSON release search and magnets. Requires an BananaFlix build with this connector."
     },
     {
       "id": "shanaproject",
@@ -874,7 +874,7 @@
       "endpoints": {
         "base": "https://www.shanaproject.com"
       },
-      "note": "Anime episode search and downloadable torrents; swarm counts are unknown. Requires an Opal build with this connector."
+      "note": "Anime episode search and downloadable torrents; swarm counts are unknown. Requires an BananaFlix build with this connector."
     },
     {
       "id": "publicdomaintorrents",
@@ -884,7 +884,7 @@
       "endpoints": {
         "base": "https://www.publicdomaintorrents.info"
       },
-      "note": "Public-domain movie catalog and torrent downloads; search matches movie titles. Requires an Opal build with this connector."
+      "note": "Public-domain movie catalog and torrent downloads; search matches movie titles. Requires an BananaFlix build with this connector."
     },
     {
       "id": "royalroad",
@@ -894,7 +894,7 @@
       "endpoints": {
         "base": "https://www.royalroad.com"
       },
-      "note": "Original web serial search, chapter list and native text reader. Requires an Opal build with this connector."
+      "note": "Original web serial search, chapter list and native text reader. Requires an BananaFlix build with this connector."
     },
     {
       "id": "novelfire",
@@ -904,7 +904,7 @@
       "endpoints": {
         "base": "https://novelfire.net"
       },
-      "note": "Novel search, paginated chapter directory and native text reader. Requires an Opal build with this connector."
+      "note": "Novel search, paginated chapter directory and native text reader. Requires an BananaFlix build with this connector."
     },
     {
       "id": "weebcentral",
@@ -914,7 +914,7 @@
       "endpoints": {
         "base": "https://weebcentral.com"
       },
-      "note": "Manga search and image reader; opens the oldest chapter available. Requires an Opal build with this connector."
+      "note": "Manga search and image reader; opens the oldest chapter available. Requires an BananaFlix build with this connector."
     },
     {
       "id": "comicbookplus",
@@ -924,7 +924,7 @@
       "endpoints": {
         "base": "https://comicbookplus.com"
       },
-      "note": "Public-domain latest uploads and image reader. Search filters the fetched upload pages. Requires an Opal build with this connector."
+      "note": "Public-domain latest uploads and image reader. Search filters the fetched upload pages. Requires an BananaFlix build with this connector."
     },
     {
       "id": "audius",
@@ -934,7 +934,7 @@
       "endpoints": {
         "base": "https://api.audius.co"
       },
-      "note": "Artist-uploaded music search and public audio streams; select Audius in Music. Requires an Opal build with this connector."
+      "note": "Artist-uploaded music search and public audio streams; select Audius in Music. Requires an BananaFlix build with this connector."
     },
     {
       "id": "podcast-nasa",
@@ -974,7 +974,7 @@
       "endpoints": {
         "base": "https://feed.animetosho.org"
       },
-      "note": "Public JSON release search with canonical magnets and provider size/swarm metadata. Requires an Opal build with this connector."
+      "note": "Public JSON release search with canonical magnets and provider size/swarm metadata. Requires an BananaFlix build with this connector."
     },
     {
       "id": "dmhy",
@@ -2146,7 +2146,7 @@
         "base": "https://archive.org"
       },
       "file": "plugins/livemusic.json",
-      "note": "Taper-friendly concert recordings (etree) with per-track MP3 streams; appears in universal search. Requires an Opal build with this connector."
+      "note": "Taper-friendly concert recordings (etree) with per-track MP3 streams; appears in universal search. Requires an BananaFlix build with this connector."
     },
     {
       "id": "madara",

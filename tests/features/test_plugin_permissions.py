@@ -27,7 +27,7 @@ def test_plugin_permission_wiring():
             and "pp.runMode(" not in plugins,
         "prelude built per plugin": "perms.buildPrelude(" in plugins and "LUA_SANDBOX_PRELUDE" not in plugins,
         "grant stored outside plugin dir": "plugin-trust/{s}.grant" in plugins and "grantDigest(" in plugins,
-        "grant bound to permission set": 'hash.update("opal-plugin-grant-v1\\x00")' in pure,
+        "grant bound to permission set": 'hash.update("bananaflix-plugin-grant-v1\\x00")' in pure,
         "host-only grant route": '"grant-perms"' in rm and '"revoke-perms"' in rm
             and '"grant-perms"' in access and "setPermissionGrant" in api,
         "inventory exposes requests": "needs_permission" in api and "needs-permission" in api,

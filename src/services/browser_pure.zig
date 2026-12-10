@@ -706,7 +706,7 @@ test "ordinary website domains and media names inside URLs are not playback targ
 }
 
 test "routeContent sends torrents and magnets to the torrent engine" {
-    // Local .torrent file — the `opal foo.torrent` / drag-drop case.
+    // Local .torrent file — the `bananaflix foo.torrent` / drag-drop case.
     try std.testing.expectEqual(ContentRoute.torrent, routeContent("/tmp/x.torrent"));
     // Remote .torrent URL.
     try std.testing.expectEqual(ContentRoute.torrent, routeContent("https://x/y.torrent"));

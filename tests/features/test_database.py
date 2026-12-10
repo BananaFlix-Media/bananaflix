@@ -10,7 +10,7 @@ def test_db_exists():
         size = os.path.getsize(DB_PATH)
         return "pass", f"Size: {size/1024:.1f} KB"
     # The db is created on first app launch — absent on fresh machines/CI.
-    return "skip", "opal.db not found (app never launched here)"
+    return "skip", "bananaflix.db not found (app never launched here)"
 
 
 @test("Config Table", "Database")

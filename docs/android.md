@@ -1,14 +1,14 @@
-# Opal for Android — shared-code preview build
+# BananaFlix for Android — shared-code preview build
 
 Android runs the desktop application, not a separate mobile app. An SDL3 host
-(`src/android.zig`, `OpalActivity extends SDLActivity`) calls the same shared
+(`src/android.zig`, `BananaFlixActivity extends SDLActivity`) calls the same shared
 frame as iOS (`src/ui/ios_frame.zig`): desktop `coreInit`, the shared service
 ticks and the page shell inside the safe area. Target: arm64-v8a, Android 8.0+
 (API 26).
 
 Android-only pieces:
 
-- JNI glue (`mobile/android/jni/opal_android.c`): environment, safe-area and
+- JNI glue (`mobile/android/jni/bananaflix_android.c`): environment, safe-area and
   keyboard insets, logcat logging, asset extraction (`cacert.pem`)
 - Storage Access Framework picker plus "Open with" and `magnet:` intents, all
   routed into the desktop universal open (`browser.loadContent`)
@@ -17,8 +17,8 @@ Android-only pieces:
 - Back button: trapped (not closing the app). It leaves the player, then pops
   navigation history; at the home root the app moves to the background.
 - Background transfers: when torrents are downloading (not just seeding) or
-  HTTP downloads are active as the app is paused, `OpalTorrentService` (foreground service, `dataSync`, partial
-  wake lock) shows an ongoing low-importance "Opal is transferring"
+  HTTP downloads are active as the app is paused, `BananaFlixTorrentService` (foreground service, `dataSync`, partial
+  wake lock) shows an ongoing low-importance "BananaFlix is transferring"
   notification in the "Transfers" channel. It stops on resume or when nothing
   is active. `POST_NOTIFICATIONS` is requested once (API 33+) the first time a
   transfer is backgrounded; if denied, the service still runs without a
@@ -32,7 +32,7 @@ go to the app's external files directory (`Downloads`).
 
 ## Install
 
-Each release attaches `Opal-X.Y.Z-android.apk`. Allow "Install unknown apps"
+Each release attaches `BananaFlix-X.Y.Z-android.apk`. Allow "Install unknown apps"
 for your browser/file manager, then open the APK. Without release keystore
 secrets the APK is debug-signed: uninstall a debug-signed preview before
 installing the next one, because the signature differs from any
@@ -45,7 +45,7 @@ Requirements: Zig 0.17, JDK 17 or 21, Android SDK with NDK 27.1.12297006
 Meson, NASM, autotools.
 
 ```sh
-python3 scripts/android-build.py --apk dist/Opal-X.Y.Z-android.apk
+python3 scripts/android-build.py --apk dist/BananaFlix-X.Y.Z-android.apk
 ```
 
 This builds the pinned native dependencies (`mobile/android/dependencies.json`,
@@ -59,13 +59,13 @@ python3 scripts/android-build.py --deps-prefix .zig-cache/android-native/prefix
 ```
 
 Other flags: `--skip-zig`, `--stub-libs` (empty libs, packaging check only),
-`--install`, `--launch`. Set `OPAL_ANDROID_KEYSTORE`, `_PASSWORD` and
+`--install`, `--launch`. Set `BANANAFLIX_ANDROID_KEYSTORE`, `_PASSWORD` and
 `_KEY_ALIAS` to sign with your own key.
 
 ## Troubleshooting
 
-- `adb logcat -s Opal` shows app logs and panics (tag `Opal`).
-- `OPAL_ANDROID_UI_READY` in the log marks the first rendered frame.
+- `adb logcat -s BananaFlix` shows app logs and panics (tag `BananaFlix`).
+- `BANANAFLIX_ANDROID_UI_READY` in the log marks the first rendered frame.
 - No network content: check that `cacert.pem` was extracted to the app's
   `resources` directory on launch.
 

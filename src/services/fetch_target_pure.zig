@@ -83,7 +83,7 @@ pub fn isLoopbackAddress(address: std.Io.net.IpAddress) bool {
     };
 }
 
-/// `allow_loopback` is the test-fixture seam (`OPAL_ALLOW_LOOPBACK_DOWNLOAD=1`).
+/// `allow_loopback` is the test-fixture seam (`BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD=1`).
 /// It exempts a loopback address literal only, not LAN or link-local targets.
 pub fn downloadPermitted(url: []const u8, allow_loopback: bool) bool {
     bf.validateTarget(url) catch return false;

@@ -98,7 +98,7 @@ test "registration allows direct localhost and LAN IP setup" {
 
 test "registration rejects DNS rebinding and cross-site origins" {
     try std.testing.expect(!allowedRegistration(null, null));
-    try std.testing.expect(!allowedRegistration("opal.attacker.test:41595", null));
+    try std.testing.expect(!allowedRegistration("bananaflix.attacker.test:41595", null));
     try std.testing.expect(!allowedRegistration("127.0.0.1:41595", "https://attacker.test"));
     try std.testing.expect(!allowedRegistration("127.0.0.1:41595", "null"));
     try std.testing.expect(!allowedRegistration("127.0.0.1:41595", "chrome-extension://abc"));

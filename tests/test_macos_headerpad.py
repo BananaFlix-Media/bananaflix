@@ -19,7 +19,7 @@ class HeaderPaddingTests(unittest.TestCase):
         script = (PROJECT / 'scripts/install-macos-ffmpeg.sh').read_text()
         match = re.search(r'--extra-ldflags="([^"]+)"', script)
         flags = shlex.split(match.group(1)) if match else []
-        with tempfile.TemporaryDirectory(prefix='opal-headerpad-') as td:
+        with tempfile.TemporaryDirectory(prefix='bananaflix-headerpad-') as td:
             root = Path(td)
             (root / 'dep.c').write_text('int dependency(void) { return 1; }\n')
             (root / 'library.c').write_text('extern int dependency(void); int exported(void) { return dependency(); }\n')

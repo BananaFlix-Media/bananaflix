@@ -1,6 +1,6 @@
 {
   "checked_at": "2026-10-04",
-  "method": "GitHub API repository and contract research; independent Opal GPL-3.0 adapters, no copied scripts",
+  "method": "GitHub API repository and contract research; independent BananaFlix GPL-3.0 adapters, no copied scripts",
   "reading": [
     {
       "id": "standardebooks",
@@ -91,7 +91,7 @@
     },
     "audio": {
       "isolated_fixture_cases": 2,
-      "actual_opal_playback": [
+      "actual_bananaflix_playback": [
         "Openverse Browse silence",
         "SomaFM universal silence"
       ],
@@ -133,7 +133,7 @@
       "live": "RSS2002031538bytes; episodeaudio range206audio/mpeg1024bytesID3 fullsize150849835",
       "contract": "existing installed podcast feed/native+web episode selector and player;4MiB cap200episodewindow",
       "parser_enhancement": "skip image/HTML enclosures and select real audio enclosure; old absent MIME compatible",
-      "app_fixture": "Fresh HOME/XDG local synthetic RSS/audio: skipped image enclosure, selected real silence WAV, Opal player active and duration>0"
+      "app_fixture": "Fresh HOME/XDG local synthetic RSS/audio: skipped image enclosure, selected real silence WAV, BananaFlix player active and duration>0"
     }
   },
   "native_images": {
@@ -151,7 +151,7 @@
       "commit": "ce0c3b46989df8224bbf8bff72b76b07ba957648",
       "license": "Apache-2.0 protocol reference only; no code copied",
       "path": "src/all/xkcd/src/eu/kanade/tachiyomi/extension/all/xkcd/Xkcd.kt",
-      "implementation": "Original official title archive + exact numeric JSON discovery; publisher image, alt and Randall Munroe metadata; full main image Opal reader",
+      "implementation": "Original official title archive + exact numeric JSON discovery; publisher image, alt and Randall Munroe metadata; full main image BananaFlix reader",
       "live": "archive HTTP200207480bytes; latestJSON HTTP200386bytes; advertised image HTTP200image/png first1024bytes only",
       "limits": "Six search rows and at most six metadata calls within8s; title substring across published archive or exactnumber; static image only, interactive comics stay on publisher site"
     },
@@ -227,7 +227,7 @@
   },
   "wallpapers": {
     "checked_at": "2026-10-29",
-    "reuse": "gallery-dl 1.32.18 installed as a separate GPL-licensed tool in the private Opal tools venv; 286 extractor modules. No scraper source copied into Opal.",
+    "reuse": "gallery-dl 1.32.18 installed as a separate GPL-licensed tool in the private BananaFlix tools venv; 286 extractor modules. No scraper source copied into BananaFlix.",
     "references": [
       "https://github.com/mikf/gallery-dl",
       "https://raw.githubusercontent.com/mikf/gallery-dl/master/gallery_dl/extractor/flickr.py",

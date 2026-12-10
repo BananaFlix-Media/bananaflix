@@ -10,7 +10,7 @@ remain with their creators; reuse is permitted under the licenses below.
 
 ## Fresh native UI previews
 
-Captured on 2026-11-08 with Opal's production native shell, video surface, and
+Captured on 2026-11-08 with BananaFlix's production native shell, video surface, and
 playback controls through its hidden-window capture harness. The harness uses
 isolated demo state and paused frames, with no provider requests or personal data.
 These are native UI previews, not recordings of a live streaming session.
@@ -26,5 +26,5 @@ The retained Sintel torrent recording (`../media/stream-a-torrent.mp4`) and its
 poster (`torrent.webp`) use the same Sintel attribution. That recording predates
 the current navigation. Older artwork remains in the repository for existing links.
 
-Opal UI and logo follow the repository's own licensing. The film licenses do not
-grant rights to Blender trademarks or imply endorsement of Opal.
+BananaFlix UI and logo follow the repository's own licensing. The film licenses do not
+grant rights to Blender trademarks or imply endorsement of BananaFlix.

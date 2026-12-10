@@ -3,14 +3,14 @@
 //! Fetched content (search results, browse listings, catalog JSON, metadata) is
 //! serialized to a compact blob by the caller and handed to `put`. We AEAD-
 //! encrypt it with a per-install key and write it atomically to
-//! `~/.cache/opal/content/<hash>.bin`. On the next cold start `get` returns the
+//! `~/.cache/bananaflix/content/<hash>.bin`. On the next cold start `get` returns the
 //! cached copy INSTANTLY (so the view is never blank) plus a staleness verdict;
 //! the caller shows it immediately and, if stale, kicks a background refresh
 //! that rewrites the entry — classic stale-while-revalidate.
 //!
 //! Security / robustness:
 //!  • Encrypted at rest with XChaCha20-Poly1305 under a random 32-byte key kept
-//!    at `~/.config/opal/cache.key` (current-user DPAPI on Windows, mode 0600
+//!    at `~/.config/bananaflix/cache.key` (current-user DPAPI on Windows, mode 0600
 //!    elsewhere). If the key can't be made/read, the cache DISABLES itself.
 //!  • The AAD binds each entry to its key hash + header, so a tampered or
 //!    relocated file fails authentication and is treated as a miss.
@@ -81,7 +81,7 @@ fn keyFilePath(buf: []u8) ?[]const u8 {
     return std.fmt.bufPrint(buf, "{s}/cache.key", .{dir}) catch null;
 }
 
-/// `~/.cache/opal/content` — the entry directory. The returned slice points at
+/// `~/.cache/bananaflix/content` — the entry directory. The returned slice points at
 /// memoized storage and stays valid for the process.
 ///
 /// `entryPath` runs on every cache read and every put. It used to issue a

@@ -8,30 +8,30 @@ const state = @import("../core/state.zig");
 
 const enabled = builtin.os.tag == .macos and !@import("build_options").headless;
 
-extern fn opal_app_identity_init() void;
-extern fn opal_app_menu_init(logo: [*]const u8, logo_len: usize) void;
-extern fn opal_app_menu_poll() c_int;
-extern fn opal_app_menu_set_wake(callback: *const fn () callconv(.c) void) void;
-extern fn opal_app_menu_test_new_tab() void;
-extern fn opal_app_menu_browser_context(active: c_int) void;
-extern fn opal_app_close_window() void;
-extern fn opal_window_unify_titlebar(sdl_window: ?*anyopaque) f64;
+extern fn bananaflix_app_identity_init() void;
+extern fn bananaflix_app_menu_init(logo: [*]const u8, logo_len: usize) void;
+extern fn bananaflix_app_menu_poll() c_int;
+extern fn bananaflix_app_menu_set_wake(callback: *const fn () callconv(.c) void) void;
+extern fn bananaflix_app_menu_test_new_tab() void;
+extern fn bananaflix_app_menu_browser_context(active: c_int) void;
+extern fn bananaflix_app_close_window() void;
+extern fn bananaflix_window_unify_titlebar(sdl_window: ?*anyopaque) f64;
 
 /// Opt-in unified title bar; returns the traffic-light inset (pt), 0 if off.
 pub fn unifyTitlebar(sdl_window: ?*anyopaque) f32 {
     if (!enabled) return 0;
-    return @floatCast(opal_window_unify_titlebar(sdl_window));
+    return @floatCast(bananaflix_window_unify_titlebar(sdl_window));
 }
 
 pub fn initIdentity() void {
-    if (enabled) opal_app_identity_init();
+    if (enabled) bananaflix_app_identity_init();
 }
 
 pub fn init() void {
     if (enabled) {
-        opal_app_menu_set_wake(wake);
+        bananaflix_app_menu_set_wake(wake);
         const logo = @embedFile("../ui/bananaflix_logo_64.png");
-        opal_app_menu_init(logo.ptr, logo.len);
+        bananaflix_app_menu_init(logo.ptr, logo.len);
     }
 }
 
@@ -47,23 +47,23 @@ pub fn verifyWakeForTest() !void {
             called.store(true, .release);
         }
     };
-    while (opal_app_menu_poll() != 0) {}
+    while (bananaflix_app_menu_poll() != 0) {}
     Probe.called.store(false, .release);
-    opal_app_menu_set_wake(Probe.callback);
-    defer opal_app_menu_set_wake(wake);
-    opal_app_menu_test_new_tab();
+    bananaflix_app_menu_set_wake(Probe.callback);
+    defer bananaflix_app_menu_set_wake(wake);
+    bananaflix_app_menu_test_new_tab();
     try std.testing.expect(Probe.called.load(.acquire));
-    try std.testing.expectEqual(@as(c_int, 11), opal_app_menu_poll());
-    try std.testing.expectEqual(@as(c_int, 0), opal_app_menu_poll());
+    try std.testing.expectEqual(@as(c_int, 11), bananaflix_app_menu_poll());
+    try std.testing.expectEqual(@as(c_int, 0), bananaflix_app_menu_poll());
 }
 
 pub fn frameTick() void {
     if (!enabled) return;
     const browser_active = state.app.router.current == .browse and state.app.browse_source == .Web and @import("../ui/browser_hub.zig").browsing();
-    opal_app_menu_browser_context(@intFromBool(browser_active));
+    bananaflix_app_menu_browser_context(@intFromBool(browser_active));
     var budget: u8 = 8;
     while (budget > 0) : (budget -= 1) {
-        switch (opal_app_menu_poll()) {
+        switch (bananaflix_app_menu_poll()) {
             0 => return,
             1 => @import("../ui/ui.zig").triggerFileOpen(),
             2 => state.app.router.navigate(.settings),
@@ -93,7 +93,7 @@ pub fn frameTick() void {
                 if (state.app.router.current == .browse and state.app.browse_source == .Web and @import("../ui/browser_hub.zig").browsing()) {
                     const tabs = @import("../services/browser.zig").tabsView();
                     @import("../services/browser.zig").closeTab(tabs.items[tabs.active].id);
-                } else opal_app_close_window();
+                } else bananaflix_app_close_window();
             },
             else => {},
         }
@@ -109,6 +109,6 @@ fn activePlayer() ?*@import("../player/player.zig").MediaPlayer {
 fn seekRelative(seconds: i8) void {
     const p = activePlayer() orelse return;
     var buf: [32]u8 = undefined;
-    const cmd = @import("opal-fmt").bufPrintZ(&buf, "seek {d}", .{seconds}) catch return;
+    const cmd = @import("bananaflix-fmt").bufPrintZ(&buf, "seek {d}", .{seconds}) catch return;
     _ = c.mpv.mpv_command_string(p.mpv_ctx, cmd.ptr);
 }

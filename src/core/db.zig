@@ -6,7 +6,7 @@ const ai_memory = @import("../services/ai_memory.zig");
 // SQLite3 C Bindings
 // ══════════════════════════════════════════════════════════
 
-pub const c = @import("opal-native-c");
+pub const c = @import("bananaflix-native-c");
 
 pub const Sqlite3 = c.sqlite3;
 pub const Stmt = c.sqlite3_stmt;
@@ -37,7 +37,7 @@ pub fn init() void {
     const db_path = paths.zigzagDbFile(&path_buf);
 
     var cpath_buf: [512]u8 = undefined;
-    const cpath = @import("opal-fmt").bufPrintZ(&cpath_buf, "{s}", .{db_path}) catch return;
+    const cpath = @import("bananaflix-fmt").bufPrintZ(&cpath_buf, "{s}", .{db_path}) catch return;
 
     // SQLITE_OPEN_FULLMUTEX = serialized threading mode: SQLite takes its own
     // mutex on every API call, making this ONE shared connection safe to use
@@ -129,7 +129,7 @@ fn openReader() ?*Sqlite3 {
     var path_buf: [512]u8 = undefined;
     const db_path = paths.zigzagDbFile(&path_buf);
     var cpath_buf: [512]u8 = undefined;
-    const cpath = @import("opal-fmt").bufPrintZ(&cpath_buf, "{s}", .{db_path}) catch return null;
+    const cpath = @import("bananaflix-fmt").bufPrintZ(&cpath_buf, "{s}", .{db_path}) catch return null;
     var handle: ?*Sqlite3 = null;
     // NOMUTEX: a slot is only ever used by the thread that claimed it.
     const flags = c.SQLITE_OPEN_READONLY | c.SQLITE_OPEN_NOMUTEX;
@@ -1010,7 +1010,7 @@ fn metaText(key: []const u8, buf: []u8) []const u8 {
     return buf[0..v.len];
 }
 
-/// Detect a copied opal.db sharing another store's device id and give this
+/// Detect a copied bananaflix.db sharing another store's device id and give this
 /// store a fresh one. Rules + echo analysis: library_sync_pure.identityAction.
 fn bindSyncIdentity() void {
     const lsp = @import("../services/library_sync_pure.zig");

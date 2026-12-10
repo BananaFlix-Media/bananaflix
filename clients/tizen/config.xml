@@ -9,7 +9,7 @@
                      required_version="6.0"/>
   <name>BananaFlix</name>
   <description>Universal local-first media ecosystem for Samsung TV.</description>
-  <author href="https://github.com/salemnopturn/bananaflix">BananaFlix contributors</author>
+  <author href="https://github.com/BananaFlix-Media/bananaflix">BananaFlix contributors</author>
   <license href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-only</license>
   <icon src="icon.png"/>
   <content src="index.html"/>

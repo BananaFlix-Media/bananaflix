@@ -68,5 +68,5 @@ def test_personal_server_workflow_guards():
                  "test_plex_restore_library_play_resume_tracks_expiry",
                  "test_plex_stable_section_identity_survives_reordered_libraries"):
         assert case in fixture
-    assert "live.IsolatedOpal" in fixture and "anullsrc" in fixture and "await_new_stream" in fixture
+    assert "live.IsolatedBananaFlix" in fixture and "anullsrc" in fixture and "await_new_stream" in fixture
     return "pass", "Owned generated-media fixtures cover cancel, stable libraries, resume, subtitles, progress and reconnect"

@@ -29,7 +29,7 @@ if [ -z "$TAG" ]; then
     echo "usage: $0 <tag> [prev-tag]" >&2
     exit 2
 fi
-REPO="${BANANAFLIX_REPO:-salemnopturn/bananaflix}"
+REPO="${BANANAFLIX_REPO:-BananaFlix-Media/bananaflix}"
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 CHANGELOG="$ROOT/CHANGELOG.md"
 

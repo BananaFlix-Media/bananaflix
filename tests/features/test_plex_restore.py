@@ -195,7 +195,7 @@ def test_plex_rating_mutation():
     return "pass", "Plex 0–10 half-step ratings synchronize by stable identity"
 
 
-@test("Plex favorites persist in Opal by stable identity", "Plex")
+@test("Plex favorites persist in BananaFlix by stable identity", "Plex")
 def test_plex_favorite_mutation():
     svc = _src("src/services/plex.zig")
     api = _src("src/services/remote_plex_api.zig")

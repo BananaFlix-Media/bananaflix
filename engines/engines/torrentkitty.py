@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """TorrentKitty: DHT-crawled magnet search. Rows carry a full magnet and the
 date first seen. The "size" column there is not the content size and swarm
 counts are not published, so size/seeds/leech stay -1 (unknown).
@@ -9,8 +9,8 @@ from urllib.parse import quote, unquote
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, MAX_ROWS, canonical_magnet, clean_title
-from opal_torrent_util import text_of, ymd_epoch
+from bananaflix_release_feed import MAX_BODY, MAX_ROWS, canonical_magnet, clean_title
+from bananaflix_torrent_util import text_of, ymd_epoch
 
 _ROW = re.compile(r'<td class="name">(.*?)</td>\s*<td class="size">.*?</td>\s*'
                   r'<td class="date">(.*?)</td>\s*<td class="action">(.*?)</td>', re.S)

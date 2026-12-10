@@ -1,6 +1,6 @@
 #include <core/windows_bindings.h>
 #define SDL_DISABLE_ARM_NEON_H 1
-#ifndef OPAL_HEADLESS
+#ifndef BANANAFLIX_HEADLESS
 #include <SDL2/SDL.h>
 #include <ghostty/vt.h>
 #endif

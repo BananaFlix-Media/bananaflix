@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measured Opal workflows with owned metadata/media and isolated profiles.
+"""Measured BananaFlix workflows with owned metadata/media and isolated profiles.
 
 Cold means a fresh application profile, not an emptied OS filesystem cache.
 Playback readiness means decoded media and advancing position, not first frame.
@@ -91,7 +91,7 @@ def main():
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         parser.error("ffmpeg is required to generate the owned media fixture")
-    with tempfile.TemporaryDirectory(prefix="opal-media-benchmark-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-media-benchmark-") as temporary:
         media = Path(temporary)
         shutil.copyfile(live.REPO_ROOT / "src/core/testdata/lossless-cover.webp", media / "cover.webp")
         subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24",
@@ -111,9 +111,9 @@ def main():
                      "NO_PROXY": "localhost,127.0.0.1,::1", "no_proxy": "localhost,127.0.0.1,::1",
                      "ALL_PROXY": "", "all_proxy": ""}
             for session in range(args.startup_pairs):
-                opal = live.IsolatedOpal(check)
+                bananaflix = live.IsolatedBananaFlix(check)
                 try:
-                    profile = opal.config_root / "bananaflix"
+                    profile = bananaflix.config_root / "bananaflix"
                     sources = profile / "plugins/sources"
                     sources.mkdir(parents=True)
                     for source in ("openverse", "somafm"):
@@ -125,18 +125,18 @@ def main():
                             ("auto_download_subs", "0"), ("playback_volume", "0"), ("content_cache_enabled", "0")])
                     with patch.dict(os.environ, proxy):
                         started = time.perf_counter()
-                        token = opal.start()
+                        token = bananaflix.start()
                         timings["fresh_profile_health"].append((time.perf_counter() - started) * 1000)
-                        account = live.register("benchmark", host=opal.loopback_authority, setup_token=token)
+                        account = live.register("benchmark", host=bananaflix.loopback_authority, setup_token=token)
                         check.assertEqual(account.status, 200)
                         headers = (("Cookie", account.session_cookie()),)
-                        opal.stop_process()
+                        bananaflix.stop_process()
                         started = time.perf_counter()
-                        opal.start(require_setup=False)
+                        bananaflix.start(require_setup=False)
                         timings["existing_profile_health"].append((time.perf_counter() - started) * 1000)
 
                     def request(path, method="GET"):
-                        response = live.request(method, path, host=opal.loopback_authority, extra_headers=headers)
+                        response = live.request(method, path, host=bananaflix.loopback_authority, extra_headers=headers)
                         check.assertEqual(response.status, 200, response.body[:256])
                         return response
 
@@ -151,7 +151,7 @@ def main():
                         raise AssertionError("benchmark workflow did not settle: " + path + " " + json.dumps(detail))
 
                     def rss(label):
-                        value = resident_kib(opal.process.pid)
+                        value = resident_kib(bananaflix.process.pid)
                         if value is not None:
                             memory[label].append(value)
 
@@ -187,13 +187,13 @@ def main():
                         request(f"/api/seek_pct?v={percent}", "POST")
                         wait("/api/status", lambda value: value.get("paused") and abs(value.get("pos", -100) - target) < .4)
                         timings["paused_seek_acknowledgment"].append((time.perf_counter() - started) * 1000)
-                        # Opal preserves pause when replacing media. Begin the
+                        # BananaFlix preserves pause when replacing media. Begin the
                         # next open from playing so this measures load readiness.
                         request("/api/toggle", "POST")
                         wait("/api/status", lambda value: not value.get("paused"))
                     rss("after_media")
                 finally:
-                    opal.stop()
+                    bananaflix.stop()
         finally:
             fixture.shutdown()
             fixture.server_close()
@@ -203,7 +203,7 @@ def main():
                          "poll_interval_ms": 5, "startup_poll_interval_ms": 100,
                          "cold_start": "fresh profile, OS cache retained",
                          "playback": "duration validated and position advancing; not first visible frame",
-                         "artwork": "encoded bytes through actual Opal proxy/cache; native GPU is measured separately"},
+                         "artwork": "encoded bytes through actual BananaFlix proxy/cache; native GPU is measured separately"},
               "timings": {key: summarize(values) for key, values in timings.items()},
               "resident_memory_kib": {key: {"samples": len(values), "median": statistics.median(values), "max": max(values)}
                                       for key, values in memory.items()}}

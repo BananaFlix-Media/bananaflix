@@ -1,10 +1,10 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """Mikan's public RSS search. Original adapter; real torrent enclosures only."""
 from urllib.parse import unquote, urlencode
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import rss_rows
+from bananaflix_release_feed import rss_rows
 
 
 class mikan:

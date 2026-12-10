@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in live JioSaavn/YouTube Music smoke test in an isolated Opal profile."""
+"""Opt-in live JioSaavn/YouTube Music smoke test in an isolated BananaFlix profile."""
 import argparse
 from pathlib import Path
 import time
@@ -8,7 +8,7 @@ import test_setup_token_live as live
 
 class MusicCatalog(unittest.TestCase):
     def test_catalog_loads_without_query_and_retains_track_identity(self):
-        app = live.IsolatedOpal(self)
+        app = live.IsolatedBananaFlix(self)
         self.addCleanup(app.stop)
         setup = app.start()
         account = live.register("music-catalog-owner", host=app.loopback_authority, setup_token=setup)

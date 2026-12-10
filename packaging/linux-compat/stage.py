@@ -38,10 +38,10 @@ for binary in LIB.iterdir():
 # A relocatable launcher also works after user-local .deb extraction. RPATH
 # handles private libraries without exporting them to curl/other subprocesses.
 (LIB / 'bananaflix').write_text('''#!/bin/sh
-OPAL_RUNTIME=$(CDPATH= cd "$(dirname "$0")" && pwd)
-PATH="$OPAL_RUNTIME:$PATH"
+BANANAFLIX_RUNTIME=$(CDPATH= cd "$(dirname "$0")" && pwd)
+PATH="$BANANAFLIX_RUNTIME:$PATH"
 export PATH
-exec "$OPAL_RUNTIME/bananaflix-bin" "$@"
+exec "$BANANAFLIX_RUNTIME/bananaflix-bin" "$@"
 ''')
 (LIB / 'bananaflix').chmod(0o755)
 (ROOT / 'usr/bin').mkdir(parents=True)

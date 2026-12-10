@@ -181,12 +181,12 @@ jobs:
         env:
           SDL_VIDEODRIVER: x11
           LIBGL_ALWAYS_SOFTWARE: '1'
-          OPAL_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
-          OPAL_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
+          BANANAFLIX_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
+          BANANAFLIX_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
         run: |
-          mkdir -p "$OPAL_NATIVE_CAPTURE_DIR"
+          mkdir -p "$BANANAFLIX_NATIVE_CAPTURE_DIR"
           xvfb-run -a -s "-screen 0 1920x1200x24" zig build test-native-ui -Doptimize=safe -fsys=sdl2 --summary all
-          test -n "$(find "$OPAL_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
+          test -n "$(find "$BANANAFLIX_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
       - name: Save native fixture captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -246,15 +246,15 @@ jobs:
       - name: Native offline UI fixture suite
         timeout-minutes: 20
         env:
-          OPAL_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
-          OPAL_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
+          BANANAFLIX_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
+          BANANAFLIX_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
         run: |
-          mkdir -p "$OPAL_NATIVE_CAPTURE_DIR"
+          mkdir -p "$BANANAFLIX_NATIVE_CAPTURE_DIR"
           # Run the binary directly so each test name is logged as it starts;
           # a hang then shows which fixture stalled.
           zig build build-native-ui -Doptimize=safe --summary all
           ./zig-out/bin/bananaflix-native-ui-tests
-          test -n "$(find "$OPAL_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
+          test -n "$(find "$BANANAFLIX_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
       - name: Save native fixture captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -460,7 +460,7 @@ jobs:
           # that tells you nothing is barely better than no gate, and this one
           # has failed on every run since it was added.
           ./bananaflix.exe > bananaflix.log 2>&1 &
-          OPAL_PID=$!
+          BANANAFLIX_PID=$!
           diagnose() {
             echo "--- bananaflix.log ---"
             cat bananaflix.log 2>/dev/null || echo "(no output captured)"
@@ -473,7 +473,7 @@ jobs:
           for i in $(seq 1 40); do
             if curl -fs http://127.0.0.1:41595/health >/dev/null 2>&1; then ok=1; break; fi
             # Fail fast if the process died rather than waiting out the loop.
-            kill -0 "$OPAL_PID" 2>/dev/null || { echo "::error::bananaflix.exe exited before serving"; diagnose; exit 1; }
+            kill -0 "$BANANAFLIX_PID" 2>/dev/null || { echo "::error::bananaflix.exe exited before serving"; diagnose; exit 1; }
             sleep 3
           done
           [ "$ok" = 1 ] || { echo "::error::/health never came up"; diagnose; exit 1; }
@@ -537,11 +537,11 @@ jobs:
           # Native Windows paths are consumed by the test exe; do not pass an
           # MSYS /tmp path that the native std.Io filesystem cannot resolve.
           export MINGW_PREFIX="$(cygpath -m /mingw64)"
-          export OPAL_NATIVE_CAPTURE_DIR="$(cygpath -m "$RUNNER_TEMP")/bananaflix-native-captures"
-          export OPAL_GALLERY_CAPTURE_DIR="$OPAL_NATIVE_CAPTURE_DIR"
-          mkdir -p "$OPAL_NATIVE_CAPTURE_DIR"
+          export BANANAFLIX_NATIVE_CAPTURE_DIR="$(cygpath -m "$RUNNER_TEMP")/bananaflix-native-captures"
+          export BANANAFLIX_GALLERY_CAPTURE_DIR="$BANANAFLIX_NATIVE_CAPTURE_DIR"
+          mkdir -p "$BANANAFLIX_NATIVE_CAPTURE_DIR"
           zig build test-native-ui -Doptimize=safe --summary all
-          test -n "$(find "$OPAL_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
+          test -n "$(find "$BANANAFLIX_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
       - name: Save native fixture captures
         if: always()
         uses: actions/upload-artifact@v4

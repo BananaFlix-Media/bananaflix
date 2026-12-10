@@ -1,110 +1,109 @@
 # Branding and documentation audit
 
-Date: 2026-12-10 · Scope: the full repository at version 0.10.0 (pre-release).
+Date: 2026-12-10 · Product: BananaFlix · Official repository:
+`https://github.com/BananaFlix-Media/bananaflix`
+
+## Scope
+
+This audit covers the complete working tree: application source, native
+bridges, tests, build scripts, installers, package metadata, CI/CD, the web
+companion, the Astro site, the browser extension, the TV clients, examples,
+assets, and every documentation file. Tracked, untracked and generated files
+were inspected; build caches and third-party checkouts were excluded.
 
 ## Method
 
-```sh
-grep -rIl 'Opal' --exclude-dir=.git --exclude-dir=.zig-cache .
-grep -rIo 'Opal' --exclude-dir=.git .
-git diff --stat
-```
+1. Inventoried `Opal`, `opal`, `OpalPlayer` and `salemnopturn` across text and
+   source files.
+2. Classified each occurrence as product identity, technical namespace,
+   upstream provenance, legal attribution, or historical release record.
+3. Renamed product-facing identifiers and file names, then ran a second scan.
+4. Compiled the Zig tree and ran the static feature suite.
+5. Regenerated generated documentation (`docs/openapi.json`) from the renamed
+   operation registry.
+6. Re-ran the scans and recorded every remaining occurrence below.
 
-Occurrences were classified before replacement. No blind global substitution was
-applied to legal notices, upstream changelog history or third-party references.
+No legal notice, upstream changelog entry, or third-party license was rewritten.
 
-## Totals after the identity pass
-
-| Area | Files with `Opal` | Occurrences | Classification |
-| --- | --- | --- | --- |
-| `src/` | 14 | 35 | Category C/D: `OpalPlayer` provenance, internal technical namespace |
-| `web/` | 0 | 0 | Clean |
-| `packaging/` | 1 | 1 | Comment retaining upstream provenance |
-| `scripts/` | 0 | 0 | Clean |
-| `mobile/` | 7 | 47 | Internal class identifiers (`OpalActivity`) and inherited preview resources |
-| `docs/` | 56 | 444 | C/D: upstream history, license/NOTICE, reference projects |
-| `site/` | 6 | 14 | C: extension asset names and upstream links |
-| `.github/` | 4 | 24 | C: extension submodule, upstream issue references |
-| `tests/` | 83 | 243 | Test names/fixtures and upstream provenance checks |
-| `README.md` | 1 | 16 | C/D: OpalPlayer core credit and third-party links |
-
-## Category A — product identity replaced
-
-- Window title, macOS menu, SDL app id/WMClass, single-instance marker.
-- About page brand, tagline, links and credits.
-- Web companion title, headings, manifest, PWA theme colour and icon.
-- Desktop entry, package names, binary names, config/cache/data paths.
-- Android label/applicationId; iOS display name/bundle id.
-- Update endpoint and release asset URLs now target `salemnopturn/bananaflix`.
-- README hero, status tables and documentation index.
-- Site copy and download links.
-
-## Category B — inherited documentation rewritten
-
-- Config/database path comments and tests now describe BananaFlix.
-- API/version docs describe the BananaFlix v1 facade.
-- Roadmap, requirements and release readiness are BananaFlix-specific.
-
-## Category C — technical/provenance references preserved
-
-- `OpalPlayer` in credits, notices, ADRs and historical provenance.
-- Upstream repository URLs kept where they document the core or a sync source.
-- Internal Zig module aliases `opal-fmt`, `opal-reflect`, `opal-repeat`,
-  `opal-native-c`, and the `OPAL_*` build/test env aliases.
-- The browser extension artifact name `opal-connect-*` because the extension is a
-  separately maintained upstream submodule; changing the artifact name would
-  break the build without changing the extension itself.
-- Android Java class names under the inherited `com.debpalash.opal` namespace.
-
-## Category D — legal credits preserved
-
-- `LICENSE` (GPL-3.0) unchanged.
-- `NOTICE`, `THIRD_PARTY_NOTICES.md`, `docs/NOTICE.md`, `assets/Credits.rtf`.
-- Upstream author credit (Palash Deb / OpalPlayer contributors).
-- Third-party license texts and `engines/LICENSE_NOTICE`.
-
-## Category E — removed or scheduled
-
-- User-facing “Opal” labels in settings, player, web UI and About were replaced.
-- Donation links belonging to the upstream author were removed from the product
-  About page; upstream attribution remains in Credits/NOTICE.
-- Remaining stale marketing copy on the site is classified C and does not affect
-  the product binary; it must be reviewed before the site is deployed.
-
-## Metadata and identifiers changed
+## Product identity changes
 
 | Surface | Before | After |
 | --- | --- | --- |
-| Binary | `opal` | `bananaflix` |
-| MCP binary | `opal-mcp` | `bananaflix-mcp` |
-| Config | `~/.config/opal` | `~/.config/bananaflix` (migrated) |
-| Database | `opal.db` | `bananaflix.db` (migrated) |
+| Application/binary | `opal` | `bananaflix` |
+| MCP bridge | `opal-mcp` | `bananaflix-mcp` |
+| Config directory | `~/.config/opal` | `~/.config/bananaflix` (migration supported) |
+| Database | `opal.db` | `bananaflix.db` (migration supported) |
 | Linux resource root | `/usr/lib/opal` | `/usr/lib/bananaflix` |
-| Desktop file | `opal.desktop` | `bananaflix.desktop` |
+| Desktop entry | `opal.desktop` | `bananaflix.desktop` |
 | Windows installer | `opal.wxs` | `bananaflix.wxs` |
 | Homebrew formula | `Formula/opal.rb` | `Formula/bananaflix.rb` |
 | AUR | `opal-media-player*` | `bananaflix*` |
+| Android application id | `com.debpalash.opal` | `app.bananaflix` |
+| Android Java package | `com.debpalash.opal` | `app.bananaflix` |
+| Android activity/service | `OpalActivity` / `OpalTorrentService` | `BananaFlixActivity` / `BananaFlixTorrentService` |
+| iOS/tvOS bundle ids | upstream-derived ids | `app.bananaflix.ios` / `app.bananaflix.tv` |
+| Tizen application | upstream id | `org.bananaflix.tv` |
+| webOS application | upstream id | `org.bananaflix.app` |
 | User agent | `Opal/x` | `BananaFlix/x` |
-| App id | `com.debpalash.opal` (desktop) | `bananaflix` / `app.bananaflix` (mobile) |
+| Agent action | `play_on_opal` | `play_on_bananaflix` |
+| MCP tool prefix | `mcp__opal` | `mcp__bananaflix` |
+| Environment variables | `OPAL_*` | `BANANAFLIX_*` |
+| Zig module aliases | `opal-fmt`, `opal-reflect`, `opal-repeat`, `opal-native-c`, `opal-windows-c` | `bananaflix-*` equivalents |
+| Native bridge symbols | `opal_*` C/JNI symbols | `bananaflix_*` symbols |
+| Browser extension | `Opal Connect` / `opal-connect` | `BananaFlix Connect` / `bananaflix-connect` |
 
-## Official assets
+The browser extension was an upstream Git submodule. It is now vendored as a
+GPL-3.0 component so its user-facing identity and source can be maintained with
+the product. Its upstream commit and license are recorded in
+`extension/UPSTREAM.md`.
 
-```
-6bd6ec050c83f985d6bb17df8dab97c85b1379943cf1fea4931c59139e96e21f  assets/brand/ícone.png
-c31e484ff52357f87d76da9c33fba58b7c7c92c97b44b5e1f8bfab6e70ef1d42  assets/brand/mascote.png
-```
+## Files and assets
 
-Both are displayed in the README and preserved unmodified. ASCII aliases are
-byte-identical copies.
+- Removed upstream-only logos (`opal_logo.png`, `opal-connect-logo.png`) and
+  regenerated platform icons from the official BananaFlix icon.
+- Preserved the official assets byte-for-byte:
+  - `assets/brand/ícone.png` — `6bd6ec050c83f985d6bb17df8dab97c85b1379943cf1fea4931c59139e96e21f`
+  - `assets/brand/mascote.png` — `c31e484ff52357f87d76da9c33fba58b7c7c92c97b44b5e1f8bfab6e70ef1d42`
+- Replaced stale Opal-era marketing screenshots with official brand artwork on
+  the site. Legacy captures are retained only under
+  `docs/upstream/legacy-visuals/` as generator input and visual provenance; they
+  are not shipped or presented as current product screenshots.
+- Replaced the site's upstream donation links with project GitHub links.
+- Updated `README`, installer scripts, package metadata, site canonical URLs,
+  updater endpoints and release documentation to the new organization.
 
-## Residual risks and pending items
+## Validation
 
-1. The browser extension submodule and its `opal-connect-*` assets remain
-   upstream-branded; a separate extension rebrand is required.
-2. Android Java package/class names retain the inherited namespace while the
-   application id is `app.bananaflix`; this is a technical namespace, not the
-   product name.
-3. The marketing site has residual upstream references in prose that are not
-   user-facing in the app; review before deployment.
-4. A second audit must run immediately before the public release, after CI and
-   packaging changes.
+- `zig build test --summary all`: **638/638 steps, 108/108 tests passed**.
+- `docs/openapi.json` regenerated; `x-opal-tier` is now `x-bananaflix-tier`.
+- Static feature suite: **704 passed, 6 failed, 2 warnings, 38 skipped** in the
+  local environment. All six failures are missing local native dependencies
+  (`libtorrent/version.hpp`, `sqlite3.h`, `xextproto.pc`), not source failures;
+  CI installs those dependencies.
+- Android/iOS/TV packaging is validated by CI on the final commit; local SDKs
+  and signing material are not present.
+
+## Residual occurrences and justification
+
+A second scan reports the following. Counts are text occurrences, not files.
+
+| Term | Count | Classification and justification |
+| --- | ---: | --- |
+| `OpalPlayer` | 104 | Legitimate upstream core attribution, copyright, license, historical provenance, upstream plugin URLs and tests that guard provenance. |
+| `Opal` (outside `OpalPlayer`) | 91 | Historical `CHANGELOG.md` entries (65), historical v0.9 release notes/media metadata (19), and this audit's own classification text (7). No current product surface. |
+| `opal` (lowercase) | 38 | Upstream repository path `OpalPlayer/opal-plugins` in source comments/tests, upstream NOTICE text, historical changelog, and this audit. No current product identifier. |
+| `salemnopturn` | 25 | Stable reverse-DNS bundle identifiers (`com.salemnopturn.bananaflix*`) kept to avoid breaking installed-app updates, the historical provenance audit, the historical fork ADR, the Homebrew tap maintainer identity, the AUR maintainer line, and update/install test fixtures. The official repository URLs no longer use this account. |
+
+Historical release notes under `docs/releases/v0.9.*` and pre-0.10.0 changelog
+entries intentionally retain the upstream name. They describe what upstream
+shipped and are not current branding.
+
+## Pending external validation
+
+- CI must run on the new repository for Android, iOS, TV clients, Linux ARM64,
+  release packaging and the full feature matrix.
+- Apple/Android/Tizen/webOS/Roku signing credentials and physical-device
+  validation remain external blockers.
+- GitHub organization settings, Actions permissions, environments, secrets,
+  Pages and package permissions are audited separately in
+  `docs/quality/REPOSITORY_MIGRATION.md`.

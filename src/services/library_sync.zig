@@ -368,7 +368,7 @@ fn worker(si: usize, jp: JobPeer) void {
 pub fn tick() void {
     const ls = &state.app.lsync;
     const loaded = state.app.config_loaded.load(.acquire);
-    // A copied opal.db got a fresh sync id (db.bindSyncIdentity): this store is
+    // A copied bananaflix.db got a fresh sync id (db.bindSyncIdentity): this store is
     // a new device to every peer. After config load, so the load cannot
     // overwrite the reset.
     if (loaded and db.sync_identity_rerolled.swap(false, .acq_rel)) {

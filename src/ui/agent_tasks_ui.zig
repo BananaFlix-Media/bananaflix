@@ -297,7 +297,7 @@ fn renderEmpty() void {
     });
     defer box.deinit();
     _ = dvui.label(@src(), "No scheduled tasks yet", .{}, .{ .color_text = @import("color_compat.zig").wrap(theme.colors.text_primary) });
-    _ = dvui.label(@src(), "A task is a prompt a coding agent runs by itself on a timer, with the opal tools connected. Start from an example and adjust it, or write your own.", .{}, .{
+    _ = dvui.label(@src(), "A task is a prompt a coding agent runs by itself on a timer, with the bananaflix tools connected. Start from an example and adjust it, or write your own.", .{}, .{
         .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
         .expand = .horizontal,
         .margin = .{ .x = 0, .y = 2, .w = 0, .h = 8 },
@@ -341,7 +341,7 @@ fn renderForm() void {
         });
         var te = dvui.textEntry(@src(), .{
             .text = .{ .buffer = &prompt_buf },
-            .placeholder = "Use the opal tools to ... End with one line saying what you found.",
+            .placeholder = "Use the bananaflix tools to ... End with one line saying what you found.",
             .multiline = true,
             .break_lines = true,
         }, .{

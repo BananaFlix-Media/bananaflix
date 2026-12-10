@@ -209,7 +209,7 @@ pub fn authenticate() void {
                 .status_out = &response_status,
             }) orelse {
                 if (response_status) |status| {
-                    if (pure.authRejected(@intFromEnum(status))) {
+                    if (pure.authRejected(@backingInt(status))) {
                         setLoginError("Sign-in rejected — check credentials");
                         return;
                     }
@@ -724,9 +724,9 @@ fn loadActiveAudio(seconds: f64) void {
     resume_pending.store(false, .release);
     var deep_buf: [192]u8 = undefined;
     const deep = if (track.episode)
-        std.fmt.bufPrint(&deep_buf, "opal://audiobookshelf/{s}/{s}", .{ job.id[0..job.id_len], track.episode_id[0..track.episode_id_len] }) catch return
+        std.fmt.bufPrint(&deep_buf, "bananaflix://audiobookshelf/{s}/{s}", .{ job.id[0..job.id_len], track.episode_id[0..track.episode_id_len] }) catch return
     else
-        std.fmt.bufPrint(&deep_buf, "opal://audiobookshelf/{s}", .{job.id[0..job.id_len]}) catch return;
+        std.fmt.bufPrint(&deep_buf, "bananaflix://audiobookshelf/{s}", .{job.id[0..job.id_len]}) catch return;
     @import("browser.zig").playDirect(.{ .url = url, .history_identity = deep, .restore_target = deep, .resume_position_secs = @max(0, seconds), .art_url = cover, .title = if (track.episode) track.title[0..track.title_len] else job.title[0..job.title_len], .subtitle = job.author[0..job.author_len] });
 }
 const ProgressJob = struct {
@@ -792,7 +792,7 @@ fn progressWorker() void {
             logs.pushLog("info", "audiobookshelf", "Playback progress could not sync to the server", false);
         if (request.episode_len == 0) {
             var deep_buf: [192]u8 = undefined;
-            const deep = std.fmt.bufPrint(&deep_buf, "opal://audiobookshelf/{s}", .{job.id[0..job.id_len]}) catch continue;
+            const deep = std.fmt.bufPrint(&deep_buf, "bananaflix://audiobookshelf/{s}", .{job.id[0..job.id_len]}) catch continue;
             @import("library_store.zig").upsertProgress("audiobook", job.id[0..job.id_len], job.title[0..job.title_len], "", request.position, request.duration, "", deep);
         }
     }
@@ -1008,7 +1008,7 @@ pub fn tick() void {
 
     if (target > 1) {
         var seek_buf: [64]u8 = undefined;
-        const cmd = @import("opal-fmt").bufPrintZ(&seek_buf, "seek {d:.1} absolute", .{target}) catch return;
+        const cmd = @import("bananaflix-fmt").bufPrintZ(&seek_buf, "seek {d:.1} absolute", .{target}) catch return;
         _ = c.mpv.mpv_command_string(p.mpv_ctx, cmd.ptr);
         var ts_buf: [16]u8 = undefined;
         const ts = yt_pure.formatDuration(@intFromFloat(target), &ts_buf);
@@ -1056,7 +1056,7 @@ fn absGet(url: []const u8) ?[]u8 {
         .status_out = &response_status,
     }) orelse {
         if (response_status) |status| {
-            if (pure.authRejected(@intFromEnum(status))) expireAuthSession();
+            if (pure.authRejected(@backingInt(status))) expireAuthSession();
         }
         return null;
     };

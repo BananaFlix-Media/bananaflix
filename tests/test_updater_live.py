@@ -15,19 +15,19 @@ import test_setup_token_live as live
 
 class UpdaterTest(unittest.TestCase):
     def test_large_release_and_failed_refresh(self):
-        opal = live.IsolatedOpal(self)
-        self.addCleanup(opal.stop)
-        fakebin = opal.root / "bin"
+        bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(bananaflix.stop)
+        fakebin = bananaflix.root / "bin"
         fakebin.mkdir()
-        response = opal.root / "release.json"
+        response = bananaflix.root / "release.json"
         release = {
             "body": "release notes " * 1500,
             "tag_name": "v99.0.0",
             "assets": [
                 {"name": "BananaFlix-99.0.0-macos-arm64.dmg",
-                 "browser_download_url": "https://github.com/salemnopturn/bananaflix/releases/download/v99.0.0/BananaFlix-99.0.0-macos-arm64.dmg"},
+                 "browser_download_url": "https://github.com/BananaFlix-Media/bananaflix/releases/download/v99.0.0/BananaFlix-99.0.0-macos-arm64.dmg"},
                 {"name": "SHA256SUMS.txt",
-                 "browser_download_url": "https://github.com/salemnopturn/bananaflix/releases/download/v99.0.0/SHA256SUMS.txt"},
+                 "browser_download_url": "https://github.com/BananaFlix-Media/bananaflix/releases/download/v99.0.0/SHA256SUMS.txt"},
             ],
         }
         response.write_text(json.dumps(release))
@@ -35,10 +35,10 @@ class UpdaterTest(unittest.TestCase):
         helper.write_text(
             "#!" + sys.executable + "\n"
             "import os, sys, time\n"
-            "if any('api.github.com/repos/salemnopturn/bananaflix/releases/latest' in a for a in sys.argv):\n"
-            "    data = open(os.environ['OPAL_TEST_RELEASE'], 'rb').read()\n"
+            "if any('api.github.com/repos/BananaFlix-Media/bananaflix/releases/latest' in a for a in sys.argv):\n"
+            "    data = open(os.environ['BANANAFLIX_TEST_RELEASE'], 'rb').read()\n"
             "    if data == b'SLOW':\n"
-            "        open(os.environ['OPAL_TEST_RELEASE'] + '.pid', 'w').write(str(os.getpid()))\n"
+            "        open(os.environ['BANANAFLIX_TEST_RELEASE'] + '.pid', 'w').write(str(os.getpid()))\n"
             "        time.sleep(120)\n"
             "    sys.stdout.buffer.write(data)\n"
             "else:\n"
@@ -47,20 +47,20 @@ class UpdaterTest(unittest.TestCase):
         helper.chmod(0o755)
         with patch.dict(os.environ, {
             "PATH": str(fakebin) + os.pathsep + os.environ["PATH"],
-            "OPAL_TEST_RELEASE": str(response),
+            "BANANAFLIX_TEST_RELEASE": str(response),
         }):
-            token = opal.start()
-        registered = live.register("update-test", host=opal.loopback_authority, setup_token=token)
+            token = bananaflix.start()
+        registered = live.register("update-test", host=bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(registered.status, 200, registered.body)
         headers = (("Cookie", registered.session_cookie()),)
 
         def check():
             result = live.request("GET", "/api/about?action=check",
-                                  host=opal.loopback_authority, extra_headers=headers)
+                                  host=bananaflix.loopback_authority, extra_headers=headers)
             self.assertEqual(result.status, 200, result.body)
             deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
-                status = live.request("GET", "/api/about", host=opal.loopback_authority,
+                status = live.request("GET", "/api/about", host=bananaflix.loopback_authority,
                                       extra_headers=headers).json()
                 if not status["checking"]:
                     return status
@@ -80,7 +80,7 @@ class UpdaterTest(unittest.TestCase):
         self.assertTrue(status["error"])
         self.assertEqual(status["latest"], "99.0.0")
         response.write_text("SLOW")
-        live.request("GET", "/api/about?action=check", host=opal.loopback_authority,
+        live.request("GET", "/api/about?action=check", host=bananaflix.loopback_authority,
                      extra_headers=headers)
         marker = Path(str(response) + ".pid")
         deadline = time.monotonic() + 5
@@ -88,11 +88,11 @@ class UpdaterTest(unittest.TestCase):
             time.sleep(0.05)
         self.assertTrue(marker.exists(), "slow update helper never started")
         child_pid = int(marker.read_text())
-        assert opal.process is not None
-        # Signal only Opal: its cancellation must terminate the helper.
-        os.kill(opal.process.pid, signal.SIGTERM)
-        self.assertEqual(opal.process.wait(timeout=8), 0, opal.safe_log())
-        self.assertNotIn("forcing process exit", opal.safe_log())
+        assert bananaflix.process is not None
+        # Signal only BananaFlix: its cancellation must terminate the helper.
+        os.kill(bananaflix.process.pid, signal.SIGTERM)
+        self.assertEqual(bananaflix.process.wait(timeout=8), 0, bananaflix.safe_log())
+        self.assertNotIn("forcing process exit", bananaflix.safe_log())
         with self.assertRaises(ProcessLookupError):
             os.kill(child_pid, 0)
 

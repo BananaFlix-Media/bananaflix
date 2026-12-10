@@ -18,8 +18,8 @@ class MediaServersLive(unittest.TestCase):
     def setUp(self):
         ffmpeg = shutil.which('ffmpeg')
         if not ffmpeg: self.skipTest('ffmpeg required for generated fixture')
-        self.opal = live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        media = self.opal.root / 'generated'; media.mkdir()
+        self.bananaflix = live.IsolatedBananaFlix(self); self.addCleanup(self.bananaflix.stop)
+        media = self.bananaflix.root / 'generated'; media.mkdir()
         subtitle = media/'subtitle.srt'; subtitle.write_text('1\n00:00:00,000 --> 00:02:00,000\nGenerated legal subtitle fixture\n')
         self.media = media/'fixture.mkv'
         subprocess.run([ffmpeg,'-v','error','-f','lavfi','-i','color=c=navy:s=160x90:r=10','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-i',str(subtitle),'-t','120','-map','0:v','-map','1:a','-map','2:s','-c:v','mpeg4','-q:v','5','-c:a','aac','-c:s','srt','-metadata:s:s:0','language=eng',str(self.media)],check=True,timeout=30)
@@ -92,26 +92,26 @@ class MediaServersLive(unittest.TestCase):
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
         self.addCleanup(self.server.server_close);self.addCleanup(self.server.shutdown)
         self.base=f'http://127.0.0.1:{self.server.server_port}'
-        profile=self.opal.config_root/'bananaflix';profile.mkdir(parents=True)
+        profile=self.bananaflix.config_root/'bananaflix';profile.mkdir(parents=True)
         (profile/'plex.json').write_text(json.dumps({'token':'fixture-plex-account','server_token':'fixture-plex-server','server':self.base,'name':'Isolated fixture'}))
         with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('auto_download_subs','0'),('playback_volume','0')])
-        token=self.opal.start();account=live.register('media-server-fixture',host=self.opal.loopback_authority,setup_token=token)
+        token=self.bananaflix.start();account=live.register('media-server-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200,account.body);self.headers=(('Cookie',account.session_cookie()),)
 
     def tearDown(self):
-        if hasattr(self, 'opal'):
+        if hasattr(self, 'bananaflix'):
             name=self.id().rsplit('.',1)[-1]
-            (Path(tempfile.gettempdir()) / ('opal-'+name+'.log')).write_text(self.opal.safe_log().replace('fixture-jelly-token','[fixture token]').replace('fixture-plex-account','[fixture token]').replace('fixture-plex-server','[fixture token]'), encoding='utf-8')
+            (Path(tempfile.gettempdir()) / ('bananaflix-'+name+'.log')).write_text(self.bananaflix.safe_log().replace('fixture-jelly-token','[fixture token]').replace('fixture-plex-account','[fixture token]').replace('fixture-plex-server','[fixture token]'), encoding='utf-8')
         if hasattr(self, 'events'): print('Fixture paths: '+str([event[0] for event in self.events]),flush=True)
 
     def api(self,path,method='GET',form=None):
-        reply=live.request(method,'/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers,form=form)
+        reply=live.request(method,'/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers,form=form)
         self.assertEqual(reply.status,200,reply.body[:512])
         try: return reply.json()
         except json.JSONDecodeError:
-            (Path(tempfile.gettempdir()) / ('opal-media-invalid-'+path.split('?')[0].replace('/','-')+'.json')).write_bytes(reply.body)
+            (Path(tempfile.gettempdir()) / ('bananaflix-media-invalid-'+path.split('?')[0].replace('/','-')+'.json')).write_bytes(reply.body)
             raise
     def until(self,path,predicate,timeout=15):
         end=time.monotonic()+timeout
@@ -157,7 +157,7 @@ class MediaServersLive(unittest.TestCase):
         deadline=time.monotonic()+7
         rows=[]
         while time.monotonic()<deadline:
-            with live.database(self.opal.config_root/'bananaflix'/'bananaflix.db') as db:
+            with live.database(self.bananaflix.config_root/'bananaflix'/'bananaflix.db') as db:
                 rows=db.execute('SELECT link FROM watch_history WHERE position_secs>=55').fetchall()
             if rows:break
             time.sleep(.1)
@@ -214,10 +214,10 @@ class MediaServersLive(unittest.TestCase):
         self.api('plex/open?idx=0','POST');self.until('plex',lambda d:bool(d['items']) and not d['loading'])
         self.api('plex/play?id=123','POST');self.playback('plex')
         self.expired=True;self.api('plex/sections','POST');self.until('plex',lambda d:not d['connected'])
-        self.opal.stop_process();self.expired=False
-        profile=self.opal.config_root/'bananaflix'
+        self.bananaflix.stop_process();self.expired=False
+        profile=self.bananaflix.config_root/'bananaflix'
         (profile/'plex.json').write_text(json.dumps({'token':'fixture-plex-account-new','server_token':'fixture-plex-server-new','server':self.base,'name':'Reconnected fixture'}))
-        self.opal.start(require_setup=False)
+        self.bananaflix.start(require_setup=False)
         self.until('plex',lambda d:d['connected'])
         self.api('plex/sections','POST');self.until('plex',lambda d:bool(d['sections']) and not d['loading'])
         self.api('plex/open?idx=0','POST');self.until('plex',lambda d:bool(d['items']) and not d['loading'])

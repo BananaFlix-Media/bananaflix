@@ -23,7 +23,7 @@ class WorkflowBenchmarkTest(unittest.TestCase):
         self.assertIn("at least two repetitions", result.stderr)
 
     def test_windows_cleanup_targets_only_the_owned_process_tree(self):
-        fixture = live.IsolatedOpal(self)
+        fixture = live.IsolatedBananaFlix(self)
         self.addCleanup(fixture.stop)
         child = Mock(pid=123456)
         child.poll.return_value = None

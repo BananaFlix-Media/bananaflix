@@ -11,7 +11,7 @@ def test_simkl_sync_lifecycle():
         "initialized": 'simkl.zig").init()' in _src("src/main.zig"),
         "official pin flow": 'apiUrl("/oauth/pin"' in service
             and '"/oauth/pin/{s}"' in service and "https://simkl.com/pin" in ui,
-        "required request identity": "client_id={s}&app-name=opal&app-version={s}" in service
+        "required request identity": "client_id={s}&app-name=bananaflix&app-version={s}" in service
             and ".user_agent = USER_AGENT" in service,
         "provider interval honored": 'extractJsonInt(response[0..n], "interval")' in service
             and "waited < interval" in service,

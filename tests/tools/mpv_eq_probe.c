@@ -1,7 +1,7 @@
 // Behavioural probe: does a picture-grade filter change pixels under libmpv's
-// SW render API (what Opal uses)? Usage:
+// SW render API (what BananaFlix uses)? Usage:
 //   mpv_eq_probe <clip> <hwdec> [spec ...]
-// For each spec ("" = no filter) applies `vf @opal-eq:lavfi=[spec]` exactly as
+// For each spec ("" = no filter) applies `vf @bananaflix-eq:lavfi=[spec]` exactly as
 // player.applyVideoGrade does, renders one 320x180 bgr0 frame and prints
 //   "<index> mean=<m> chroma=<c>"
 // Build: cc -o mpv_eq_probe mpv_eq_probe.c -I<inc> -L<lib> -lmpv
@@ -43,11 +43,11 @@ int main(int argc, char **argv) {
   char *hw = mpv_get_property_string(m, "hwdec-current");
   printf("hwdec-current=%s\n", hw ? hw : "?");
   for (int i = 3; i < argc; i++) {
-    const char *rm[] = {"vf", "remove", "@opal-eq", NULL};
+    const char *rm[] = {"vf", "remove", "@bananaflix-eq", NULL};
     mpv_command(m, rm);
     if (argv[i][0]) {
       char arg[768];
-      snprintf(arg, sizeof arg, "@opal-eq:lavfi=[%s]", argv[i]);
+      snprintf(arg, sizeof arg, "@bananaflix-eq:lavfi=[%s]", argv[i]);
       const char *add[] = {"vf", "add", arg, NULL};
       int r = mpv_command(m, add);
       if (r < 0) printf("vf add err %s\n", mpv_error_string(r));

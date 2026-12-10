@@ -11,14 +11,14 @@
 const std = @import("std");
 
 pub fn encode(comptime E: type, tab: E) u8 {
-    return @as(u8, @intFromEnum(tab)) + 1;
+    return @as(u8, @backingInt(tab)) + 1;
 }
 
 pub fn decode(comptime E: type, v: u8) ?E {
     if (v == 0) return null;
     const fields = @typeInfo(E).@"enum".field_names;
     if (v - 1 >= fields.len) return null; // corrupted value
-    return @enumFromInt(v - 1);
+    return @fromBackingInt(@intCast(v - 1));
 }
 
 // Mirrors DrawerTab's shape: exactly 16 variants → u4 tag type, the case that
@@ -27,7 +27,7 @@ const Tab16 = enum { a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p };
 
 test "every variant of a 16-entry enum round-trips (u4 saturation regression)" {
     inline for (@typeInfo(Tab16).@"enum".field_names, 0..) |_, i| {
-        const tab: Tab16 = @enumFromInt(i);
+        const tab: Tab16 = @fromBackingInt(@intCast(i));
         const v = encode(Tab16, tab);
         try std.testing.expect(v != 0);
         try std.testing.expectEqual(tab, decode(Tab16, v).?);

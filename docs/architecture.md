@@ -1,6 +1,6 @@
 # Contributor architecture
 
-Opal remains a modular monolith. Features should follow this dependency flow:
+BananaFlix remains a modular monolith. Features should follow this dependency flow:
 
 ```text
 pure domain types/rules
@@ -109,7 +109,7 @@ panels display bounded text only. No remote HTML or JavaScript is evaluated.
 Moments export at most 120 seconds of the current local media. Private files
 live in owner-only directories on POSIX; the household feed exposes opaque IDs, titles,
 creator profile and timestamps. Playback uses the signed stream lifecycle,
-including stop-on-close. Sending reuses authenticated Opal handoff. Child
+including stop-on-close. Sending reuses authenticated BananaFlix handoff. Child
 profiles cannot use the feed; physical casting remains a separate integration.
 
 ### Craft (7.8)
@@ -126,18 +126,18 @@ teardown change was needed. Architecture import checks remain the common gate.
 ### Wave 2 live tests
 
 ```sh
-zig build -Dheadless=true -Doptimize=ReleaseFast --prefix /tmp/opal-wave2-live
-python3 tests/test_wave2_live.py --binary /tmp/opal-wave2-live/bin/opal
-python3 tests/test_fingerprint_live.py --binary /tmp/opal-wave2-live/bin/opal
-python3 tests/test_babel_model_live.py --binary /tmp/opal-wave2-live/bin/opal --model /absolute/path/to/model.gguf
-python3 tests/test_babel_model_live.py --binary /tmp/opal-wave2-live/bin/opal --model /absolute/path/to/model.gguf --embeddings
-zig build -Doptimize=ReleaseFast --prefix /tmp/opal-wave2-desktop
-python3 tests/test_native_shutdown_live.py --binary /tmp/opal-wave2-desktop/bin/opal --port 42989
+zig build -Dheadless=true -Doptimize=ReleaseFast --prefix /tmp/bananaflix-wave2-live
+python3 tests/test_wave2_live.py --binary /tmp/bananaflix-wave2-live/bin/bananaflix
+python3 tests/test_fingerprint_live.py --binary /tmp/bananaflix-wave2-live/bin/bananaflix
+python3 tests/test_babel_model_live.py --binary /tmp/bananaflix-wave2-live/bin/bananaflix --model /absolute/path/to/model.gguf
+python3 tests/test_babel_model_live.py --binary /tmp/bananaflix-wave2-live/bin/bananaflix --model /absolute/path/to/model.gguf --embeddings
+zig build -Doptimize=ReleaseFast --prefix /tmp/bananaflix-wave2-desktop
+python3 tests/test_native_shutdown_live.py --binary /tmp/bananaflix-wave2-desktop/bin/bananaflix --port 42989
 ```
 
 The add-on fixture requires OpenSSL Ed25519 support and ffmpeg. Model tests own
 one loopback llama-server, isolate configuration and use a local provider
-adapter so Opal cannot stop another model process. Translation was checked with
+adapter so BananaFlix cannot stop another model process. Translation was checked with
 Qwen3-1.7B Q4_K_M. Its mean-pooled embeddings verify vector-index integration,
 with a five-query synthetic paraphrase benchmark: 4/5 top-1 matches after
 fixing subject words after "about" being mistaken for media-kind filters.
@@ -149,10 +149,10 @@ audio fingerprints and executes the skip without chapter metadata.
 ### Same-device validation
 
 ```sh
-python3 tests/test_horizon_device_live.py --binary /tmp/opal-wave2-live/bin/opal
-zig build build-horizon-device-tests -Dheadless=true -Doptimize=ReleaseFast --prefix /tmp/opal-device-tests
-python3 tests/test_recap_model_live.py --binary /tmp/opal-device-tests/bin/horizon-device-tests --model /absolute/path/to/model.gguf
-OPAL_NATIVE_CAPTURE_DIR=/tmp/opal-native-captures zig build test-native-shell -Doptimize=ReleaseFast
+python3 tests/test_horizon_device_live.py --binary /tmp/bananaflix-wave2-live/bin/bananaflix
+zig build build-horizon-device-tests -Dheadless=true -Doptimize=ReleaseFast --prefix /tmp/bananaflix-device-tests
+python3 tests/test_recap_model_live.py --binary /tmp/bananaflix-device-tests/bin/horizon-device-tests --model /absolute/path/to/model.gguf
+BANANAFLIX_NATIVE_CAPTURE_DIR=/tmp/bananaflix-native-captures zig build test-native-shell -Doptimize=ReleaseFast
 ```
 
 The device fixture uses two isolated processes and generated media. It consumes
@@ -178,10 +178,10 @@ errors. It is also called by the feature gate.
 Build an isolated live-test binary:
 
 ```sh
-zig build -Dheadless=true -Doptimize=ReleaseFast --prefix /tmp/opal-horizon-live-build
-python3 tests/test_horizon_live.py --binary /tmp/opal-horizon-live-build/bin/opal --port 42984
-python3 tests/test_horizon_media_live.py --binary /tmp/opal-horizon-live-build/bin/opal --port 42985 --model /absolute/path/to/ggml-tiny.en.bin
-zig build -Doptimize=ReleaseFast --prefix /tmp/opal-horizon-desktop-build
+zig build -Dheadless=true -Doptimize=ReleaseFast --prefix /tmp/bananaflix-horizon-live-build
+python3 tests/test_horizon_live.py --binary /tmp/bananaflix-horizon-live-build/bin/bananaflix --port 42984
+python3 tests/test_horizon_media_live.py --binary /tmp/bananaflix-horizon-live-build/bin/bananaflix --port 42985 --model /absolute/path/to/ggml-tiny.en.bin
+zig build -Doptimize=ReleaseFast --prefix /tmp/bananaflix-horizon-desktop-build
 ```
 
 The media smoke requires macOS `say`, ffmpeg and whisper-cli. It synthesizes its

@@ -1089,7 +1089,7 @@ fn parsePipedResults(json: []const u8, gen: u32) void {
 
 fn fetchViaYtdlp(query: []const u8, gen: u32, count: usize) void {
     var search_arg: [288]u8 = undefined;
-    const search_str = @import("opal-fmt").bufPrintZ(&search_arg, "ytsearch{d}:{s}", .{ count, query }) catch return;
+    const search_str = @import("bananaflix-fmt").bufPrintZ(&search_arg, "ytsearch{d}:{s}", .{ count, query }) catch return;
     runYtdlp(search_str, null, gen);
 }
 
@@ -1099,7 +1099,7 @@ fn fetchChannelViaYtdlp(channel_id: []const u8, gen: u32, count: usize) void {
     var url_buf: [96]u8 = undefined;
     const url = yt_pure.channelVideosUrl(channel_id, &url_buf) orelse return;
     var range_buf: [24]u8 = undefined;
-    const range = @import("opal-fmt").bufPrintZ(&range_buf, "1:{d}", .{count}) catch return;
+    const range = @import("bananaflix-fmt").bufPrintZ(&range_buf, "1:{d}", .{count}) catch return;
     runYtdlp(url, range, gen);
 }
 
@@ -1108,7 +1108,7 @@ fn runYtdlp(target: []const u8, item_range: ?[]const u8, gen: u32) void {
     // --print with a compact tab template instead of -j: full JSON lines carry
     // a huge `description` that overflows the reader buffer (takeDelimiter then
     // errors and we parse nothing). Tab rows are short, fast, and robust.
-    // Use the app's bundled yt-dlp (~/.config/opal/bin) — bare "yt-dlp" isn't
+    // Use the app's bundled yt-dlp (~/.config/bananaflix/bin) — bare "yt-dlp" isn't
     // on the GUI process PATH, so spawning it fails.
     // %(upload_date)s is YYYYMMDD or NA on flat-playlist; %(channel_id)s feeds
     // the clickable channel → channel-videos view.
@@ -2533,7 +2533,7 @@ fn sendToPlayer(item: *const state.YtItem, appendToPlaylist: bool) void {
     const browser = @import("browser.zig");
 
     var url_buf: [128]u8 = undefined;
-    const yt_url = @import("opal-fmt").bufPrintZ(&url_buf, "https://www.youtube.com/watch?v={s}", .{item.video_id[0..item.video_id_len]}) catch return;
+    const yt_url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "https://www.youtube.com/watch?v={s}", .{item.video_id[0..item.video_id_len]}) catch return;
 
     queue_svc.addToQueue(yt_url, item.title[0..item.title_len], "youtube");
     browser.playDirect(.{
@@ -2582,13 +2582,13 @@ test "Browse regression thumbnail retries stop after three failures" {
 }
 
 test "Browse regression live YouTube thumbnail transport and decoder" {
-    if (io.getenv("OPAL_TEST_YOUTUBE_IMAGES") == null) return error.SkipZigTest;
+    if (io.getenv("BANANAFLIX_TEST_YOUTUBE_IMAGES") == null) return error.SkipZigTest;
     workers.init();
     defer workers.init();
     defer @import("../core/http.zig").deinit();
     const dpi = @import("dpi_bypass.zig");
     const prior = state.app.dpi_bypass_enabled;
-    const proxied = io.getenv("OPAL_TEST_YOUTUBE_PROXY") != null;
+    const proxied = io.getenv("BANANAFLIX_TEST_YOUTUBE_PROXY") != null;
     state.app.dpi_bypass_enabled = proxied;
     dpi.useRunningProxyForTest(proxied);
     defer {

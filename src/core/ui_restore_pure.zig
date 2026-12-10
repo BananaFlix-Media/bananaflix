@@ -133,7 +133,7 @@ pub fn decode(raw_in: []const u8) ?Snapshot {
 /// Launch-time facts the caller gathers from live state.
 pub const Env = struct {
     now: i64,
-    /// dev.sh relaunch (OPAL_DEV_RELOAD=1): always treat as fresh.
+    /// dev.sh relaunch (BANANAFLIX_DEV_RELOAD=1): always treat as fresh.
     dev_reload: bool = false,
     /// Launched to open something (file/URL argument) — that wins.
     launched_with_target: bool = false,

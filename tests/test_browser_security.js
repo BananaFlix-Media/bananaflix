@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const policy = {block_ads:true,block_trackers:true,ad_domains:['ads.example'],tracker_domains:['tracker.example']};
-const source = fs.readFileSync('src/services/browser_security.js','utf8').replace('__OPAL_POLICY__',JSON.stringify(policy));
+const source = fs.readFileSync('src/services/browser_security.js','utf8').replace('__BANANAFLIX_POLICY__',JSON.stringify(policy));
 function fixture(frame = false) {
   const listeners = new Map(), observers = new Map(), messages = [];
   let flush;
@@ -11,7 +11,7 @@ function fixture(frame = false) {
     addEventListener(name,fn){listeners.set(name,fn)},
     setInterval(fn){flush=fn},
     PerformanceObserver:class {constructor(fn){this.fn=fn}observe({type}){observers.set(type,this.fn)}},
-    webkit:{messageHandlers:{opalPrivacy:{postMessage(data){messages.push({...data})}}}},
+    webkit:{messageHandlers:{bananaflixPrivacy:{postMessage(data){messages.push({...data})}}}},
   };
   sandbox.window=sandbox;sandbox.top=frame?{}:sandbox;
   vm.runInNewContext(source,sandbox);

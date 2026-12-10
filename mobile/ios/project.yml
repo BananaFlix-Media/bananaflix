@@ -67,7 +67,7 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
     dependencies:
-      - framework: ../../zig-out/ios/lib/libopal_ios.a
+      - framework: ../../zig-out/ios/lib/libbananaflix_ios.a
         embed: false
       - framework: ../../zig-out/ios/lib/libSDL3.a
         embed: false

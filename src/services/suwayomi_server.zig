@@ -35,16 +35,16 @@ const PKILL_PAT = "Suwayomi-Server-";
 
 pub const Status = enum(u8) { idle, no_java, downloading, starting, running, err };
 
-var status: std.atomic.Value(u8) = std.atomic.Value(u8).init(@intFromEnum(Status.idle));
+var status: std.atomic.Value(u8) = std.atomic.Value(u8).init(@backingInt(Status.idle));
 var msg_buf: [96]u8 = std.mem.zeroes([96]u8);
 var msg_len: usize = 0;
 var busy: std.atomic.Value(bool) = std.atomic.Value(bool).init(false);
 // Only terminate a JVM this process actually launched. This also preserves an
 // independently managed server owned by the user.
-var launched_by_opal: std.atomic.Value(bool) = std.atomic.Value(bool).init(false);
+var launched_by_bananaflix: std.atomic.Value(bool) = std.atomic.Value(bool).init(false);
 
 fn setStatus(s: Status, m: []const u8) void {
-    status.store(@intFromEnum(s), .release);
+    status.store(@backingInt(s), .release);
     const k = @min(m.len, msg_buf.len);
     @memcpy(msg_buf[0..k], m[0..k]);
     msg_len = k;
@@ -52,7 +52,7 @@ fn setStatus(s: Status, m: []const u8) void {
 }
 
 pub fn statusEnum() Status {
-    return @enumFromInt(status.load(.acquire));
+    return @fromBackingInt(@intCast(status.load(.acquire)));
 }
 pub fn statusText() []const u8 {
     return msg_buf[0..msg_len];
@@ -253,7 +253,7 @@ fn worker() void {
         setStatus(.err, "Failed to launch java");
         return;
     };
-    launched_by_opal.store(true, .release);
+    launched_by_bananaflix.store(true, .release);
     // Do NOT wait() — the server runs for the app's lifetime; stopEmbedded()
     // (and app shutdown) kill it by pattern.
 
@@ -280,7 +280,7 @@ fn worker() void {
 /// Windows side — `pkill` does not exist there, so this used to be a silent
 /// no-op and left a 166 MB server running after BananaFlix quit.
 pub fn stopEmbedded() void {
-    if (launched_by_opal.swap(false, .acq_rel)) {
+    if (launched_by_bananaflix.swap(false, .acq_rel)) {
         io.killByCommandLine(PKILL_PAT, false);
     }
     if (statusEnum() != .no_java) setStatus(.idle, "Server stopped");

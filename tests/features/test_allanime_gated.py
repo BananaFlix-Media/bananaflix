@@ -1,4 +1,4 @@
-"""AllAnime — gated source endpoint (migrated to opal-plugins).
+"""AllAnime — gated source endpoint (migrated to bananaflix-plugins).
 
 AllAnime (api.allanime.day / allmanga.to) is the anime search provider in the
 universal resolver. It's a scrape-class streaming source — the same class as
@@ -14,7 +14,7 @@ import os
 import json as _json
 
 
-@test("AllAnime source is gated via opal-plugins", "Player")
+@test("AllAnime source is gated via bananaflix-plugins", "Player")
 def test_allanime_gated():
     resolver = _src("src/services/resolver.zig")
     anime = _src("src/services/anime.zig")

@@ -12,8 +12,8 @@ PROJECT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('compat_elf', PROJECT / 'packaging/linux-compat/elf.py')
 elf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(elf)
-PATCHELF = os.environ.get('OPAL_TEST_PATCHELF') or shutil.which('patchelf')
-if os.environ.get('OPAL_REQUIRE_PATCHELF') == '1' and not PATCHELF:
+PATCHELF = os.environ.get('BANANAFLIX_TEST_PATCHELF') or shutil.which('patchelf')
+if os.environ.get('BANANAFLIX_REQUIRE_PATCHELF') == '1' and not PATCHELF:
     raise RuntimeError('actual ELF relocation regression requires patchelf')
 
 

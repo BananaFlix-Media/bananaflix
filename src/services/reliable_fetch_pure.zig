@@ -594,8 +594,8 @@ pub fn parseCapturedOutput(raw: []const u8, marker: []const u8) ?ParsedOutput {
 test "captured output parser keeps final redirect headers and binary-safe body" {
     const raw = "HTTP/1.1 302 Found\r\nLocation: /b\r\n\r\n" ++
         "HTTP/2 200 OK\r\nContent-Type: text/plain\r\n\r\nhello\x00world\n" ++
-        "OPAL_FETCH_META:200:0.125";
-    const parsed = parseCapturedOutput(raw, "OPAL_FETCH_META:").?;
+        "BANANAFLIX_FETCH_META:200:0.125";
+    const parsed = parseCapturedOutput(raw, "BANANAFLIX_FETCH_META:").?;
     try std.testing.expectEqual(@as(u16, 200), parsed.status);
     try std.testing.expectEqual(@as(u32, 125), parsed.latency_ms);
     try std.testing.expectEqualStrings("HTTP/2 200 OK\r\nContent-Type: text/plain\r\n\r\n", parsed.headers);
@@ -799,11 +799,11 @@ test "line decoder skips redirect headers, splits chunked body lines, parses met
     var d = LineDecoder{ .buf = &buf };
     var sink = TestSink{};
     const raw = "HTTP/1.1 302 Found\r\nLocation: /b\r\n\r\nHTTP/2 200\r\ncontent-type: text/event-stream\r\n\r\n" ++
-        "data: {\"a\":1}\n\ndata: [DONE]\n\nOPAL_FETCH_META:200:0.250";
+        "data: {\"a\":1}\n\ndata: [DONE]\n\nBANANAFLIX_FETCH_META:200:0.250";
     // Feed in awkward 3-byte chunks: lines must reassemble across reads.
     var i: usize = 0;
     while (i < raw.len) : (i += 3) try std.testing.expect(d.feed(raw[i..@min(i + 3, raw.len)], &sink, TestSink.push));
-    const fin = d.finish("OPAL_FETCH_META:", true, &sink, TestSink.push);
+    const fin = d.finish("BANANAFLIX_FETCH_META:", true, &sink, TestSink.push);
     try std.testing.expect(fin.meta);
     try std.testing.expectEqual(@as(u16, 200), fin.status);
     try std.testing.expectEqual(@as(u32, 250), fin.latency_ms);
@@ -838,7 +838,7 @@ test "line decoder delivers an unterminated tail only when not aborted" {
     var d = LineDecoder{ .buf = &buf, .phase = .body };
     var sink = TestSink{};
     _ = d.feed("partial", &sink, TestSink.push);
-    const fin = d.finish("OPAL_FETCH_META:", false, &sink, TestSink.push);
+    const fin = d.finish("BANANAFLIX_FETCH_META:", false, &sink, TestSink.push);
     try std.testing.expect(!fin.meta);
     try std.testing.expectEqual(@as(usize, 0), sink.n);
 }

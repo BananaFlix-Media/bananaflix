@@ -34,7 +34,7 @@ class CompatToolchainTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'standard library missing'):
                 locator.sdk_root(link)
 
-    @unittest.skipUnless(os.environ.get('OPAL_TEST_DOCKER_CONTEXT'), 'Docker selection regression runs when an isolated test context is supplied')
+    @unittest.skipUnless(os.environ.get('BANANAFLIX_TEST_DOCKER_CONTEXT'), 'Docker selection regression runs when an isolated test context is supplied')
     def test_production_dockerfile_uses_named_sdk_without_downloading(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -42,9 +42,9 @@ class CompatToolchainTests(unittest.TestCase):
             sdk.mkdir()
             (sdk / 'marker').write_text('cached SDK')
             output = root / 'output'
-            result = subprocess.run(['docker', '--context', os.environ['OPAL_TEST_DOCKER_CONTEXT'],
+            result = subprocess.run(['docker', '--context', os.environ['BANANAFLIX_TEST_DOCKER_CONTEXT'],
                 'buildx', 'build', '--file', 'packaging/linux-compat/Dockerfile',
-                '--build-context', 'cached_zig=' + str(sdk), '--build-arg', 'OPAL_ZIG_SOURCE=cached_zig',
+                '--build-context', 'cached_zig=' + str(sdk), '--build-arg', 'BANANAFLIX_ZIG_SOURCE=cached_zig',
                 '--target', 'zig-toolchain', '--output', 'type=local,dest=' + str(output), '.'],
                 cwd=PROJECT, capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stderr)

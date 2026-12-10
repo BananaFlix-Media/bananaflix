@@ -4,22 +4,22 @@ const dvui = @import("dvui");
 const io = @import("../core/io_global.zig");
 const native = @import("../services/native_browser.zig");
 const privacy = @import("../services/browser_privacy.zig");
-extern fn opal_extension_test_hide_popup(hide: c_int) void;
-extern fn opal_extension_test_popup_size(width: *f64, height: *f64) c_int;
-extern fn opal_browser_test_security_navigation_allowed(url: [*:0]const u8) c_int;
+extern fn bananaflix_extension_test_hide_popup(hide: c_int) void;
+extern fn bananaflix_extension_test_popup_size(width: *f64, height: *f64) c_int;
+extern fn bananaflix_browser_test_security_navigation_allowed(url: [*:0]const u8) c_int;
 fn wake() callconv(.c) void {}
 fn attach(window: ?*anyopaque) !void {
-    try std.testing.expectEqual(@as(c_int, 1), native.api.opal_browser_attach(window, 1, wake));
-    native.api.opal_browser_present(0, 0, 600, 400, 600, 400, 1, 0, 1);
+    try std.testing.expectEqual(@as(c_int, 1), native.api.bananaflix_browser_attach(window, 1, wake));
+    native.api.bananaflix_browser_present(0, 0, 600, 400, 600, 400, 1, 0, 1);
 }
 fn configure(json: [*:0]const u8) void {
-    privacy.api.opal_extensions_configure(json, @embedFile("../services/browser_canvas_guard.js"), 0);
+    privacy.api.bananaflix_extensions_configure(json, @embedFile("../services/browser_canvas_guard.js"), 0);
 }
 fn evaluate(js: [*:0]const u8, out: []u8) ![]const u8 {
-    privacy.api.opal_extensions_test_eval(js);
+    privacy.api.bananaflix_extensions_test_eval(js);
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        if (privacy.api.opal_extensions_test_result(out.ptr, out.len) != 0) return std.mem.sliceTo(out, 0);
+        native.api.bananaflix_browser_test_pump();
+        if (privacy.api.bananaflix_extensions_test_result(out.ptr, out.len) != 0) return std.mem.sliceTo(out, 0);
     }
     return error.Timeout;
 }
@@ -30,8 +30,8 @@ fn waitTitle(expected: []const u8) !void {
     var loading: c_int = 0;
     var found: c_int = 0;
     for (0..1500) |_| {
-        native.api.opal_browser_test_pump();
-        _ = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
+        native.api.bananaflix_browser_test_pump();
+        _ = native.api.bananaflix_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
         if (loading == 0 and std.mem.eql(u8, std.mem.sliceTo(&title, 0), expected)) return;
     }
     std.debug.print("Browser fixture timeout: title={s}, error={s}, loading={d}\n", .{ std.mem.sliceTo(&title, 0), std.mem.sliceTo(&err, 0), loading });
@@ -66,7 +66,7 @@ const Fixture = struct {
     count: std.atomic.Value(u32) = .init(0),
     images: std.atomic.Value(u32) = .init(0),
     const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'><rect width='1' height='1'/></svg>";
-    const html = "<html><head><title>Loading fixture</title></head><body><img id='ad' onload=\"document.title='Image allowed ' + location.pathname\" onerror=\"document.title='Image blocked ' + location.pathname\"><script>document.querySelector('#ad').src='/opal-ad/pixel.ar/ads/ad.svg?test='+encodeURIComponent(location.pathname)</script></body></html>";
+    const html = "<html><head><title>Loading fixture</title></head><body><img id='ad' onload=\"document.title='Image allowed ' + location.pathname\" onerror=\"document.title='Image blocked ' + location.pathname\"><script>document.querySelector('#ad').src='/bananaflix-ad/pixel.ar/ads/ad.svg?test='+encodeURIComponent(location.pathname)</script></body></html>";
     const comic_html = "<title>Owned Comic (2026) #2</title><h1>Owned Comic (2026) #2</h1><script type='application/ld+json'>{\"@type\":\"ComicIssue\",\"name\":\"Owned Comic (2026) #2\",\"issueNumber\":2,\"isPartOf\":{\"@type\":\"ComicSeries\",\"name\":\"Owned Comic (2026)\"}}</script>";
     fn serve(listener: *std.Io.net.Server, self: *@This()) void {
         while (!self.stopping.load(.acquire)) {
@@ -113,7 +113,7 @@ const Fixture = struct {
 fn navigate(port: u16, path: []const u8, expected: []const u8) !void {
     var url: [256:0]u8 = @splat(0);
     _ = try std.fmt.bufPrint(&url, "http://127.0.0.1:{d}/{s}", .{ port, path });
-    native.api.opal_browser_navigate(&url);
+    native.api.bananaflix_browser_navigate(&url);
     var title: [256]u8 = undefined;
     const wanted = try std.fmt.bufPrint(&title, "{s} /{s}", .{ expected, path });
     try waitTitle(wanted);
@@ -124,7 +124,7 @@ fn waitRulesActive(port: u16) !void {
         const path = try std.fmt.bufPrint(&path_buf, "probe-{d}", .{attempt});
         var url: [256:0]u8 = @splat(0);
         _ = try std.fmt.bufPrint(&url, "http://127.0.0.1:{d}/{s}", .{ port, path });
-        native.api.opal_browser_navigate(&url);
+        native.api.bananaflix_browser_navigate(&url);
         var blocked_buf: [64]u8 = undefined;
         const blocked = try std.fmt.bufPrint(&blocked_buf, "Image blocked /{s}", .{path});
         var allowed_buf: [64]u8 = undefined;
@@ -135,8 +135,8 @@ fn waitRulesActive(port: u16) !void {
         var loading: c_int = 0;
         var found: c_int = 0;
         for (0..1500) |_| {
-            native.api.opal_browser_test_pump();
-            _ = native.api.opal_browser_poll(&url_out, url_out.len, &title, title.len, &err, err.len, &loading, &found);
+            native.api.bananaflix_browser_test_pump();
+            _ = native.api.bananaflix_browser_poll(&url_out, url_out.len, &title, title.len, &err, err.len, &loading, &found);
             if (loading != 0) continue;
             const now = std.mem.sliceTo(&title, 0);
             if (std.mem.eql(u8, now, blocked)) return;
@@ -147,7 +147,7 @@ fn waitRulesActive(port: u16) !void {
 }
 fn waitExtension(slot: usize) !void {
     for (0..3000) |_| {
-        native.api.opal_browser_test_pump();
+        native.api.bananaflix_browser_test_pump();
         const status = privacy.extensionStatus(slot);
         if (status.code < 0) return error.ExtensionFailed;
         if (status.code == 2) return;
@@ -163,12 +163,12 @@ test "Native browser protections HTTPS only permits loopback Jackett and keeps r
     configure("{\"https_only\":true,\"proxy_mode\":\"system\"}");
     defer configure("{}");
     for ([_][*:0]const u8{ "http://127.0.0.1:58309/", "http://localhost:9117/UI/Dashboard", "http://[::1]:9117/", "http://127.0.0.2:9117/", "http://LOCALHOST.:9117/" }) |url| {
-        try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_security_navigation_allowed(url));
+        try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_security_navigation_allowed(url));
     }
     for ([_][*:0]const u8{ "http://example.com/", "http://192.168.1.20/", "http://127.0.0.1.evil.test/", "http://localhost.evil.test/", "http://localhost@evil.test/" }) |url| {
-        try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_security_navigation_allowed(url));
+        try std.testing.expectEqual(@as(c_int, 0), bananaflix_browser_test_security_navigation_allowed(url));
     }
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_security_navigation_allowed("https://example.com/"));
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_security_navigation_allowed("https://example.com/"));
     const address = try std.Io.net.IpAddress.parse("127.0.0.1", 0);
     var server = try address.listen(io.io(), .{ .reuse_address = true });
     defer server.deinit(io.io());
@@ -182,16 +182,16 @@ test "Native browser protections first party integration loads and exchanges act
     _ = @import("../services/comics.zig");
     const integration = @import("../services/browser_integration.zig");
     const Native = struct {
-        extern fn opal_browser_integration_test_messages() u64;
+        extern fn bananaflix_browser_integration_test_messages() u64;
     };
     var resource: [2048:0]u8 = @splat(0);
     _ = try io.cwdRealPathFile("assets/browser-integration", &resource);
     var temporary: [768]u8 = undefined;
     var cache: [2048:0]u8 = @splat(0);
-    const cache_path = try std.fmt.bufPrint(&cache, "{s}/opal-first-party-{d}", .{ io.tmpDir(&temporary), io.milliTimestamp() });
+    const cache_path = try std.fmt.bufPrint(&cache, "{s}/bananaflix-first-party-{d}", .{ io.tmpDir(&temporary), io.milliTimestamp() });
     defer io.cwdDeleteTree(cache_path) catch {};
-    integration.api.opal_browser_integration_configure(&resource, &cache);
-    defer integration.api.opal_browser_integration_configure("", "");
+    integration.api.bananaflix_browser_integration_configure(&resource, &cache);
+    defer integration.api.bananaflix_browser_integration_configure("", "");
     var window = try backend();
     defer window.deinit();
     configure("{\"canvas\":false,\"proxy_mode\":\"system\",\"block_ads\":false,\"block_trackers\":false}");
@@ -200,13 +200,13 @@ test "Native browser protections first party integration loads and exchanges act
     var detail: [256]u8 = undefined;
     var status: c_int = 0;
     for (0..2000) |_| {
-        native.api.opal_browser_test_pump();
-        status = integration.api.opal_browser_integration_status(&detail, detail.len);
+        native.api.bananaflix_browser_test_pump();
+        status = integration.api.bananaflix_browser_integration_status(&detail, detail.len);
         if (status != 0) break;
     }
     if (status != 2) std.debug.print("First party extension: {s}\n", .{std.mem.sliceTo(&detail, 0)});
     try std.testing.expectEqual(@as(c_int, 2), status);
-    const before = Native.opal_browser_integration_test_messages();
+    const before = Native.bananaflix_browser_integration_test_messages();
     var server = try (try std.Io.net.IpAddress.parse("127.0.0.1", 0)).listen(io.io(), .{ .reuse_address = true });
     defer server.deinit(io.io());
     var fixture: Fixture = .{ .comic_test = true };
@@ -214,30 +214,30 @@ test "Native browser protections first party integration loads and exchanges act
     defer stopServer(&server, &task, &fixture);
     var address: [256:0]u8 = @splat(0);
     _ = try std.fmt.bufPrint(&address, "http://127.0.0.1:{d}/integration", .{server.socket.address.getPort()});
-    native.api.opal_browser_navigate(&address);
+    native.api.bananaflix_browser_navigate(&address);
     try waitTitle("Owned Comic (2026) #2");
     for (0..2000) |_| {
-        native.api.opal_browser_test_pump();
-        if (Native.opal_browser_integration_test_messages() > before) break;
+        native.api.bananaflix_browser_test_pump();
+        if (Native.bananaflix_browser_integration_test_messages() > before) break;
     }
-    try std.testing.expect(Native.opal_browser_integration_test_messages() > before);
+    try std.testing.expect(Native.bananaflix_browser_integration_test_messages() > before);
     var result: [256]u8 = undefined;
-    try std.testing.expectEqualStrings("Read in Opal", try evaluate("document.querySelector('[data-opal-read]')?.textContent || 'missing'", &result));
+    try std.testing.expectEqualStrings("Read in BananaFlix", try evaluate("document.querySelector('[data-bananaflix-read]')?.textContent || 'missing'", &result));
     const Input = struct {
-        extern fn opal_browser_test_focus() void;
-        extern fn opal_browser_test_key(text: [*:0]const u8, code: c_ushort, command: c_int, repeat: c_int) void;
+        extern fn bananaflix_browser_test_focus() void;
+        extern fn bananaflix_browser_test_key(text: [*:0]const u8, code: c_ushort, command: c_int, repeat: c_int) void;
     };
-    Input.opal_browser_test_focus();
-    _ = try evaluate("document.querySelector('[data-opal-read]').focus(); 'ready'", &result);
-    Input.opal_browser_test_key("\r", 36, 0, 0);
+    Input.bananaflix_browser_test_focus();
+    _ = try evaluate("document.querySelector('[data-bananaflix-read]').focus(); 'ready'", &result);
+    Input.bananaflix_browser_test_key("\r", 36, 0, 0);
     var command: [8192]u8 = undefined;
     var count: usize = 0;
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        count = integration.api.opal_browser_comic_take(&command, command.len);
+        native.api.bananaflix_browser_test_pump();
+        count = integration.api.bananaflix_browser_comic_take(&command, command.len);
         if (count > 0) break;
     }
-    if (count == 0) std.debug.print("Comic activation: {s}\n", .{try evaluate("JSON.stringify({text:document.querySelector('[data-opal-read]')?.textContent,active:document.activeElement?.tagName,url:location.href})", &result)});
+    if (count == 0) std.debug.print("Comic activation: {s}\n", .{try evaluate("JSON.stringify({text:document.querySelector('[data-bananaflix-read]')?.textContent,active:document.activeElement?.tagName,url:location.href})", &result)});
     try std.testing.expect(count > 0);
     var target: @import("../services/comic_handoff_pure.zig").Target = undefined;
     try std.testing.expect(@import("../services/comic_handoff_pure.zig").parse(@import("../core/alloc.zig").allocator, command[0..count], &target));
@@ -248,12 +248,12 @@ test "Native browser protections first party integration loads and exchanges act
 test "Native browser protections media transport retains headers bounds response memory and releases leases" {
     const integration = @import("../services/browser_integration.zig");
     const Native = struct {
-        extern fn opal_browser_integration_test_session() u64;
-        extern fn opal_browser_integration_test_session_count() u64;
+        extern fn bananaflix_browser_integration_test_session() u64;
+        extern fn bananaflix_browser_integration_test_session_count() u64;
     };
-    const before = Native.opal_browser_integration_test_session_count();
-    const token = Native.opal_browser_integration_test_session();
-    try std.testing.expectEqual(before + 1, Native.opal_browser_integration_test_session_count());
+    const before = Native.bananaflix_browser_integration_test_session_count();
+    const token = Native.bananaflix_browser_integration_test_session();
+    try std.testing.expectEqual(before + 1, Native.bananaflix_browser_integration_test_session_count());
     integration.retain(token);
     integration.release(token);
     var released = false;
@@ -268,17 +268,17 @@ test "Native browser protections media transport retains headers bounds response
     var body: [4]u8 = undefined;
     var code: c_int = 0;
     const headers = "{\"Cookie\":\"session=one; other=two\",\"Accept\":\"video/*, */*\"}";
-    try std.testing.expectEqual(@as(usize, 4), integration.api.opal_browser_media_fetch(token, &url, headers, "bytes=4-7", &body, body.len, &code));
+    try std.testing.expectEqual(@as(usize, 4), integration.api.bananaflix_browser_media_fetch(token, &url, headers, "bytes=4-7", &body, body.len, &code));
     try std.testing.expectEqualStrings("4567", &body);
     try std.testing.expectEqual(@as(c_int, 206), code);
     try std.testing.expectEqual(@as(u32, 7), fixture.headers_seen.load(.acquire));
     @memset(&url, 0);
     _ = try std.fmt.bufPrint(&url, "http://127.0.0.1:{d}/large", .{server.socket.address.getPort()});
-    try std.testing.expectEqual(@as(usize, 0), integration.api.opal_browser_media_fetch(token, &url, headers, "bytes=4-7", &body, body.len, &code));
+    try std.testing.expectEqual(@as(usize, 0), integration.api.bananaflix_browser_media_fetch(token, &url, headers, "bytes=4-7", &body, body.len, &code));
     integration.release(token);
     released = true;
-    try std.testing.expectEqual(before, Native.opal_browser_integration_test_session_count());
-    try std.testing.expectEqual(@as(usize, 0), integration.api.opal_browser_media_fetch(token, &url, headers, "bytes=4-7", &body, body.len, &code));
+    try std.testing.expectEqual(before, Native.bananaflix_browser_integration_test_session_count());
+    try std.testing.expectEqual(@as(usize, 0), integration.api.bananaflix_browser_media_fetch(token, &url, headers, "bytes=4-7", &body, body.len, &code));
 }
 test "Native browser protections block canvas readback and preserve trusted editors" {
     var window = try backend();
@@ -286,14 +286,14 @@ test "Native browser protections block canvas readback and preserve trusted edit
     configure("{\"canvas\":true,\"proxy_mode\":\"system\",\"canvas_exceptions\":[]}");
     try attach(@ptrCast(window.window));
     defer native.deinit();
-    native.api.opal_browser_test_html("<html><head><title>Canvas protected</title></head><body><canvas></canvas></body></html>");
+    native.api.bananaflix_browser_test_html("<html><head><title>Canvas protected</title></head><body><canvas></canvas></body></html>");
     try waitTitle("Canvas protected");
     var result: [256]u8 = undefined;
     const script = "(()=>{let c=document.querySelector('canvas');c.getContext('2d').fillRect(0,0,2,2);try{c.toDataURL();return 'unprotected'}catch(e){return e.name}})()";
     try std.testing.expectEqualStrings("SecurityError", try evaluate(script, &result));
     try std.testing.expectEqualStrings("1", try evaluate("navigator.userAgent.includes('Version/') && navigator.userAgent.includes('Safari/')", &result));
-    configure("{\"canvas\":true,\"proxy_mode\":\"system\",\"canvas_exceptions\":[\"opal.invalid\"]}");
-    native.api.opal_browser_test_html("<html><head><title>Canvas allowed</title></head><body><canvas></canvas></body></html>");
+    configure("{\"canvas\":true,\"proxy_mode\":\"system\",\"canvas_exceptions\":[\"bananaflix.invalid\"]}");
+    native.api.bananaflix_browser_test_html("<html><head><title>Canvas allowed</title></head><body><canvas></canvas></body></html>");
     try waitTitle("Canvas allowed");
     try std.testing.expectEqualStrings("unprotected", try evaluate(script, &result));
 }
@@ -305,16 +305,16 @@ test "Native browser protections load actual extensions and block owned ad reque
     defer native.deinit();
     var dir_buf: [1024]u8 = undefined;
     var tmp: [768]u8 = undefined;
-    const directory = try std.fmt.bufPrint(&dir_buf, "{s}/opal-extension-fixture-{d}", .{ io.tmpDir(&tmp), io.milliTimestamp() });
+    const directory = try std.fmt.bufPrint(&dir_buf, "{s}/bananaflix-extension-fixture-{d}", .{ io.tmpDir(&tmp), io.milliTimestamp() });
     try io.cwdMakePath(directory);
     defer io.cwdDeleteTree(directory) catch {};
     var file_buf: [1200]u8 = undefined;
     const manifest = try std.fmt.bufPrint(&file_buf, "{s}/manifest.json", .{directory});
     try io.cwdWriteFile(.{ .sub_path = manifest, .data = "{\"manifest_version\":3,\"name\":\"Owned blocker\",\"description\":\"Owned network filtering fixture\",\"version\":\"1.0\",\"permissions\":[\"declarativeNetRequest\"],\"host_permissions\":[\"<all_urls>\"],\"action\":{\"default_popup\":\"popup.html\"},\"declarative_net_request\":{\"rule_resources\":[{\"id\":\"owned\",\"enabled\":true,\"path\":\"rules.json\"}]},\"content_scripts\":[{\"matches\":[\"<all_urls>\"],\"js\":[\"content.js\"],\"run_at\":\"document_end\"}]}" });
     const rules = try std.fmt.bufPrint(&file_buf, "{s}/rules.json", .{directory});
-    try io.cwdWriteFile(.{ .sub_path = rules, .data = "[{\"id\":1,\"priority\":1,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"/opal-ad/\",\"resourceTypes\":[\"image\"]}}]" });
+    try io.cwdWriteFile(.{ .sub_path = rules, .data = "[{\"id\":1,\"priority\":1,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"/bananaflix-ad/\",\"resourceTypes\":[\"image\"]}}]" });
     const content = try std.fmt.bufPrint(&file_buf, "{s}/content.js", .{directory});
-    try io.cwdWriteFile(.{ .sub_path = content, .data = "document.documentElement.dataset.opalExtension = 'active';" });
+    try io.cwdWriteFile(.{ .sub_path = content, .data = "document.documentElement.dataset.bananaflixExtension = 'active';" });
     const popup_file = try std.fmt.bufPrint(&file_buf, "{s}/popup.html", .{directory});
     try io.cwdWriteFile(.{ .sub_path = popup_file, .data = "<html><head><title>Owned popup</title><style>html,body{margin:0;padding:0;width:238px;height:112px}</style></head><body>Owned extension controls</body></html>" });
     const address = try std.Io.net.IpAddress.parse("127.0.0.1", 0);
@@ -327,7 +327,7 @@ test "Native browser protections load actual extensions and block owned ad reque
     const before = fixture.images.load(.acquire);
     var path: [1025:0]u8 = @splat(0);
     @memcpy(path[0..directory.len], directory);
-    privacy.api.opal_extension_load(1, &path);
+    privacy.api.bananaflix_extension_load(1, &path);
     try waitExtension(1);
     // Extensions without background content report Enabled as soon as the
     // context loads; WebKit compiles their declarativeNetRequest rules after
@@ -339,20 +339,20 @@ test "Native browser protections load actual extensions and block owned ad reque
     try navigate(server.socket.address.getPort(), "blocked", "Image blocked");
     try std.testing.expectEqual(armed, fixture.images.load(.acquire));
     var result: [256]u8 = undefined;
-    try std.testing.expectEqualStrings("active", try evaluate("document.documentElement.dataset.opalExtension", &result));
+    try std.testing.expectEqualStrings("active", try evaluate("document.documentElement.dataset.bananaflixExtension", &result));
     // The popup must fit its content, rather than a fixed 440x600 panel.
-    opal_extension_test_hide_popup(1);
-    defer opal_extension_test_hide_popup(0);
+    bananaflix_extension_test_hide_popup(1);
+    defer bananaflix_extension_test_hide_popup(0);
     // New-tab dashboards hide the child web view; toolbar actions still own
     // their native popup above the SDL content view.
-    native.api.opal_browser_present(0, 0, 600, 400, 600, 400, 0, 0, 1);
-    privacy.api.opal_extension_action_at(1, 0.8, 0.03, 0.04, 0.05);
+    native.api.bananaflix_browser_present(0, 0, 600, 400, 600, 400, 0, 0, 1);
+    privacy.api.bananaflix_extension_action_at(1, 0.8, 0.03, 0.04, 0.05);
     var width: f64 = 0;
     var height: f64 = 0;
     var presented = false;
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        if (opal_extension_test_popup_size(&width, &height) != 0) {
+        native.api.bananaflix_browser_test_pump();
+        if (bananaflix_extension_test_popup_size(&width, &height) != 0) {
             presented = true;
             break;
         }
@@ -360,12 +360,12 @@ test "Native browser protections load actual extensions and block owned ad reque
     try std.testing.expect(presented);
     try std.testing.expect(width >= 238 and width <= 270);
     try std.testing.expect(height >= 112 and height <= 144);
-    native.api.opal_browser_present(0, 0, 600, 400, 600, 400, 1, 0, 1);
-    privacy.api.opal_extension_unload(1);
+    native.api.bananaflix_browser_present(0, 0, 600, 400, 600, 400, 1, 0, 1);
+    privacy.api.bananaflix_extension_unload(1);
     try navigate(server.socket.address.getPort(), "disabled", "Image allowed");
 }
 test "Native browser protections official uBlock Lite blocks a real EasyList match" {
-    const package = io.getenv("OPAL_UBOL_TEST_PACKAGE") orelse return error.SkipZigTest;
+    const package = io.getenv("BANANAFLIX_UBOL_TEST_PACKAGE") orelse return error.SkipZigTest;
     var window = try backend();
     defer window.deinit();
     configure("{\"canvas\":true,\"proxy_mode\":\"system\",\"canvas_exceptions\":[]}");
@@ -382,10 +382,10 @@ test "Native browser protections official uBlock Lite blocks a real EasyList mat
     var path: [1025:0]u8 = @splat(0);
     if (package.len >= path.len) return error.PathTooLong;
     @memcpy(path[0..package.len], package);
-    privacy.api.opal_extension_load(0, &path);
+    privacy.api.bananaflix_extension_load(0, &path);
     try waitExtension(0);
     var icon: [8192]u8 = undefined;
-    const icon_len = privacy.api.opal_extension_icon_copy(0, &icon, icon.len);
+    const icon_len = privacy.api.bananaflix_extension_icon_copy(0, &icon, icon.len);
     try std.testing.expect(icon_len > 8);
     try std.testing.expectEqualStrings("\x89PNG\r\n\x1a\n", icon[0..8]);
     _ = before;
@@ -400,15 +400,15 @@ test "Native browser protections official uBlock Lite blocks a real EasyList mat
         const allowed_title = try std.fmt.bufPrint(&allowed_title_buf, "Image allowed /ubol-{d}", .{attempt});
         const blocked_title = try std.fmt.bufPrint(&blocked_title_buf, "Image blocked /ubol-{d}", .{attempt});
         const count_before = fixture.images.load(.acquire);
-        native.api.opal_browser_navigate(&url);
+        native.api.bananaflix_browser_navigate(&url);
         var current_url: [2048]u8 = undefined;
         var title: [256]u8 = undefined;
         var err: [256]u8 = undefined;
         var loading: c_int = 0;
         var found: c_int = 0;
         for (0..1500) |_| {
-            native.api.opal_browser_test_pump();
-            _ = native.api.opal_browser_poll(&current_url, current_url.len, &title, title.len, &err, err.len, &loading, &found);
+            native.api.bananaflix_browser_test_pump();
+            _ = native.api.bananaflix_browser_poll(&current_url, current_url.len, &title, title.len, &err, err.len, &loading, &found);
             const text = std.mem.sliceTo(&title, 0);
             if (loading == 0 and std.mem.eql(u8, text, blocked_title)) {
                 blocked = true;
@@ -420,10 +420,10 @@ test "Native browser protections official uBlock Lite blocks a real EasyList mat
             try std.testing.expectEqual(count_before, fixture.images.load(.acquire));
             break;
         }
-        for (0..25) |_| native.api.opal_browser_test_pump();
+        for (0..25) |_| native.api.bananaflix_browser_test_pump();
     }
     try std.testing.expect(blocked);
-    privacy.api.opal_extension_unload(0);
+    privacy.api.bananaflix_extension_unload(0);
     try navigate(server.socket.address.getPort(), "disabled", "Image allowed");
 }
 test "Native browser protections route requests through the selected HTTP proxy" {
@@ -470,7 +470,7 @@ test "Native browser protections route requests through the selected HTTP proxy"
     configure(&json);
     try attach(@ptrCast(window.window));
     defer native.deinit();
-    native.api.opal_browser_navigate("http://opal-proxy.invalid/owned");
+    native.api.bananaflix_browser_navigate("http://bananaflix-proxy.invalid/owned");
     try waitTitle("Proxy delivered");
     try std.testing.expect(fixture.seen.load(.acquire));
 }
@@ -508,7 +508,7 @@ test "Native browser protections do not leak directly when the chosen proxy is d
     defer native.deinit();
     var target: [256:0]u8 = @splat(0);
     _ = try std.fmt.bufPrint(&target, "http://127.0.0.1:{d}/leak", .{origin.socket.address.getPort()});
-    native.api.opal_browser_navigate(&target);
+    native.api.bananaflix_browser_navigate(&target);
     var url: [2048]u8 = undefined;
     var title: [256]u8 = undefined;
     var err: [256]u8 = undefined;
@@ -516,8 +516,8 @@ test "Native browser protections do not leak directly when the chosen proxy is d
     var found: c_int = 0;
     var failed = false;
     for (0..1500) |_| {
-        native.api.opal_browser_test_pump();
-        _ = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
+        native.api.bananaflix_browser_test_pump();
+        _ = native.api.bananaflix_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
         if (err[0] != 0 and loading == 0) {
             failed = true;
             break;
@@ -624,7 +624,7 @@ test "Native browser protections connection chooser fits and keeps proxy editing
         try std.testing.expectEqual(privacy.pure.ProxyKind.system, privacy.prefs.proxy_mode);
     }
 }
-extern fn opal_browser_proxy_guard_ready() c_int;
+extern fn bananaflix_browser_proxy_guard_ready() c_int;
 test "Native browser protections also block loopback subresource bypass" {
     var window = try backend();
     defer window.deinit();
@@ -638,13 +638,13 @@ test "Native browser protections also block loopback subresource bypass" {
     try attach(@ptrCast(window.window));
     defer native.deinit();
     for (0..1500) |_| {
-        native.api.opal_browser_test_pump();
-        if (opal_browser_proxy_guard_ready() != 0) break;
+        native.api.bananaflix_browser_test_pump();
+        if (bananaflix_browser_proxy_guard_ready() != 0) break;
     }
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_proxy_guard_ready());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_proxy_guard_ready());
     var html: [1024:0]u8 = @splat(0);
     _ = try std.fmt.bufPrint(&html, "<html><head><title>Loading subresource</title></head><body><img src='http://127.0.0.1:{d}/leak.svg' onload=\"document.title='Local leaked'\" onerror=\"document.title='Local blocked'\"></body></html>", .{origin.socket.address.getPort()});
-    native.api.opal_browser_test_html(&html);
+    native.api.bananaflix_browser_test_html(&html);
     try waitTitle("Local blocked");
     try std.testing.expectEqual(@as(u32, 0), fixture.images.load(.acquire));
 }

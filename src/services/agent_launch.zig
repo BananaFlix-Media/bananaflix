@@ -2,7 +2,7 @@
 //!
 //! The workspace (`<config>/agent-workspace`) is rewritten on every launch with
 //! the agent instructions, the BananaFlix skill and an MCP config pointing at the
-//! `opal-mcp` that sits next to this executable, so each agent starts already
+//! `bananaflix-mcp` that sits next to this executable, so each agent starts already
 //! knowing BananaFlix and holding its tools. The terminal is the user's own; an
 //! embedded one is a later step.
 
@@ -97,7 +97,7 @@ fn ensureWorkspace(workspace: []const u8, mcp_path: []const u8) bool {
         writeManaged(workspace, "GEMINI.md", pure.instructions) and
         writeManaged(workspace, ".mcp.json", json) and
         writeManaged(workspace, ".gemini/settings.json", json) and
-        writeManaged(workspace, ".claude/skills/opal-media/SKILL.md", pure.skill);
+        writeManaged(workspace, ".claude/skills/bananaflix-media/SKILL.md", pure.skill);
 }
 
 fn reapTerminal(child: *io_g.Child) void {
@@ -128,7 +128,7 @@ pub const Workspace = struct {
     }
 };
 
-/// Create or refresh the workspace and locate `opal-mcp`. Shared by the terminal
+/// Create or refresh the workspace and locate `bananaflix-mcp`. Shared by the terminal
 /// launcher and the scheduled tasks, so both start an agent that knows BananaFlix.
 pub fn prepareWorkspace(out: *Workspace) Result {
     var exe_buf: [512]u8 = undefined;

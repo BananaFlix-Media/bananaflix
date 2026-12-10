@@ -52,7 +52,7 @@ const agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/2010010
 /// Opt-in fixture diagnostics for a provider that replied but did not paint.
 /// Keep URLs (which can contain private feed tokens) out of diagnostic output.
 fn trace(comptime format: []const u8, args: anytype) void {
-    if (io.getenv("OPAL_PODCAST_TRACE")) |value| {
+    if (io.getenv("BANANAFLIX_PODCAST_TRACE")) |value| {
         if (std.mem.eql(u8, value, "1")) std.debug.print("[podcast-trace] " ++ format ++ "\n", args);
     }
 }

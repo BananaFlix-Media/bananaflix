@@ -53,10 +53,10 @@ def playback_smoke(command, stop_command, timeout=30):
             while time.monotonic() < deadline:
                 chunk = reader.read()
                 transcript += chunk
-                if 'OPAL_IOS_SHARED_PLAYER_OK ' in transcript:
-                    print(next(line for line in transcript.splitlines() if 'OPAL_IOS_SHARED_PLAYER_OK ' in line), flush=True)
+                if 'BANANAFLIX_IOS_SHARED_PLAYER_OK ' in transcript:
+                    print(next(line for line in transcript.splitlines() if 'BANANAFLIX_IOS_SHARED_PLAYER_OK ' in line), flush=True)
                     return
-                if 'OPAL_IOS_SHARED_PLAYER_FAILED ' in transcript or process.poll() is not None:
+                if 'BANANAFLIX_IOS_SHARED_PLAYER_FAILED ' in transcript or process.poll() is not None:
                     raise RuntimeError('Shared player playback failed:\n' + transcript[-4000:])
                 time.sleep(0.05)
             raise RuntimeError('Shared player playback timed out:\n' + transcript[-4000:])

@@ -112,10 +112,10 @@ class eztv:
     # ── JSON API fallback ────────────────────────────────────────────────────
     #
     # Every EZTV mirror now answers /search/ with a Cloudflare "Just a moment"
-    # challenge (403), so the HTML path yields nothing unless Opal's browser
+    # challenge (403), so the HTML path yields nothing unless BananaFlix's browser
     # fallback is up. The site's own JSON API is not walled, but it only takes
     # an IMDb id -- so the show name is resolved through TVMaze (keyless, and
-    # already what Opal's TV pages use) and the episodes are filtered locally.
+    # already what BananaFlix's TV pages use) and the episodes are filtered locally.
 
     TVMAZE = 'https://api.tvmaze.com/singlesearch/shows?q='
     _NOISE = re.compile(

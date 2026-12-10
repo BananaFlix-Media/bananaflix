@@ -855,7 +855,7 @@ test "Browse regression wallpaper merge deduplicates and rejects superseded work
 }
 
 test "Browse regression live wallpaper API and gallery metadata" {
-    if (io.getenv("OPAL_TEST_WALLPAPER_FILE")) |path| {
+    if (io.getenv("BANANAFLIX_TEST_WALLPAPER_FILE")) |path| {
         const data = try io.cwdReadFileAlloc(path, alloc, 4 * 1024 * 1024);
         defer alloc.free(data);
         const result = try alloc.alloc(pure.Row, 24);
@@ -863,7 +863,7 @@ test "Browse regression live wallpaper API and gallery metadata" {
         const n = try pure.parse(alloc, .wallhaven, data, result);
         try std.testing.expectEqual(@as(usize, 24), n);
     } else return error.SkipZigTest;
-    if (io.getenv("OPAL_TEST_GALLERY_FILE")) |path| {
+    if (io.getenv("BANANAFLIX_TEST_GALLERY_FILE")) |path| {
         const data = try io.cwdReadFileAlloc(path, alloc, 4 * 1024 * 1024);
         defer alloc.free(data);
         const result = try alloc.alloc(pure.Row, 24);

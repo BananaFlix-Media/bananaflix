@@ -92,7 +92,7 @@ pub fn apply(idx: usize, token: u32, action: engine.Action) bool {
     return true;
 }
 
-/// Scan the download dir once for `*.opal-part.json` sidecars and restore them
+/// Scan the download dir once for `*.bananaflix-part.json` sidecars and restore them
 /// (all wait for explicit Resume). Runs on a background
 /// thread — directory io must not block the UI thread.
 fn restoreSidecarsAsync() void {
@@ -108,7 +108,7 @@ fn restoreWorker(_: void) void {
     var dir = io_global.cwdOpenDir(save_path, .{ .iterate = true }) catch return;
     defer dir.close(io_global.io());
 
-    const suffix = ".opal-part.json";
+    const suffix = ".bananaflix-part.json";
     var iter = dir.iterate();
     while (iter.next(io_global.io()) catch null) |entry| {
         if (entry.kind != .file) continue;

@@ -5,17 +5,17 @@ const state = @import("../core/state.zig");
 const io = @import("../core/io_global.zig");
 pub const supported = builtin.os.tag == .macos and !@import("build_options").headless;
 pub const api = struct {
-    pub extern fn opal_browser_integration_configure(directory: [*:0]const u8, cache: [*:0]const u8) void;
-    pub extern fn opal_browser_integration_status(out: [*]u8, cap: usize) c_int;
-    pub extern fn opal_browser_icon_revision() u64;
-    pub extern fn opal_browser_icon_copy(url: [*:0]const u8, out: [*]u8, cap: usize) usize;
-    pub extern fn opal_browser_media_take(out: [*]u8, cap: usize) usize;
-    pub extern fn opal_browser_comic_take(out: [*]u8, cap: usize) usize;
-    pub extern fn opal_browser_media_config(token: u64, agent: [*:0]const u8, out: [*]u8, cap: usize) usize;
-    pub extern fn opal_browser_media_retain(token: u64) void;
-    pub extern fn opal_browser_media_release(token: u64) void;
-    pub extern fn opal_browser_media_fetch(token: u64, url: [*:0]const u8, headers: [*:0]const u8, range: [*:0]const u8, out: [*]u8, cap: usize, status: *c_int) usize;
-    pub extern fn opal_browser_integration_shutdown() void;
+    pub extern fn bananaflix_browser_integration_configure(directory: [*:0]const u8, cache: [*:0]const u8) void;
+    pub extern fn bananaflix_browser_integration_status(out: [*]u8, cap: usize) c_int;
+    pub extern fn bananaflix_browser_icon_revision() u64;
+    pub extern fn bananaflix_browser_icon_copy(url: [*:0]const u8, out: [*]u8, cap: usize) usize;
+    pub extern fn bananaflix_browser_media_take(out: [*]u8, cap: usize) usize;
+    pub extern fn bananaflix_browser_comic_take(out: [*]u8, cap: usize) usize;
+    pub extern fn bananaflix_browser_media_config(token: u64, agent: [*:0]const u8, out: [*]u8, cap: usize) usize;
+    pub extern fn bananaflix_browser_media_retain(token: u64) void;
+    pub extern fn bananaflix_browser_media_release(token: u64) void;
+    pub extern fn bananaflix_browser_media_fetch(token: u64, url: [*:0]const u8, headers: [*:0]const u8, range: [*:0]const u8, out: [*]u8, cap: usize, status: *c_int) usize;
+    pub extern fn bananaflix_browser_integration_shutdown() void;
 };
 var ready = false;
 var error_reported = false;
@@ -25,14 +25,14 @@ pub fn tick() void {
     if (comptime !supported or builtin.is_test) return;
     prepare();
     var status_message: [256]u8 = undefined;
-    const status = api.opal_browser_integration_status(&status_message, status_message.len);
+    const status = api.bananaflix_browser_integration_status(&status_message, status_message.len);
     if (status < 0 and !error_reported) {
         error_reported = true;
         state.showToast("Browser media integration could not start. Close and reopen the browser to retry.");
     }
     if (status == 2) error_reported = false;
     var comic_buffer: [8192]u8 = undefined;
-    const comic_count = api.opal_browser_comic_take(&comic_buffer, comic_buffer.len);
+    const comic_count = api.bananaflix_browser_comic_take(&comic_buffer, comic_buffer.len);
     if (comic_count > 0) {
         var target: @import("comic_handoff_pure.zig").Target = undefined;
         if (@import("comic_handoff_pure.zig").parse(@import("../core/alloc.zig").allocator, comic_buffer[0..comic_count], &target)) {
@@ -46,7 +46,7 @@ pub fn tick() void {
         pending_comic = null;
     }
     var buffer: [65536]u8 = undefined;
-    const count = api.opal_browser_media_take(&buffer, buffer.len);
+    const count = api.bananaflix_browser_media_take(&buffer, buffer.len);
     if (count > 0) {
         pending_comic = null;
         var handoff: @import("browser_handoff_pure.zig").Handoff = undefined;
@@ -81,7 +81,7 @@ pub fn tick() void {
         var ua: [513:0]u8 = @splat(0);
         @memcpy(ua[0..handoff.user_agent.len], handoff.user_agent.text());
         var config: [2048:0]u8 = @splat(0);
-        const n = api.opal_browser_media_config(handoff.session, &ua, &config, config.len);
+        const n = api.bananaflix_browser_media_config(handoff.session, &ua, &config, config.len);
         if (n == 0 or !@import("youtube_player.zig").resolveBrowserAsync(handoff.url.text(), p, p.load_serial, handoff.session, config[0..n], handoff.user_agent.text())) p.failBrowserHandoff();
     }
 }
@@ -99,11 +99,11 @@ pub fn prepare() void {
     const path = @import("../core/paths.zig").cacheFile(&cache_buf, "browser-icons");
     if (path.len >= cache.len) return;
     @memcpy(cache[0..path.len], path);
-    api.opal_browser_integration_configure(&directory, &cache);
+    api.bananaflix_browser_integration_configure(&directory, &cache);
     ready = true;
 }
 pub fn iconRevision() u64 {
-    if (comptime supported) return api.opal_browser_icon_revision();
+    if (comptime supported) return api.bananaflix_browser_icon_revision();
     return 0;
 }
 pub fn icon(url: []const u8, buffer: []u8) []const u8 {
@@ -111,16 +111,16 @@ pub fn icon(url: []const u8, buffer: []u8) []const u8 {
     var value: [2048:0]u8 = @splat(0);
     if (url.len >= value.len) return "";
     @memcpy(value[0..url.len], url);
-    return buffer[0..api.opal_browser_icon_copy(&value, buffer.ptr, buffer.len)];
+    return buffer[0..api.bananaflix_browser_icon_copy(&value, buffer.ptr, buffer.len)];
 }
 pub fn retain(token: u64) void {
-    if (comptime supported) if (token != 0) api.opal_browser_media_retain(token);
+    if (comptime supported) if (token != 0) api.bananaflix_browser_media_retain(token);
 }
 pub fn release(token: u64) void {
-    if (comptime supported) if (token != 0) api.opal_browser_media_release(token);
+    if (comptime supported) if (token != 0) api.bananaflix_browser_media_release(token);
 }
 pub fn shutdown() void {
     if (pending) |handoff| release(handoff.session);
     pending = null;
-    if (comptime supported) api.opal_browser_integration_shutdown();
+    if (comptime supported) api.bananaflix_browser_integration_shutdown();
 }

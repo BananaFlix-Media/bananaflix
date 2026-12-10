@@ -927,12 +927,12 @@ test "countsFor + matchesFilter" {
 
     var counts: [6]usize = undefined;
     countsFor(&rows, .all, &counts);
-    try t.expectEqual(@as(usize, 3), counts[@intFromEnum(Filter.all)]);
-    try t.expectEqual(@as(usize, 2), counts[@intFromEnum(Filter.watching)]);
-    try t.expectEqual(@as(usize, 0), counts[@intFromEnum(Filter.caught_up)]);
-    try t.expectEqual(@as(usize, 0), counts[@intFromEnum(Filter.unstarted)]);
-    try t.expectEqual(@as(usize, 1), counts[@intFromEnum(Filter.completed)]);
-    try t.expectEqual(@as(usize, 0), counts[@intFromEnum(Filter.dropped)]);
+    try t.expectEqual(@as(usize, 3), counts[@backingInt(Filter.all)]);
+    try t.expectEqual(@as(usize, 2), counts[@backingInt(Filter.watching)]);
+    try t.expectEqual(@as(usize, 0), counts[@backingInt(Filter.caught_up)]);
+    try t.expectEqual(@as(usize, 0), counts[@backingInt(Filter.unstarted)]);
+    try t.expectEqual(@as(usize, 1), counts[@backingInt(Filter.completed)]);
+    try t.expectEqual(@as(usize, 0), counts[@backingInt(Filter.dropped)]);
 
     try t.expect(matchesFilter(&rows[0], .watching));
     try t.expect(!matchesFilter(&rows[0], .completed));
@@ -951,16 +951,16 @@ test "counts are scoped to the OTHER chip row (they must add up to the list)" {
 
     var counts: [6]usize = undefined;
     countsFor(&rows, .anime, &counts); // status counts WITHIN anime
-    try t.expectEqual(@as(usize, 1), counts[@intFromEnum(Filter.all)]);
-    try t.expectEqual(@as(usize, 1), counts[@intFromEnum(Filter.watching)]);
-    try t.expectEqual(@as(usize, 0), counts[@intFromEnum(Filter.completed)]);
+    try t.expectEqual(@as(usize, 1), counts[@backingInt(Filter.all)]);
+    try t.expectEqual(@as(usize, 1), counts[@backingInt(Filter.watching)]);
+    try t.expectEqual(@as(usize, 0), counts[@backingInt(Filter.completed)]);
 
     var kinds: [4]usize = undefined;
     kindCountsFor(&rows, .watching, &kinds); // kind counts WITHIN "watching"
-    try t.expectEqual(@as(usize, 2), kinds[@intFromEnum(KindFilter.all)]);
-    try t.expectEqual(@as(usize, 1), kinds[@intFromEnum(KindFilter.tv)]);
-    try t.expectEqual(@as(usize, 1), kinds[@intFromEnum(KindFilter.anime)]);
-    try t.expectEqual(@as(usize, 0), kinds[@intFromEnum(KindFilter.movie)]);
+    try t.expectEqual(@as(usize, 2), kinds[@backingInt(KindFilter.all)]);
+    try t.expectEqual(@as(usize, 1), kinds[@backingInt(KindFilter.tv)]);
+    try t.expectEqual(@as(usize, 1), kinds[@backingInt(KindFilter.anime)]);
+    try t.expectEqual(@as(usize, 0), kinds[@backingInt(KindFilter.movie)]);
 
     try t.expect(visible(&rows[1], .watching, .anime));
     try t.expect(!visible(&rows[1], .watching, .tv));

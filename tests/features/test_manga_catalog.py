@@ -3,7 +3,7 @@ See tests/features/harness.py for the shared @test decorator + helpers.
 
 `manga-sources-sfw.json` is a CATALOG (curated {name,base,framework,lang} for
 Madara/MangaThemesia/HeanCms sites classified from the keiyoushi index), NOT an
-auto-loaded source list — consistent with Opal's source-neutral design (the binary
+auto-loaded source list — consistent with BananaFlix's source-neutral design (the binary
 ships no scraper URL; a source only goes live when the user installs it, which
 writes source_config). This test asserts: the catalog file exists + is valid JSON;
 every entry has framework ∈ {madara,mangathemesia,heancms}, an http(s) base, a

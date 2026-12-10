@@ -89,7 +89,7 @@ def compare(baseline, current, threshold=DEFAULT_THRESHOLD, floors=None):
             regressions.append({"metric": f"soak.{name}", "baseline": 0, "current": value, "reason": "invariant must be 0"})
     if soak.get("clean_exit") is not True:
         regressions.append({"metric": "soak.clean_exit", "baseline": True, "current": soak.get("clean_exit"),
-                            "reason": "Opal must exit on SIGTERM without a kill"})
+                            "reason": "BananaFlix must exit on SIGTERM without a kill"})
     return regressions
 
 

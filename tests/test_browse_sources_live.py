@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Opt-in catalog smoke check against an isolated local Opal server.
+"""Opt-in catalog smoke check against an isolated local BananaFlix server.
 
 Starts searches and changes browse selections; it never starts playback.
-Use a throwaway XDG config and a separate port, not your everyday Opal session.
-Example: python3 tests/test_browse_sources_live.py --base-url http://127.0.0.1:41697 --token-file /tmp/isolated/opal/api.token
+Use a throwaway XDG config and a separate port, not your everyday BananaFlix session.
+Example: python3 tests/test_browse_sources_live.py --base-url http://127.0.0.1:41697 --token-file /tmp/isolated/bananaflix/api.token
 """
 import argparse
 import json

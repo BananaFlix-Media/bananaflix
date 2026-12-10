@@ -12,15 +12,15 @@ pub const Route = struct {
 };
 
 pub fn parseIdentity(identity: []const u8) ?Route {
-    const abs_prefix = "opal://audiobookshelf/";
+    const abs_prefix = "bananaflix://audiobookshelf/";
     if (std.mem.startsWith(u8, identity, abs_prefix)) {
         const id = identity[abs_prefix.len..];
         if (validSimpleId(id, 64)) return .{ .provider = .audiobookshelf, .item = id };
         return null;
     }
 
-    const jf_video = "opal://jellyfin/video/";
-    const jf_audio = "opal://jellyfin/audio/";
+    const jf_video = "bananaflix://jellyfin/video/";
+    const jf_audio = "bananaflix://jellyfin/audio/";
     if (std.mem.startsWith(u8, identity, jf_video) or std.mem.startsWith(u8, identity, jf_audio)) {
         const prefix_len = if (std.mem.startsWith(u8, identity, jf_video)) jf_video.len else jf_audio.len;
         const id = identity[prefix_len..];
@@ -28,7 +28,7 @@ pub fn parseIdentity(identity: []const u8) ?Route {
         return null;
     }
 
-    const plex_item_prefix = "opal://plex/item/";
+    const plex_item_prefix = "bananaflix://plex/item/";
     if (std.mem.startsWith(u8, identity, plex_item_prefix)) {
         const tail = identity[plex_item_prefix.len..];
         const marker = std.mem.indexOf(u8, tail, "/part/") orelse return null;
@@ -39,7 +39,7 @@ pub fn parseIdentity(identity: []const u8) ?Route {
         return null;
     }
 
-    const plex_prefix = "opal://plex/";
+    const plex_prefix = "bananaflix://plex/";
     if (std.mem.startsWith(u8, identity, plex_prefix)) {
         const path = identity[plex_prefix.len - 1 ..];
         if (validPlexPath(path)) return .{ .provider = .plex, .item = path };
@@ -115,19 +115,19 @@ pub fn plexTimelineUrl(server_raw: []const u8, rating_key: []const u8, event: Ev
 }
 
 test "stable provider identities parse without credential material" {
-    const abs = parseIdentity("opal://audiobookshelf/li_abc-123").?;
+    const abs = parseIdentity("bananaflix://audiobookshelf/li_abc-123").?;
     try std.testing.expectEqual(Provider.audiobookshelf, abs.provider);
     try std.testing.expectEqualStrings("li_abc-123", abs.item);
-    try std.testing.expectEqual(Provider.jellyfin, parseIdentity("opal://jellyfin/video/0123abcd").?.provider);
-    try std.testing.expectEqualStrings("/library/parts/42/file.mkv", parseIdentity("opal://plex/library/parts/42/file.mkv").?.item);
-    try std.testing.expectEqualStrings("42", parseIdentity("opal://plex/item/42/part/library/parts/7/file.mkv").?.item);
+    try std.testing.expectEqual(Provider.jellyfin, parseIdentity("bananaflix://jellyfin/video/0123abcd").?.provider);
+    try std.testing.expectEqualStrings("/library/parts/42/file.mkv", parseIdentity("bananaflix://plex/library/parts/42/file.mkv").?.item);
+    try std.testing.expectEqualStrings("42", parseIdentity("bananaflix://plex/item/42/part/library/parts/7/file.mkv").?.item);
 }
 
 test "malformed provider identities are rejected" {
     try std.testing.expect(parseIdentity("https://example.test/video") == null);
-    try std.testing.expect(parseIdentity("opal://audiobookshelf/a?token=secret") == null);
-    try std.testing.expect(parseIdentity("opal://jellyfin/video/../../Users") == null);
-    try std.testing.expect(parseIdentity("opal://plex/library/../secret") == null);
+    try std.testing.expect(parseIdentity("bananaflix://audiobookshelf/a?token=secret") == null);
+    try std.testing.expect(parseIdentity("bananaflix://jellyfin/video/../../Users") == null);
+    try std.testing.expect(parseIdentity("bananaflix://plex/library/../secret") == null);
 }
 
 test "progress policy deduplicates paused samples and preserves seeks" {

@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 vendor="$root/vendor/lightpanda"
 revision=$(cat "$vendor/revision")
-cache=${OPAL_SOURCE_BROWSER_CACHE:-"$root/.zig-cache/source-browser"}
+cache=${BANANAFLIX_SOURCE_BROWSER_CACHE:-"$root/.zig-cache/source-browser"}
 checkout="$cache/lightpanda-$revision"
 bin_dir=${1:-"$root/zig-out/bin"}
 source_dir=${2:-"$root/zig-out/source-browser"}
@@ -36,8 +36,8 @@ install -m 644 "$vendor/helper.zig" src/bananaflix_source_helper.zig
 
 export SDKROOT=${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}
 export MACOSX_DEPLOYMENT_TARGET=13.0
-if [[ -n "${OPAL_SOURCE_BROWSER_PKG_DIR:-}" ]]; then
-    export ZIG_LOCAL_PKG_DIR="$OPAL_SOURCE_BROWSER_PKG_DIR"
+if [[ -n "${BANANAFLIX_SOURCE_BROWSER_PKG_DIR:-}" ]]; then
+    export ZIG_LOCAL_PKG_DIR="$BANANAFLIX_SOURCE_BROWSER_PKG_DIR"
 fi
 make download-v8
 flags=(-Doptimize=fast -Dtarget=aarch64-macos.13.0 -Dcpu=apple_m1)

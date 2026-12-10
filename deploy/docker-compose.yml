@@ -1,4 +1,4 @@
-# Opal — headless server
+# BananaFlix — headless server
 #
 # NOT verifiable on macOS dev. Run on a real Linux/Docker host, from repo root:
 #   install -d data/config data/cache data/media
@@ -19,10 +19,10 @@ services:
     restart: unless-stopped
     environment:
       # Explicit container binding; host publication stays loopback.
-      OPAL_HEADLESS: "1"
-      OPAL_WEB_BIND: "lan"
+      BANANAFLIX_HEADLESS: "1"
+      BANANAFLIX_WEB_BIND: "lan"
       # Downloads, /stream and the default library live on the /media mount.
-      OPAL_DOWNLOAD_DIR: "/media"
+      BANANAFLIX_DOWNLOAD_DIR: "/media"
     ports:
       # Host-loopback by default. Put Caddy/Tailscale in front for remote use.
       - "127.0.0.1:41595:41595" # web UI + JSON API (single port)
@@ -32,7 +32,7 @@ services:
     # image's uid 10001 cannot write (the first-boot failure mode of the short
     # `../data/config:/config` form). Prepare them with the install/chown above.
     volumes:
-      # config.json, opal.db, api.token and the one-time setup.token land
+      # config.json, bananaflix.db, api.token and the one-time setup.token land
       # under /config/bananaflix/ (XDG_CONFIG_HOME=/config); setup.token is 0600.
       - type: bind
         source: ../data/config

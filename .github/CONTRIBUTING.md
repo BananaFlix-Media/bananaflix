@@ -1,8 +1,8 @@
-# Contributing to Opal
+# Contributing to BananaFlix
 
-Thanks for your interest in contributing to **Opal** — the blazing-fast, decentralized, local-first intelligent media runtime. ("Play everything.")
+Thanks for your interest in contributing to **BananaFlix** — the blazing-fast, decentralized, local-first intelligent media runtime. ("Play everything.")
 
-> **Naming note:** The project, binary, app name, and on-disk config directory are all **`opal`** (`~/.config/opal/`, `~/.cache/opal/`). The legacy name was `zigzag`; `src/core/paths.zig` migrates old on-disk data automatically — don't introduce `zigzag` in new code or paths.
+> **Naming note:** The project, binary, app name, and on-disk config directory are all **`bananaflix`** (`~/.config/bananaflix/`, `~/.cache/bananaflix/`). The legacy name was `zigzag`; `src/core/paths.zig` migrates old on-disk data automatically — don't introduce `zigzag` in new code or paths.
 
 ---
 
@@ -20,7 +20,7 @@ Thanks for your interest in contributing to **Opal** — the blazing-fast, decen
 
 ## Development setup
 
-Opal is a native desktop app written in **Zig 0.17.x** with an immediate-mode [dvui](https://github.com/david-vanderson/dvui) GUI. It links several heavy native dependencies.
+BananaFlix is a native desktop app written in **Zig 0.17.x** with an immediate-mode [dvui](https://github.com/david-vanderson/dvui) GUI. It links several heavy native dependencies.
 
 ### Prerequisites
 
@@ -49,8 +49,8 @@ make run    # forces -fsys=sdl2 + SDL_VIDEODRIVER=wayland
 ### Clone
 
 ```sh
-git clone --recurse-submodules https://github.com/OpalPlayer/OpalPlayer.git
-cd OpalPlayer
+git clone --recurse-submodules https://github.com/BananaFlix-Media/bananaflix.git
+cd bananaflix
 zig build run
 ```
 
@@ -78,7 +78,7 @@ Linked at build time — failures here usually mean a missing system package:
 | `just test-all` (== `python3 tests/test_features.py`) | **Comprehensive gate.** DB schema, config/memory, theming, instant commands, AI, voice helpers, ASR smoke — and folds in the Zig unit tests. Writes `tests/results.json` (viewable in `tests/dashboard.html`). |
 | `just fmt` | Format. |
 | `just clean` | Clean build artifacts. |
-| `just app` / `just app-run` | Build the `Opal.app` bundle (`scripts/build-app.sh`). |
+| `just app` / `just app-run` | Build the `BananaFlix.app` bundle (`scripts/build-app.sh`). |
 | `just menubar` | Build the menubar helper. |
 
 Build options: `-Dheadless`, `-fsys=sdl2`.
@@ -129,7 +129,7 @@ Use `@import("core/logs.zig").pushLog(level, prefix, text, is_error)` — a ring
 
 ### Paths
 
-Use [`src/core/paths.zig`](src/core/paths.zig) (XDG-compliant). Config in `~/.config/opal/`, cache in `~/.cache/opal/`. **Never** hard-code `/home/...` or `~`.
+Use [`src/core/paths.zig`](src/core/paths.zig) (XDG-compliant). Config in `~/.config/bananaflix/`, cache in `~/.cache/bananaflix/`. **Never** hard-code `/home/...` or `~`.
 
 ### Thread safety
 
@@ -148,7 +148,7 @@ Use [`src/core/paths.zig`](src/core/paths.zig) (XDG-compliant). Config in `~/.co
 
 ### Untrusted text → dvui `safeUtf8`
 
-A large amount of Opal's displayed text comes from untrusted network sources (scrapers, torrent indexers, TMDB/anime/comics APIs, AI output). When rendering such text into dvui widgets, route it through the project's UTF-8 sanitizer (`safeUtf8`) so malformed/invalid byte sequences can't corrupt layout or crash the renderer. Never pass raw scraped/remote bytes straight into a dvui label.
+A large amount of BananaFlix's displayed text comes from untrusted network sources (scrapers, torrent indexers, TMDB/anime/comics APIs, AI output). When rendering such text into dvui widgets, route it through the project's UTF-8 sanitizer (`safeUtf8`) so malformed/invalid byte sequences can't corrupt layout or crash the renderer. Never pass raw scraped/remote bytes straight into a dvui label.
 
 ### URL encoding
 
@@ -204,7 +204,7 @@ Report the pass/fail/skip tally in your PR description. `tests/test_features.py`
 1. **Fork** and **branch** off `main` (don't push directly to `main`): `git checkout -b feat/my-feature`.
 2. Make your change, **add/update the required test(s)**, and run `just fmt`.
 3. Run the full gate: `zig build test` **and** `python3 tests/test_features.py` — both at 0 fail.
-4. Open a PR against `OpalPlayer/OpalPlayer:main` (use the `gh` CLI for GitHub operations).
+4. Open a PR against `BananaFlix-Media/bananaflix:main` (use the `gh` CLI for GitHub operations).
 5. In the PR description, include:
    - What changed and why.
    - The test you added/updated.
@@ -223,7 +223,7 @@ Report the pass/fail/skip tally in your PR description. `tests/test_features.py`
 
 By contributing, you agree that your contributions are licensed under the **project license (GPL-3.0)**.
 
-> Opal links **libmpv** (GPL), so the combined work is governed by the GPL. Contributions are accepted under **GPL-3.0** accordingly.
+> BananaFlix links **libmpv** (GPL), so the combined work is governed by the GPL. Contributions are accepted under **GPL-3.0** accordingly.
 
 All commits must be **signed off** under the [Developer Certificate of Origin (DCO)](https://developercertificate.org/). Add a `Signed-off-by` line by committing with `-s`:
 

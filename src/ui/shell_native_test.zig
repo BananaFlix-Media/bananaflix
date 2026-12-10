@@ -22,7 +22,7 @@ var captured: usize = 0;
 var saved_episode_y: f32 = 0;
 fn captureCase(size: [2]u32) !void {
     const io = @import("../core/io_global.zig");
-    if (io.getenv("OPAL_SHELL_CASE") orelse io.getenv("OPAL_NATIVE_CASE")) |filter| {
+    if (io.getenv("BANANAFLIX_SHELL_CASE") orelse io.getenv("BANANAFLIX_NATIVE_CASE")) |filter| {
         var names = std.mem.splitScalar(u8, filter, ',');
         var selected = false;
         while (names.next()) |name| {
@@ -183,7 +183,7 @@ fn draw() !void {
     @import("components.zig").beginFrame();
     @import("settings.zig").beginFrame();
     try @import("brands.zig").verifyForTest();
-    if (std.mem.eql(u8, current.name, "wallpaper-gallery-motion") and @import("../core/io_global.zig").getenv("OPAL_TEST_WALLPAPER_VIDEO") != null) {
+    if (std.mem.eql(u8, current.name, "wallpaper-gallery-motion") and @import("../core/io_global.zig").getenv("BANANAFLIX_TEST_WALLPAPER_VIDEO") != null) {
         @import("../core/io_global.zig").sleep(100 * std.time.ns_per_ms);
         if (frames >= 6) try std.testing.expect(@import("../services/wallpapers.zig").motionReadyForTest());
     }
@@ -332,14 +332,14 @@ fn draw() !void {
             try std.testing.expect(wallpaper.galleryKey(.right));
             try std.testing.expect(wallpaper.galleryKey(.left));
             if (std.mem.eql(u8, current.name, "wallpaper-gallery-zoom")) wallpaper.actualSizeForTest();
-            if (@import("../core/io_global.zig").getenv("OPAL_TEST_WALLPAPER_ORIGINAL")) |path| {
+            if (@import("../core/io_global.zig").getenv("BANANAFLIX_TEST_WALLPAPER_ORIGINAL")) |path| {
                 const bytes = try @import("../core/io_global.zig").cwdReadFileAlloc(path, alloc, 32 * 1024 * 1024);
                 defer alloc.free(bytes);
                 try @import("wallpaper_image.zig").seedForTest("https://fixture.test/wallpaper-2.jpg", bytes);
             }
         }
         if (std.mem.eql(u8, current.name, "wallpaper-gallery-motion")) {
-            if (@import("../core/io_global.zig").getenv("OPAL_TEST_WALLPAPER_VIDEO")) |path| @import("../services/wallpapers.zig").setMotionFixtureForTest(path);
+            if (@import("../core/io_global.zig").getenv("BANANAFLIX_TEST_WALLPAPER_VIDEO")) |path| @import("../services/wallpapers.zig").setMotionFixtureForTest(path);
         }
         for (0..6) |i| {
             var url: [128]u8 = undefined;
@@ -740,7 +740,7 @@ test "Native shell offline route pixel capture" {
             current = .{ .name = try std.fmt.bufPrint(&name, "browse-{s}", .{@tagName(tab)}), .route = .browse, .tab = tab };
             try captureCase(size);
         }
-        inline for (comptime @import("opal-reflect").fields(state.SettingsTab)) |entry| {
+        inline for (comptime @import("bananaflix-reflect").fields(state.SettingsTab)) |entry| {
             var name: [64]u8 = undefined;
             current = .{ .name = try std.fmt.bufPrint(&name, "settings-{s}", .{entry.name}), .route = .settings, .settings = @fromBackingInt(@intCast(entry.value)) };
             try captureCase(size);

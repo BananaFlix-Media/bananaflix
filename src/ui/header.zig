@@ -175,7 +175,7 @@ pub fn renderHeader() void {
 
         // Logo / brand mark — the BananaFlix icon (shared embed with shell.zig).
         _ = dvui.image(@src(), .{
-            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "opal-brand" } },
+            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "bananaflix-brand" } },
         }, .{
             .gravity_y = 0.5,
             .min_size_content = theme.iconSize(.sm),
@@ -266,7 +266,7 @@ pub fn renderHeader() void {
             const hw_val = if (state.app.hwdec_enabled) "auto" else "no";
             for (state.app.players.items) |p| {
                 var hw_cmd: [64]u8 = undefined;
-                if (@import("opal-fmt").bufPrintZ(&hw_cmd, "set hwdec {s}", .{hw_val})) |cmd| {
+                if (@import("bananaflix-fmt").bufPrintZ(&hw_cmd, "set hwdec {s}", .{hw_val})) |cmd| {
                     _ = c.mpv.mpv_command_string(p.mpv_ctx, cmd.ptr);
                 } else |_| {}
             }

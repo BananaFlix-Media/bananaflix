@@ -20,8 +20,8 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engines'))
-import opal_sources
-with patch.object(opal_sources, 'load', return_value={'base': 'http://127.0.0.1:9117', 'apikey': 'test'}):
+import bananaflix_sources
+with patch.object(bananaflix_sources, 'load', return_value={'base': 'http://127.0.0.1:9117', 'apikey': 'test'}):
     import engines.jackett as engine
 spec = importlib.util.spec_from_file_location('jackett_manager', ROOT / 'src/services/jackett_manager.py')
 manager = importlib.util.module_from_spec(spec)

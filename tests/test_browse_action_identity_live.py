@@ -9,9 +9,9 @@ import test_setup_token_live as live
 
 class BrowseActionIdentityTest(unittest.TestCase):
     def test_play_actions_require_available_content_identity(self):
-        opal = live.IsolatedOpal(self)
-        self.addCleanup(opal.stop)
-        config = opal.config_root / "bananaflix"
+        bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(bananaflix.stop)
+        config = bananaflix.config_root / "bananaflix"
         config.mkdir(parents=True)
         with sqlite3.connect(config / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
@@ -19,15 +19,15 @@ class BrowseActionIdentityTest(unittest.TestCase):
                 ("web_port", str(live.PORT)), ("web_bind", "loopback"),
                 ("search_sources", "0"), ("auto_download_subs", "0"),
             ])
-        token = opal.start()
-        account = live.register("station-action-fixture", host=opal.loopback_authority, setup_token=token)
+        token = bananaflix.start()
+        account = live.register("station-action-fixture", host=bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200, account.body)
         headers = (("Cookie", account.session_cookie()),)
         for query, status in (("idx=0", 400), ("uuid=", 409),
                               ("uuid=00000000-0000-0000-0000-000000000000", 409)):
             with self.subTest(query=query):
                 reply = live.request("POST", "/api/radio/play?" + query,
-                                     host=opal.loopback_authority, extra_headers=headers)
+                                     host=bananaflix.loopback_authority, extra_headers=headers)
                 self.assertEqual(reply.status, status, reply.body)
                 self.assertIn("error", reply.json())
         for query, status in (("idx=0", 400), ("source=0&id=", 400),
@@ -35,7 +35,7 @@ class BrowseActionIdentityTest(unittest.TestCase):
                               ("source=0&id=" + "x" * 129, 400), ("source=0&id=retired-track", 409)):
             with self.subTest(music=query):
                 reply = live.request("POST", "/api/music/play?" + query,
-                                     host=opal.loopback_authority, extra_headers=headers)
+                                     host=bananaflix.loopback_authority, extra_headers=headers)
                 self.assertEqual(reply.status, status, reply.body)
                 self.assertIn("error", reply.json())
 

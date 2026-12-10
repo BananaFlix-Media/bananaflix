@@ -9,7 +9,7 @@
 //!   - TokenBucket.take: global speed-limit refill math (shared by all segments)
 //!   - backoffMs: the per-segment retry schedule (1s / 4s / 15s)
 //!   - SpeedWindow: rolling-average speed for a stable ETA
-//!   - writePartMeta / parsePartMeta: the `<file>.opal-part.json` sidecar
+//!   - writePartMeta / parsePartMeta: the `<file>.bananaflix-part.json` sidecar
 //!   - fmtSpeed / fmtEta / fmtBytes / filenameFromUrl: display helpers
 
 const std = @import("std");
@@ -201,7 +201,7 @@ pub fn etaSeconds(remaining: u64, rate_bps: u64) ?u64 {
 }
 
 // ══════════════════════════════════════════════════════════
-// Sidecar metadata — `<file>.opal-part.json`
+// Sidecar metadata — `<file>.bananaflix-part.json`
 // ══════════════════════════════════════════════════════════
 
 pub const URL_LEN: usize = 2048;
@@ -640,14 +640,14 @@ test "filenameFromUrl" {
 
 /// Internal torrent/HTTP resume artifacts are never user downloads.
 pub fn isInternalFile(name: []const u8) bool {
-    for ([_][]const u8{ ".torrent", ".fastresume", ".parts", ".opal-part", ".opal-part.json" }) |suffix| {
+    for ([_][]const u8{ ".torrent", ".fastresume", ".parts", ".bananaflix-part", ".bananaflix-part.json" }) |suffix| {
         if (std.mem.endsWith(u8, name, suffix)) return true;
     }
     return name.len == 0 or name[0] == '.';
 }
 
 test "download list hides resume artifacts but retains ordinary files" {
-    for ([_][]const u8{ "x.torrent", "x.fastresume", "x.parts", "x.opal-part", "x.opal-part.json", ".hidden" }) |name| {
+    for ([_][]const u8{ "x.torrent", "x.fastresume", "x.parts", "x.bananaflix-part", "x.bananaflix-part.json", ".hidden" }) |name| {
         try std.testing.expect(isInternalFile(name));
     }
     try std.testing.expect(!isInternalFile("movie.mkv"));

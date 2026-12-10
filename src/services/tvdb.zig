@@ -2,7 +2,7 @@
 //! limit, HTTP. Every decision lives in tvdb_pure.zig.
 //!
 //! Inert unless the user supplied a key (state.app.tvdb_api_key; Settings is
-//! the web UI's Setup page or $OPAL_TVDB_KEY). The key and the bearer token
+//! the web UI's Setup page or $BANANAFLIX_TVDB_KEY). The key and the bearer token
 //! are never logged or put in a URL. All calls are worker / connection-thread
 //! only (they block), and every request goes through rate_limit.zig.
 //!

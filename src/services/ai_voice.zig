@@ -212,9 +212,9 @@ pub fn killStaleServers() void {
     // PowerShell + CIM and costs around 1.5 seconds; doing this three times on
     // the first UI frame delayed an unrelated double-clicked video by ~5s.
     const stale_servers = [_][]const u8{
-        "opal-voice-server.py",
-        "opal-tts-server.py",
-        "opal-stt-server.py",
+        "bananaflix-voice-server.py",
+        "bananaflix-tts-server.py",
+        "bananaflix-stt-server.py",
     };
     @import("../core/io_global.zig").killAnyByCommandLine(&stale_servers, false);
     // Reset flags
@@ -302,8 +302,8 @@ pub fn voiceServerReady() bool {
     const io = @import("../core/io_global.zig");
     const socket_path = (runtimePaths() orelse return false).voiceSocket();
     if (io.cwdAccess(socket_path, .{})) |_| return true else |_| {}
-    if (!scriptExists("bin/opal-voice-server.py")) return false;
-    return serverDepsReady("bin/opal-voice-server.py");
+    if (!scriptExists("bin/bananaflix-voice-server.py")) return false;
+    return serverDepsReady("bin/bananaflix-voice-server.py");
 }
 
 /// Realtime loop chooser — runs on the conversation worker thread (where the
@@ -332,16 +332,16 @@ fn ensureVoiceServer() void {
         voice_server_started = true;
         return;
     } else |_| {}
-    if (!scriptExists("bin/opal-voice-server.py")) {
+    if (!scriptExists("bin/bananaflix-voice-server.py")) {
         logs.pushLog("warn", "voice", "voice-server.py not found — skipping", true);
         return;
     }
-    if (!serverDepsReady("bin/opal-voice-server.py")) {
+    if (!serverDepsReady("bin/bananaflix-voice-server.py")) {
         logs.pushLog("info", "voice", "voice-server deps missing — using fallback", true);
         return;
     }
     var child = @import("../core/io_global.zig").Child.init(
-        &.{ "python3", "bin/opal-voice-server.py", "--socket", socket_path },
+        &.{ "python3", "bin/bananaflix-voice-server.py", "--socket", socket_path },
         @import("../core/alloc.zig").allocator,
     );
     child.stdout_behavior = .Ignore;
@@ -370,10 +370,10 @@ pub fn ensureSttServer() void {
         stt_server_started = true;
         return;
     } else |_| {}
-    if (!scriptExists("bin/opal-stt-server.py")) return;
-    if (!serverDepsReady("bin/opal-stt-server.py")) return;
+    if (!scriptExists("bin/bananaflix-stt-server.py")) return;
+    if (!serverDepsReady("bin/bananaflix-stt-server.py")) return;
     var child = @import("../core/io_global.zig").Child.init(
-        &.{ "python3", "bin/opal-stt-server.py", "--socket", socket_path },
+        &.{ "python3", "bin/bananaflix-stt-server.py", "--socket", socket_path },
         @import("../core/alloc.zig").allocator,
     );
     child.stdout_behavior = .Ignore;
@@ -403,10 +403,10 @@ pub fn ensureTtsServer() void {
         tts_server_started = true;
         return;
     } else |_| {}
-    if (!scriptExists("bin/opal-tts-server.py")) return;
-    if (!serverDepsReady("bin/opal-tts-server.py")) return;
+    if (!scriptExists("bin/bananaflix-tts-server.py")) return;
+    if (!serverDepsReady("bin/bananaflix-tts-server.py")) return;
     var child = @import("../core/io_global.zig").Child.init(
-        &.{ "python3", "bin/opal-tts-server.py", "--socket", socket_path, "--output", output_path },
+        &.{ "python3", "bin/bananaflix-tts-server.py", "--socket", socket_path, "--output", output_path },
         @import("../core/alloc.zig").allocator,
     );
     child.stdout_behavior = .Ignore;
@@ -478,7 +478,7 @@ pub fn toggleConversation() void {
         if (!has_streaming and !has_whisper) {
             // Nothing viable → self-install the full conversational stack
             // (sherpa CLIs + silero VAD + Parakeet v3) and tell the user.
-            if (vs.setup_state.load(.acquire) != @intFromEnum(vs.SetupState.running)) {
+            if (vs.setup_state.load(.acquire) != @backingInt(vs.SetupState.running)) {
                 vs.installAsync();
             }
             state_mod.showToast("Setting up voice (one-time ~520 MB download) — try again in a few minutes");
@@ -488,7 +488,7 @@ pub fn toggleConversation() void {
         // First-run background upgrade: a legacy path works today, but the
         // fast conversational stack isn't installed yet — fetch it now so the
         // NEXT conversation gets Parakeet v3 + natural turn-taking.
-        if (!has_parakeet_convo and vs.setup_state.load(.acquire) == @intFromEnum(vs.SetupState.idle)) {
+        if (!has_parakeet_convo and vs.setup_state.load(.acquire) == @backingInt(vs.SetupState.idle)) {
             vs.installAsync();
             state_mod.showToast("Upgrading voice in the background: Parakeet v3 conversational stack (~520 MB)");
         }
@@ -737,7 +737,7 @@ fn conversationLoopV2() void {
                     defer state.players_mutex.unlock();
                     if (state.app.active_player_idx < state.app.players.items.len) {
                         var vol_cmd_buf: [64]u8 = undefined;
-                        const vol_cmd = @import("opal-fmt").bufPrintZ(&vol_cmd_buf, "set volume {d:.0}", .{saved_volume}) catch "set volume 100";
+                        const vol_cmd = @import("bananaflix-fmt").bufPrintZ(&vol_cmd_buf, "set volume {d:.0}", .{saved_volume}) catch "set volume 100";
                         _ = c_pkg.mpv.mpv_command_string(state.app.players.items[state.app.active_player_idx].mpv_ctx, vol_cmd.ptr);
                     }
                 }
@@ -870,7 +870,7 @@ fn conversationLoopV1() void {
                 defer state.players_mutex.unlock();
                 if (state.app.active_player_idx < state.app.players.items.len) {
                     var rv_buf: [64]u8 = undefined;
-                    const rv_cmd = @import("opal-fmt").bufPrintZ(&rv_buf, "set volume {d:.0}", .{saved_vol}) catch "set volume 100";
+                    const rv_cmd = @import("bananaflix-fmt").bufPrintZ(&rv_buf, "set volume {d:.0}", .{saved_vol}) catch "set volume 100";
                     _ = c_pkg.mpv.mpv_command_string(state.app.players.items[state.app.active_player_idx].mpv_ctx, rv_cmd.ptr);
                 }
             }
@@ -884,7 +884,7 @@ fn conversationLoopV1() void {
                 defer state.players_mutex.unlock();
                 if (state.app.active_player_idx < state.app.players.items.len) {
                     var rv_buf: [64]u8 = undefined;
-                    const rv_cmd = @import("opal-fmt").bufPrintZ(&rv_buf, "set volume {d:.0}", .{saved_vol}) catch "set volume 100";
+                    const rv_cmd = @import("bananaflix-fmt").bufPrintZ(&rv_buf, "set volume {d:.0}", .{saved_vol}) catch "set volume 100";
                     _ = c_pkg.mpv.mpv_command_string(state.app.players.items[state.app.active_player_idx].mpv_ctx, rv_cmd.ptr);
                 }
             }
@@ -897,7 +897,7 @@ fn conversationLoopV1() void {
             defer state.players_mutex.unlock();
             if (state.app.active_player_idx < state.app.players.items.len) {
                 var rv_buf: [64]u8 = undefined;
-                const rv_cmd = @import("opal-fmt").bufPrintZ(&rv_buf, "set volume {d:.0}", .{saved_vol}) catch "set volume 100";
+                const rv_cmd = @import("bananaflix-fmt").bufPrintZ(&rv_buf, "set volume {d:.0}", .{saved_vol}) catch "set volume 100";
                 _ = c_pkg.mpv.mpv_command_string(state.app.players.items[state.app.active_player_idx].mpv_ctx, rv_cmd.ptr);
             }
         }
@@ -1025,7 +1025,7 @@ fn transcribeAndSend(mic_path: []const u8, out_txt_path: []const u8) void {
 
     // Fallback: spawn one-shot Faster-Whisper process
     var fw_child = @import("../core/io_global.zig").Child.init(
-        &.{ "python3", "bin/opal-stt.py", mic_path },
+        &.{ "python3", "bin/bananaflix-stt.py", mic_path },
         @import("../core/alloc.zig").allocator,
     );
     fw_child.stdout_behavior = .Pipe;
@@ -1276,7 +1276,7 @@ fn ttsWorker() void {
         if (enc_len == 0) return;
 
         var url_buf: [8192]u8 = undefined;
-        const url = @import("opal-fmt").bufPrintZ(&url_buf, "http://127.0.0.1:{d}/speak?text={s}&voice=Luna&speed=1.0", .{
+        const url = @import("bananaflix-fmt").bufPrintZ(&url_buf, "http://127.0.0.1:{d}/speak?text={s}&voice=Luna&speed=1.0", .{
             LANG_SERVER_PORT, encoded[0..enc_len],
         }) catch return;
 

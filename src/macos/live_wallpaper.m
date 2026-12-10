@@ -16,7 +16,7 @@ static id display_observer;
 static NSURL *current_url;
 static BOOL fill_screen;
 static void position_surfaces(void);
-void opal_wallpaper_stop(void) {
+void bananaflix_wallpaper_stop(void) {
     if (display_observer) [NSNotificationCenter.defaultCenter removeObserver:display_observer];
     display_observer = nil;
     for (AVPlayerLooper *looper in loopers) [looper disableLooping];
@@ -49,8 +49,8 @@ static void position_surfaces(void) {
         [window orderBack:nil]; [player play];
     }
 }
-int opal_wallpaper_start(const char *path, int fill) {
-    opal_wallpaper_stop();
+int bananaflix_wallpaper_start(const char *path, int fill) {
+    bananaflix_wallpaper_stop();
     NSString *file = [NSString stringWithUTF8String:path];
     if (!file || ![NSFileManager.defaultManager fileExistsAtPath:file] || NSScreen.screens.count == 0) return 0;
     current_url = [NSURL fileURLWithPath:file]; fill_screen = fill;
@@ -59,7 +59,7 @@ int opal_wallpaper_start(const char *path, int fill) {
     return windows.count > 0;
 }
 // 0 = preparing, 1 = ready on every display, -1 = decoding failed.
-int opal_wallpaper_status(void) {
+int bananaflix_wallpaper_status(void) {
     if (!windows.count) return -1;
     BOOL ready = YES;
     for (NSUInteger i = 0; i < players.count; ++i) {
@@ -69,7 +69,7 @@ int opal_wallpaper_status(void) {
     }
     return ready ? 1 : 0;
 }
-int opal_wallpaper_test_desktop(void) {
+int bananaflix_wallpaper_test_desktop(void) {
     if (windows.count != NSScreen.screens.count || !windows.count) return 0;
     for (NSUInteger i = 0; i < windows.count; ++i) {
         NSWindow *w = windows[i];

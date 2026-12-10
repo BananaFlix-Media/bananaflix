@@ -1,19 +1,19 @@
 # Direct-stream plugins
 
-Opal accepts direct HTTP(S) video and audio streams, including MP4 and HLS,
+BananaFlix accepts direct HTTP(S) video and audio streams, including MP4 and HLS,
 from user-installed executable plugins and Stremio add-ons. A provider that
 returns a direct stream does not need the torrent engine or seeders.
 
 ## Try the example
 
 Copy `examples/plugins/direct-stream` into the `plugins` directory inside your
-Opal configuration directory. Edit `catalog.json` to point to media you control.
+BananaFlix configuration directory. Edit `catalog.json` to point to media you control.
 Review and approve the plugin in Settings > Plugins after editing; approval
 is bound to the complete plugin contents, so edits require another review.
 Python 3 must be available for this example.
 
 For a local smoke test, serve your media with `python3 -m http.server 8000` from
-the media directory. Search for **My video** in Opal, then choose an episode.
+the media directory. Search for **My video** in BananaFlix, then choose an episode.
 The example resolves an episode to its configured URL without contacting a
 catalog service. Replace the local URLs before using it on another device.
 
@@ -76,5 +76,5 @@ sent to another provider. Such streams and links above the queue's 2047-byte
 limit have no Queue action; play them directly instead.
 
 The browser companion controls desktop playback. A source requiring headers
-plays through Opal's player; this does not grant a browser video element the
+plays through BananaFlix's player; this does not grant a browser video element the
 ability to set arbitrary request headers or bypass CORS.

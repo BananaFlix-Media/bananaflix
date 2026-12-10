@@ -139,7 +139,7 @@ fn pendingDns(mode: enum { deadline, epoch, shutdown }) !void {
     defer client.deinit();
     var body: [1024]u8 = undefined;
     const started = io.monotonicMilliTimestamp();
-    try std.testing.expect(transport.fetch(&client, "https://pending.opal.invalid/", &body, .{ .timeout_secs = if (mode == .deadline) 1 else 10, .cancel_epoch = .{ .epoch32 = .{ .value = &epoch, .expected = 1 } } }) == null);
+    try std.testing.expect(transport.fetch(&client, "https://pending.bananaflix.invalid/", &body, .{ .timeout_secs = if (mode == .deadline) 1 else 10, .cancel_epoch = .{ .epoch32 = .{ .value = &epoch, .expected = 1 } } }) == null);
     const elapsed = io.monotonicMilliTimestamp() - started;
     std.debug.print("DNS pending {s} elapsed {d}ms\n", .{ @tagName(mode), elapsed });
     try std.testing.expect(elapsed < if (mode == .deadline) @as(i64, 1700) else @as(i64, 700));
@@ -250,7 +250,7 @@ test "Native HTTP connection nonexistent native hostname fails within request bu
     defer client.deinit();
     var body: [1024]u8 = undefined;
     const started = io.monotonicMilliTimestamp();
-    try std.testing.expect(transport.fetch(&client, "https://opal-native-transport-test.invalid/", &body, .{ .timeout_secs = 1 }) == null);
+    try std.testing.expect(transport.fetch(&client, "https://bananaflix-native-transport-test.invalid/", &body, .{ .timeout_secs = 1 }) == null);
     try std.testing.expect(io.monotonicMilliTimestamp() - started < 1700);
 }
 
@@ -399,7 +399,7 @@ test "Native HTTP completed responses wake immediately benchmark" {
     }
     const elapsed = io.monotonicMilliTimestamp() - started;
     std.debug.print("HTTP completion benchmark: {d} responses in {d}ms\n", .{ count, elapsed });
-    if (io.getenv("OPAL_HTTP_BENCH_LIMIT_MS")) |budget| {
+    if (io.getenv("BANANAFLIX_HTTP_BENCH_LIMIT_MS")) |budget| {
         try std.testing.expect(elapsed <= try std.fmt.parseInt(i64, budget, 10));
     }
 }

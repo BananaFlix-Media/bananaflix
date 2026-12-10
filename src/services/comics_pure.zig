@@ -319,12 +319,12 @@ const HONEST_UA_HOSTS = [_][]const u8{ "mangadex.", "poorlydrawnlines.", "comicb
 
 /// The User-Agent to send for `url`. Hosts in `HONEST_UA_HOSTS` get the
 /// identifying UA; every other host keeps the browser UA the scrapers rely on.
-pub fn userAgentFor(url: []const u8, opal_user_agent: []const u8) []const u8 {
+pub fn userAgentFor(url: []const u8, bananaflix_user_agent: []const u8) []const u8 {
     const scheme_end = std.mem.indexOf(u8, url, "://") orelse return UA_BROWSER;
     const authority = url[scheme_end + 3 ..];
     const host = authority[0 .. std.mem.indexOfAny(u8, authority, "/?#") orelse authority.len];
     for (HONEST_UA_HOSTS) |marker| {
-        if (std.mem.indexOf(u8, host, marker) != null) return opal_user_agent;
+        if (std.mem.indexOf(u8, host, marker) != null) return bananaflix_user_agent;
     }
     return UA_BROWSER;
 }
@@ -690,7 +690,7 @@ test "regression: MangaDex hosts get the API UA, scrapers keep the browser UA" {
     // bot), so search returned nothing and every cover was blank. Verified live.
     var buf: [768]u8 = undefined;
     const id = "801513ba-a712-498c-8f57-cae55b38cc92";
-    const app_ua = "BananaFlix/test-version (+https://github.com/OpalPlayer/OpalPlayer)";
+    const app_ua = "BananaFlix/test-version (+https://github.com/BananaFlix-Media/bananaflix)";
 
     try std.testing.expectEqualStrings(app_ua, userAgentFor(buildSearchUrl(&buf, "x", 20, 0).?, app_ua));
     try std.testing.expectEqualStrings(app_ua, userAgentFor(buildFeedUrl(&buf, id, 1, 0).?, app_ua));
@@ -708,7 +708,7 @@ test "regression: MangaDex hosts get the API UA, scrapers keep the browser UA" {
 test "regression: Poorly Drawn Lines images get the app UA, not the spoofed browser UA" {
     // Verified live (Nov 2026): the Chrome UA gets a connection reset on
     // poorlydrawnlines.com/wp-content/uploads/…; the app UA gets 200 image/png.
-    const app_ua = "BananaFlix/test-version (+https://github.com/OpalPlayer/OpalPlayer)";
+    const app_ua = "BananaFlix/test-version (+https://github.com/BananaFlix-Media/bananaflix)";
     try std.testing.expectEqualStrings(app_ua, userAgentFor("https://poorlydrawnlines.com/wp-content/uploads/2013/10/bear_and_penguin.png", app_ua));
     try std.testing.expectEqualStrings(app_ua, userAgentFor("https://www.poorlydrawnlines.com/wp-json/wp/v2/posts/4080", app_ua));
     // Only the HOST decides: a path or query that merely names a listed host
@@ -1217,7 +1217,7 @@ pub fn acceptsPageBody(bytes: []const u8) bool {
     return bytes.len >= 26 and std.mem.startsWith(u8, bytes, "BM");
 }
 test "comic download accepts a valid PNG smaller than100bytes and rejects HTML or short signatures" {
-    const image = "\x89PNG\r\n\x1a\n" ++ @import("opal-repeat").bytes("\x00", 40);
+    const image = "\x89PNG\r\n\x1a\n" ++ @import("bananaflix-repeat").bytes("\x00", 40);
     try std.testing.expect(image.len < 100);
     try std.testing.expect(acceptsPageBody(image));
     try std.testing.expect(!acceptsPageBody("<html>error</html>"));

@@ -41,7 +41,7 @@ static SDL_Window *g_window;
 static float g_band_frac = 0.05f;
 static float g_controls_frac = 0.85f;
 
-void opal_titlebar_set_geometry(float band, float controls)
+void bananaflix_titlebar_set_geometry(float band, float controls)
 {
     g_band_frac = band;
     g_controls_frac = controls;
@@ -56,7 +56,7 @@ static float g_max_x0, g_max_y0, g_max_x1, g_max_y1;
 static int g_max_hover;
 static int g_max_pressed;
 
-void opal_titlebar_set_max_button(float x0, float y0, float x1, float y1)
+void bananaflix_titlebar_set_max_button(float x0, float y0, float x1, float y1)
 {
     g_max_x0 = x0;
     g_max_y0 = y0;
@@ -64,7 +64,7 @@ void opal_titlebar_set_max_button(float x0, float y0, float x1, float y1)
     g_max_y1 = y1;
 }
 
-int opal_titlebar_max_hover(void)
+int bananaflix_titlebar_max_hover(void)
 {
     return g_max_hover;
 }
@@ -119,7 +119,7 @@ static void clampMaximizeToWorkArea(HWND hwnd, MINMAXINFO *mmi)
     mmi->ptMaxSize.y = mi.rcWork.bottom - mi.rcWork.top;
 }
 
-static LRESULT CALLBACK opalWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+static LRESULT CALLBACK bananaflixWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     switch (msg) {
     case WM_NCHITTEST: {
@@ -220,7 +220,7 @@ static LRESULT CALLBACK opalWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM l
 
 /* Idempotent; safe to call every frame. Must run on the thread that owns the
  * window (the UI thread), like every other window-manipulating call here. */
-void opal_titlebar_install_native(SDL_Window *win)
+void bananaflix_titlebar_install_native(SDL_Window *win)
 {
     SDL_SysWMinfo info;
     HWND hwnd;
@@ -241,7 +241,7 @@ void opal_titlebar_install_native(SDL_Window *win)
      * subclassing with the ANSI entry points would silently convert the window
      * to ANSI and mangle IME / non-Latin text input. */
     if (g_prev_proc == NULL) {
-        g_prev_proc = (WNDPROC)(LONG_PTR)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)opalWndProc);
+        g_prev_proc = (WNDPROC)(LONG_PTR)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)bananaflixWndProc);
     }
     {
         LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
@@ -264,7 +264,7 @@ void opal_titlebar_install_native(SDL_Window *win)
  * manually calling SDL_SetWindowPosition on every mouse move would lose all
  * three. The caller waits for a small motion threshold before entering here,
  * so an ordinary click can retain its player action. */
-int opal_titlebar_begin_native_drag(SDL_Window *win)
+int bananaflix_titlebar_begin_native_drag(SDL_Window *win)
 {
     SDL_SysWMinfo info;
     HWND hwnd;

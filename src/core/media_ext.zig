@@ -40,12 +40,13 @@ pub fn isVideo(name: []const u8) bool {
 
 const RISKY = [_][]const u8{
     // Executables / installers / scripts.
-    "exe", "msi", "bat", "cmd", "com", "scr", "ps1", "vbs", "js",
-    "jar", "apk", "app", "dmg", "pkg", "deb", "rpm", "run", "bin",
-    "sh",  "lnk", "pif", "hta", "wsf", "cpl", "scf", "reg", "vbe", "jse", "msp", "command",
+    "exe", "msi", "bat",     "cmd", "com", "scr",  "ps1", "vbs", "js",
+    "jar", "apk", "app",     "dmg", "pkg", "deb",  "rpm", "run", "bin",
+    "sh",  "lnk", "pif",     "hta", "wsf", "cpl",  "scf", "reg", "vbe",
+    "jse", "msp", "command",
     // Archives (non-playable, and the usual malware carriers).
-    "rar", "zip", "7z",  "tar", "gz",  "bz2", "xz",
-    "iso", "cab", "ace", "arj", "zipx", "lzh",
+    "rar", "zip", "7z",   "tar", "gz",  "bz2",
+    "xz",  "iso", "cab",     "ace", "arj", "zipx", "lzh",
 };
 
 /// Why the player must not hand this torrent file to mpv, or null when it is
@@ -67,9 +68,9 @@ pub fn hasBidiControl(name: []const u8) bool {
 const EXECUTABLE = [_][]const u8{
     // Not "com": promo files named like "Downloaded from site.com" would
     // reject legitimate torrents. It stays unplayable via RISKY/isPlayable.
-    "exe", "msi", "bat", "cmd", "scr", "ps1", "vbs", "js",  "jar",
-    "apk", "app", "dmg", "pkg", "run", "sh",  "lnk", "pif", "hta", "wsf",
-    "cpl", "scf", "reg", "vbe", "jse", "msp", "command",
+    "exe", "msi", "bat", "cmd", "scr", "ps1", "vbs", "js",      "jar",
+    "apk", "app", "dmg", "pkg", "run", "sh",  "lnk", "pif",     "hta",
+    "wsf", "cpl", "scf", "reg", "vbe", "jse", "msp", "command",
 };
 
 /// Executables, installers and scripts (not archives). One of these anywhere

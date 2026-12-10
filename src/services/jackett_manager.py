@@ -1,6 +1,6 @@
-"""Opal-owned Jackett runner. Stdout is a private JSON event pipe, not a log.
+"""BananaFlix-owned Jackett runner. Stdout is a private JSON event pipe, not a log.
 
-Official self-contained binaries stay in Opal's data directory. The parent
+Official self-contained binaries stay in BananaFlix's data directory. The parent
 contains this process and its child in one process group / Windows job.
 """
 import argparse
@@ -46,7 +46,7 @@ def asset_for(system=None, machine=None):
 
 
 def download(url, destination, digest):
-    request = urllib.request.Request(url, headers={'User-Agent': 'Opal-Jackett'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'BananaFlix-Jackett'})
     sha = hashlib.sha256()
     total = 0
     with urllib.request.urlopen(request, timeout=30) as response, open(destination, 'wb') as out:

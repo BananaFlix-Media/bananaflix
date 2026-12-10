@@ -23,11 +23,11 @@ const WorkspaceData = struct {
 // Named Workspace Management
 // ══════════════════════════════════════════════════════════
 
-/// Get the workspaces directory path (~/.config/opal/workspaces/)
+/// Get the workspaces directory path (~/.config/bananaflix/workspaces/)
 fn workspacesDir(buf: []u8) []const u8 {
     var dir_buf: [512]u8 = undefined;
     const cfg = paths.configDir(&dir_buf);
-    return std.fmt.bufPrint(buf, "{s}/workspaces", .{cfg}) catch "/tmp/opal/workspaces";
+    return std.fmt.bufPrint(buf, "{s}/workspaces", .{cfg}) catch "/tmp/bananaflix/workspaces";
 }
 
 /// Ensure the workspaces directory exists.
@@ -141,7 +141,7 @@ pub fn saveWorkspaceNamed(allocator: std.mem.Allocator, raw_name: []const u8) vo
         .drawer_width_px = state.app.drawer_width_px,
     };
 
-    // Build save path: ~/.config/opal/workspaces/<name>.json
+    // Build save path: ~/.config/bananaflix/workspaces/<name>.json
     var dir_buf: [512]u8 = undefined;
     const ws_dir = workspacesDir(&dir_buf);
     var path_buf: [640]u8 = undefined;
@@ -262,7 +262,7 @@ pub fn loadWorkspaceNamed(allocator: std.mem.Allocator, raw_name: []const u8) vo
                 } else {
                     p.is_torrent = false;
                     p.resume_percent = wsp.playback_percent;
-                    if (std.mem.startsWith(u8, safe_url, "opal://")) {
+                    if (std.mem.startsWith(u8, safe_url, "bananaflix://")) {
                         state.app.active_player_idx = state.app.players.items.len - 1;
                         @import("../services/browser.zig").resumePlayback(safe_url);
                     } else {

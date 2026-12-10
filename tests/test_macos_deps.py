@@ -12,7 +12,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 @unittest.skipIf(os.name == 'nt', 'requires POSIX shell')
 class MacOSDepsTests(unittest.TestCase):
     def run_helper(self, failure):
-        with tempfile.TemporaryDirectory(prefix='opal-brew-regression-') as td:
+        with tempfile.TemporaryDirectory(prefix='bananaflix-brew-regression-') as td:
             root = Path(td)
             (root / 'uname').write_text('#!/bin/sh\necho Darwin\n')
             (root / 'brew').write_text('''#!/bin/sh

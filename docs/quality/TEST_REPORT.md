@@ -40,7 +40,7 @@ SSE, reconnect, restart persistence and session expiry all passed.
 | Class | Count (approx.) | Examples | Action |
 | --- | --- | --- | --- |
 | Missing local native headers/tools | 20 | `zig build`, `zig build test`, torrent FFI, deploy binary | Expected to pass on CI runners with the documented dependency set |
-| Rebranded expectations not yet updated | 25 | old `packaging/windows/opal.wxs`, `Opal` labels, old paths | Being updated in the rebrand commit |
+| Rebranded expectations not yet updated | 25 | old `packaging/windows/bananaflix.wxs`, `BananaFlix` labels, old paths | Being updated in the rebrand commit |
 | Workflow/package tests pending new names | 12 | AUR, Homebrew, release tag env, extension asset naming | Being updated with the rebranded workflows |
 | Repository submodule not initialized locally | 5 | `extension/manifest.json` absent | CI checks out submodules |
 | Documentation/release artifacts | 4 | missing ADR/quality docs, release visual | Docs added; visual added |

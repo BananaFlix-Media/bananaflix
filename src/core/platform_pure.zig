@@ -59,7 +59,7 @@ test "regression: a save path from a previous iOS container is not reused" {
     try std.testing.expect(storedPathUsable("/var/mobile/Containers/Data/Application/NEW/Documents/Downloads", home, true));
     try std.testing.expect(!storedPathUsable("/private/var/mobile/Containers/Data/Application/F6EE3AFE/Documents/Downloads", home, true));
     try std.testing.expect(!storedPathUsable(home ++ "X/Documents", home, true));
-    try std.testing.expect(storedPathUsable("/Volumes/Media/opal", "/Users/me", false));
+    try std.testing.expect(storedPathUsable("/Volumes/Media/bananaflix", "/Users/me", false));
 }
 
 /// mpv software-render target format on the SDL3 (mobile) hosts. iOS: SDL3's

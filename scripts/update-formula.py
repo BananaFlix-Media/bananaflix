@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-REPO = 'salemnopturn/bananaflix'
+REPO = 'BananaFlix-Media/bananaflix'
 
 
 def asset_name(tag):

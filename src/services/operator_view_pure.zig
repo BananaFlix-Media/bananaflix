@@ -120,8 +120,8 @@ test "relative time" {
 }
 
 test "every state has a label and a tone" {
-    inline for (comptime @import("opal-reflect").fields(pure.State)) |f| {
-        const st: pure.State = @enumFromInt(f.value);
+    inline for (comptime @import("bananaflix-reflect").fields(pure.State)) |f| {
+        const st: pure.State = @fromBackingInt(@intCast(f.value));
         try std.testing.expect(stateLabel(st).len > 0);
         _ = stateTone(st);
     }

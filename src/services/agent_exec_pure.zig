@@ -153,7 +153,7 @@ test "cmd metacharacters, quotes and line breaks are refused" {
     for ([_][]const u8{ "a&b", "a|b", "a<b", "a>b", "a^b", "50%", "!x!", "say \"hi\"", "a\nb", "a\rb", "a\x00b", "a\x1bb" }) |bad| {
         try std.testing.expect(unsafeForCmd(bad));
     }
-    for ([_][]const u8{ "-p", "--max-budget-usd", "0.50", "C:\\Program Files (x86)\\BananaFlix\\opal-mcp.exe", "mcp_servers.opal.command='C:\\x y\\opal-mcp.exe'", "mcp_servers.opal.args=['--deny-prefix','agent_task']", "read-only", "-" }) |ok| {
+    for ([_][]const u8{ "-p", "--max-budget-usd", "0.50", "C:\\Program Files (x86)\\BananaFlix\\bananaflix-mcp.exe", "mcp_servers.bananaflix.command='C:\\x y\\bananaflix-mcp.exe'", "mcp_servers.bananaflix.args=['--deny-prefix','agent_task']", "read-only", "-" }) |ok| {
         try std.testing.expect(!unsafeForCmd(ok));
     }
 }
@@ -170,9 +170,9 @@ test "a native program gets the plain argv, prompt included" {
 test "a codex shim gets the prompt on stdin and a dash" {
     var plan: Plan = .{};
     const prompt = "Check the queue & do \"x\"\n%COMSPEC%";
-    const argv = [_][]const u8{ "codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.opal.command='C:\\Program Files\\BananaFlix\\opal-mcp.exe'", prompt };
+    const argv = [_][]const u8{ "codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.bananaflix.command='C:\\Program Files\\BananaFlix\\bananaflix-mcp.exe'", prompt };
     try std.testing.expect(windowsPlan(&plan, "C:\\Users\\u\\AppData\\Roaming\\npm\\codex.cmd", &argv) == null);
-    try expectArgv(&plan, &.{ "C:\\Users\\u\\AppData\\Roaming\\npm\\codex.cmd", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.opal.command='C:\\Program Files\\BananaFlix\\opal-mcp.exe'", "-" });
+    try expectArgv(&plan, &.{ "C:\\Users\\u\\AppData\\Roaming\\npm\\codex.cmd", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.bananaflix.command='C:\\Program Files\\BananaFlix\\bananaflix-mcp.exe'", "-" });
     try std.testing.expectEqualStrings(prompt, plan.stdin.?);
     // Nothing the prompt held is left on the command line.
     for (plan.argv()) |a| try std.testing.expect(std.mem.indexOf(u8, a, "COMSPEC") == null);
@@ -180,7 +180,7 @@ test "a codex shim gets the prompt on stdin and a dash" {
 
 test "a claude shim is refused because --tools \"\" cannot be kept" {
     var plan: Plan = .{};
-    const argv = [_][]const u8{ "claude", "-p", "hello", "--allowedTools", "mcp__opal", "--tools", "", "--permission-mode", "dontAsk" };
+    const argv = [_][]const u8{ "claude", "-p", "hello", "--allowedTools", "mcp__bananaflix", "--tools", "", "--permission-mode", "dontAsk" };
     try std.testing.expectEqual(@as(?Refusal, .empty_argument), windowsPlan(&plan, "C:\\npm\\claude.cmd", &argv));
 }
 
@@ -198,7 +198,7 @@ test "a shim is refused for a setting with quotes or operators" {
     const json = [_][]const u8{ "claude", "-p", "x", "--json-schema", "{\"type\":\"object\"}" };
     try std.testing.expectEqual(@as(?Refusal, .unsafe_argument), windowsPlan(&plan, "C:\\npm\\claude.cmd", &json));
     // A codex override in the basic-string form has quotes: refused too.
-    const quoted = [_][]const u8{ "codex", "exec", "-c", "mcp_servers.opal.command=\"C:\\x\"", "x" };
+    const quoted = [_][]const u8{ "codex", "exec", "-c", "mcp_servers.bananaflix.command=\"C:\\x\"", "x" };
     try std.testing.expectEqual(@as(?Refusal, .unsafe_argument), windowsPlan(&plan, "C:\\npm\\codex.cmd", &quoted));
     const amp = [_][]const u8{ "codex", "exec", "-o", "C:\\a&b\\out.txt", "x" };
     try std.testing.expectEqual(@as(?Refusal, .unsafe_argument), windowsPlan(&plan, "C:\\npm\\codex.cmd", &amp));
@@ -221,8 +221,8 @@ test "an unknown agent layout and empty input are refused for a shim, not guesse
     const argv = [_][]const u8{"codex"};
     try std.testing.expectEqual(@as(?Refusal, .empty_command), windowsPlan(&plan, "", &argv));
     // Every refusal has words for the person.
-    inline for (comptime @import("opal-reflect").fields(Refusal)) |f| {
-        try std.testing.expect(@as(Refusal, @enumFromInt(f.value)).message().len > 20);
+    inline for (comptime @import("bananaflix-reflect").fields(Refusal)) |f| {
+        try std.testing.expect(@as(Refusal, @fromBackingInt(@intCast(f.value))).message().len > 20);
     }
 }
 

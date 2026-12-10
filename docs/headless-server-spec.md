@@ -1,4 +1,4 @@
-# Opal headless server — execution spec (v2)
+# BananaFlix headless server — execution spec (v2)
 
 Consolidates the
 shipped work tracked in `headless-hosting-spec.md`. This is the authoritative
@@ -14,8 +14,8 @@ plan for finishing the Docker/web-UI server story.
   `App` interface comptime-requires `root.main == dvui.App.main` *exactly*
   (`main.zig` documents this), so a runtime dispatcher cannot conditionally call
   it. The compile-time entry swap is the only workable model.
-- **Server artifact name:** ship the headless build as `opal` inside the image
-  (the image *is* the boundary); optionally publish a `opal-server` alias in
+- **Server artifact name:** ship the headless build as `bananaflix` inside the image
+  (the image *is* the boundary); optionally publish a `bananaflix-server` alias in
   releases for clarity. TBD, low priority.
 - **Playback model (settled in H2):** hosted "play" = **stream the file to the
   browser** (`<video>` + HTTP Range), not local mpv render. Direct-play only; no
@@ -93,7 +93,7 @@ Desktop linkage and binary size are unchanged.
 ## 3. Phase S2 — image hardening
 
 Already in the Dockerfile: multi-stage, `-Dheadless -Doptimize=ReleaseSafe`,
-non-root `opal` user, `/config /cache /media` volumes, `HEALTHCHECK /health`,
+non-root `bananaflix` user, `/config /cache /media` volumes, `HEALTHCHECK /health`,
 XDG env. The S0 stopgap packages are **gone** (S1 made them unnecessary), leaving
 `libmpv2 libsqlite3-0 libtorrent-rasterbar2.0 ffmpeg` (torrent/stream) and
 `python3` (nova2 scrapers). Remaining:
@@ -104,7 +104,7 @@ XDG env. The S0 stopgap packages are **gone** (S1 made them unnecessary), leavin
 
 ## 4. Phase S3 — distribution
 
-- **GHCR publish** — `docker.yml` ships `ghcr.io/opalplayer/opal:latest|:sha`
+- **GHCR publish** — `docker.yml` ships `ghcr.io/bananaflixplayer/bananaflix:latest|:sha`
   (done). **Left:** make the package public (manual, needs `write:packages`).
 - **Multi-arch** — **shipped.** `linux/amd64` + `linux/arm64` build in parallel
   on NATIVE runners (`ubuntu-24.04-arm`), not QEMU: this image compiles the Zig
@@ -114,11 +114,11 @@ XDG env. The S0 stopgap packages are **gone** (S1 made them unnecessary), leavin
   merge job stitches them into one manifest list, because two jobs pushing the
   same tag would overwrite rather than join.
 - **compose** — `deploy/docker-compose.yml` already points at the image build;
-  add a `image: ghcr.io/opalplayer/opal:latest` variant for pull-don't-build.
+  add a `image: ghcr.io/bananaflixplayer/bananaflix:latest` variant for pull-don't-build.
 
 ## 5. Phase S4 — web UI: one canonical origin + parity tier 2
 
-**Consolidation — DONE.** The modular `web/` client is served by Opal itself at
+**Consolidation — DONE.** The modular `web/` client is served by BananaFlix itself at
 `:41595/`, alongside its API. The vestigial `web/app/*` Zig project and
 `web/build.zig*` are deleted, and the `:3000` references are gone from the docs
 and from `remote.zig`'s own header (which had claimed ":9876 + :3000" while the
@@ -130,7 +130,7 @@ code listened on 41595). One process and origin, no separate web toolchain.
   `/api/setup{,/sources,/tmdb}`).
 - `SSE /events` to replace web-UI polling (shared with the LAN companion).
 - Queue reorder in the web UI (the one deferred H3 item; `/api/queue/move`
-  exists — the Opal Connect extension already uses it).
+  exists — the BananaFlix Connect extension already uses it).
 - Reverse-proxy guidance: TLS termination, per-device tokens, front-door auth,
   request rate limiting → `docs/headless-deploy.md`.
 
@@ -143,7 +143,7 @@ the image builds:
 2. First-run `POST /api/auth/register` → assert a session token; then use it
    comes back.
 3. `GET /` → 200 + contains the web-app marker.
-4. assert `ldd /usr/local/bin/opal` matches no
+4. assert `ldd /usr/local/bin/bananaflix` matches no
    `sdl|libx11|libxext|libgl|libpulse|libasound` — **shipped, and it fails the
    build rather than warning.**
 Feature suite: every new route keeps its `*_pure.zig` parse test + a
@@ -179,7 +179,7 @@ start in parallel; S0 is a same-day unblock, S1 is the architecture work.
 
 ## 10. Independent-server matrix
 
-What Opal can honestly claim as a self-hosted server (not as a Jellyfin/Plex
+What BananaFlix can honestly claim as a self-hosted server (not as a Jellyfin/Plex
 client). [`server-matrix.json`](server-matrix.json) is the source of truth; each
 verified cell names the test that proves it and whether CI runs it (`ci`), it is a
 deterministic opt-in live test (`opt-in`), or it needs real providers/hardware

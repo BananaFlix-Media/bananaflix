@@ -31,12 +31,12 @@ api.tabs.onUpdated.addListener((id,change)=>{if(change.url)streams.delete(id)});
 api.runtime.onMessage.addListener(async (message,sender)=>{
  if(!sender.tab || sender.frameId!==0)return {ok:false};
  if(message.what==='read-comic'){
-  const command=globalThis.OpalComicDetection?.command(message,sender.url);
-  return command?api.runtime.sendNativeMessage('opal.browser',command):{ok:false};
+  const command=globalThis.BananaFlixComicDetection?.command(message,sender.url);
+  return command?api.runtime.sendNativeMessage('bananaflix.browser',command):{ok:false};
  }
- if(message.what==='favicon')return api.runtime.sendNativeMessage('opal.browser',{what:'favicon',url:sender.url,data:message.data});
+ if(message.what==='favicon')return api.runtime.sendNativeMessage('bananaflix.browser',{what:'favicon',url:sender.url,data:message.data});
  if(message.what!=='play-youtube'||!isYouTube(sender.url)||videoId(sender.url)!==videoId(message.url)||videoId(message.url).length!==11)return {ok:false};
  const state=streams.get(sender.tab.id)||{};
  const capture=part=>part&&videoId(part.page)===videoId(message.url)?{url:part.url,headers:part.headers,mime:part.mime}:null;
- return api.runtime.sendNativeMessage('opal.browser',{...message,video:capture(state.video),audio:capture(state.audio)});
+ return api.runtime.sendNativeMessage('bananaflix.browser',{...message,video:capture(state.video),audio:capture(state.audio)});
 });

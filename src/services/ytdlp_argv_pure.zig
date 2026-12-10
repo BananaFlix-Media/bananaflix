@@ -54,7 +54,7 @@ test "every invocation isolates config, preserves TLS, and treats target as data
     };
     for (operations) |operation| {
         var storage: Argv = undefined;
-        const args = build("/opt/opal/fake yt-dlp", "--exec=untrusted", operation, "http://127.0.0.1:8080", &storage);
+        const args = build("/opt/bananaflix/fake yt-dlp", "--exec=untrusted", operation, "http://127.0.0.1:8080", &storage);
         try std.testing.expect(args.len <= storage.len);
         try std.testing.expectEqualStrings("--ignore-config", args[1]);
         try std.testing.expectEqualStrings("--", args[args.len - 2]);

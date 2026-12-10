@@ -1,6 +1,6 @@
 //! Household-wide SQLite access (ROADMAP 7.3 profiles).
 //!
-//! Each household profile has its own opal.db (paths.zigzagDbFile), but some
+//! Each household profile has its own bananaflix.db (paths.zigzagDbFile), but some
 //! tables belong to the machine, not a person: web-UI accounts + sessions
 //! (auth_store.zig) and paired browsers (browser_link.zig). Switching profile
 //! must never make the admin account "disappear" (that would reopen first-run
@@ -37,7 +37,7 @@ fn connection() ?*db.Sqlite3 {
     if (handle) |h| return h;
     var path_buf: [512]u8 = undefined;
     var cpath_buf: [520]u8 = undefined;
-    const cpath = @import("opal-fmt").bufPrintZ(&cpath_buf, "{s}", .{paths.householdDbFile(&path_buf)}) catch return null;
+    const cpath = @import("bananaflix-fmt").bufPrintZ(&cpath_buf, "{s}", .{paths.householdDbFile(&path_buf)}) catch return null;
     var h: ?*db.Sqlite3 = null;
     const flags = c.SQLITE_OPEN_READWRITE | c.SQLITE_OPEN_CREATE | c.SQLITE_OPEN_FULLMUTEX;
     if (c.sqlite3_open_v2(cpath.ptr, &h, flags, null) != c.SQLITE_OK) {

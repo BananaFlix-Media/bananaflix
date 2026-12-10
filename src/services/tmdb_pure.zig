@@ -6,7 +6,7 @@ const std = @import("std");
 
 /// Rewrite an `https://…` URL to `http://…` into `buf`. Returns null if `url`
 /// isn't https or `buf` is too small. Used by the TMDB HTTPS→HTTP fallback for
-/// SNI-blocked networks (see memory: opal-tmdb-https-block).
+/// SNI-blocked networks (see memory: bananaflix-tmdb-https-block).
 pub fn httpsToHttp(url: []const u8, buf: []u8) ?[]const u8 {
     if (!std.mem.startsWith(u8, url, "https://")) return null;
     return std.fmt.bufPrint(buf, "http://{s}", .{url["https://".len..]}) catch null;

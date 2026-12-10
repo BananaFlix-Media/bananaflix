@@ -2,7 +2,7 @@
 
 This directory holds two kinds of things:
 
-- **Tracked source** (committed): the `opal-*.py` voice helpers below.
+- **Tracked source** (committed): the `bananaflix-*.py` voice helpers below.
 - **Runtime artifacts** (gitignored): downloaded ML models such as
   `bin/whisper.cpp/models/*.bin`.
 
@@ -15,10 +15,10 @@ and the Zig caller falls back to the next strategy in its chain.
 
 | Script | Role | Socket / output |
 | --- | --- | --- |
-| `opal-stt.py` | One-shot transcription of a WAV → stdout | — |
-| `opal-stt-server.py` | Warm STT server (model stays loaded) | App-provided private `--socket` path |
-| `opal-tts-server.py` | Warm TTS server (text → WAV) | App-provided private `--socket` / `--output` paths |
-| `opal-voice-server.py` | Continuous VAD conversation + barge-in | App-provided private `--socket` path |
+| `bananaflix-stt.py` | One-shot transcription of a WAV → stdout | — |
+| `bananaflix-stt-server.py` | Warm STT server (model stays loaded) | App-provided private `--socket` path |
+| `bananaflix-tts-server.py` | Warm TTS server (text → WAV) | App-provided private `--socket` / `--output` paths |
+| `bananaflix-voice-server.py` | Continuous VAD conversation + barge-in | App-provided private `--socket` path |
 
 Managed helpers run inside a cryptographically random `0700` runtime directory;
 their socket files are `0600`. Standalone helper launches create an equivalent
@@ -54,10 +54,10 @@ conversation server with barge-in.
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `OPAL_STT_MODEL` | `base.en` | faster-whisper model size (`tiny.en`, `small.en`, …) |
-| `OPAL_TTS_VOICE` | `Bella` | KittenTTS voice |
-| `OPAL_TTS_SPEED` | `1.0` | KittenTTS speed multiplier |
-| `OPAL_STT_SOCKET` | private random path | Standalone STT socket override |
-| `OPAL_TTS_SOCKET` | private random path | Standalone TTS socket override |
-| `OPAL_TTS_OUTPUT` | private random path | Standalone TTS WAV override |
-| `OPAL_VOICE_SOCKET` | private random path | Standalone conversation socket override |
+| `BANANAFLIX_STT_MODEL` | `base.en` | faster-whisper model size (`tiny.en`, `small.en`, …) |
+| `BANANAFLIX_TTS_VOICE` | `Bella` | KittenTTS voice |
+| `BANANAFLIX_TTS_SPEED` | `1.0` | KittenTTS speed multiplier |
+| `BANANAFLIX_STT_SOCKET` | private random path | Standalone STT socket override |
+| `BANANAFLIX_TTS_SOCKET` | private random path | Standalone TTS socket override |
+| `BANANAFLIX_TTS_OUTPUT` | private random path | Standalone TTS WAV override |
+| `BANANAFLIX_VOICE_SOCKET` | private random path | Standalone conversation socket override |

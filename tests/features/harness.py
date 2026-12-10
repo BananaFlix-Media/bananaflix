@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Shared test harness for the Opal feature suite.
+Shared test harness for the BananaFlix feature suite.
 
 Owns the @test decorator + registry, the TestResult record, the cross-module
 helpers (get_db / _src / _between / _parse_catalog / _EMOJI), the shared
@@ -53,7 +53,7 @@ except Exception:
 # harness.py lives at tests/features/harness.py → three dirnames to the repo root.
 def database_path():
     """Allow deterministic fixtures without reading a developer's library."""
-    explicit = os.environ.get("OPAL_TEST_DB")
+    explicit = os.environ.get("BANANAFLIX_TEST_DB")
     if explicit:
         return os.path.abspath(os.path.expanduser(explicit))
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
@@ -62,17 +62,17 @@ def database_path():
 
 DB_PATH = database_path()
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RESULTS_FILE = os.environ.get("OPAL_TEST_RESULTS") or os.path.join(PROJECT_DIR, "tests", "results.json")
+RESULTS_FILE = os.environ.get("BANANAFLIX_TEST_RESULTS") or os.path.join(PROJECT_DIR, "tests", "results.json")
 
 
 def _create_isolated_db_fixture():
     """Materialize a disposable DB when --database names a missing file.
 
     The feature suite must never open or seed a user's profile.  An explicit
-    OPAL_TEST_DB is different: it is a caller-owned fixture, so derive its
+    BANANAFLIX_TEST_DB is different: it is a caller-owned fixture, so derive its
     tables from the Zig schema and seed only deterministic test values.
     """
-    if not os.environ.get("OPAL_TEST_DB") or os.path.exists(DB_PATH):
+    if not os.environ.get("BANANAFLIX_TEST_DB") or os.path.exists(DB_PATH):
         return
 
     db_source = Path(PROJECT_DIR, "src", "core", "db.zig").read_text(encoding="utf-8")
@@ -246,7 +246,7 @@ def _src(rel):
 
 def _posix_shell():
     """Return a working POSIX shell, including common Windows dev installs."""
-    candidates = [os.environ.get("OPAL_TEST_SH"), shutil.which("sh")]
+    candidates = [os.environ.get("BANANAFLIX_TEST_SH"), shutil.which("sh")]
     if os.name == "nt":
         candidates.extend((
             r"C:\msys64\usr\bin\sh.exe",
@@ -341,7 +341,7 @@ def run_all():
     test_fns = list(REGISTRY)
 
     print(f"\n{'='*60}")
-    print(f"  Opal Feature Test Suite — {len(test_fns)} tests")
+    print(f"  BananaFlix Feature Test Suite — {len(test_fns)} tests")
     print(f"{'='*60}\n")
 
     for fn in test_fns:

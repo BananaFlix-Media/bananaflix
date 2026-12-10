@@ -17,7 +17,7 @@ import test_setup_token_live as live
 class Media(BaseHTTPRequestHandler):
     def log_message(self, *_): pass
     def do_GET(self):
-        if self.headers.get('Referer') != 'https://fixture.test/' or self.headers.get('User-Agent') != 'OpalFixture':
+        if self.headers.get('Referer') != 'https://fixture.test/' or self.headers.get('User-Agent') != 'BananaFlixFixture':
             self.send_error(403); return
         self.server.hits.append(self.path)
         self.send_response(200)
@@ -38,45 +38,45 @@ class StreamSources(unittest.TestCase):
         self.server.media = wav.getvalue()
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close); self.addCleanup(self.server.shutdown)
-        self.opal = live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root / 'bananaflix'
+        self.bananaflix = live.IsolatedBananaFlix(self); self.addCleanup(self.bananaflix.stop)
+        profile = self.bananaflix.config_root / 'bananaflix'
         plugin = profile / 'plugins' / 'stream-fixture'; plugin.mkdir(parents=True)
         (plugin / 'manifest.json').write_text(json.dumps({'id':'stream-fixture', 'name':'Stream fixture', 'version':'1.0.0', 'allow_unsafe':True}))
         media = f'http://127.0.0.1:{self.server.server_port}/audio.wav?token=' + 'a' * 3000
         self.media = media
         rows = [{'id':v, 'title':'Fixture ' + v, 'type':'video'} for v in ('good','broken','slow','fast','timeout')]
-        rows.append({'id':'direct','title':'Fixture direct','type':'video','stream_url':media,'headers':{'Referer':'https://fixture.test/','User-Agent':'OpalFixture'},'quality':'1080p','language':'en'})
+        rows.append({'id':'direct','title':'Fixture direct','type':'video','stream_url':media,'headers':{'Referer':'https://fixture.test/','User-Agent':'BananaFlixFixture'},'quality':'1080p','language':'en'})
         if self._testMethodName == 'test_dedup_preserves_different_http_identities':
             rows = [row for row in rows if row['id'] != 'timeout']
-            rows.append({**rows[-1], 'id':'other-direct', 'title':'Fixture other direct', 'headers':{'Referer':'https://another.test/','User-Agent':'OpalFixture'}})
+            rows.append({**rows[-1], 'id':'other-direct', 'title':'Fixture other direct', 'headers':{'Referer':'https://another.test/','User-Agent':'BananaFlixFixture'}})
         self.script(plugin / 'search', f'import json\nprint(json.dumps({rows!r}))\n')
         self.script(plugin / 'resolve', f'''import json,sys,time
 item=sys.argv[1]
 if item == 'slow': time.sleep(1.5)
 if item == 'timeout': time.sleep(40)
 if item == 'broken': print('{{invalid'); sys.exit(0)
-print(json.dumps({{'url':{media!r}+'&item='+item,'headers':{{'Referer':'https://fixture.test/','User-Agent':'OpalFixture'}}}}))
+print(json.dumps({{'url':{media!r}+'&item='+item,'headers':{{'Referer':'https://fixture.test/','User-Agent':'BananaFlixFixture'}}}}))
 ''')
         with live.database(profile / 'bananaflix.db') as db:
             db.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources','1'),('auto_download_subs','0'),('content_cache_enabled','0')])
-        token = self.opal.start()
+        token = self.bananaflix.start()
         self.addCleanup(self.save_log)
-        account = live.register('stream-fixture',host=self.opal.loopback_authority,setup_token=token)
+        account = live.register('stream-fixture',host=self.bananaflix.loopback_authority,setup_token=token)
         self.assertEqual(account.status,200,account.body)
         self.headers = (('Cookie',account.session_cookie()),)
         machine = (profile / 'api.token').read_text().strip()
         self.machine = machine
-        approval = live.request('POST','/api/plugins?action=approve-exec&id=stream-fixture&confirm=1',host=self.opal.loopback_authority,extra_headers=(('Authorization','Bearer '+machine),))
+        approval = live.request('POST','/api/plugins?action=approve-exec&id=stream-fixture&confirm=1',host=self.bananaflix.loopback_authority,extra_headers=(('Authorization','Bearer '+machine),))
         self.assertEqual(approval.status,200,approval.body)
 
     def save_log(self):
-        self.opal.log.flush(); self.opal.log.seek(0)
-        Path("/tmp/opal-stream-"+self._testMethodName+".log").write_bytes(self.opal.log.read())
+        self.bananaflix.log.flush(); self.bananaflix.log.seek(0)
+        Path("/tmp/bananaflix-stream-"+self._testMethodName+".log").write_bytes(self.bananaflix.log.read())
     def script(self, path, text):
         path.write_text('#!' + sys.executable + '\n' + text); path.chmod(0o755)
     def api(self, path, method='GET'):
-        r = live.request(method,'/api/'+path,host=self.opal.loopback_authority,extra_headers=self.headers)
+        r = live.request(method,'/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
         self.assertEqual(r.status,200,r.body[:500]); return r.json()
     def wait(self, fn, timeout=15):
         deadline = time.monotonic() + timeout
@@ -124,7 +124,7 @@ print(json.dumps({{'url':{media!r}+'&item='+item,'headers':{{'Referer':'https://
         self.assertFalse(self.api('status')['loading'])
     def test_revoked_provider_finishes_with_actionable_error(self):
         data = self.search()
-        revoked = live.request('POST','/api/plugins?action=revoke-exec&id=stream-fixture&confirm=1',host=self.opal.loopback_authority,extra_headers=(('Authorization','Bearer '+self.machine),))
+        revoked = live.request('POST','/api/plugins?action=revoke-exec&id=stream-fixture&confirm=1',host=self.bananaflix.loopback_authority,extra_headers=(('Authorization','Bearer '+self.machine),))
         self.assertEqual(revoked.status,200,revoked.body)
         self.play(data,'good')
         status = self.wait(lambda: (lambda d: d if d.get('error') else None)(self.api('status')))
@@ -166,7 +166,7 @@ print(json.dumps({{'url':{media!r}+'&item='+item,'headers':{{'Referer':'https://
         self.wait(lambda: any(r['preferred'] for r in self.api('unified_search')['results']))
         preferred = next(r for r in self.api('unified_search')['results'] if r['key'] == row['key'])
         self.assertEqual(preferred['score'],max(0,row['score']-32))
-        with live.database(self.opal.config_root/'bananaflix'/'bananaflix.db') as db:
+        with live.database(self.bananaflix.config_root/'bananaflix'/'bananaflix.db') as db:
             stored = db.execute("SELECT key,value FROM config WHERE key LIKE 'source_preference:%'").fetchall()
         self.assertEqual(len(stored),1); self.assertEqual(stored[0][1],'stream-fixture')
         self.assertNotIn(self.media,json.dumps(self.api('unified_search')))

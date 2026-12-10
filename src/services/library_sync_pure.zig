@@ -139,7 +139,7 @@ pub fn needRestart(since: i64, expected_device: []const u8, got_device: []const 
 // ── Device identity (clone detection) ────────────────────────────────────────
 //
 // The device id lives in the db (`library_sync_meta.device_id`), so a copied
-// opal.db (new machine, restored backup on a second box) would make two live
+// bananaflix.db (new machine, restored backup on a second box) would make two live
 // stores share one id — peers then mistake one for the other: rows from the
 // copy are tagged with the original's id and never relayed to the original
 // (echo rule), and cursors earned against one are applied to the other.
@@ -583,7 +583,7 @@ test "invalid remote rows never apply" {
 test "encode then decode round-trips a row, escapes included" {
     var row = mk("movie", "tt\"1\\x", 1700000000, true, 12.5);
     _ = put(&row.item.title, &row.item.title_len, "Line\nTwo \"quoted\"");
-    _ = put(&row.item.deep_link, &row.item.deep_link_len, "opal://movie/tt1?x=1&y=2");
+    _ = put(&row.item.deep_link, &row.item.deep_link_len, "bananaflix://movie/tt1?x=1&y=2");
     row.item.user_rating = 7.5;
     var buf: [4096]u8 = undefined;
     var w = std.Io.Writer.fixed(&buf);
@@ -598,7 +598,7 @@ test "encode then decode round-trips a row, escapes included" {
     const got = &out[0];
     try std.testing.expectEqualStrings("tt\"1\\x", got.item.item_id[0..got.item.item_id_len]);
     try std.testing.expectEqualStrings("Line\nTwo \"quoted\"", got.item.title[0..got.item.title_len]);
-    try std.testing.expectEqualStrings("opal://movie/tt1?x=1&y=2", got.item.deep_link[0..got.item.deep_link_len]);
+    try std.testing.expectEqualStrings("bananaflix://movie/tt1?x=1&y=2", got.item.deep_link[0..got.item.deep_link_len]);
     try std.testing.expect(got.item.is_favorite);
     try std.testing.expectEqual(@as(f64, 12.5), got.item.resume_secs);
     try std.testing.expectEqual(@as(f64, 7.5), got.item.user_rating);
@@ -609,7 +609,7 @@ test "encode then decode round-trips a row, escapes included" {
 }
 
 test "decode rejects oversize ids and bad rows but keeps the good ones" {
-    const long_id = @import("opal-repeat").bytes("x", 200);
+    const long_id = @import("bananaflix-repeat").bytes("x", 200);
     const json = "{\"rows\":[{\"kind\":\"movie\",\"item_id\":\"" ++ long_id ++ "\",\"updated_at\":5}," ++
         "{\"kind\":\"movie\",\"item_id\":\"ok\",\"updated_at\":5,\"extra\":1}," ++
         "{\"kind\":\"movie\",\"item_id\":\"nots\"}]}";
@@ -737,7 +737,7 @@ test "push batch stops at the byte budget but always sends one row" {
     var rows: [8]SyncRow = undefined;
     for (&rows) |*r| {
         r.* = mk("movie", "tt1", 5, false, 1);
-        _ = put(&r.item.deep_link, &r.item.deep_link_len, @import("opal-repeat").bytes("x", 500));
+        _ = put(&r.item.deep_link, &r.item.deep_link_len, @import("bananaflix-repeat").bytes("x", 500));
     }
     var small: [1400]u8 = undefined;
     const b = try encodeBatch(&small, &rows, "");
@@ -790,9 +790,9 @@ test "device identity: keep, adopt, and reroll a cloned db" {
     // Fresh store / upgrade from a pre-binding build: adopt the db id.
     try std.testing.expectEqual(IdentityAction.adopt, identityAction(a, false, ""));
     try std.testing.expectEqual(IdentityAction.adopt, identityAction(a, false, a));
-    // Regression: A's opal.db copied onto a fresh install D (bound, no file).
+    // Regression: A's bananaflix.db copied onto a fresh install D (bound, no file).
     try std.testing.expectEqual(IdentityAction.reroll, identityAction(a, true, ""));
-    // A's opal.db copied over D's existing store (D's file holds D's id).
+    // A's bananaflix.db copied over D's existing store (D's file holds D's id).
     try std.testing.expectEqual(IdentityAction.reroll, identityAction(a, true, d));
     try std.testing.expectEqual(IdentityAction.reroll, identityAction(a, false, d));
     // Garbage on either side never yields a shared id.

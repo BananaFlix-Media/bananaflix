@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 PROJECT = Path(__file__).resolve().parents[1]
-NFPM = os.environ.get('OPAL_TEST_NFPM') or shutil.which('nfpm')
+NFPM = os.environ.get('BANANAFLIX_TEST_NFPM') or shutil.which('nfpm')
 
 
 @unittest.skipUnless(NFPM, 'nfpm is required; the compatibility CI job supplies it')

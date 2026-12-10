@@ -2,13 +2,13 @@
 //! operation registry so the spec, the MCP tools and the docs cannot drift.
 //!
 //! `docs/openapi.json` is this output; a test fails when the committed file is
-//! stale (regenerate with `opal-mcp --openapi > docs/openapi.json`).
+//! stale (regenerate with `bananaflix-mcp --openapi > docs/openapi.json`).
 //!
 //! Several registry operations share one route and differ only in a fixed
 //! `action=` query value (for example `/library/action`). OpenAPI cannot hold
 //! two operations on one path and method, so those keep the fixed pairs in the
 //! path key (`/library/action?action=status`), a convention most tooling
-//! tolerates; the pairs are also listed under `x-opal-fixed`. When an operation
+//! tolerates; the pairs are also listed under `x-bananaflix-fixed`. When an operation
 //! still collides (`search` and `search_results` read one route, with and
 //! without `q`), the later one gets `#<operationId>` appended; the fragment is
 //! never sent to the server.
@@ -86,10 +86,10 @@ fn writeOperation(s: *std.json.Stringify, op: *const ops.Op) !void {
     try s.write(op.summary);
     try s.objectField("tags");
     try s.write([_][]const u8{op.tier.id()});
-    try s.objectField("x-opal-tier");
+    try s.objectField("x-bananaflix-tier");
     try s.write(op.tier.id());
     if (op.fixed.len > 0) {
-        try s.objectField("x-opal-fixed");
+        try s.objectField("x-bananaflix-fixed");
         try s.beginObject();
         for (op.fixed) |f| {
             try s.objectField(f.key);
@@ -130,7 +130,7 @@ pub fn write(allocator: std.mem.Allocator, w: *std.Io.Writer) !void {
     try s.objectField("version");
     try s.write("1");
     try s.objectField("description");
-    try s.write("The operations BananaFlix exposes to coding agents. Generated from the operation registry; each operation is also an MCP tool in opal-mcp. Every route is under /api on the loopback port and needs the bearer token in <config>/opal/api.token.");
+    try s.write("The operations BananaFlix exposes to coding agents. Generated from the operation registry; each operation is also an MCP tool in bananaflix-mcp. Every route is under /api on the loopback port and needs the bearer token in <config>/bananaflix/api.token.");
     try s.endObject();
     try s.objectField("servers");
     try s.beginArray();
@@ -230,7 +230,7 @@ test "every operation appears exactly once with its tier and parameters" {
 
     const info = ops.findOp("library_mark_watched").?;
     const node = root.get("paths").?.object.get("/library/action?action=watched").?.object.get("post").?.object;
-    try std.testing.expectEqualStrings("write", node.get("x-opal-tier").?.string);
+    try std.testing.expectEqualStrings("write", node.get("x-bananaflix-tier").?.string);
     try std.testing.expectEqual(info.params.len, node.get("parameters").?.array.items.len);
     // The wire name, not the agent-facing name.
     const last = node.get("parameters").?.array.items[info.params.len - 1].object;

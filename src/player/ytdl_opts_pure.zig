@@ -158,20 +158,20 @@ fn noEntryStartsWithPercent(list: []const u8) bool {
 test "script-opts: exact string with bundled path and sponsorblock off" {
     var b: [512]u8 = undefined;
     try std.testing.expectEqualStrings(
-        "ytdl_hook-ytdl_path=/Users/x/.config/opal/bin/yt-dlp," ++
+        "ytdl_hook-ytdl_path=/Users/x/.config/bananaflix/bin/yt-dlp," ++
             "ytdl_hook-try_ytdl_first=no,ytdl_hook-exclude=/model/|/channels/|/pornstar/|/playlist",
-        buildScriptOpts(.{ .ytdl_path = "/Users/x/.config/opal/bin/yt-dlp" }, &b).?,
+        buildScriptOpts(.{ .ytdl_path = "/Users/x/.config/bananaflix/bin/yt-dlp" }, &b).?,
     );
 }
 
 test "script-opts: sponsorblock appends, windows backslash path passes verbatim" {
     var b: [512]u8 = undefined;
     const s = buildScriptOpts(.{
-        .ytdl_path = "C:\\Users\\pal\\AppData\\Roaming/opal/bin/yt-dlp.exe",
+        .ytdl_path = "C:\\Users\\pal\\AppData\\Roaming/bananaflix/bin/yt-dlp.exe",
         .sponsorblock = true,
     }, &b).?;
     try std.testing.expectEqualStrings(
-        "ytdl_hook-ytdl_path=C:\\Users\\pal\\AppData\\Roaming/opal/bin/yt-dlp.exe," ++
+        "ytdl_hook-ytdl_path=C:\\Users\\pal\\AppData\\Roaming/bananaflix/bin/yt-dlp.exe," ++
             "ytdl_hook-try_ytdl_first=no,ytdl_hook-exclude=/model/|/channels/|/pornstar/|/playlist," ++
             "sponsorblock-mark=all",
         s,

@@ -1,4 +1,4 @@
-//! Android (arm64) composition: the shared Opal app in an SDL3 host, built as
+//! Android (arm64) composition: the shared BananaFlix app in an SDL3 host, built as
 //! libmain.so for SDLActivity. See docs/android.md.
 const std = @import("std");
 const dvui_build = @import("dvui");
@@ -61,7 +61,7 @@ pub fn build(b: *std.Build) void {
     const check_mod = appModule(ctx);
 
     // Local compile gate: same module as a static library, no link step.
-    const check_lib = b.addLibrary(.{ .name = "opal_android_check", .linkage = .static, .root_module = check_mod });
+    const check_lib = b.addLibrary(.{ .name = "bananaflix_android_check", .linkage = .static, .root_module = check_mod });
     check_lib.setLibCFile(libc_file);
     const check = b.step("check", "Compile the Android host without linking (local gate)");
     check.dependOn(&check_lib.step);
@@ -77,7 +77,7 @@ pub fn build(b: *std.Build) void {
     // NDK clang links libunwind.a into every .so; without it _Unwind_Resume is
     // unresolved and System.loadLibrary("main") fails at launch.
     if (unwind) |path| so.root_module.addObjectFile(.{ .cwd_relative = path });
-    inline for (.{ "SDL3", "mpv", "avcodec", "sqlite3", "webp", "opal_torrent", "torrent-rasterbar", "ssl", "crypto", "c++_shared", "log", "android", "m", "dl" }) |name| {
+    inline for (.{ "SDL3", "mpv", "avcodec", "sqlite3", "webp", "bananaflix_torrent", "torrent-rasterbar", "ssl", "crypto", "c++_shared", "log", "android", "m", "dl" }) |name| {
         so.root_module.linkSystemLibrary(name, .{ .use_pkg_config = .no });
     }
     const so_step = b.step("so", "Build libmain.so into <prefix>/jniLibs/arm64-v8a");
@@ -127,7 +127,7 @@ const Ctx = struct {
     inc_dir: []const u8,
 };
 
-/// The Opal app module. Built twice: the check target must not carry link
+/// The BananaFlix app module. Built twice: the check target must not carry link
 /// libraries (they only resolve for the real device link).
 fn appModule(ctx: Ctx) *std.Build.Module {
     const b = ctx.b;
@@ -146,7 +146,7 @@ fn appModule(ctx: Ctx) *std.Build.Module {
     mod.addImport("icons", b.dependency("icons", .{}).module("icons"));
 
     const bindings: Translator = .init(b.dependency("translate_c", .{}), .{
-        .name = "opal-native-c",
+        .name = "bananaflix-native-c",
         .c_source_file = b.path("src/mobile/native_bindings_android.h"),
         .target = target,
         .optimize = optimize,
@@ -162,7 +162,7 @@ fn appModule(ctx: Ctx) *std.Build.Module {
     bindings.addSystemIncludePath(.{ .cwd_relative = arch_inc });
     bindings.addSystemIncludePath(.{ .cwd_relative = inc_dir });
     for (extra_includes) |dir| bindings.addIncludePath(.{ .cwd_relative = dir });
-    mod.addImport("opal-native-c", bindings.mod);
+    mod.addImport("bananaflix-native-c", bindings.mod);
 
     const options = b.addOptions();
     options.addOption(bool, "headless", false);
@@ -175,7 +175,7 @@ fn appModule(ctx: Ctx) *std.Build.Module {
     ocr_options.addOption(bool, "has_ocr", false);
     mod.addOptions("ocr_build_options", ocr_options);
     inline for (.{ "repeat_pure", "fmt_compat", "enum_compat" }, .{ "repeat", "fmt", "reflect" }) |file, name| {
-        mod.addImport("opal-" ++ name, b.createModule(.{ .root_source_file = b.path("src/core/" ++ file ++ ".zig"), .target = target, .optimize = optimize }));
+        mod.addImport("bananaflix-" ++ name, b.createModule(.{ .root_source_file = b.path("src/core/" ++ file ++ ".zig"), .target = target, .optimize = optimize }));
     }
 
     if (sdl3_include) |p| mod.addIncludePath(p);
@@ -189,9 +189,9 @@ fn appModule(ctx: Ctx) *std.Build.Module {
     for (extra_includes) |dir| mod.addIncludePath(.{ .cwd_relative = dir });
     mod.addCSourceFile(.{ .file = b.path("src/core/sqlite/sqlite-vec.c"), .flags = &.{ "-DSQLITE_CORE", "-O2" } });
     mod.addCSourceFile(.{ .file = b.path("src/core/webp_decode.c"), .flags = &.{"-O2"} });
-    mod.addCSourceFile(.{ .file = b.path("mobile/android/jni/opal_android.c"), .flags = &.{"-O2"} });
+    mod.addCSourceFile(.{ .file = b.path("mobile/android/jni/bananaflix_android.c"), .flags = &.{"-O2"} });
     // Embedded by agent_launch_pure.zig; the Settings tab code is still analyzed.
-    mod.addAnonymousImport("skill_md", .{ .root_source_file = b.path("skills/opal-media/SKILL.md") });
-    mod.addAnonymousImport("agent_workspace_md", .{ .root_source_file = b.path("skills/opal-media/AGENT_WORKSPACE.md") });
+    mod.addAnonymousImport("skill_md", .{ .root_source_file = b.path("skills/bananaflix-media/SKILL.md") });
+    mod.addAnonymousImport("agent_workspace_md", .{ .root_source_file = b.path("skills/bananaflix-media/AGENT_WORKSPACE.md") });
     return mod;
 }

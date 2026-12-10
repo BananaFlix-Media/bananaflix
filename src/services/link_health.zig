@@ -219,7 +219,7 @@ fn probeWorker(a: anytype) void {
         latency_ms = res.latency_ms;
     }
 
-    put(kind, url, @intFromEnum(status), latency_ms);
+    put(kind, url, @backingInt(status), latency_ms);
     mtx.lock();
     if (slotLocked(kind)) |k| {
         _ = k.probe_attempted.remove(urlHash(url));
@@ -261,8 +261,8 @@ pub fn loadMap(kind: []const u8, map: *std.AutoHashMapUnmanaged(i64, pure.Entry)
     db.bindInt64(stmt, 2, TTL_S);
     while (db.step(stmt) == db.c.SQLITE_ROW) {
         const value = db.columnInt64(stmt, 1);
-        if (value < 0 or value > @intFromEnum(Status.dead)) continue;
-        map.put(map_alloc, db.columnInt64(stmt, 0), .{ .status = @enumFromInt(value), .checked_at = db.columnInt64(stmt, 2) }) catch {};
+        if (value < 0 or value > @backingInt(Status.dead)) continue;
+        map.put(map_alloc, db.columnInt64(stmt, 0), .{ .status = @fromBackingInt(@intCast(value)), .checked_at = db.columnInt64(stmt, 2) }) catch {};
     }
 }
 

@@ -587,7 +587,7 @@ pub fn resolveRanked(name: []const u8, alias: []const u8, ep: usize, anilist_id:
         stats: [6]source_rank.Observation,
         now: i64,
         fn less(ctx: @This(), a: RankedSource, b: RankedSource) bool {
-            return source_rank.score(ctx.stats[@intFromEnum(a)], @intFromEnum(a), ctx.now) < source_rank.score(ctx.stats[@intFromEnum(b)], @intFromEnum(b), ctx.now);
+            return source_rank.score(ctx.stats[@backingInt(a)], @backingInt(a), ctx.now) < source_rank.score(ctx.stats[@backingInt(b)], @backingInt(b), ctx.now);
         }
     };
     const clock = @import("../core/io_global.zig");
@@ -610,7 +610,7 @@ pub fn resolveRanked(name: []const u8, alias: []const u8, ep: usize, anilist_id:
         const now = clock.monotonicMilliTimestamp();
         const elapsed: u32 = @intCast(std.math.clamp(now - started, 0, std.math.maxInt(u32)));
         rank_mutex.lock();
-        source_observations[@intFromEnum(source)] = source_rank.record(source_observations[@intFromEnum(source)], elapsed, stream != null, now);
+        source_observations[@backingInt(source)] = source_rank.record(source_observations[@backingInt(source)], elapsed, stream != null, now);
         rank_mutex.unlock();
         if (stream) |ready| return ready;
     }

@@ -5,7 +5,7 @@
 //!   fetch -> verify -> [mark_executable] -> [probe] -> [backup] -> publish
 //! A failure before publish discards the staged file and leaves the working
 //! copy untouched. Publish is an atomic rename over the live file. The live
-//! file is first kept as `<name>.opal-prev` (a hard link, so the live path
+//! file is first kept as `<name>.bananaflix-prev` (a hard link, so the live path
 //! never goes missing; where links are unsupported it is moved, and a failed
 //! publish moves it back). `recovery` repairs the one crash window that
 //! a move leaves: live file missing, previous copy present.
@@ -16,12 +16,12 @@
 
 const std = @import("std");
 
-pub const stage_tag = ".opal-stage";
-pub const prev_tag = ".opal-prev";
+pub const stage_tag = ".bananaflix-stage";
+pub const prev_tag = ".bananaflix-prev";
 const exe_ext = ".exe";
 
 /// Staged sibling of `name`. A Windows executable keeps its `.exe` last so the
-/// staged copy can run its version probe: `yt-dlp.exe` -> `yt-dlp.opal-stage.exe`.
+/// staged copy can run its version probe: `yt-dlp.exe` -> `yt-dlp.bananaflix-stage.exe`.
 pub fn stageName(buf: []u8, name: []const u8) ?[]const u8 {
     if (name.len == 0) return null;
     if (std.ascii.endsWithIgnoreCase(name, exe_ext) and name.len > exe_ext.len) {
@@ -59,7 +59,7 @@ pub fn staleName(buf: []u8, name: []const u8, index: usize) ?[]const u8 {
 }
 
 /// Prefix of the isolated extraction tree an archive model install uses.
-pub const model_stage_prefix = ".opal-model-stage-";
+pub const model_stage_prefix = ".bananaflix-model-stage-";
 
 /// A models-folder entry an interrupted archive install leaves: the hidden
 /// `.<archive>.part` download (and reliable_fetch's own `.part.part`), or a
@@ -133,7 +133,7 @@ pub const Options = struct {
 pub const Result = struct {
     published: bool = false,
     failure: ?Failure = null,
-    /// A previous copy is kept as `<name>.opal-prev`.
+    /// A previous copy is kept as `<name>.bananaflix-prev`.
     kept_previous: bool = false,
 
     pub fn ok(self: Result) bool {
@@ -347,10 +347,10 @@ test "verify: size, digest, empty, malformed spec" {
 
 test "names: stage keeps .exe last, prev and stale siblings" {
     var b: [128]u8 = undefined;
-    try std.testing.expectEqualStrings("yt-dlp.opal-stage", stageName(&b, "yt-dlp").?);
-    try std.testing.expectEqualStrings("yt-dlp.opal-stage.exe", stageName(&b, "yt-dlp.exe").?);
-    try std.testing.expectEqualStrings("yt-dlp.opal-prev", prevName(&b, "yt-dlp").?);
-    try std.testing.expectEqualStrings("yt-dlp.opal-stage.part", staleName(&b, "yt-dlp", 1).?);
+    try std.testing.expectEqualStrings("yt-dlp.bananaflix-stage", stageName(&b, "yt-dlp").?);
+    try std.testing.expectEqualStrings("yt-dlp.bananaflix-stage.exe", stageName(&b, "yt-dlp.exe").?);
+    try std.testing.expectEqualStrings("yt-dlp.bananaflix-prev", prevName(&b, "yt-dlp").?);
+    try std.testing.expectEqualStrings("yt-dlp.bananaflix-stage.part", staleName(&b, "yt-dlp", 1).?);
     try std.testing.expectEqualStrings("yt-dlp.exe.new.exe", staleName(&b, "yt-dlp.exe", 6).?);
     try std.testing.expectEqual(@as(?[]const u8, null), staleName(&b, "yt-dlp", stale_count));
     try std.testing.expectEqual(@as(?[]const u8, null), stageName(&b, ""));
@@ -359,15 +359,15 @@ test "names: stage keeps .exe last, prev and stale siblings" {
         const n = staleName(&b, "m.bin", i).?;
         // A stale name is never the live file or the kept previous copy.
         try std.testing.expect(!std.mem.eql(u8, n, "m.bin"));
-        try std.testing.expect(!std.mem.eql(u8, n, "m.bin.opal-prev"));
+        try std.testing.expect(!std.mem.eql(u8, n, "m.bin.bananaflix-prev"));
     }
 }
 
 test "model folder: only interrupted archive installs are stale" {
     try std.testing.expect(isStaleModelEntry(".parakeet-v3.tar.bz2.part"));
     try std.testing.expect(isStaleModelEntry(".parakeet-v3.tar.bz2.part.part"));
-    try std.testing.expect(isStaleModelEntry(".opal-model-stage-sherpa-kokoro.tar.bz2"));
-    try std.testing.expect(!isStaleModelEntry(".opal-model-stage-"));
+    try std.testing.expect(isStaleModelEntry(".bananaflix-model-stage-sherpa-kokoro.tar.bz2"));
+    try std.testing.expect(!isStaleModelEntry(".bananaflix-model-stage-"));
     try std.testing.expect(!isStaleModelEntry("sherpa-kokoro"));
     try std.testing.expect(!isStaleModelEntry("ggml-tiny.en.bin"));
     try std.testing.expect(!isStaleModelEntry("ggml-tiny.en.bin.part"));

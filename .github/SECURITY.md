@@ -1,6 +1,6 @@
 # Security Policy
 
-Opal ("Play everything"; binary/config dir `opal`) is a native, local-first
+BananaFlix ("Play everything"; binary/config dir `bananaflix`) is a native, local-first
 desktop media runtime. It has undergone a security hardening pass, but it is
 provided **as-is, with no warranty** of any kind. Please review the scope and
 reporting guidance below before filing a report.
@@ -24,7 +24,7 @@ Report privately through either channel:
 
 - **GitHub Private Advisory (preferred):** open a report via the repository's
   **Security → Report a vulnerability** tab
-  (<https://github.com/OpalPlayer/OpalPlayer/security/advisories/new>). This keeps the
+  (<https://github.com/BananaFlix-Media/bananaflix/security/advisories/new>). This keeps the
   discussion private until a fix is available.
 
 When reporting, please include where practical:
@@ -47,7 +47,7 @@ with you.
 
 ## Scope
 
-Opal is **local-first** and stores data on-device (SQLite DB and tokens in the
+BananaFlix is **local-first** and stores data on-device (SQLite DB and tokens in the
 config dir, see `docs/PRIVACY.md`). The following surfaces are explicitly in
 scope and worth focusing on:
 
@@ -106,6 +106,6 @@ disclosure.
 
 ## No Warranty
 
-Opal has had a security hardening pass, but the software is distributed **without
+BananaFlix has had a security hardening pass, but the software is distributed **without
 warranty of any kind**, express or implied. Use at your own risk, and prefer
 running network-exposed surfaces only on trusted networks.

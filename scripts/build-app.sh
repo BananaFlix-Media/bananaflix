@@ -22,7 +22,7 @@ echo "[build-app] Compiling ReleaseFast…"
 # a runner with AVX-512 and died with SIGILL on every CPU without it (issue
 # #22). The same hazard applies here — a bundle built on a newer Apple Silicon
 # runner would fault on an M1. apple_m1 is the floor BananaFlix supports.
-"$ZIG" build -Doptimize=fast -Dcpu="${OPAL_CPU:-apple_m1}"
+"$ZIG" build -Doptimize=fast -Dcpu="${BANANAFLIX_CPU:-apple_m1}"
 
 [ -f "$BIN_PATH" ] || { echo "[build-app] ERROR: $BIN_PATH missing"; exit 1; }
 
@@ -42,7 +42,7 @@ mkdir -p "$APP_DIR/Contents/Resources/licenses"
 cp "$ROOT/docs/licenses/libwebp.txt" "$APP_DIR/Contents/Resources/licenses/"
 chmod +x "$APP_DIR/Contents/MacOS/BananaFlix"
 
-if [[ "$(uname -m)" == arm64 && "${OPAL_BUNDLE_SOURCE_BROWSER:-1}" == 1 ]]; then
+if [[ "$(uname -m)" == arm64 && "${BANANAFLIX_BUNDLE_SOURCE_BROWSER:-1}" == 1 ]]; then
     echo "[build-app] Building Lightpanda source browser…"
     bash "$ROOT/scripts/build-source-browser.sh" \
         "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources/lightpanda-source"
@@ -128,7 +128,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>CFBundleShortVersionString</key>
     <string>$VERSION</string>
     <key>NSHumanReadableCopyright</key>
-    <string>© 2026 BananaFlix contributors · OpalPlayer by Palash Deb · GPL-3.0.</string>
+    <string>© 2026 BananaFlix · OpalPlayer by Palash Deb · GPL-3.0.</string>
     <key>CFBundleExecutable</key>
     <string>BananaFlix</string>
     <key>CFBundlePackageType</key>

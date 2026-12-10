@@ -34,10 +34,10 @@ pub fn endFrame() void {
         }
     };
     const bg = theme.colors.bg_deep;
-    native.api.opal_browser_occlude_left(if (sidebar_cover) |cover| cover.rect.x + cover.rect.w else 0);
+    native.api.bananaflix_browser_occlude_left(if (sidebar_cover) |cover| cover.rect.x + cover.rect.w else 0);
     const rgb = (@as(c_uint, bg.r) << 16) | (@as(c_uint, bg.g) << 8) | bg.b;
     native.endFrame(visible, rgb, @as(u32, bg.r) + bg.g + bg.b < 384);
     const popup = @import("update_prompt.zig");
     const window = dvui.windowRectPixels();
-    native.api.opal_browser_occlude_popup(popup.bounds.x, popup.bounds.y, if (popup.popup_id != null) popup.bounds.w else 0, if (popup.popup_id != null) popup.bounds.h else 0, window.w, window.h);
+    native.api.bananaflix_browser_occlude_popup(popup.bounds.x, popup.bounds.y, if (popup.popup_id != null) popup.bounds.w else 0, if (popup.popup_id != null) popup.bounds.h else 0, window.w, window.h);
 }

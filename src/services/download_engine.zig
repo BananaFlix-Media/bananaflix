@@ -7,7 +7,7 @@
 //!   - One COORDINATOR thread per active download: probes range support with a
 //!     `Range: bytes=0-0` GET (more reliable than HEAD, and it yields the ETag
 //!     and total in one round-trip), plans segments via
-//!     download_pure.planSegments, preallocates `<dest>.opal-part`, spawns one
+//!     download_pure.planSegments, preallocates `<dest>.bananaflix-part`, spawns one
 //!     worker per segment, then monitors completion, 1Hz sidecar persistence,
 //!     rolling speed
 //!     window. On success the part file is renamed to the real name and the
@@ -259,7 +259,7 @@ fn claimSlotLocked(idx: usize, url: []const u8, dest: []const u8, block_private:
     d.speed.reset();
 }
 
-/// Restore a persisted `<dest>.opal-part.json` sidecar (called at startup).
+/// Restore a persisted `<dest>.bananaflix-part.json` sidecar (called at startup).
 /// Every restored download waits for an explicit Resume.
 pub fn restoreSidecar(meta: *const dp.PartMeta, dest: []const u8) bool {
     if (dest.len == 0 or dest.len > PATH_LEN) return false;
@@ -369,10 +369,10 @@ pub fn cancel(idx: usize, token: u32) bool {
 
 pub fn removeArtifacts(dest: []const u8) void {
     var pb: [PATH_LEN + 32]u8 = undefined;
-    if (std.fmt.bufPrint(&pb, "{s}.opal-part", .{dest})) |p| {
+    if (std.fmt.bufPrint(&pb, "{s}.bananaflix-part", .{dest})) |p| {
         io_global.deleteFileAbsolute(p) catch {};
     } else |_| {}
-    if (std.fmt.bufPrint(&pb, "{s}.opal-part.json", .{dest})) |p| {
+    if (std.fmt.bufPrint(&pb, "{s}.bananaflix-part.json", .{dest})) |p| {
         io_global.deleteFileAbsolute(p) catch {};
     } else |_| {}
 }
@@ -675,7 +675,7 @@ fn probeChecked(url: []const u8, guard: *StreamGuard) ?ProbeResult {
             dropRequest(guard, &req);
             return null;
         };
-        const status: u16 = @intFromEnum(response.head.status);
+        const status: u16 = @backingInt(response.head.status);
         if (http_pure.isRedirect(status)) {
             var loc_buf: [URL_LEN]u8 = undefined;
             const loc = response.head.location orelse {
@@ -810,10 +810,10 @@ fn workerAlive(d: *Download, token: u32) bool {
 }
 
 fn partPath(dest: []const u8, buf: *[PATH_LEN + 32]u8) []const u8 {
-    return std.fmt.bufPrint(buf, "{s}.opal-part", .{dest}) catch unreachable;
+    return std.fmt.bufPrint(buf, "{s}.bananaflix-part", .{dest}) catch unreachable;
 }
 fn sidecarPath(dest: []const u8, buf: *[PATH_LEN + 32]u8) []const u8 {
-    return std.fmt.bufPrint(buf, "{s}.opal-part.json", .{dest}) catch unreachable;
+    return std.fmt.bufPrint(buf, "{s}.bananaflix-part.json", .{dest}) catch unreachable;
 }
 
 fn setError(idx: usize, token: u32, msg: []const u8) void {

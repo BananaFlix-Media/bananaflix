@@ -20,36 +20,36 @@ def _fail(bad, ok_msg):
 
 @test("Android JNI contract: Java natives, C exports, Zig exports line up", "Android")
 def test_android_jni_contract():
-    c = _src("mobile/android/jni/opal_android.c")
-    java = _src("mobile/android/app/src/main/java/com/debpalash/opal/OpalActivity.java")
+    c = _src("mobile/android/jni/bananaflix_android.c")
+    java = _src("mobile/android/app/src/main/java/app/bananaflix/BananaFlixActivity.java")
     zig = _src("src/android.zig")
     if not (c and java and zig):
-        return "fail", "missing opal_android.c / OpalActivity.java / src/android.zig"
+        return "fail", "missing bananaflix_android.c / BananaFlixActivity.java / src/android.zig"
     bad = []
-    for fn in re.findall(r"Java_com_debpalash_opal_OpalActivity_(\w+)", c):
+    for fn in re.findall(r"Java_app_bananaflix_BananaFlixActivity_(\w+)", c):
         if not re.search(r"native\s+[\w\[\]]+\s+" + fn + r"\s*\(", java):
             bad.append("no native decl for " + fn)
     for fn in ("nativeSetInsets", "nativeOpenMedia"):
-        if "Java_com_debpalash_opal_OpalActivity_" + fn not in c:
+        if "Java_app_bananaflix_BananaFlixActivity_" + fn not in c:
             bad.append("C lacks " + fn)
-    # Every opal_android_* extern used from Zig must be defined in the C glue.
+    # Every bananaflix_android_* extern used from Zig must be defined in the C glue.
     used = set()
     for root, _, files in os.walk(os.path.join(PROJECT_DIR, "src")):
         for f in files:
             if f.endswith(".zig"):
-                used |= set(re.findall(r"extern\s+fn\s+(opal_android_\w+)", open(os.path.join(root, f), encoding="utf-8").read()))
-    exported = set(re.findall(r"export\s+fn\s+(opal_android_\w+)", zig))
+                used |= set(re.findall(r"extern\s+fn\s+(bananaflix_android_\w+)", open(os.path.join(root, f), encoding="utf-8").read()))
+    exported = set(re.findall(r"export\s+fn\s+(bananaflix_android_\w+)", zig))
     for fn in sorted(used - exported):
         if not re.search(r"\b" + fn + r"\s*\(", c) or not re.search(r"^[^\n;]*\b" + fn + r"\s*\([^;]*\)\s*\{", c, re.M):
             bad.append("extern not defined in C: " + fn)
-    for fn in ("opal_android_open_media", "opal_android_valid_media_url", "opal_android_player_probe"):
+    for fn in ("bananaflix_android_open_media", "bananaflix_android_valid_media_url", "bananaflix_android_player_probe"):
         if fn not in exported:
             bad.append("android.zig does not export " + fn)
     if not re.search(r"export\s+fn\s+SDL_main", zig):
         bad.append("android.zig does not export SDL_main")
     for fn in ("prepare_environment", "resource_dir", "safe_area", "pick_file", "log", "ready"):
-        if not re.search(r"\bopal_android_" + fn + r"\s*\(", c):
-            bad.append("C lacks opal_android_" + fn)
+        if not re.search(r"\bbananaflix_android_" + fn + r"\s*\(", c):
+            bad.append("C lacks bananaflix_android_" + fn)
     return _fail(bad, "JNI natives, C glue and Zig exports match")
 
 
@@ -102,7 +102,7 @@ def test_android_release_workflow():
         "android job guards on publish success": "needs.publish.result == 'success'" in release,
         "APK built by the tested packager": "scripts/android-build.py --apk" in apk,
         "checksum appended to the manifest": "SHA256SUMS.txt --clobber" in apk and "sha256sum BananaFlix-*-android.apk" in apk,
-        "stale android line dropped first": "grep -v -- '-android\\.apk'" in apk,
+        "stale android line dropped first": "grep -v -- '-android\\.\\(apk\\|aab\\)'" in apk,
         "tag must match the app version": "check-release-version.py" in apk,
         "PR builds never upload": "if: env.BANANAFLIX_RELEASE_TAG != ''" in apk,
         "NDK pinned": "27.1.12297006" in apk,
@@ -258,28 +258,28 @@ def test_android_merge_tree_cached_prefix():
 @test("Android Back trap, background service, notification permission, CI SDK cache", "Android")
 def test_android_back_and_background():
     bad = []
-    c = _src("mobile/android/jni/opal_android.c") or ""
-    java = _src("mobile/android/app/src/main/java/com/debpalash/opal/OpalActivity.java") or ""
-    svc = _src("mobile/android/app/src/main/java/com/debpalash/opal/OpalTorrentService.java") or ""
+    c = _src("mobile/android/jni/bananaflix_android.c") or ""
+    java = _src("mobile/android/app/src/main/java/app/bananaflix/BananaFlixActivity.java") or ""
+    svc = _src("mobile/android/app/src/main/java/app/bananaflix/BananaFlixTorrentService.java") or ""
     man = _src("mobile/android/app/src/main/AndroidManifest.xml") or ""
     zig = _src("src/android.zig") or ""
     wf = _src(".github/workflows/android-apk.yml") or ""
     if not re.search(r'SDL_HINT_ANDROID_TRAP_BACK_BUTTON,\s*"1"', c):
         bad.append("back button not trapped")
-    if not re.search(r"^[^\n;]*opal_android_move_task_to_back\s*\([^;]*\)\s*\{", c, re.M) or "moveTaskToBack" not in c:
+    if not re.search(r"^[^\n;]*bananaflix_android_move_task_to_back\s*\([^;]*\)\s*\{", c, re.M) or "moveTaskToBack" not in c:
         bad.append("C lacks move_task_to_back")
     if "SDLK_AC_BACK" not in zig:
         bad.append("android.zig ignores SDLK_AC_BACK")
-    if not re.search(r"native\s+boolean\s+nativeHasActiveTransfers\s*\(", java) or "Java_com_debpalash_opal_OpalActivity_nativeHasActiveTransfers" not in c:
+    if not re.search(r"native\s+boolean\s+nativeHasActiveTransfers\s*\(", java) or "Java_app_bananaflix_BananaFlixActivity_nativeHasActiveTransfers" not in c:
         bad.append("nativeHasActiveTransfers Java/C mismatch")
-    if not re.search(r"export\s+fn\s+opal_android_active_transfers", zig) or "opal_android_active_transfers()" not in c:
+    if not re.search(r"export\s+fn\s+bananaflix_android_active_transfers", zig) or "bananaflix_android_active_transfers()" not in c:
         bad.append("active_transfers Zig export/C call missing")
     for perm in ("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_DATA_SYNC", "POST_NOTIFICATIONS", "WAKE_LOCK"):
         if 'android.permission.%s"' % perm not in man:
             bad.append("manifest lacks " + perm)
-    if not re.search(r'<service[^>]*\.OpalTorrentService[^>]*foregroundServiceType="dataSync"', man, re.S):
+    if not re.search(r'<service[^>]*\.BananaFlixTorrentService[^>]*foregroundServiceType="dataSync"', man, re.S):
         bad.append("service decl missing dataSync")
-    if "extends Service" not in svc or "PARTIAL_WAKE_LOCK" not in svc or "Opal is transferring" not in svc or '"Transfers"' not in svc:
+    if "extends Service" not in svc or "PARTIAL_WAKE_LOCK" not in svc or "BananaFlix is transferring" not in svc or '"Transfers"' not in svc:
         bad.append("service lacks wake lock/notification/channel")
     if "onPause" not in java or "onResume" not in java or "POST_NOTIFICATIONS" not in java:
         bad.append("activity lifecycle/permission wiring missing")
@@ -428,7 +428,7 @@ def test_android_fullscreen_and_hwdec():
 def test_android_libass_fonts():
     # On device: "osd: Failed rendering OSD." every frame and no subtitles —
     # fontconfig has no fonts on Android.
-    b = _src("scripts/android-build.py"); c = _src("mobile/android/jni/opal_android.c"); p = _src("src/player/player.zig")
+    b = _src("scripts/android-build.py"); c = _src("mobile/android/jni/bananaflix_android.c"); p = _src("src/player/player.zig")
     checks = {
         "APK bundles the fonts": "NotoSans-Regular.ttf" in b and "assets / 'fonts'" in b,
         "host extracts them": 'extract_asset("fonts/NotoSans-Regular.ttf", g_resource_dir)' in c,
@@ -441,7 +441,7 @@ def test_android_libass_fonts():
 
 @test("Android native cache rebuilds when the torrent wrapper changes", "Android")
 def test_android_cache_key_covers_wrapper():
-    # libopal_torrent.a lives in the cached prefix; a key without the wrapper
+    # libbananaflix_torrent.a lives in the cached prefix; a key without the wrapper
     # sources would ship a stale wrapper (e.g. the new prioritize_range step_ms).
     apk = _src(".github/workflows/android-apk.yml")
     key = [l for l in apk.splitlines() if "key: android-native-" in l]
@@ -460,12 +460,12 @@ def test_android_sw_format():
 
 @test("Android player locks landscape for landscape video", "Android")
 def test_android_player_landscape():
-    a = _src("src/android.zig"); h = _src("src/mobile/host.zig"); c = _src("mobile/android/jni/opal_android.c")
-    j = _src("mobile/android/app/src/main/java/com/debpalash/opal/OpalActivity.java")
+    a = _src("src/android.zig"); h = _src("src/mobile/host.zig"); c = _src("mobile/android/jni/bananaflix_android.c")
+    j = _src("mobile/android/app/src/main/java/app/bananaflix/BananaFlixActivity.java")
     checks = {
         "decision is pure + routed": "playerLandscape(st.app.router.current == .player, w, h)" in a,
         "only on change": "if (want == landscape_locked) return;" in a,
-        "host -> C": "opal_android_set_landscape(on)" in h and "void opal_android_set_landscape(bool on)" in c,
+        "host -> C": "bananaflix_android_set_landscape(on)" in h and "void bananaflix_android_set_landscape(bool on)" in c,
         "C -> Java": '"setPlayerLandscape", "(Z)V"' in c and "public void setPlayerLandscape(final boolean on)" in j,
         "sensor landscape / free": "SCREEN_ORIENTATION_SENSOR_LANDSCAPE" in j and "SCREEN_ORIENTATION_FULL_USER" in j,
     }

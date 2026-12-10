@@ -748,7 +748,7 @@ pub fn searchView(item: *const ResolvedItem) search_view.Item {
         .torrent = torrent,
         .library = switch (item.source) {
             .local, .jellyfin, .plex, .audiobooks, .opds => true,
-            .music => std.mem.startsWith(u8, url, "opal://music/"),
+            .music => std.mem.startsWith(u8, url, "bananaflix://music/"),
             else => false,
         },
         .quality = item.quality,
@@ -777,7 +777,7 @@ pub fn identityCard(item: *const ResolvedItem) @import("media_identity_pure.zig"
         .primary = primary,
         // Search transport is private: the browser never receives a direct URL
         // for a search row, so `here` stays `none` and the host is the target.
-        .targets = .{ .opal = primary == .play_on_opal, .queue = isRemoteQueueable(item) },
+        .targets = .{ .bananaflix = primary == .play_on_bananaflix, .queue = isRemoteQueueable(item) },
         .progress = mi.progressFrom(item.resume_position_secs, item.duration_secs, false),
     };
 }
@@ -1390,7 +1390,7 @@ fn resolveCatalog(query_buf: [256]u8, qlen: usize) void {
         item.catalog_kind_len = kind_len;
         // Catalog entries have no playback URL yet, but need distinct transport
         // identities: otherwise every empty URL deduplicates to the first card.
-        const identity = std.fmt.bufPrint(&item.url, "opal://catalog/{s}/{d}", .{ kind, entry.id }) catch "";
+        const identity = std.fmt.bufPrint(&item.url, "bananaflix://catalog/{s}/{d}", .{ kind, entry.id }) catch "";
         item.url_len = identity.len;
         const imdb_len = @min(entry.imdb_id_len, item.catalog_imdb.len);
         @memcpy(item.catalog_imdb[0..imdb_len], entry.imdb_id[0..imdb_len]);
@@ -2014,7 +2014,7 @@ fn resolveOpds(query_buf: [256]u8, qlen: usize) void {
         identity_hash.update(row.hrefSlice());
         identity_hash.update(row.pseUrlSlice());
         identity_hash.update(row.titleSlice());
-        const identity: []const u8 = std.fmt.bufPrint(&item.url, "opal://opds/{x}", .{identity_hash.final()}) catch continue;
+        const identity: []const u8 = std.fmt.bufPrint(&item.url, "bananaflix://opds/{x}", .{identity_hash.final()}) catch continue;
         item.url_len = identity.len;
         // Private catalog covers may require authentication or embed URL credentials.
         // Retain them in the typed entry; do not publish them as a public poster URL.
@@ -2909,7 +2909,7 @@ fn resolveYts(query_buf: [256]u8, qlen: usize) void {
 // indexer configured there via the standard Torznab feed, instead of hardcoding
 // each tracker. Ships INERT — no endpoint is baked into the binary. The source
 // stays silent until the user installs a marker at
-// ~/.config/opal/plugins/sources/torznab.json supplying {base, path, apikey,
+// ~/.config/bananaflix/plugins/sources/torznab.json supplying {base, path, apikey,
 // indexer}. With no marker, get("torznab","base") is null → this returns
 // immediately → zero network activity (neutral-ship).
 //
@@ -5033,7 +5033,7 @@ pub fn playResolvedItem(item: *const ResolvedItem) void {
         },
         .music => {
             const url = item.url[0..item.url_len];
-            if (std.mem.startsWith(u8, url, "opal://music/")) {
+            if (std.mem.startsWith(u8, url, "bananaflix://music/")) {
                 if (!@import("music_subsonic.zig").playUniversalRoute(url, item.name[0..item.name_len], item.author[0..item.author_len]))
                     state.showToast("Music connection changed or track is unavailable; search again");
             } else @import("browser.zig").playDirect(.{ .url = url, .audio_only = true, .title = item.name[0..item.name_len], .subtitle = item.author[0..item.author_len], .art_url = item.poster_url[0..item.poster_url_len] });
@@ -5182,7 +5182,7 @@ fn resolveAnimeCatalog(q: [256]u8, qlen: usize) void {
         if (record.object.get("images")) |images| if (images == .object) {
             if (images.object.get("jpg")) |jpg| copyField(&item.poster_url, &item.poster_url_len, catalogString(jpg, "image_url"));
         };
-        const identity_url: []const u8 = std.fmt.bufPrint(&item.url, "opal://anime/{d}", .{item.catalog_id}) catch "";
+        const identity_url: []const u8 = std.fmt.bufPrint(&item.url, "bananaflix://anime/{d}", .{item.catalog_id}) catch "";
         item.url_len = identity_url.len;
         _ = pushResult(item);
     }
@@ -5461,7 +5461,7 @@ fn resolveAniListCatalog(query: []const u8) void {
         item.poster_url_len = @import("comics_pure.zig").jsonUnescape(media.cover, &item.poster_url);
         copyField(&item.catalog_kind, &item.catalog_kind_len, "anilist");
         copyField(&item.detail, &item.detail_len, "Anime details · AniList");
-        const identity_url: []const u8 = std.fmt.bufPrint(&item.url, "opal://anilist/{d}", .{media.id}) catch "";
+        const identity_url: []const u8 = std.fmt.bufPrint(&item.url, "bananaflix://anilist/{d}", .{media.id}) catch "";
         item.url_len = identity_url.len;
         if (item.name_len > 0) {
             _ = pushResult(item);

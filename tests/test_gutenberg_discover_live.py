@@ -16,21 +16,21 @@ class GutenbergDiscovery(unittest.TestCase):
     def setUp(self):
         if not PUBLIC:
             self.skipTest('pass --public to verify publisher metadata')
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root/'bananaflix'
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
+        profile = self.bananaflix.config_root/'bananaflix'
         profile.mkdir(parents=True)
         with sqlite3.connect(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('content_cache_enabled', '0'), ('search_sources', '0')])
-        token = self.opal.start()
-        account = live.register('gutenberg-metadata-check', host=self.opal.loopback_authority, setup_token=token)
+        token = self.bananaflix.start()
+        account = live.register('gutenberg-metadata-check', host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200)
         self.headers = (('Cookie', account.session_cookie()),)
 
     def api(self, path, method='GET', form=None):
-        response = live.request(method, '/api/'+path, host=self.opal.loopback_authority,
-                                origin='http://'+self.opal.loopback_authority if method == 'POST' else None,
+        response = live.request(method, '/api/'+path, host=self.bananaflix.loopback_authority,
+                                origin='http://'+self.bananaflix.loopback_authority if method == 'POST' else None,
                                 form=form, extra_headers=self.headers)
         self.assertEqual(response.status, 200)
         return response.json()
@@ -62,7 +62,7 @@ class GutenbergDiscovery(unittest.TestCase):
         self.assertTrue(category['entries'])
         self.assertTrue(all(row.get('gutenberg') for row in category['entries']))
         chosen = category['entries'][0]['title']
-        stale = live.request('POST', '/api/opds/open?idx=0&generation='+str(category['generation']+1), host=self.opal.loopback_authority, origin='http://'+self.opal.loopback_authority, extra_headers=self.headers)
+        stale = live.request('POST', '/api/opds/open?idx=0&generation='+str(category['generation']+1), host=self.bananaflix.loopback_authority, origin='http://'+self.bananaflix.loopback_authority, extra_headers=self.headers)
         self.assertEqual(stale.status, 409)
         self.api('opds/open?idx=0&generation='+str(category['generation']), 'POST')
         reader = self.until('novels', lambda d: d['view'] == 'chapters' and not d['chapters_loading'])

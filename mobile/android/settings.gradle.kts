@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "opal-android"
+rootProject.name = "bananaflix-android"
 include(":app")

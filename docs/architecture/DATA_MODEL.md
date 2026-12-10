@@ -35,7 +35,7 @@ overwrites a user edit.
 
 ## Migrations
 
-- Config/cache/database names migrate from `opal`/`zigzag` once, without
+- Config/cache/database names migrate from `bananaflix`/`zigzag` once, without
   overwriting an existing BananaFlix tree.
 - Schema migrations are applied before the database is opened by workers.
 - Destructive migrations require a backup or a documented recovery path.

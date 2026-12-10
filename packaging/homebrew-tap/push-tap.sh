@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Publish/refresh the Homebrew tap (salemnopturn/homebrew-tap).
+# Publish/refresh the Homebrew tap (BananaFlix-Media/homebrew-tap).
 #
 # Run AFTER the BananaFlix repo is public (the formula's tag tarball 404s while
 # private). Needs `gh` authenticated as the repo owner.
 #
 #   ./push-tap.sh
 #
-# Users then install with:  brew install salemnopturn/tap/bananaflix
+# Users then install with:  brew install BananaFlix-Media/tap/bananaflix
 # (scripts/install.sh prefers the tap automatically once it exists.)
 set -euo pipefail
 cd "$(dirname "$0")/../.."   # repo root
 
-TAP_REPO="salemnopturn/homebrew-tap"
+TAP_REPO="BananaFlix-Media/homebrew-tap"
 workdir=$(mktemp -d)
 
 # Release CI passes a token that can push to the tap (HOMEBREW_TAP_TOKEN).
@@ -37,19 +37,19 @@ git -C "$workdir" config user.email "4178343+salemnopturn@users.noreply.github.c
 mkdir -p "$workdir/Formula"
 cp Formula/bananaflix.rb "$workdir/Formula/bananaflix.rb"
 cat > "$workdir/README.md" <<'EOF'
-# salemnopturn/homebrew-tap
+# BananaFlix-Media/homebrew-tap
 
 ```sh
-brew install salemnopturn/tap/bananaflix
+brew install BananaFlix-Media/tap/bananaflix
 ```
 
-Formulae here track [BananaFlix](https://github.com/salemnopturn/bananaflix) releases.
+Formulae here track [BananaFlix](https://github.com/BananaFlix-Media/bananaflix) releases.
 EOF
 
 cd "$workdir"
 git add -A
 git diff --cached --quiet || {
-    git commit -m "bananaflix: sync formula from salemnopturn/bananaflix"
+    git commit -m "bananaflix: sync formula from BananaFlix-Media/bananaflix"
     git ${auth[@]+"${auth[@]}"} push origin HEAD
 }
-echo "✓ tap published — brew install salemnopturn/tap/bananaflix"
+echo "✓ tap published — brew install BananaFlix-Media/tap/bananaflix"

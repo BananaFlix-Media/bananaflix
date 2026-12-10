@@ -1,8 +1,8 @@
-# Opal headless server on your tailnet via a Tailscale sidecar.
+# BananaFlix headless server on your tailnet via a Tailscale sidecar.
 #
 # No public ports, no domain, no manual certs: Tailscale gives the node a
 # stable `*.ts.net` name and a real HTTPS cert, and `tailscale serve` proxies
-# it to Opal. Only devices on your tailnet can reach it (use Tailscale Funnel
+# it to BananaFlix. Only devices on your tailnet can reach it (use Tailscale Funnel
 # if you want it public).
 #
 # 1. Complete the local first-admin bootstrap with docker-compose.yml; both
@@ -10,16 +10,16 @@
 # 2. Get a reusable auth key: https://login.tailscale.com/admin/settings/keys
 # 3. From the repo root:
 #      TS_AUTHKEY=tskey-auth-xxxx docker compose -f deploy/docker-compose.tailscale.yml up --build -d
-# 4. Open https://opal.<your-tailnet>.ts.net and sign in. Never send the setup
+# 4. Open https://bananaflix.<your-tailnet>.ts.net and sign in. Never send the setup
 #    credential through the Tailscale proxy.
 #
-# Opal shares the sidecar's network namespace, so `tailscale serve` reaches it
-# at 127.0.0.1:41595. Opal binds no host port of its own.
+# BananaFlix shares the sidecar's network namespace, so `tailscale serve` reaches it
+# at 127.0.0.1:41595. BananaFlix binds no host port of its own.
 services:
   tailscale:
     # Reviewed multi-arch index digest of :stable (2026-11-23); never :latest.
     image: tailscale/tailscale:stable@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
-    hostname: opal # → https://opal.<tailnet>.ts.net
+    hostname: bananaflix # → https://bananaflix.<tailnet>.ts.net
     restart: unless-stopped
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY:?get a reusable key from the Tailscale admin console}
@@ -46,9 +46,9 @@ services:
     image: bananaflix:headless
     restart: unless-stopped
     environment:
-      OPAL_HEADLESS: "1"
-      OPAL_HTTPS_PROXY: "1"
-      OPAL_DOWNLOAD_DIR: "/media"
+      BANANAFLIX_HEADLESS: "1"
+      BANANAFLIX_HTTPS_PROXY: "1"
+      BANANAFLIX_DOWNLOAD_DIR: "/media"
     # Share the tailscale netns so `tailscale serve` proxies to localhost:41595.
     network_mode: service:tailscale
     # Same prepared host directories as docker-compose.yml (create_host_path:

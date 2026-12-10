@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in checks for the eleven installed sources on an isolated local Opal.
+"""Opt-in checks for the eleven installed sources on an isolated local BananaFlix.
 
 Install their manifest definitions in the throwaway config first. This changes
 browse selections and loads text/page images, but never starts media playback.

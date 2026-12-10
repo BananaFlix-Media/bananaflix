@@ -23,7 +23,7 @@ const NativeRequest = extern struct {
     cancelled: *const fn (?*anyopaque) callconv(.c) bool,
     cancel_context: ?*anyopaque,
 };
-extern fn opal_apple_http_request(request: *NativeRequest) c_int;
+extern fn bananaflix_apple_http_request(request: *NativeRequest) c_int;
 fn cancelled(context: ?*anyopaque) callconv(.c) bool {
     const options: *const reliable.Opts = @ptrCast(@alignCast(context.?));
     if (@import("workers.zig").isQuitting()) return true;
@@ -69,7 +69,7 @@ pub fn request(url: []const u8, body: []u8, response_headers: []u8, options: rel
         .cancel_context = @constCast(&options),
     };
     const started = io.monotonicMilliTimestamp();
-    const result = opal_apple_http_request(&native);
+    const result = bananaflix_apple_http_request(&native);
     if (result != 0 and result != 5 or native.status >= 400) logFailure(url, result, native.status);
     return .{ .body = body[0..native.body_len], .headers = response_headers[0..native.header_len], .status = native.status, .backend = .native, .latency_ms = @intCast(@max(0, io.monotonicMilliTimestamp() - started)), .failure = switch (result) {
         0 => .none,

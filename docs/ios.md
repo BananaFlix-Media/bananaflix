@@ -1,4 +1,4 @@
-# Opal for iPhone and iPad — shared-code development build
+# BananaFlix for iPhone and iPad — shared-code development build
 
 iPhone/iPad run the desktop application, not a separate mobile app. The iOS
 host (`src/ios.zig`, `src/ui/ios_frame.zig`) calls the desktop `coreInit`, the
@@ -13,7 +13,7 @@ The iOS-specific code is limited to these pieces:
 - Foundation HTTP for `http.fetch` / `reliable_fetch`. `std.http` users load the
   bundled `cacert.pem`.
 - the UIKit port of the WebKit browser (`mobile/ios/native_browser.m`), which
-  implements the macOS `opal_browser_*` C API
+  implements the macOS `bananaflix_browser_*` C API
 - config/session save when the app enters the background
 
 All pages share their implementation with desktop: Home shelves, Movies & TV
@@ -27,7 +27,7 @@ bypass. Sources that need them report unavailable at runtime. Downloads go to
 
 ## Offline downloads
 
-Downloads > Offline saves files from your desktop Opal to the device. Pair it
+Downloads > Offline saves files from your desktop BananaFlix to the device. Pair it
 first under Settings > Web UI > Device sync (the desktop's address and API
 token). Files go to `Downloads/Offline` and count against the storage limit
 you pick in the panel. An interrupted transfer resumes with an HTTP Range
@@ -40,10 +40,10 @@ hardware.
 
 ## Install a release IPA
 
-Each release attaches `Opal-X.Y.Z-ios.ipa`. It is **unsigned** and carries no
+Each release attaches `BananaFlix-X.Y.Z-ios.ipa`. It is **unsigned** and carries no
 provisioning profile: install it with a sideloading tool (AltStore, Sideloadly or
 similar) that signs it with your own Apple ID. Build one yourself with
-`python3 scripts/ios-device.py --ipa dist/Opal-X.Y.Z-ios.ipa`; the version comes
+`python3 scripts/ios-device.py --ipa dist/BananaFlix-X.Y.Z-ios.ipa`; the version comes
 from `build.zig.zon`, and local signing material is left out.
 
 ## Requirements
@@ -52,12 +52,12 @@ from `build.zig.zon`, and local signing material is left out.
 - Boost headers (Homebrew's `boost` package).
 - An installed iOS Simulator runtime for simulator testing.
 - For physical devices: Developer Mode, pairing and an existing valid development
-  profile covering the device and `com.debpalash.opal.ios`, with its private
+  profile covering the device and `com.debpalash.bananaflix.ios`, with its private
   signing identity available locally.
 
 Native media dependencies are downloaded with pinned checksums. The build
 selects the appropriate arm64 device or Simulator slices and compiles libtorrent
-and Opal's torrent wrapper from source. Downloaded artifacts remain in ignored
+and BananaFlix's torrent wrapper from source. Downloaded artifacts remain in ignored
 build caches. Device and Simulator outputs are separate.
 
 ## Simulator
@@ -90,7 +90,7 @@ changing keychain permissions or committing identities. Outputs go to
 ## Playback verification
 
 The bundled test clip is generated locally. The smoke check requires
-`OPAL_IOS_SHARED_PLAYER_OK`, emitted only after the shared player's clock advances
+`BANANAFLIX_IOS_SHARED_PLAYER_OK`, emitted only after the shared player's clock advances
 and SDL receives a video texture. A launch alone is not a pass. The host fails
 after 30 seconds and always stops the test app, including on freezes. Launch
 normally afterward to explore the app. No screenshots are required by this check.
@@ -114,7 +114,7 @@ calls their buttons make, and checks real outcomes:
 - a decoded frame from the bundled clip
 - a frame from a streaming public-domain torrent (Sintel)
 
-Each step prints `OPAL_UITEST <step> pass|fail`. The runner saves
+Each step prints `BANANAFLIX_UITEST <step> pass|fail`. The runner saves
 `zig-out/ios-uitest/<step>.png`, `report.json` and `console.log`. On iOS,
 `pushLog` and native HTTP failures are mirrored to that console.
 

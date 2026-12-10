@@ -270,7 +270,7 @@ pub fn goLive() void {
     var cache_end: f64 = 0;
     if (c.mpv.mpv_get_property(p.mpv_ctx, "demuxer-cache-time", c.mpv.MPV_FORMAT_DOUBLE, &cache_end) >= 0 and cache_end > 0) {
         var cmd: [64]u8 = undefined;
-        if (@import("opal-fmt").bufPrintZ(&cmd, "seek {d:.3} absolute", .{lag.liveTarget(cache_end)})) |z| {
+        if (@import("bananaflix-fmt").bufPrintZ(&cmd, "seek {d:.3} absolute", .{lag.liveTarget(cache_end)})) |z| {
             _ = c.mpv.mpv_command_string(p.mpv_ctx, z.ptr);
         } else |_| {}
     }

@@ -1,6 +1,6 @@
 // Deterministic request/timer races against the complete production scripts.
 // Run: node --test tests/test_web_lifecycle.mjs
-// To confirm regressions against a previous revision: OPAL_WEB_REVISION=HEAD node --test ...
+// To confirm regressions against a previous revision: BANANAFLIX_WEB_REVISION=HEAD node --test ...
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -10,8 +10,8 @@ import test from 'node:test';
 import {performance} from 'node:perf_hooks';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const source = file => process.env.OPAL_WEB_REVISION
-  ? execFileSync('git', ['show', `${process.env.OPAL_WEB_REVISION}:web/js/${file}`], {cwd:root, encoding:'utf8'})
+const source = file => process.env.BANANAFLIX_WEB_REVISION
+  ? execFileSync('git', ['show', `${process.env.BANANAFLIX_WEB_REVISION}:web/js/${file}`], {cwd:root, encoding:'utf8'})
   : readFileSync(new URL(`../web/js/${file}`, import.meta.url), 'utf8');
 const flush = async () => { for (let i = 0; i < 12; ++i) await Promise.resolve(); };
 
@@ -21,7 +21,7 @@ test('Search facets count matching rows and retain opaque generation actions', (
     globalThis.fmtSize = size => String(size) + ' B';
     const searchFixture = {generation:42, loading:false, returned:3, total:3, sources:[], results:[
       {title:'Runner catalog', source:'tmdb', content_kind:'movies', playable:false, key:'a', score:1},
-      {title:'Runner release', source:'torrent', provider:'yts', content_kind:'movies', torrent:true, quality:3, seeds:25, leech:2, size_bytes:2147483648, key:'b', queueable:true, identity:{key:'other:local:b',actions:[{id:'play_on_opal',label:'Play on Opal'},{id:'queue',label:'Queue'}]}, score:2},
+      {title:'Runner release', source:'torrent', provider:'yts', content_kind:'movies', torrent:true, quality:3, seeds:25, leech:2, size_bytes:2147483648, key:'b', queueable:true, identity:{key:'other:local:b',actions:[{id:'play_on_bananaflix',label:'Play on BananaFlix'},{id:'queue',label:'Queue'}]}, score:2},
       {title:'Unknown size', source:'torrent', provider:'nova', torrent:true, quality:3, seeds:30, key:'c', score:3}
     ]};
     $('search-availability').value = 'torrents';
@@ -194,13 +194,13 @@ function fixture(...files){
   // The page loads the shared identity reader right after core.js.
   if (!files.includes('identity.js')) {
     try { vm.runInContext(source('identity.js'), context, {filename:'identity.js'}); }
-    catch (error) { if (!process.env.OPAL_WEB_REVISION) throw error; }
+    catch (error) { if (!process.env.BANANAFLIX_WEB_REVISION) throw error; }
   }
   for (const file of files) {
     // Browse bundles share the same loading dependency as the production page.
     if (file === 'media.js' && !files.includes('browse-loading.js')) {
       try { vm.runInContext(source('browse-loading.js'), context, {filename:'browse-loading.js'}); }
-      catch (error) { if (!process.env.OPAL_WEB_REVISION) throw error; }
+      catch (error) { if (!process.env.BANANAFLIX_WEB_REVISION) throw error; }
     }
     // Search was extracted from catalog; historical revisions keep it inline.
     if (file === 'catalog.js' && !files.includes('search.js') && !source(file).includes('function runSearch(')) {
@@ -211,7 +211,7 @@ function fixture(...files){
     if (file === 'media.js' && !files.includes('drama-vndb.js')) {
       let extracted = null;
       try { extracted = source('drama-vndb.js'); }
-      catch (error) { if (!process.env.OPAL_WEB_REVISION) throw error; }
+      catch (error) { if (!process.env.BANANAFLIX_WEB_REVISION) throw error; }
       if (extracted) vm.runInContext(extracted, context, {filename:'drama-vndb.js'});
     }
   }
@@ -1001,7 +1001,7 @@ test('Search selected title compares actual source variants with opaque actions'
   const f = fixture('catalog.js');
   f.run(`globalThis.fmtSize=String;globalThis.detailGroup={identity:'tmdb:movie:1',kind:'movies',row:{title:'Film',summary:'Real provider summary',source:'tmdb',key:'a'},rows:[
     {title:'Film',source:'tmdb',provider:'catalog',key:'a'},
-    {title:'Film 1080p',source:'torrent',provider:'yts',key:'b',torrent:true,quality:3,seeds:35,queueable:true,identity:{key:'other:local:b',actions:[{id:'play_on_opal',label:'Play on Opal'},{id:'queue',label:'Queue'}]}}]};renderSearchDetail(detailGroup,41);`);
+    {title:'Film 1080p',source:'torrent',provider:'yts',key:'b',torrent:true,quality:3,seeds:35,queueable:true,identity:{key:'other:local:b',actions:[{id:'play_on_bananaflix',label:'Play on BananaFlix'},{id:'queue',label:'Queue'}]}}]};renderSearchDetail(detailGroup,41);`);
   assert.equal(f.$('search-detail').hidden, false);
   assert.match(f.$('search-detail').innerHTML, /Real provider summary/);
   assert.match(f.$('search-detail').innerHTML, /catalog/);
@@ -1035,7 +1035,7 @@ test('Search grouped facets retain catalog artwork while matching an attached to
   f.$('search-availability').value = 'torrents';
   f.run(`globalThis.fmtSize=String;renderUnifiedResults({generation:42,results:[
     {title:'Authoritative title',source:'tmdb',media:'movie',id:1,content_kind:'movies',work_key:'abc',work_category:'movies',work_representative:true,key:'1',poster_url:'https://images.example/title.jpg'},
-    {title:'Authoritative title 1080p',source:'torrent',work_key:'abc',work_category:'movies',key:'2',torrent:true,quality:3,seeds:50,queueable:true,identity:{key:'other:local:2',actions:[{id:'play_on_opal',label:'Play on Opal'},{id:'queue',label:'Queue'}]}}],sources:[]});`);
+    {title:'Authoritative title 1080p',source:'torrent',work_key:'abc',work_category:'movies',key:'2',torrent:true,quality:3,seeds:50,queueable:true,identity:{key:'other:local:2',actions:[{id:'play_on_bananaflix',label:'Play on BananaFlix'},{id:'queue',label:'Queue'}]}}],sources:[]});`);
   const html = f.$('results').innerHTML;
   assert.match(html, /https:\/\/images.example\/title.jpg/);
   assert.match(html, /2 sources/);
@@ -1189,7 +1189,7 @@ test('Provider poster failure retains card fallback without hiding title and act
   assert.equal(f.run(`(()=>{const classes=new Set();const card={classList:{add:value=>classes.add(value)}};const image={tagName:'IMG',hidden:false,closest:selector=>selector==='.card'?card:null};handlePosterFailure(image);return image.hidden&&classes.has('poster-missing')})()`),true);
 });
 
-test('Web playback stays in the browser or Opal without VLC or IINA handoff', () => {
+test('Web playback stays in the browser or BananaFlix without VLC or IINA handoff', () => {
   const playbackSource = ['search.js','discovery.js','now-playing.js','playback.js','media.js'].map(source).join('\n');
   assert.doesNotMatch(playbackSource, /(?:vlc|iina):\/\/|open[_-]?in[_-]?(?:vlc|iina)|Open in (?:VLC|IINA)/i);
   assert.match(playbackSource, /remoteOpenUrl|playMediaUrl|openStreamUrl/);
@@ -1598,11 +1598,11 @@ test('Shared identity: search verbs and Queue come from the server identity card
   const f = fixture('catalog.js');
   f.run(`globalThis.fmtSize=String; renderUnifiedResults({generation:7, loading:false, results:[
     {title:'Book', source:'comics', content_kind:'comics', key:'a', identity:{key:'other:local:a', actions:[{id:'read',label:'Read'}]}},
-    {title:'Clip', source:'youtube', content_kind:'video', key:'b', queueable:true, identity:{key:'other:local:b', actions:[{id:'play_on_opal',label:'Play on Opal'},{id:'queue',label:'Queue'}]}},
+    {title:'Clip', source:'youtube', content_kind:'video', key:'b', queueable:true, identity:{key:'other:local:b', actions:[{id:'play_on_bananaflix',label:'Play on BananaFlix'},{id:'queue',label:'Queue'}]}},
     {title:'Legacy', source:'youtube', content_kind:'video', key:'c', queueable:true}], sources:[]})`);
   const html = f.$('results').innerHTML;
   assert.match(html, /data-i="0"[^>]*>Read</);
-  assert.match(html, /data-i="1"[^>]*>Play on Opal</);
+  assert.match(html, /data-i="1"[^>]*>Play on BananaFlix</);
   // Queue is offered only where the shared card says a durable target exists;
   // a bare legacy flag no longer adds a second, drifting action policy.
   assert.equal((html.match(/class="queue-btn"/g) || []).length, 1);
@@ -1622,16 +1622,16 @@ test('Shared identity: grouping keys come from the canonical identity, never gue
   assert.equal(f.run('split.length'), 2);
 });
 
-test('Shared identity: downloads offer explicit Play here and Play on Opal targets', () => {
+test('Shared identity: downloads offer explicit Play here and Play on BananaFlix targets', () => {
   const f = fixture('catalog.js');
-  const both = f.run(`downloadPlayButtons({identity:{actions:[{id:'play_here',label:'Play here'},{id:'play_on_opal',label:'Play on Opal'}]}}, 'Show S01E01.mp4')`);
+  const both = f.run(`downloadPlayButtons({identity:{actions:[{id:'play_here',label:'Play here'},{id:'play_on_bananaflix',label:'Play on BananaFlix'}]}}, 'Show S01E01.mp4')`);
   assert.match(both, /data-file-play="play_here"[^>]*>Play here</);
-  assert.match(both, /data-file-play="play_on_opal"[^>]*>Play on Opal</);
+  assert.match(both, /data-file-play="play_on_bananaflix"[^>]*>Play on BananaFlix</);
   assert.match(both, /data-n="Show%20S01E01\.mp4"/);
   // An .iso the browser cannot play: only the desktop target, never a dead "Play here".
-  const host = f.run(`downloadPlayButtons({identity:{actions:[{id:'play_on_opal',label:'Play on Opal'}]}}, 'disc.iso')`);
+  const host = f.run(`downloadPlayButtons({identity:{actions:[{id:'play_on_bananaflix',label:'Play on BananaFlix'}]}}, 'disc.iso')`);
   assert.doesNotMatch(host, /play_here/);
-  assert.match(host, />Play on Opal</);
+  assert.match(host, />Play on BananaFlix</);
   assert.equal(f.run(`downloadPlayButtons({identity:{actions:[{id:'rm -rf',label:'x'}]}}, 'a')`), '');
 });
 

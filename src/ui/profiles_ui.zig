@@ -465,8 +465,8 @@ pub fn renderSettingsTab() void {
             }
         }
         sectionLabel("Colour", 7630 + i);
-        if (components.segment(@src(), &COLOR_LABELS, @intFromEnum(p.color))) |ci| {
-            profiles.setColor(.ui, pid, @enumFromInt(ci)) catch |e| state.showToast(editError(e));
+        if (components.segment(@src(), &COLOR_LABELS, @backingInt(p.color))) |ci| {
+            profiles.setColor(.ui, pid, @fromBackingInt(@intCast(ci))) catch |e| state.showToast(editError(e));
         }
         sectionLabel(if (p.hasPin()) "Change PIN (empty clears it)" else "Set a PIN", 7640 + i);
         {

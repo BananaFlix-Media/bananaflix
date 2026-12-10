@@ -420,7 +420,7 @@ pub fn writeMergedSeason(allocator: std.mem.Allocator, w: *std.Io.Writer, tmdb_b
         };
         try writeEpisode(w, tmdb_row, tv_ep, season, num);
     }
-    try w.writeAll("],\"opal_filled_by\":\"tvdb\"}");
+    try w.writeAll("],\"bananaflix_filled_by\":\"tvdb\"}");
 }
 
 fn writeEpisode(w: *std.Io.Writer, tmdb_row: ?std.json.Value, tv: ?*const Episode, season: i32, num: i64) !void {

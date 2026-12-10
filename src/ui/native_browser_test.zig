@@ -6,24 +6,24 @@ const alloc = @import("../core/alloc.zig").allocator;
 const native = @import("../services/native_browser.zig");
 const state = @import("../core/state.zig");
 const theme = @import("theme.zig");
-extern fn opal_wallpaper_start(path: [*:0]const u8, fill: c_int) c_int;
-extern fn opal_wallpaper_stop() void;
-extern fn opal_wallpaper_test_desktop() c_int;
-extern fn opal_browser_test_visible() c_int;
-extern fn opal_browser_test_snapshot(path: [*:0]const u8) void;
-extern fn opal_browser_test_snapshot_result() c_int;
-extern fn opal_browser_test_page_width() f64;
-extern fn opal_browser_test_clip_width() f64;
-extern fn opal_browser_test_popup_hole() c_int;
-extern fn opal_browser_test_popup_passthrough() c_int;
-extern fn opal_extensions_test_tab_count() c_int;
-extern fn opal_browser_test_metadata_reads() u64;
-extern fn opal_browser_test_presentation_writes() u64;
-extern fn opal_extensions_test_settings_applications() u64;
-extern fn opal_browser_test_focus() void;
-extern fn opal_browser_test_key(text: [*:0]const u8, code: c_ushort, command: c_int, repeat: c_int) void;
-extern fn opal_app_menu_test_new_tab() void;
-extern fn opal_app_menu_test_close() void;
+extern fn bananaflix_wallpaper_start(path: [*:0]const u8, fill: c_int) c_int;
+extern fn bananaflix_wallpaper_stop() void;
+extern fn bananaflix_wallpaper_test_desktop() c_int;
+extern fn bananaflix_browser_test_visible() c_int;
+extern fn bananaflix_browser_test_snapshot(path: [*:0]const u8) void;
+extern fn bananaflix_browser_test_snapshot_result() c_int;
+extern fn bananaflix_browser_test_page_width() f64;
+extern fn bananaflix_browser_test_clip_width() f64;
+extern fn bananaflix_browser_test_popup_hole() c_int;
+extern fn bananaflix_browser_test_popup_passthrough() c_int;
+extern fn bananaflix_extensions_test_tab_count() c_int;
+extern fn bananaflix_browser_test_metadata_reads() u64;
+extern fn bananaflix_browser_test_presentation_writes() u64;
+extern fn bananaflix_extensions_test_settings_applications() u64;
+extern fn bananaflix_browser_test_focus() void;
+extern fn bananaflix_browser_test_key(text: [*:0]const u8, code: c_ushort, command: c_int, repeat: c_int) void;
+extern fn bananaflix_app_menu_test_new_tab() void;
+extern fn bananaflix_app_menu_test_close() void;
 var profile_prepared = false;
 fn prepareProfile() !void {
     if (profile_prepared) return;
@@ -65,7 +65,7 @@ const TabServer = struct {
 fn ownedNavigate(port: u16, path: []const u8, title: []const u8) !void {
     var url: [128:0]u8 = @splat(0);
     _ = try std.fmt.bufPrint(&url, "http://127.0.0.1:{d}/{s}", .{ port, path });
-    native.api.opal_browser_navigate(&url);
+    native.api.bananaflix_browser_navigate(&url);
     try pageTitle(title);
 }
 fn pageTitle(wanted: []const u8) !void {
@@ -75,8 +75,8 @@ fn pageTitle(wanted: []const u8) !void {
     var loading: c_int = 0;
     var found: c_int = 0;
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        _ = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
+        native.api.bananaflix_browser_test_pump();
+        _ = native.api.bananaflix_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
         // Owned documents publish their title as the readiness marker. WebKit
         // may keep its network-loading bit set in an occluded test window.
         if (std.mem.eql(u8, std.mem.sliceTo(&title, 0), wanted)) return;
@@ -86,10 +86,10 @@ fn pageTitle(wanted: []const u8) !void {
 }
 fn pageScript(script: [*:0]const u8, out: []u8) ![]const u8 {
     const api = @import("../services/browser_privacy.zig").api;
-    api.opal_extensions_test_eval(script);
+    api.bananaflix_extensions_test_eval(script);
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        if (api.opal_extensions_test_result(out.ptr, out.len) != 0) return std.mem.sliceTo(out, 0);
+        native.api.bananaflix_browser_test_pump();
+        if (api.bananaflix_extensions_test_result(out.ptr, out.len) != 0) return std.mem.sliceTo(out, 0);
     }
     return error.Timeout;
 }
@@ -104,7 +104,7 @@ fn settledEntry(expected: []const u8, out: []u8) ![]const u8 {
         if (std.mem.eql(u8, value, expected)) break;
     }
     for (0..5) |_| {
-        native.api.opal_browser_test_pump();
+        native.api.bananaflix_browser_test_pump();
         value = try pageScript("document.querySelector('#entry').value", out);
         if (!std.mem.eql(u8, value, expected)) break;
     }
@@ -132,26 +132,26 @@ test "Native embedded browser keyboard types each character once and returns foc
     var original_userdata: ?*anyopaque = null;
     _ = c.SDL_GetEventFilter(&original_filter, &original_userdata);
     for (0..8) |i| try frame(&window, i, true);
-    native.api.opal_browser_test_html("<title>Typing ready</title><input id='entry' style='width:300px;height:80px'>");
+    native.api.bananaflix_browser_test_html("<title>Typing ready</title><input id='entry' style='width:300px;height:80px'>");
     try pageTitle("Typing ready");
-    opal_browser_test_focus();
-    opal_browser_test_key("l", 37, 1, 0);
-    native.api.opal_browser_test_pump();
+    bananaflix_browser_test_focus();
+    bananaflix_browser_test_key("l", 37, 1, 0);
+    native.api.bananaflix_browser_test_pump();
     try frame(&window, 8, true);
     try std.testing.expect(c.SDL_IsTextInputActive() != 0);
-    opal_browser_test_focus();
+    bananaflix_browser_test_focus();
     var out: [256]u8 = undefined;
     _ = try pageScript("document.querySelector('#entry').focus();'focused'", &out);
     try frame(&window, 9, true);
     c.SDL_FlushEvents(c.SDL_KEYDOWN, c.SDL_TEXTINPUT);
-    opal_browser_test_key("a", 0, 0, 0);
+    bananaflix_browser_test_key("a", 0, 0, 0);
     try std.testing.expectEqualStrings("a", try settledEntry("a", &out));
     try std.testing.expect(c.SDL_IsTextInputActive() == 0);
     try std.testing.expect(c.SDL_HasEvent(c.SDL_KEYDOWN) == 0);
-    opal_browser_test_key("a", 0, 0, 1);
+    bananaflix_browser_test_key("a", 0, 0, 1);
     try std.testing.expectEqualStrings("aa", try settledEntry("aa", &out));
-    opal_browser_test_key("l", 37, 1, 0);
-    native.api.opal_browser_test_pump();
+    bananaflix_browser_test_key("l", 37, 1, 0);
+    native.api.bananaflix_browser_test_pump();
     try frame(&window, 10, true);
     try std.testing.expect(c.SDL_IsTextInputActive() != 0);
     browser.resetTabsForTest();
@@ -200,18 +200,18 @@ test "Native embedded browser opens directly with sharing above the page in a mo
     for (0..8) |i| try Fixture.draw(&window, i, false);
     try std.testing.expect(hub.browsing() and browser.isStartPage());
     try std.testing.expectEqual(@as(f32, 0), hub.workspace_modal_for_test.h);
-    native.api.opal_browser_test_html("<title>Workspace background</title><input>");
+    native.api.bananaflix_browser_test_html("<title>Workspace background</title><input>");
     try pageTitle("Workspace background");
     try Fixture.draw(&window, 8, false);
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_visible());
     hub.openWorkspace();
     for (9..17) |i| try Fixture.draw(&window, i, false);
     try std.testing.expect(hub.workspace_modal_for_test.h > 0);
-    try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 0), bananaflix_browser_test_visible());
     try Fixture.draw(&window, 17, true);
     try Fixture.draw(&window, 18, false);
     try std.testing.expectEqual(@as(f32, 0), hub.workspace_modal_for_test.h);
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_visible());
     hub.openWorkspace();
     browser.requestBridgeView();
     try Fixture.draw(&window, 19, false);
@@ -232,15 +232,15 @@ test "Native embedded browser security measures owned traffic and removes tracki
     theme.markUiThread();
     for (0..8) |i| try frame(&window, i, true);
     try std.testing.expectEqual(@as(usize, 0), browser.recentsForStart().len);
-    privacy.api.opal_extensions_security_configure(@embedFile("../services/browser_security.js"));
-    privacy.api.opal_extensions_configure("{\"canvas\":false,\"proxy_mode\":\"system\",\"block_ads\":true,\"block_trackers\":true,\"clean_tracking_cookies\":true}", "", 0);
-    defer privacy.api.opal_extensions_configure("{\"canvas\":true,\"proxy_mode\":\"system\"}", @embedFile("../services/browser_canvas_guard.js"), 0);
+    privacy.api.bananaflix_extensions_security_configure(@embedFile("../services/browser_security.js"));
+    privacy.api.bananaflix_extensions_configure("{\"canvas\":false,\"proxy_mode\":\"system\",\"block_ads\":true,\"block_trackers\":true,\"clean_tracking_cookies\":true}", "", 0);
+    defer privacy.api.bananaflix_extensions_configure("{\"canvas\":true,\"proxy_mode\":\"system\"}", @embedFile("../services/browser_canvas_guard.js"), 0);
     for (0..500) |_| {
-        native.api.opal_browser_test_pump();
-        if (privacy.api.opal_security_rules_ready() != 0) break;
+        native.api.bananaflix_browser_test_pump();
+        if (privacy.api.bananaflix_security_rules_ready() != 0) break;
     }
-    if (privacy.api.opal_security_rules_ready() == 0) std.debug.print("security content rules never compiled\n", .{});
-    try std.testing.expect(privacy.api.opal_security_rules_ready() != 0);
+    if (privacy.api.bananaflix_security_rules_ready() == 0) std.debug.print("security content rules never compiled\n", .{});
+    try std.testing.expect(privacy.api.bananaflix_security_rules_ready() != 0);
     privacy.resetStats();
     var server = try (try std.Io.net.IpAddress.parse("127.0.0.1", 0)).listen(io.io(), .{ .reuse_address = true });
     defer server.deinit(io.io());
@@ -253,9 +253,9 @@ test "Native embedded browser security measures owned traffic and removes tracki
     }
     try ownedNavigate(server.socket.address.getPort(), "a", "First A");
     var out: [256]u8 = undefined;
-    _ = try pageScript("document.cookie='_ga=tracking;path=/';document.cookie='sessionid=keep;path=/';let ad=new Image();ad.src='https://pagead2.googlesyndication.com/opal-native-fixture.gif';document.body.append(ad);'set'", &out);
+    _ = try pageScript("document.cookie='_ga=tracking;path=/';document.cookie='sessionid=keep;path=/';let ad=new Image();ad.src='https://pagead2.googlesyndication.com/bananaflix-native-fixture.gif';document.body.append(ad);'set'", &out);
     for (0..800) |_| {
-        native.api.opal_browser_test_pump();
+        native.api.bananaflix_browser_test_pump();
         const stats = privacy.stats();
         if (stats.bytes > 0 and stats.ads > 0 and stats.cookies > 0) break;
     }
@@ -298,50 +298,50 @@ test "Native embedded browser security pool verifies the proxy route and expires
     }
     var config: [1024:0]u8 = @splat(0);
     _ = try std.fmt.bufPrint(&config, "{{\"proxy_mode\":\"pool\",\"profiles\":[{{\"kind\":\"http\",\"host\":\"127.0.0.1\",\"port\":{d}}},{{\"kind\":\"http\",\"host\":\"127.0.0.1\",\"port\":9}}]}}", .{server.socket.address.getPort()});
-    privacy.api.opal_extensions_configure(&config, "", 0);
-    defer privacy.api.opal_extensions_configure("{\"proxy_mode\":\"system\"}", "", 0);
-    privacy.api.opal_security_pool_scan();
+    privacy.api.bananaflix_extensions_configure(&config, "", 0);
+    defer privacy.api.bananaflix_extensions_configure("{\"proxy_mode\":\"system\"}", "", 0);
+    privacy.api.bananaflix_security_pool_scan();
     for (0..1200) |_| {
-        native.api.opal_browser_test_pump();
-        if (privacy.api.opal_security_pool_health(0) != 1 and privacy.api.opal_security_pool_health(1) != 1) break;
+        native.api.bananaflix_browser_test_pump();
+        if (privacy.api.bananaflix_security_pool_health(0) != 1 and privacy.api.bananaflix_security_pool_health(1) != 1) break;
     }
     try std.testing.expect(fixture.seen.load(.acquire));
-    try std.testing.expectEqual(@as(c_int, -1), privacy.api.opal_security_pool_health(0));
-    try std.testing.expectEqual(@as(c_int, 0), privacy.api.opal_security_pool_count());
-    privacy.api.opal_security_test_pool_lease(0, 60);
-    privacy.api.opal_security_test_pool_lease(1, 60);
-    try std.testing.expectEqual(@as(c_int, 0), privacy.api.opal_security_pool_selected());
-    privacy.api.opal_security_pool_rotate();
-    try std.testing.expectEqual(@as(c_int, 1), privacy.api.opal_security_pool_selected());
-    privacy.api.opal_security_test_pool_lease(0, -1);
-    privacy.api.opal_security_test_pool_lease(1, -1);
-    try std.testing.expectEqual(@as(c_int, -1), privacy.api.opal_security_pool_selected());
-    try std.testing.expectEqual(@as(c_int, 0), privacy.api.opal_security_pool_count());
+    try std.testing.expectEqual(@as(c_int, -1), privacy.api.bananaflix_security_pool_health(0));
+    try std.testing.expectEqual(@as(c_int, 0), privacy.api.bananaflix_security_pool_count());
+    privacy.api.bananaflix_security_test_pool_lease(0, 60);
+    privacy.api.bananaflix_security_test_pool_lease(1, 60);
+    try std.testing.expectEqual(@as(c_int, 0), privacy.api.bananaflix_security_pool_selected());
+    privacy.api.bananaflix_security_pool_rotate();
+    try std.testing.expectEqual(@as(c_int, 1), privacy.api.bananaflix_security_pool_selected());
+    privacy.api.bananaflix_security_test_pool_lease(0, -1);
+    privacy.api.bananaflix_security_test_pool_lease(1, -1);
+    try std.testing.expectEqual(@as(c_int, -1), privacy.api.bananaflix_security_pool_selected());
+    try std.testing.expectEqual(@as(c_int, 0), privacy.api.bananaflix_security_pool_count());
 }
 test "Native embedded browser security starts and stops the real Tor daemon without blocking UI" {
     const privacy = @import("../services/browser_privacy.zig");
     try prepareProfile();
     var base: [1024]u8 = undefined;
     var directory: [2048:0]u8 = @splat(0);
-    _ = try std.fmt.bufPrint(&directory, "{s}/opal-tor-fixture-{d}", .{ io.tmpDir(&base), io.milliTimestamp() });
+    _ = try std.fmt.bufPrint(&directory, "{s}/bananaflix-tor-fixture-{d}", .{ io.tmpDir(&base), io.milliTimestamp() });
     defer io.cwdDeleteTree(std.mem.sliceTo(&directory, 0)) catch {};
     defer privacy.shutdown();
-    privacy.api.opal_security_tick(&directory, 1);
-    if (privacy.api.opal_security_tor_pid() == 0) return error.SkipZigTest;
-    try std.testing.expectEqual(@as(c_int, 1), privacy.api.opal_security_tor_status());
+    privacy.api.bananaflix_security_tick(&directory, 1);
+    if (privacy.api.bananaflix_security_tor_pid() == 0) return error.SkipZigTest;
+    try std.testing.expectEqual(@as(c_int, 1), privacy.api.bananaflix_security_tor_status());
     // Bootstrap is asynchronous. Until it completes, the browser uses a closed
     // local port, rather than a foreign listener or an unverified route.
-    try std.testing.expectEqual(@as(c_int, 9), privacy.api.opal_security_tor_port());
+    try std.testing.expectEqual(@as(c_int, 9), privacy.api.bananaflix_security_tor_port());
     var listening = false;
     for (0..500) |_| {
-        native.api.opal_browser_test_pump();
-        listening = privacy.api.opal_security_test_tor_listener() != 0;
+        native.api.bananaflix_browser_test_pump();
+        listening = privacy.api.bananaflix_security_test_tor_listener() != 0;
         if (listening) break;
     }
     try std.testing.expect(listening);
-    privacy.api.opal_security_tick(&directory, 0);
-    try std.testing.expectEqual(@as(c_int, 0), privacy.api.opal_security_tor_status());
-    try std.testing.expectEqual(@as(c_int, 0), privacy.api.opal_security_tor_pid());
+    privacy.api.bananaflix_security_tick(&directory, 0);
+    try std.testing.expectEqual(@as(c_int, 0), privacy.api.bananaflix_security_tor_status());
+    try std.testing.expectEqual(@as(c_int, 0), privacy.api.bananaflix_security_tor_pid());
 }
 test "Native embedded browser keyboard command tab shortcuts are owned by the macOS menu" {
     const browser = @import("../services/browser.zig");
@@ -361,7 +361,7 @@ test "Native embedded browser keyboard command tab shortcuts are owned by the ma
     @import("titlebar.zig").close_requested = false;
     defer @import("titlebar.zig").close_requested = old_close_requested;
     for (0..8) |i| try frame(&window, i, true);
-    opal_app_menu_test_new_tab();
+    bananaflix_app_menu_test_new_tab();
     @import("../macos/app_menu.zig").frameTick();
     try std.testing.expectEqual(@as(usize, 2), browser.tabsView().count);
     for ([_]dvui.enums.Key{ .t, .w }, 0..) |code, i| {
@@ -377,7 +377,7 @@ test "Native embedded browser keyboard command tab shortcuts are owned by the ma
     // The native action runs before the mirrored key reaches global input.
     // Closing the last tab creates another new tab and leaves BananaFlix running.
     for (0..2) |i| {
-        opal_app_menu_test_close();
+        bananaflix_app_menu_test_close();
         @import("../macos/app_menu.zig").frameTick();
         try window.begin(@as(i128, @intCast(i + 12)) * 16_666_667);
         errdefer _ = window.end(.{}) catch null;
@@ -411,9 +411,9 @@ test "Native embedded browser renders HTML and extracts actual DOM text" {
     theme.markUiThread();
     for (0..8) |i| try frame(&window, i, true);
     // Blank tabs use BananaFlix's native dashboard, with the WebKit child hidden.
-    try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 0), bananaflix_browser_test_visible());
     try std.testing.expect(@import("browser_start.zig").rendered_for_test);
-    try std.testing.expectEqual(@as(c_int, 1), native.api.opal_browser_test_attached());
+    try std.testing.expectEqual(@as(c_int, 1), native.api.bananaflix_browser_test_attached());
     const Fixture = struct {
         const html = "<html><head><title>BananaFlix embedded fixture</title></head><body><input value='Native typing'><button onclick=\"document.body.dataset.clicked='yes'\">Click</button><p>Native WebKit page</p><script>document.querySelector('button').click();document.title += document.body.dataset.clicked === 'yes' ? ' interactive' : ' broken';</script></body></html>";
         fn serve(listener: *std.Io.net.Server) void {
@@ -449,8 +449,8 @@ test "Native embedded browser renders HTML and extracts actual DOM text" {
     var found: c_int = -1;
     var loaded = false;
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        _ = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
+        native.api.bananaflix_browser_test_pump();
+        _ = native.api.bananaflix_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
         if (std.mem.eql(u8, std.mem.sliceTo(&title, 0), "BananaFlix embedded fixture interactive") and loading == 0) {
             loaded = true;
             break;
@@ -458,25 +458,25 @@ test "Native embedded browser renders HTML and extracts actual DOM text" {
     }
     try std.testing.expect(loaded);
     try std.testing.expectEqualStrings(requested, std.mem.sliceTo(&url, 0));
-    native.api.opal_browser_read();
+    native.api.bananaflix_browser_read();
     var text: [8192]u8 = undefined;
     var read = false;
     for (0..300) |_| {
-        native.api.opal_browser_test_pump();
-        const flags = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
+        native.api.bananaflix_browser_test_pump();
+        const flags = native.api.bananaflix_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
         if (flags & 32 != 0) {
-            const n = native.api.opal_browser_reader(&text, text.len);
+            const n = native.api.bananaflix_browser_reader(&text, text.len);
             try std.testing.expect(std.mem.indexOf(u8, text[0..n], "Native WebKit page") != null);
             read = true;
             break;
         }
     }
     try std.testing.expect(read);
-    native.api.opal_browser_find("Native WebKit", 0);
+    native.api.bananaflix_browser_find("Native WebKit", 0);
     var match = false;
     for (0..300) |_| {
-        native.api.opal_browser_test_pump();
-        const flags = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
+        native.api.bananaflix_browser_test_pump();
+        const flags = native.api.bananaflix_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
         if (flags & 16 != 0) {
             match = found == 1;
             break;
@@ -484,44 +484,44 @@ test "Native embedded browser renders HTML and extracts actual DOM text" {
     }
     try std.testing.expect(match);
     // Hover navigation crops the native child instead of resizing/reflowing it.
-    const width_before = opal_browser_test_page_width();
-    native.api.opal_browser_occlude_left(native.viewport.x + native.viewport.w * 0.25);
+    const width_before = bananaflix_browser_test_page_width();
+    native.api.bananaflix_browser_occlude_left(native.viewport.x + native.viewport.w * 0.25);
     native.endFrame(true, 0, true);
-    try std.testing.expectApproxEqAbs(width_before, opal_browser_test_page_width(), 0.1);
-    try std.testing.expectApproxEqAbs(width_before * 0.75, opal_browser_test_clip_width(), 0.1);
-    native.api.opal_browser_occlude_left(0);
+    try std.testing.expectApproxEqAbs(width_before, bananaflix_browser_test_page_width(), 0.1);
+    try std.testing.expectApproxEqAbs(width_before * 0.75, bananaflix_browser_test_clip_width(), 0.1);
+    native.api.bananaflix_browser_occlude_left(0);
     native.endFrame(true, 0, true);
-    try std.testing.expectApproxEqAbs(width_before, opal_browser_test_clip_width(), 0.1);
+    try std.testing.expectApproxEqAbs(width_before, bananaflix_browser_test_clip_width(), 0.1);
     // Navigation away and global controls must never be covered by the native child.
     try frame(&window, 9, false);
-    try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 0), bananaflix_browser_test_visible());
     try frame(&window, 10, true);
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_visible());
     state.app.command_palette_open = true;
     try frame(&window, 11, true);
-    try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 0), bananaflix_browser_test_visible());
     state.app.command_palette_open = false;
     try frame(&window, 12, true);
     // A corner notification reveals SDL widgets and passes their clicks through
     // while the surrounding webpage remains visible and keeps its viewport.
     const pixels = window.rect_pixels;
-    native.api.opal_browser_occlude_popup(pixels.w - 300, pixels.h - 250, 280, 200, pixels.w, pixels.h);
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_visible());
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_popup_hole());
-    try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_popup_passthrough());
-    native.api.opal_browser_occlude_popup(0, 0, 0, 0, pixels.w, pixels.h);
-    try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_popup_hole());
+    native.api.bananaflix_browser_occlude_popup(pixels.w - 300, pixels.h - 250, 280, 200, pixels.w, pixels.h);
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_visible());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_popup_hole());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_popup_passthrough());
+    native.api.bananaflix_browser_occlude_popup(0, 0, 0, 0, pixels.w, pixels.h);
+    try std.testing.expectEqual(@as(c_int, 0), bananaflix_browser_test_popup_hole());
 
-    if (io.getenv("OPAL_NATIVE_BROWSER_SNAPSHOT")) |path| {
+    if (io.getenv("BANANAFLIX_NATIVE_BROWSER_SNAPSHOT")) |path| {
         var path_z: [2048:0]u8 = @splat(0);
         if (path.len >= path_z.len) return error.PathTooLong;
         @memcpy(path_z[0..path.len], path);
-        opal_browser_test_snapshot(&path_z);
+        bananaflix_browser_test_snapshot(&path_z);
         for (0..300) |_| {
-            native.api.opal_browser_test_pump();
-            if (opal_browser_test_snapshot_result() != 0) break;
+            native.api.bananaflix_browser_test_pump();
+            if (bananaflix_browser_test_snapshot_result() != 0) break;
         }
-        try std.testing.expectEqual(@as(c_int, 1), opal_browser_test_snapshot_result());
+        try std.testing.expectEqual(@as(c_int, 1), bananaflix_browser_test_snapshot_result());
     }
 }
 test "Native embedded browser recent cards stay in one scrollable row" {
@@ -621,7 +621,7 @@ test "Native embedded browser aligns address controls above tabs and hover leave
         var selected_new: u32 = 0;
         for (0..25) |index| {
             if (index == 2) {
-                native.api.opal_browser_test_html("<title>Layout document</title><p>Viewport fixture</p>");
+                native.api.bananaflix_browser_test_html("<title>Layout document</title><p>Viewport fixture</p>");
                 try pageTitle("Layout document");
             }
             try window.begin(@as(i128, @intCast(index + 1)) * 16_666_667);
@@ -672,7 +672,7 @@ test "Native embedded browser aligns address controls above tabs and hover leave
                 const tabs = browser.tabsView();
                 try std.testing.expectEqual(@as(usize, 1), tabs.count);
                 try std.testing.expect(tabs.items[tabs.active].id != selected_new);
-                try std.testing.expectEqual(@as(c_int, 1), opal_extensions_test_tab_count());
+                try std.testing.expectEqual(@as(c_int, 1), bananaflix_extensions_test_tab_count());
             }
             if (index >= 8) {
                 try std.testing.expect(native.viewport.y <= 96 * scale * size.scale);
@@ -682,15 +682,15 @@ test "Native embedded browser aligns address controls above tabs and hover leave
                 try std.testing.expectApproxEqAbs(more.center().y, address.center().y, 1);
                 try std.testing.expectApproxEqAbs(before.x, native.viewport.x, 1);
                 try std.testing.expectApproxEqAbs(before.w, native.viewport.w, 1);
-                try std.testing.expectEqual(@as(c_int, if (browser.isStartPage()) 0 else 1), opal_browser_test_visible());
+                try std.testing.expectEqual(@as(c_int, if (browser.isStartPage()) 0 else 1), bananaflix_browser_test_visible());
                 if (width >= 400 and index < 13) {
-                    try std.testing.expect(opal_browser_test_clip_width() < opal_browser_test_page_width());
+                    try std.testing.expect(bananaflix_browser_test_clip_width() < bananaflix_browser_test_page_width());
                     try std.testing.expectApproxEqAbs(208 * scale * size.scale, shell.sidebarBoundsForTest().sidebar.w, 1);
                 }
             }
         }
     }
-    if (io.getenv("OPAL_NATIVE_CAPTURE_DIR") != null) {
+    if (io.getenv("BANANAFLIX_NATIVE_CAPTURE_DIR") != null) {
         const Preview = struct {
             fn setup() !void {
                 browser.resetTabsForTest();
@@ -712,7 +712,7 @@ test "Native embedded browser aligns address controls above tabs and hover leave
         for ([_]u32{ 1280, 640, 375 }) |width| try @import("native_capture.zig").capture(width, 220, "browser-tabs-aligned", Preview.setup, Preview.draw, Preview.cleanup);
     }
 }
-extern fn opal_wallpaper_status() c_int;
+extern fn bananaflix_wallpaper_status() c_int;
 test "Native embedded browser performance avoids unchanged layout metadata and protection resets" {
     const browser = @import("../services/browser.zig");
     browser.resetTabsForTest();
@@ -722,24 +722,24 @@ test "Native embedded browser performance avoids unchanged layout metadata and p
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
     theme.markUiThread();
-    @import("../services/browser_privacy.zig").api.opal_extensions_configure("{\"canvas\":true,\"proxy_mode\":\"system\",\"canvas_exceptions\":[]}", @embedFile("../services/browser_canvas_guard.js"), 0);
+    @import("../services/browser_privacy.zig").api.bananaflix_extensions_configure("{\"canvas\":true,\"proxy_mode\":\"system\",\"canvas_exceptions\":[]}", @embedFile("../services/browser_canvas_guard.js"), 0);
     for (0..8) |i| try frame(&window, i, true);
     browser.refreshTabs();
-    const reads = opal_browser_test_metadata_reads();
+    const reads = bananaflix_browser_test_metadata_reads();
     for (0..100) |_| browser.refreshTabs();
-    try std.testing.expectEqual(reads, opal_browser_test_metadata_reads());
+    try std.testing.expectEqual(reads, bananaflix_browser_test_metadata_reads());
     native.endFrame(true, 0, true);
-    const writes = opal_browser_test_presentation_writes();
+    const writes = bananaflix_browser_test_presentation_writes();
     for (0..100) |_| native.endFrame(true, 0, true);
-    try std.testing.expectEqual(writes, opal_browser_test_presentation_writes());
+    try std.testing.expectEqual(writes, bananaflix_browser_test_presentation_writes());
     browser.newTab("");
     try frame(&window, 8, true);
-    const applications = opal_extensions_test_settings_applications();
+    const applications = bananaflix_extensions_test_settings_applications();
     for (0..40) |_| browser.cycleTab(false);
-    try std.testing.expectEqual(applications, opal_extensions_test_settings_applications());
-    native.api.opal_browser_test_html("<title>Stable page</title>");
+    try std.testing.expectEqual(applications, bananaflix_extensions_test_settings_applications());
+    native.api.bananaflix_browser_test_html("<title>Stable page</title>");
     try pageTitle("Stable page");
-    native.api.opal_browser_test_html("<title>Fresh metadata</title>");
+    native.api.bananaflix_browser_test_html("<title>Fresh metadata</title>");
     try pageTitle("Fresh metadata");
     browser.refreshTabs();
     try std.testing.expectEqualStrings("Fresh metadata", browser.tabsView().items[browser.tabsView().active].title.text());
@@ -759,7 +759,7 @@ test "Native embedded browser performance twenty heavy documents survive seeded 
     for (0..20) |i| {
         browser.newTab("");
         try frame(&window, i, true);
-        native.api.opal_browser_test_html("<title>Preparing benchmark</title><input id='entry'><main></main><canvas width='960' height='540'></canvas><script>let m=document.querySelector('main');for(let i=0;i<1500;i++){let p=document.createElement('p');p.textContent='Benchmark card '+i;m.appendChild(p)}let c=document.querySelector('canvas').getContext('2d');for(let i=0;i<2000;i++){c.fillStyle=`hsl(${i%360} 60% 40%)`;c.fillRect(i%960,i%540,60,40)}document.title='Heavy benchmark';</script>");
+        native.api.bananaflix_browser_test_html("<title>Preparing benchmark</title><input id='entry'><main></main><canvas width='960' height='540'></canvas><script>let m=document.querySelector('main');for(let i=0;i<1500;i++){let p=document.createElement('p');p.textContent='Benchmark card '+i;m.appendChild(p)}let c=document.querySelector('canvas').getContext('2d');for(let i=0;i<2000;i++){c.fillStyle=`hsl(${i%360} 60% 40%)`;c.fillRect(i%960,i%540,60,40)}document.title='Heavy benchmark';</script>");
         try pageTitle("Heavy benchmark");
         var script: [128:0]u8 = @splat(0);
         _ = try std.fmt.bufPrint(&script, "document.querySelector('#entry').value='{d}'", .{i});
@@ -767,7 +767,7 @@ test "Native embedded browser performance twenty heavy documents survive seeded 
         _ = try pageScript(&script, &out);
     }
     try std.testing.expectEqual(@as(usize, 20), browser.tabsView().count);
-    try std.testing.expectEqual(@as(c_int, 20), opal_extensions_test_tab_count());
+    try std.testing.expectEqual(@as(c_int, 20), bananaflix_extensions_test_tab_count());
     var random = std.Random.DefaultPrng.init(0x0a1_20261103);
     var timings: [120]i64 = undefined;
     for (&timings, 0..) |*elapsed, i| {
@@ -872,7 +872,7 @@ test "Native embedded browser tabs retain documents independent history and exte
     native.endFrame(true, 0, true);
     try ownedNavigate(port, "second", "Second tab");
     try std.testing.expectEqualStrings("1", try pageScript("document.cookie.includes('shared=value')", &result));
-    try std.testing.expectEqual(@as(c_int, 2), opal_extensions_test_tab_count());
+    try std.testing.expectEqual(@as(c_int, 2), bananaflix_extensions_test_tab_count());
     try std.testing.expect(native.selectTab(1));
     native.endFrame(true, 0, true);
     try pageTitle("First A");
@@ -885,7 +885,7 @@ test "Native embedded browser tabs retain documents independent history and exte
     try std.testing.expectEqualStrings("second tab", try pageScript("document.querySelector('#entry').value", &result));
     try std.testing.expect(native.selectTab(1));
     native.closeTab(2);
-    try std.testing.expectEqual(@as(c_int, 1), opal_extensions_test_tab_count());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_extensions_test_tab_count());
     try pageTitle("First B");
 }
 test "Native embedded browser companion wallpaper is below icons and never takes focus" {
@@ -897,7 +897,7 @@ test "Native embedded browser companion wallpaper is below icons and never takes
     defer backend.deinit();
     var temp: [1024]u8 = undefined;
     var path_buf: [1400]u8 = undefined;
-    const path_text = try std.fmt.bufPrint(&path_buf, "{s}/opal-wallpaper-fixture-{d}.mp4", .{ io.tmpDir(&temp), io.milliTimestamp() });
+    const path_text = try std.fmt.bufPrint(&path_buf, "{s}/bananaflix-wallpaper-fixture-{d}.mp4", .{ io.tmpDir(&temp), io.milliTimestamp() });
     path_buf[path_text.len] = 0;
     const path = path_buf[0..path_text.len :0];
     defer io.cwdDeleteFile(path) catch {};
@@ -909,13 +909,13 @@ test "Native embedded browser companion wallpaper is below icons and never takes
         std.debug.print("wallpaper fixture ffmpeg failed: {s}\n", .{result.output});
         return error.TestUnexpectedResult;
     }
-    try std.testing.expectEqual(@as(c_int, 1), opal_wallpaper_start(path, 1));
-    defer opal_wallpaper_stop();
-    try std.testing.expectEqual(@as(c_int, 1), opal_wallpaper_test_desktop());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_wallpaper_start(path, 1));
+    defer bananaflix_wallpaper_stop();
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_wallpaper_test_desktop());
     var ready = false;
     for (0..1000) |_| {
-        native.api.opal_browser_test_pump();
-        const status = opal_wallpaper_status();
+        native.api.bananaflix_browser_test_pump();
+        const status = bananaflix_wallpaper_status();
         try std.testing.expect(status >= 0);
         if (status == 1) {
             ready = true;
@@ -923,7 +923,7 @@ test "Native embedded browser companion wallpaper is below icons and never takes
         }
     }
     try std.testing.expect(ready);
-    try std.testing.expectEqual(@as(c_int, 1), opal_wallpaper_test_desktop());
-    opal_wallpaper_stop();
-    try std.testing.expectEqual(@as(c_int, -1), opal_wallpaper_status());
+    try std.testing.expectEqual(@as(c_int, 1), bananaflix_wallpaper_test_desktop());
+    bananaflix_wallpaper_stop();
+    try std.testing.expectEqual(@as(c_int, -1), bananaflix_wallpaper_status());
 }

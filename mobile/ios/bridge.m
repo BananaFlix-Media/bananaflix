@@ -8,13 +8,13 @@
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <sqlite3.h>
-void opal_ios_prepare_environment(void) {
+void bananaflix_ios_prepare_environment(void) {
     // Immersive: the home indicator fades out until the bottom edge is touched.
     SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "1");
     NSFileManager *files = NSFileManager.defaultManager;
     NSURL *support = [files URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
     NSURL *cache = [files URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
-    NSURL *config = [support URLByAppendingPathComponent:@"opal" isDirectory:YES];
+    NSURL *config = [support URLByAppendingPathComponent:@"bananaflix" isDirectory:YES];
     [files createDirectoryAtURL:config withIntermediateDirectories:YES attributes:@{NSFileProtectionKey:NSFileProtectionCompleteUntilFirstUserAuthentication} error:nil];
     // Torrents keep writing while the phone is locked (background audio):
     // downloads must not use the "Complete" class, which denies I/O when locked.
@@ -23,8 +23,8 @@ void opal_ios_prepare_environment(void) {
     [files setAttributes:@{NSFileProtectionKey:NSFileProtectionCompleteUntilFirstUserAuthentication} ofItemAtPath:downloads.path error:nil];
     setenv("XDG_CONFIG_HOME", support.path.UTF8String, 1);
     setenv("XDG_CACHE_HOME", cache.path.UTF8String, 1);
-    NSURL *legacy = [support URLByAppendingPathComponent:@"opal.db"];
-    NSURL *current = [config URLByAppendingPathComponent:@"opal.db"];
+    NSURL *legacy = [support URLByAppendingPathComponent:@"bananaflix.db"];
+    NSURL *current = [config URLByAppendingPathComponent:@"bananaflix.db"];
     if ([files fileExistsAtPath:legacy.path] && ![files fileExistsAtPath:current.path]) {
         sqlite3 *from = NULL, *to = NULL;
         if (sqlite3_open_v2(legacy.path.UTF8String, &from, SQLITE_OPEN_READONLY, NULL) == SQLITE_OK && sqlite3_open(current.path.UTF8String, &to) == SQLITE_OK) {
@@ -36,16 +36,16 @@ void opal_ios_prepare_environment(void) {
     }
 }
 // Read from worker threads (TLS setup): copy once, never an autoreleased pointer.
-const char *opal_ios_resource_dir(void) {
+const char *bananaflix_ios_resource_dir(void) {
     static char *dir; static dispatch_once_t once;
     dispatch_once(&once, ^{ @autoreleasepool { dir = strdup(NSBundle.mainBundle.resourcePath.fileSystemRepresentation ?: ""); } });
     return dir;
 }
-void opal_ios_log(const unsigned char *bytes, size_t len) { fwrite(bytes, 1, len, stderr); fputc('\n', stderr); fflush(stderr); }
-void opal_ios_metadata(void) { SDL_SetAppMetadata("BananaFlix", "0.1.0", "app.bananaflix.ios"); }
+void bananaflix_ios_log(const unsigned char *bytes, size_t len) { fwrite(bytes, 1, len, stderr); fputc('\n', stderr); fflush(stderr); }
+void bananaflix_ios_metadata(void) { SDL_SetAppMetadata("BananaFlix", "0.1.0", "app.bananaflix.ios"); }
 
 // ImageIO supplies the shared image decoder's WebP seam on iOS.
-int opal_webp_info(const unsigned char *bytes, size_t length, int *width, int *height) {
+int bananaflix_webp_info(const unsigned char *bytes, size_t length, int *width, int *height) {
     CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)[NSData dataWithBytesNoCopy:(void *)bytes length:length freeWhenDone:NO], NULL);
     if (!source) return 0;
     NSDictionary *properties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
@@ -54,7 +54,7 @@ int opal_webp_info(const unsigned char *bytes, size_t length, int *width, int *h
     if (w.longLongValue <= 0 || h.longLongValue <= 0 || w.longLongValue > INT_MAX || h.longLongValue > INT_MAX) return 0;
     *width = w.intValue; *height = h.intValue; return 1;
 }
-unsigned char *opal_webp_decode_rgba(const unsigned char *bytes, size_t length, int width, int height, size_t rgba_bytes) {
+unsigned char *bananaflix_webp_decode_rgba(const unsigned char *bytes, size_t length, int width, int height, size_t rgba_bytes) {
     if (width <= 0 || height <= 0 || (uint64_t)width * height * 4 != rgba_bytes) return NULL;
     CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)[NSData dataWithBytesNoCopy:(void *)bytes length:length freeWhenDone:NO], NULL);
     if (!source) return NULL;
@@ -95,27 +95,27 @@ static UIViewController *presenter(void) {
 }
 static void set_status(NSString *value) { status_text = value; wake_ui(); }
 static void play(NSURL *url) {
-    extern bool opal_ios_valid_media_url(const char *raw);
-    if (!url || (!url.isFileURL && !opal_ios_valid_media_url(url.absoluteString.UTF8String)) || url.user.length || url.password.length) {
+    extern bool bananaflix_ios_valid_media_url(const char *raw);
+    if (!url || (!url.isFileURL && !bananaflix_ios_valid_media_url(url.absoluteString.UTF8String)) || url.user.length || url.password.length) {
         set_status(@"Enter a valid media URL."); return;
     }
-    extern bool opal_ios_open_media(const char *raw);
+    extern bool bananaflix_ios_open_media(const char *raw);
     NSError *audio_error = nil;
     [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeMoviePlayback options:0 error:&audio_error];
     [AVAudioSession.sharedInstance setActive:YES error:&audio_error];
     if (audio_error) { set_status(@"Could not open audio output."); return; }
     const char *location = url.isFileURL ? url.path.UTF8String : url.absoluteString.UTF8String;
-    if (!opal_ios_open_media(location)) { set_status(@"Could not open media."); return; }
+    if (!bananaflix_ios_open_media(location)) { set_status(@"Could not open media."); return; }
     set_status(@"Playing");
     if (smoke_test) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        extern bool opal_ios_player_probe(double *time, bool *video);
+        extern bool bananaflix_ios_player_probe(double *time, bool *video);
         double time = 0; bool video = false;
-        bool ok = opal_ios_player_probe(&time, &video);
-        fprintf(stderr, "OPAL_IOS_SHARED_PLAYER_%s time=%.2f texture=%d\n", ok ? "OK" : "FAILED", time, video); fflush(stderr);
+        bool ok = bananaflix_ios_player_probe(&time, &video);
+        fprintf(stderr, "BANANAFLIX_IOS_SHARED_PLAYER_%s time=%.2f texture=%d\n", ok ? "OK" : "FAILED", time, video); fflush(stderr);
     });
 
 }
-void opal_ios_safe_area(float *top, float *bottom, float *left, float *right, float *keyboard) {
+void bananaflix_ios_safe_area(float *top, float *bottom, float *left, float *right, float *keyboard) {
     static CGFloat keyboard_overlap;
     static id observer;
     if (!observer) observer = [NSNotificationCenter.defaultCenter addObserverForName:UIKeyboardWillChangeFrameNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification) {
@@ -130,20 +130,20 @@ void opal_ios_safe_area(float *top, float *bottom, float *left, float *right, fl
     *keyboard = keyboard_overlap;
 }
 // UI walk: rotate the scene like the user turning the phone.
-void opal_ios_set_landscape(bool landscape) {
+void bananaflix_ios_set_landscape(bool landscape) {
     UIWindowScene *scene = app_window().windowScene;
     UIInterfaceOrientationMask mask = landscape ? UIInterfaceOrientationMaskLandscapeRight : UIInterfaceOrientationMaskPortrait;
     [app_window().rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
     [scene requestGeometryUpdateWithPreferences:[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask] errorHandler:^(NSError *error) {
-        fprintf(stderr, "opal: rotate failed: %s\n", error.localizedDescription.UTF8String);
+        fprintf(stderr, "bananaflix: rotate failed: %s\n", error.localizedDescription.UTF8String);
     }];
 }
-void opal_ios_open_demo(void) { play([NSBundle.mainBundle URLForResource:@"OpalPreview" withExtension:@"mp4"]); }
+void bananaflix_ios_open_demo(void) { play([NSBundle.mainBundle URLForResource:@"BananaFlixPreview" withExtension:@"mp4"]); }
 
-@interface OpalDocuments : NSObject <UIDocumentPickerDelegate>
+@interface BananaFlixDocuments : NSObject <UIDocumentPickerDelegate>
 @end
-static OpalDocuments *documents;
-@implementation OpalDocuments
+static BananaFlixDocuments *documents;
+@implementation BananaFlixDocuments
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
     NSURL *source = urls.firstObject; if (!source) return;
     BOOL scoped = [source startAccessingSecurityScopedResource];
@@ -160,15 +160,15 @@ static OpalDocuments *documents;
 }
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller { set_status(@"Ready to play"); }
 @end
-void opal_ios_import(void) {
-    if (!documents) documents = [OpalDocuments new];
+void bananaflix_ios_import(void) {
+    if (!documents) documents = [BananaFlixDocuments new];
     UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeMovie, UTTypeAudio, UTTypePDF, UTTypeEPUB, UTTypeZIP, UTTypePlaylist,
         [UTType typeWithFilenameExtension:@"torrent"] ?: UTTypeData, [UTType typeWithFilenameExtension:@"cbz"] ?: UTTypeZIP,
         [UTType typeWithFilenameExtension:@"cbr"] ?: UTTypeData] asCopy:YES];
     picker.delegate = documents; picker.allowsMultipleSelection = NO;
     [presenter() presentViewController:picker animated:YES completion:nil];
 }
-bool opal_ios_ui_test(void) {
+bool bananaflix_ios_ui_test(void) {
     static int cached = -1;
     if (cached < 0) cached = [NSProcessInfo.processInfo.arguments containsObject:@"--ui-test"];
     return cached;
@@ -182,14 +182,14 @@ bool opal_ios_ui_test(void) {
 static int frame_min, frame_max, frame_preferred; // 0 = SDL's default range
 static int applied_min = -1, applied_max = -1, applied_preferred = -1;
 static void (*sdl_app_iteration)(id, SEL, CADisplayLink *);
-static void opal_app_iteration(id target, SEL cmd, CADisplayLink *link) {
+static void bananaflix_app_iteration(id target, SEL cmd, CADisplayLink *link) {
     if (frame_max > 0 && (frame_min != applied_min || frame_max != applied_max || frame_preferred != applied_preferred)) {
         link.preferredFrameRateRange = CAFrameRateRangeMake(frame_min, frame_max, frame_preferred);
         applied_min = frame_min; applied_max = frame_max; applied_preferred = frame_preferred;
     }
     sdl_app_iteration(target, cmd, link);
 }
-void opal_ios_set_frame_rate(int min, int max, int preferred) {
+void bananaflix_ios_set_frame_rate(int min, int max, int preferred) {
     frame_min = min; frame_max = max; frame_preferred = preferred;
 }
 static void hook_display_link(void) {
@@ -197,13 +197,13 @@ static void hook_display_link(void) {
     // SDL3 src/main/ios/SDL_sysmain_callbacks.m; the link is private to SDL.
     Class cls = NSClassFromString(@"SDLIosMainCallbacksDisplayLink");
     Method method = cls ? class_getInstanceMethod(cls, NSSelectorFromString(@"appIteration:")) : NULL;
-    if (!method) { fprintf(stderr, "opal: display-link pacing unavailable (SDL changed)\n"); return; }
-    sdl_app_iteration = (void (*)(id, SEL, CADisplayLink *))method_setImplementation(method, (IMP)opal_app_iteration);
+    if (!method) { fprintf(stderr, "bananaflix: display-link pacing unavailable (SDL changed)\n"); return; }
+    sdl_app_iteration = (void (*)(id, SEL, CADisplayLink *))method_setImplementation(method, (IMP)bananaflix_app_iteration);
 }
 static void publish_power_state(void) {
-    extern void opal_ios_power_changed(bool low_power, int thermal);
+    extern void bananaflix_ios_power_changed(bool low_power, int thermal);
     NSProcessInfo *info = NSProcessInfo.processInfo;
-    opal_ios_power_changed(info.isLowPowerModeEnabled, (int)info.thermalState);
+    bananaflix_ios_power_changed(info.isLowPowerModeEnabled, (int)info.thermalState);
 }
 static void observe_power(void) {
     publish_power_state();
@@ -211,20 +211,20 @@ static void observe_power(void) {
         [NSNotificationCenter.defaultCenter addObserverForName:name object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { publish_power_state(); wake_ui(); }];
 }
 
-void opal_ios_ready(void) {
-    extern void opal_ios_background(void);
-    extern void opal_ios_foreground(void);
-    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { opal_ios_background(); }];
-    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { opal_ios_foreground(); }];
+void bananaflix_ios_ready(void) {
+    extern void bananaflix_ios_background(void);
+    extern void bananaflix_ios_foreground(void);
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { bananaflix_ios_background(); }];
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { bananaflix_ios_foreground(); }];
     hook_display_link();
     observe_power();
-    fprintf(stderr, "OPAL_IOS_UI_READY Zig/DVUI device build\n"); fflush(stderr);
+    fprintf(stderr, "BANANAFLIX_IOS_UI_READY Zig/DVUI device build\n"); fflush(stderr);
     smoke_test = [NSProcessInfo.processInfo.arguments containsObject:@"--smoke-test"];
-    if (smoke_test) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ opal_ios_open_demo(); });
+    if (smoke_test) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ bananaflix_ios_open_demo(); });
 }
 
 
-void opal_ios_open_link(void) {
+void bananaflix_ios_open_link(void) {
     UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Play a link" message:@"Open a compatible video or audio URL." preferredStyle:UIAlertControllerStyleAlert];
     [dialog addTextFieldWithConfigurationHandler:^(UITextField *field) { field.placeholder = @"https://…"; field.keyboardType = UIKeyboardTypeURL; field.autocapitalizationType = UITextAutocapitalizationTypeNone; field.autocorrectionType = UITextAutocorrectionTypeNo; }];
     [dialog addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];

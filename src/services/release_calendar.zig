@@ -184,7 +184,8 @@ fn worker(job: *Job) void {
         var b: [16]u8 = undefined;
         var path_buf: [320]u8 = undefined;
         if (std.fmt.bufPrint(&path_buf, "/3/discover/movie?primary_release_date.gte={s}&primary_release_date.lte={s}" ++
-            "&region={s}&with_release_type=2|3&sort_by=popularity.desc&page=1", .{ pure.ymd(first_day, &a), pure.ymd(first_day + @as(i64, pure.DAYS) - 1, &b), job.region[0..] })) |path| {
+            "&region={s}&with_release_type=2|3&sort_by=popularity.desc&page=1", .{ pure.ymd(first_day, &a), pure.ymd(first_day + @as(i64, pure.DAYS) - 1, &b), job.region[0..] })) |path|
+        {
             if (fetchCached(path, job.tmdb_key[0..job.tmdb_key_len])) |body| {
                 defer alloc.free(body);
                 movies = true;

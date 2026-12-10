@@ -338,7 +338,7 @@ fn jfCreds(base_out: []u8, tok_out: []u8) ?ServerCreds {
 
 // ── Plex (source 3) ──
 // `plex.zig` keeps its token/server URI in module-private state, but it PERSISTS
-// both to `~/.config/opal/plex.json` on every sign-in — so the Music tab reads
+// both to `~/.config/bananaflix/plex.json` on every sign-in — so the Music tab reads
 // that file rather than forcing a second PIN flow (or a cross-module accessor).
 // The file is re-read at most every PLEX_CREDS_TTL_S so signing in mid-session
 // lights the source up without a restart, and a signed-out state can't pin a

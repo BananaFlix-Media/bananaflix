@@ -56,7 +56,7 @@ core. BananaFlix is the product identity; OpalPlayer is the technological core.
   [`NOTICE`](NOTICE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and
   [`docs/licensing/LICENSING_AND_ATTRIBUTION.md`](docs/licensing/LICENSING_AND_ATTRIBUTION.md).
 
-See [ADR-0001](docs/decisions/ADR/0001-fork-and-preserve-opal-core.md) for the fork
+See [ADR-0001](docs/decisions/ADR/0001-fork-and-preserve-opalplayer-core.md) for the fork
 decision and [docs/quality/GIT_PROVENANCE_AUDIT.md](docs/quality/GIT_PROVENANCE_AUDIT.md)
 for the authorship audit.
 
@@ -83,7 +83,7 @@ means it was exercised on the target platform. Plans are never listed as shipped
 | Android / iOS / TV clients | **Inherited preview code; not validated by this release** | `mobile/`, platform docs |
 
 > **Pre-release honesty.** This repository is the foundation release of a new
-> product. The inherited Opal surface is broad, but BananaFlix has not yet
+> product. The inherited BananaFlix surface is broad, but BananaFlix has not yet
 > validated every platform, signed every package, or completed an external
 > security review. Read
 > [docs/release/RELEASE_READINESS.md](docs/release/RELEASE_READINESS.md) before
@@ -145,7 +145,7 @@ Requirements:
 - Windows: MSYS2/MINGW64 with SQLite, libmpv, libtorrent
 
 ```sh
-git clone https://github.com/salemnopturn/bananaflix
+git clone https://github.com/BananaFlix-Media/bananaflix
 cd bananaflix
 zig build -Doptimize=ReleaseFast        # desktop
 zig build -Dheadless=true              # server / web UI, no GUI link

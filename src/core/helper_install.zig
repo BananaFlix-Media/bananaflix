@@ -258,7 +258,7 @@ test "fresh install publishes the verified fixture and leaves no stage" {
     const got = try readAlloc(io, t.tmp.dir, "tool");
     defer testing.allocator.free(got);
     try testing.expectEqualStrings(bytes, got);
-    try testing.expect(!exists(io, t.tmp.dir, "tool.opal-stage"));
+    try testing.expect(!exists(io, t.tmp.dir, "tool.bananaflix-stage"));
     try testing.expectEqual(@as(usize, 1), fx.probed);
     if (comptime std.Io.File.Permissions.has_executable_bit) {
         const st = try t.tmp.dir.statFile(io, "tool", .{});
@@ -310,7 +310,7 @@ test "checksum mismatch, HTTP failure, failed probe and cancel keep the working 
         const live = try readAlloc(io, t.tmp.dir, "tool");
         defer testing.allocator.free(live);
         try testing.expectEqualStrings("working", live);
-        try testing.expect(!exists(io, t.tmp.dir, "tool.opal-stage"));
+        try testing.expect(!exists(io, t.tmp.dir, "tool.bananaflix-stage"));
         try testing.expect(!hasPrevious(io, t.tmp.dir, "tool"));
     }
 }
@@ -320,10 +320,10 @@ test "startup cleanup removes partials and restores a previous copy after a cras
     var t = try TestDir.init();
     defer t.deinit();
     // A crash mid-download, plus legacy names from the old updater.
-    for ([_][]const u8{ "tool.opal-stage", "tool.opal-stage.part", "tool.part", "tool.new", "tool.new.part" }) |n|
+    for ([_][]const u8{ "tool.bananaflix-stage", "tool.bananaflix-stage.part", "tool.part", "tool.new", "tool.new.part" }) |n|
         try t.tmp.dir.writeFile(io, .{ .sub_path = n, .data = "partial" });
     // A crash between moving the live file aside and publishing.
-    try t.tmp.dir.writeFile(io, .{ .sub_path = "tool.opal-prev", .data = "good" });
+    try t.tmp.dir.writeFile(io, .{ .sub_path = "tool.bananaflix-prev", .data = "good" });
     const report = cleanupStale(io, t.tmp.dir, "tool");
     try testing.expectEqual(@as(u8, 5), report.removed);
     try testing.expect(report.restored);
@@ -331,7 +331,7 @@ test "startup cleanup removes partials and restores a previous copy after a cras
     defer testing.allocator.free(live);
     try testing.expectEqualStrings("good", live);
     // Idempotent, and a healthy install keeps its previous copy.
-    try t.tmp.dir.writeFile(io, .{ .sub_path = "tool.opal-prev", .data = "older" });
+    try t.tmp.dir.writeFile(io, .{ .sub_path = "tool.bananaflix-prev", .data = "older" });
     const again = cleanupStale(io, t.tmp.dir, "tool");
     try testing.expectEqual(@as(u8, 0), again.removed);
     try testing.expect(!again.restored);
@@ -357,5 +357,5 @@ test "a Windows-style executable stages with its extension last" {
     var seen: Seen = .{ .io = io };
     const r = install(io, t.target("yt-dlp.exe"), .{ .executable = true }, .{ .ctx = &seen, .fetch = Seen.fetch });
     try testing.expect(r.ok());
-    try testing.expect(std.mem.endsWith(u8, seen.path_buf[0..seen.path_len], "/yt-dlp.opal-stage.exe"));
+    try testing.expect(std.mem.endsWith(u8, seen.path_buf[0..seen.path_len], "/yt-dlp.bananaflix-stage.exe"));
 }

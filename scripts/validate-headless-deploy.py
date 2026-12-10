@@ -13,7 +13,7 @@ container (/config, /cache, /media) and checks, in order:
   reconnect    a dropped SSE client reconnects; unauthenticated SSE is refused
   restart      SIGTERM exit, then the session, api.token and accounts survive
   https_proxy  Caddy (internal CA, no trust-store install) in front of a
-               loopback OPAL_HTTPS_PROXY=1 server: verified TLS, Secure cookie,
+               loopback BANANAFLIX_HTTPS_PROXY=1 server: verified TLS, Secure cookie,
                SSE and Range through the proxy
   expiry       an expired session and a logged-out session are both refused
 
@@ -142,11 +142,11 @@ class BareRunner:
             "HOME": os.path.join(self.root, "config"),
             "XDG_CONFIG_HOME": os.path.join(self.root, "config"),
             "XDG_CACHE_HOME": os.path.join(self.root, "cache"),
-            "OPAL_HEADLESS": "1",
+            "BANANAFLIX_HEADLESS": "1",
             "BANANAFLIX_DOWNLOAD_DIR": os.path.join(self.root, "media"),
         })
         if https_proxy:
-            env["OPAL_HTTPS_PROXY"] = "1"
+            env["BANANAFLIX_HTTPS_PROXY"] = "1"
         return env
 
     def seed_port(self):

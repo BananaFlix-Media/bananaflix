@@ -119,7 +119,7 @@ pub fn fetchTorrents(url: []const u8) void {
 
             if (torrent_count > 0) {
                 var log_buf: [64]u8 = undefined;
-                const lm = @import("opal-fmt").bufPrintZ(&log_buf, "Found {d} torrents", .{torrent_count}) catch "Found torrents";
+                const lm = @import("bananaflix-fmt").bufPrintZ(&log_buf, "Found {d} torrents", .{torrent_count}) catch "Found torrents";
                 logs.pushLog("info", "pjav", lm, false);
             } else {
                 logs.pushLog("warn", "pjav", "No magnet links found on page", false);
@@ -430,13 +430,13 @@ fn hexVal(ch: u8) ?u8 {
 fn formatSize(bytes: i64, buf: []u8) []const u8 {
     const fb: f64 = @floatFromInt(bytes);
     if (fb >= 1073741824.0)
-        return @import("opal-fmt").bufPrintZ(buf, "{d:.1} GB", .{fb / 1073741824.0}) catch "?"
+        return @import("bananaflix-fmt").bufPrintZ(buf, "{d:.1} GB", .{fb / 1073741824.0}) catch "?"
     else if (fb >= 1048576.0)
-        return @import("opal-fmt").bufPrintZ(buf, "{d:.0} MB", .{fb / 1048576.0}) catch "?"
+        return @import("bananaflix-fmt").bufPrintZ(buf, "{d:.0} MB", .{fb / 1048576.0}) catch "?"
     else if (fb >= 1024.0)
-        return @import("opal-fmt").bufPrintZ(buf, "{d:.0} KB", .{fb / 1024.0}) catch "?"
+        return @import("bananaflix-fmt").bufPrintZ(buf, "{d:.0} KB", .{fb / 1024.0}) catch "?"
     else
-        return @import("opal-fmt").bufPrintZ(buf, "{d} B", .{bytes}) catch "?";
+        return @import("bananaflix-fmt").bufPrintZ(buf, "{d} B", .{bytes}) catch "?";
 }
 
 // ══════════════════════════════════════════════════════════
@@ -517,7 +517,7 @@ pub fn renderModal() void {
         defer hdr.deinit();
 
         var count_buf: [48]u8 = undefined;
-        const count_str = @import("opal-fmt").bufPrintZ(&count_buf, "{d} torrent(s) available", .{torrent_count}) catch "Torrents";
+        const count_str = @import("bananaflix-fmt").bufPrintZ(&count_buf, "{d} torrent(s) available", .{torrent_count}) catch "Torrents";
         _ = dvui.label(@src(), "{s}", .{count_str}, .{
             .color_text = .{ .color = theme.colors.text_secondary },
         });
@@ -627,7 +627,7 @@ pub fn renderModal() void {
 
             // Seeds
             var seeds_buf: [16]u8 = undefined;
-            const seeds_str = @import("opal-fmt").bufPrintZ(&seeds_buf, "S:{d}", .{t.seeds}) catch "S:?";
+            const seeds_str = @import("bananaflix-fmt").bufPrintZ(&seeds_buf, "S:{d}", .{t.seeds}) catch "S:?";
             _ = dvui.label(@src(), "{s}", .{seeds_str}, .{
                 .id_extra = idx + 5400,
                 .color_text = .{ .color = theme.colors.success },
@@ -642,7 +642,7 @@ pub fn renderModal() void {
 
             // Leeches
             var leech_buf: [16]u8 = undefined;
-            const leech_str = @import("opal-fmt").bufPrintZ(&leech_buf, "L:{d}", .{t.leeches}) catch "L:?";
+            const leech_str = @import("bananaflix-fmt").bufPrintZ(&leech_buf, "L:{d}", .{t.leeches}) catch "L:?";
             _ = dvui.label(@src(), "{s}", .{leech_str}, .{
                 .id_extra = idx + 5600,
                 .color_text = .{ .color = theme.colors.danger },

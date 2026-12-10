@@ -1,0 +1,48 @@
+# Repository migration — BananaFlix-Media
+
+Date: 2026-12-10
+
+## Destinations
+
+| Role | URL |
+| --- | --- |
+| Official repository | `https://github.com/BananaFlix-Media/bananaflix` |
+| Previous origin (historical) | `https://github.com/salemnopturn/bananaflix` |
+| Upstream technology | `https://github.com/OpalPlayer/OpalPlayer` |
+
+## Strategy
+
+The migration is a normal Git push of the existing history, not a new-history
+copy. `main`, its ancestor commits, authors, dates and tags are preserved. The
+previous repository is retained as `previous-origin`; the OpalPlayer remote is
+retained as `upstream`. No force push, reset, clean or history rewrite is used.
+
+## Reference updates
+
+Current product, installer, updater, documentation and site URLs point at
+`BananaFlix-Media/bananaflix`. Historical provenance documents keep the previous
+address where they describe where the fork originally lived. Stable reverse-DNS
+bundle identifiers retain their existing values so installed applications can
+continue to update.
+
+## External configuration that Git cannot migrate
+
+These must be configured by an organization administrator:
+
+- Repository branch protection and rulesets.
+- Actions permissions and workflow access.
+- Environments and required reviewers (`release`).
+- Secrets for Apple signing/notarization, Android keystore, Tizen, webOS, Roku,
+  package registries and API keys.
+- GitHub Pages source/custom domain, if used.
+- GHCR/package visibility and permissions.
+- Homebrew tap repository and AUR package ownership.
+- Any webhooks, deploy keys and organization-level policies.
+
+Absence of a secret or approval is documented as an external blocker; it is not
+simulated with fake credentials or fabricated artifacts.
+
+## Verification
+
+The final commit hash, pushed refs, tags and workflow runs are recorded in the
+final migration report and in `docs/quality/CI_EVIDENCE.md` once CI completes.

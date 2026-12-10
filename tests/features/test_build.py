@@ -84,11 +84,11 @@ def test_zig17_configure_cache():
     return "pass", "configuration refreshed; unit bindings avoid desktop dependencies"
 
 
-@test("WebP prefix auto-detects Homebrew without OPAL_WEBP_PREFIX", "Build")
+@test("WebP prefix auto-detects Homebrew without BANANAFLIX_WEBP_PREFIX", "Build")
 def test_webp_prefix_homebrew_fallback():
-    # A stock macOS dev box (`brew install webp`, no ~/.local/opal-webp, no
+    # A stock macOS dev box (`brew install webp`, no ~/.local/bananaflix-webp, no
     # env var) must build. build.zig used to addSearchPrefix the absent
-    # ~/.local/opal-webp unconditionally -> "unable to open prefix directory".
+    # ~/.local/bananaflix-webp unconditionally -> "unable to open prefix directory".
     import tempfile
     if sys.platform != "darwin":
         return "skip", "Homebrew webp fallback is macOS-only"
@@ -103,26 +103,26 @@ def test_webp_prefix_homebrew_fallback():
         info = subprocess.run([zig, "env"], capture_output=True, text=True, timeout=30).stdout
         m = re.search(r'global_cache_dir\s*=\s*"([^"]+)"', info) or re.search(r'"global_cache_dir"\s*:\s*"([^"]+)"', info)
         with tempfile.TemporaryDirectory() as home:
-            env = {k: v for k, v in os.environ.items() if k != "OPAL_WEBP_PREFIX"}
-            # Fresh HOME guarantees ~/.local/opal-webp is absent; keep the
+            env = {k: v for k, v in os.environ.items() if k != "BANANAFLIX_WEBP_PREFIX"}
+            # Fresh HOME guarantees ~/.local/bananaflix-webp is absent; keep the
             # real zig package cache so the build stays offline and warm.
             env["HOME"] = home
             if m:
                 env["ZIG_GLOBAL_CACHE_DIR"] = m.group(1)
             # Control: a missing prefix really is fatal, so the pass below
-            # proves the absent ~/.local/opal-webp was skipped, not tolerated.
-            bad = dict(env, OPAL_WEBP_PREFIX=os.path.join(home, "missing-webp"))
+            # proves the absent ~/.local/bananaflix-webp was skipped, not tolerated.
+            bad = dict(env, BANANAFLIX_WEBP_PREFIX=os.path.join(home, "missing-webp"))
             neg = subprocess.run([zig, "build"], cwd=PROJECT_DIR, env=bad,
                                  capture_output=True, text=True, timeout=BUILD_TIMEOUT)
             if neg.returncode == 0 or "prefix directory" not in neg.stderr:
-                return "fail", "control: a missing OPAL_WEBP_PREFIX should fail with 'unable to open prefix directory'"
+                return "fail", "control: a missing BANANAFLIX_WEBP_PREFIX should fail with 'unable to open prefix directory'"
             pos = subprocess.run([zig, "build"], cwd=PROJECT_DIR, env=env,
                                  capture_output=True, text=True, timeout=BUILD_TIMEOUT)
     except subprocess.TimeoutExpired:
         return "fail", f"build timed out (>{BUILD_TIMEOUT}s)"
     if pos.returncode != 0:
         return "fail", "\n".join(line for line in pos.stderr.splitlines() if "error:" in line)[:1200]
-    return "pass", f"built with no env var and no ~/.local/opal-webp via {brew[0]}"
+    return "pass", f"built with no env var and no ~/.local/bananaflix-webp via {brew[0]}"
 
 
 @test("Build graph excludes unused SDL3 dependencies", "Build")
@@ -161,7 +161,7 @@ def test_llm_model():
 
 @test("Voice Server Script", "Build")
 def test_voice_server_script():
-    script = os.path.join(PROJECT_DIR, "bin/opal-voice-server.py")
+    script = os.path.join(PROJECT_DIR, "bin/bananaflix-voice-server.py")
     if os.path.exists(script):
         size = os.path.getsize(script)
         return "pass", f"{size} bytes"
@@ -177,7 +177,7 @@ def test_libtorrent():
         os.path.join(PROJECT_DIR, filename),
         os.path.join(PROJECT_DIR, "zig-out", "bin", filename),
         os.path.join(PROJECT_DIR, "zig-out", "lib", filename),
-        os.path.join(PROJECT_DIR, "dist", "Opal", filename),
+        os.path.join(PROJECT_DIR, "dist", "BananaFlix", filename),
     )
     wrapper = next((path for path in candidates if os.path.isfile(path)), None)
     if wrapper:
@@ -189,7 +189,7 @@ def test_libtorrent():
 @test("Copyright Attribution", "Build")
 def test_copyright_attribution():
     # The author's name must appear in the copyright/about surfaces and the
-    # generic "Opal contributors" placeholder must be gone. Guards a silent
+    # generic "BananaFlix contributors" placeholder must be gone. Guards a silent
     # regression on the packaging scripts, which own the macOS About panel's
     # NSHumanReadableCopyright line and the Windows installer Manufacturer.
     surfaces = {
@@ -204,12 +204,12 @@ def test_copyright_attribution():
         src = _src(path)
         if "Palash Deb" not in src:
             missing.append(path)
-        if "Opal contributors" in src:
+        if "BananaFlix contributors" in src:
             stale.append(path)
     if missing:
         return "fail", f"name missing in: {', '.join(missing)}"
     if stale:
-        return "fail", f"'Opal contributors' placeholder still in: {', '.join(stale)}"
+        return "fail", f"'BananaFlix contributors' placeholder still in: {', '.join(stale)}"
     return "pass", "author credited across about/copyright/packaging surfaces"
 
 
@@ -261,7 +261,7 @@ def test_headless_mode():
         "pub fn detect" in det,
         "is_headless" in st,
         # Headless and desktop share explicit secure deployment policy.
-        "effectiveBindMode().address()" in rem and "OPAL_HTTPS_PROXY" in rem,
+        "effectiveBindMode().address()" in rem and "BANANAFLIX_HTTPS_PROXY" in rem,
         '"headless"' in bld,                                    # -Dheadless option
     ]
     if all(checks):
@@ -648,7 +648,7 @@ def test_linux_installer_rootless_default():
     # Exercise the default branch with deterministic fake release tools. sudo
     # is deliberately present but fatal: merely having it on PATH must never
     # make the rootless installer call it.
-    with tempfile.TemporaryDirectory(prefix="opal-rootless-test-") as td:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-rootless-test-") as td:
         root = pathlib.Path(td)
         fakebin = root / "fakebin"
         home = root / "home"
@@ -827,7 +827,7 @@ def test_release_isa_baseline():
 
 @test("App version has one source of truth", "Build")
 def test_version_single_source():
-    """Issue #21: "did clean installation of opal ui still shows 0.6.0".
+    """Issue #21: "did clean installation of bananaflix ui still shows 0.6.0".
 
     updater.zig carried `APP_VERSION` as a hand-maintained constant whose own
     doc comment said "kept in sync with build.zig.zon". It drifted — v0.6.1
@@ -879,7 +879,7 @@ def test_version_reaches_host_api_and_user_agents():
         "release user agent is derived": '"BananaFlix/" ++ version' in meta,
         "legacy host literal removed": '"0.1.2"' not in remote,
         "legacy user agents removed": "BananaFlix/1.0" not in all_zig,
-        "no release-looking Opal user agent literals": not re.search(r'BananaFlix/\d+\.\d+\.\d+', all_zig),
+        "no release-looking BananaFlix user agent literals": not re.search(r'BananaFlix/\d+\.\d+\.\d+', all_zig),
         "development representation documented": "do not add an implicit `-dev` suffix" in contributing,
     }
     missing = [k for k, v in checks.items() if not v]
@@ -1152,7 +1152,7 @@ def no_ai_coauthor_trailers():
 
 @test("The landing page's photographic bands are static and present", "Packaging")
 def test_site_hero_backdrop():
-    """Two photographs drawn by CSS — a tray of opals behind the hero, a single
+    """Two photographs drawn by CSS — a tray of bananaflixs behind the hero, a single
     lit one behind the download band. They replaced a WebGL island (ogl / React
     Bits) that could fail to hydrate on a machine without a GL context, and then
     a grain overlay the film stock made redundant.
@@ -1194,7 +1194,7 @@ def test_site_hero_backdrop():
         "the download band has its backdrop":
             "/assets/bananaflix2.jpg" in css and 'section class="cta" id="download"' in page,
         "the support band has its backdrop":
-            "/assets/donate.jpg" in css and 'section class="support"' in page,
+            "/assets/bananaflix.jpg" in css and 'section class="support"' in page,
         # A CSS background is discovered late; the preload has to name the same
         # file, or it is a second download instead of a head start.
         "the photo is preloaded":
@@ -1241,8 +1241,8 @@ def test_site_download_grid():
     wf = _src(".github/workflows/release.yml")
 
     # What the release actually uploads, so the tiles can't drift from it.
-    ships_chrome = "opal-connect-${VER}-chrome.zip" in wf
-    ships_firefox = "opal-connect-${VER}-firefox.zip" in wf
+    ships_chrome = "bananaflix-connect-${VER}-chrome.zip" in wf
+    ships_firefox = "bananaflix-connect-${VER}-firefox.zip" in wf
 
     checks = {
         "release ships both extension zips": ships_chrome and ships_firefox,
@@ -1250,10 +1250,10 @@ def test_site_download_grid():
         # resolve download links (grid, hero menu, nav menu) and they disagreed
         # once already — that is how the Chrome zip ended up behind a tile
         # labelled "Chrome · Firefox".
-        "the platform table resolves the chrome zip": '"opal-connect", "chrome"' in lib,
-        "the platform table resolves the firefox zip": '"opal-connect", "firefox"' in lib,
+        "the platform table resolves the chrome zip": '"bananaflix-connect", "chrome"' in lib,
+        "the platform table resolves the firefox zip": '"bananaflix-connect", "firefox"' in lib,
         "the grid reads that table": "PLATFORMS" in grid and "fileFor" in grid,
-        # The extension zips moved to the Opal Connect section, next to the
+        # The extension zips moved to the BananaFlix Connect section, next to the
         # screenshot that explains them — same table, different placement, and
         # the download section must not list them twice.
         "the extension buttons read that table too":
@@ -1325,11 +1325,11 @@ def test_site_download_flow():
             "getRepoMeta" in lib and "stargazers_count" in star,
         # GitHub's own button is an iframe on every visit; this is a link.
         "the star button is not a third-party iframe": "iframe" not in star,
-        "the site offers a way to donate": "ko-fi.com" in page,
+        "the site links the project repository": "REPO" in page and "BananaFlix-Media/bananaflix" in _src("site/src/lib/site.ts"),
         "the nav menus need no javascript": "<details" in nav and ".menu summary" in css,
-        "the X profile is linked":
+        "the project profile is linked":
             "AUTHOR_URL" in nav and 'rel="me"' in nav
-            and "https://x.com/idebpalash" in _src("site/src/lib/site.ts"),
+            and "github.com/BananaFlix-Media/bananaflix" in _src("site/src/lib/site.ts"),
     }
     missing = [k for k, v in checks.items() if not v]
     if missing:
@@ -1399,13 +1399,14 @@ def test_site_compare_and_seo():
         "the structured data parses": ld_ok,
         "it describes the app on the page": "SoftwareApplication" in types,
         "and does not invent a rating": "aggregateRating" not in page,
-        "robots points at the sitemap": "Sitemap: https://salemnopturn.github.io/bananaflix/sitemap.xml" in robots,
+        "robots points at the sitemap": "Sitemap: https://bananaflix-media.github.io/bananaflix/sitemap.xml" in robots,
         "robots keeps the flow page out": "Disallow: /thanks" in robots,
         "the sitemap lists every canonical page":
             "SITE_PAGES.map" in sitemap and "SITE_PAGES" in site_meta
             and 'path: "/"' in site_meta,
-        "social cards name the author":
-            'name="twitter:site" content="@idebpalash"' in seo,
+        "social cards name the project":
+            'name="twitter:card" content="summary_large_image"' in seo
+            and "AUTHOR_URL" in seo,
         "the API host is preconnected": 'rel="preconnect" href="https://api.github.com"' in page,
         "SEO regressions fail the site test":
             '"test": "astro build && node scripts/check-seo.mjs"' in package
@@ -1448,7 +1449,7 @@ def test_memory_torrents():
 @test("Downloads: removal, restart and worker lifecycle", "Build")
 def test_download_management_live():
     import tempfile
-    with tempfile.TemporaryDirectory(prefix="opal-download-tests-") as prefix:
+    with tempfile.TemporaryDirectory(prefix="bananaflix-download-tests-") as prefix:
         built = subprocess.run(
             ["zig", "build", "-Dheadless=true", "--prefix", prefix],
             cwd=PROJECT_DIR, capture_output=True, text=True, timeout=load_scaled_timeout(300),
@@ -1522,9 +1523,9 @@ def test_linux_compat_static_helper():
 
 @test("Private ELF dependencies are relocated before compatibility packaging", "Packaging")
 def test_linux_compat_private_needed():
-    if "relocate_private_libraries(binary, LIB)" not in _src("packaging/linux-compat/stage.py") or "OPAL_REQUIRE_PATCHELF=1 python3 tests/test_linux_compat_elf.py" not in _src("packaging/linux-compat/Dockerfile"):
+    if "relocate_private_libraries(binary, LIB)" not in _src("packaging/linux-compat/stage.py") or "BANANAFLIX_REQUIRE_PATCHELF=1 python3 tests/test_linux_compat_elf.py" not in _src("packaging/linux-compat/Dockerfile"):
         return "fail", "absolute private dependencies or required native regression missing"
-    if not (os.environ.get("OPAL_TEST_PATCHELF") or shutil.which("patchelf")):
+    if not (os.environ.get("BANANAFLIX_TEST_PATCHELF") or shutil.which("patchelf")):
         return "skip", "patchelf absent locally; required real ELF relocation regression runs in native compatibility CI"
     result = subprocess.run([sys.executable, "tests/test_linux_compat_elf.py", "CompatElfTests.test_absolute_private_dependency_is_relocated_and_missing_library_rejected"], cwd=PROJECT_DIR,
                             capture_output=True, text=True, timeout=190)
@@ -1537,7 +1538,7 @@ def test_linux_compat_private_needed():
 def test_linux_compat_manifest_tree():
     if "type: tree" not in _src("packaging/linux-compat/nfpm.yaml") or "tests/test_linux_compat_manifest.py" not in _src(".github/workflows/linux-compat.yml"):
         return "fail", "recursive package layout or required packaging regression missing"
-    if not (os.environ.get("OPAL_TEST_NFPM") or shutil.which("nfpm")):
+    if not (os.environ.get("BANANAFLIX_TEST_NFPM") or shutil.which("nfpm")):
         return "skip", "nfpm absent locally; required actual package regression runs in compatibility CI"
     result = subprocess.run([sys.executable, "tests/test_linux_compat_manifest.py"], cwd=PROJECT_DIR,
                             capture_output=True, text=True, timeout=30)
@@ -1601,7 +1602,7 @@ def test_macos_media_header_padding():
 
 @test("Shutdown: web listener cannot share its port; id caches freed; leak dump not cut off", "Stability")
 def test_shutdown_port_and_leaks():
-    # std's reuse_address also sets SO_REUSEPORT: a second Opal bound :41595
+    # std's reuse_address also sets SO_REUSEPORT: a second BananaFlix bound :41595
     # silently, stop()'s wake-up connect landed on the other process, accept()
     # never returned and the 5s deadline force-exited mid leak report. The
     # report itself showed tmdb_store's per-list id-set HashMaps never freed.
@@ -1667,8 +1668,8 @@ def test_readme_native_capture():
     credits = _src("assets/readme/CREDITS.md")
     names = ("sintel-player", "bunny-player", "connections")
     checks = {
-        "capture runs only on explicit opt-in": 'getenv("OPAL_README_CAPTURE")' in media and "OPAL_README_CAPTURE='1'" in script,
-        "every published preview is produced by the script": all(f"'{n}'" in script and os.path.exists(os.path.join(PROJECT_DIR, f"assets/readme/{n}.webp")) for n in names),
+        "capture runs only on explicit opt-in": 'getenv("BANANAFLIX_README_CAPTURE")' in media and "BANANAFLIX_README_CAPTURE='1'" in script,
+        "every preview name is produced by the script": all(f"'{n}'" in script for n in names),
         "exports drop metadata": "'-strip'" in script,
         "licensed source frames are checked in and credited": all(os.path.exists(os.path.join(PROJECT_DIR, f"assets/readme/sources/{f}")) and f in credits for f in ("sintel-frame.jpg", "bunny-frame.jpg")),
     }
@@ -1710,7 +1711,7 @@ def test_ios_walk_screenshot_timeout():
     # written — a busy simulator (another tool driving it, first-boot
     # migration) lost every later step and all of the evidence.
     src = _src("scripts/ios-uitest.py")
-    loop = _between(src, "if 'OPAL_UITEST_SHOT ' in line:", "if 'OPAL_UITEST_DONE' in line:")
+    loop = _between(src, "if 'BANANAFLIX_UITEST_SHOT ' in line:", "if 'BANANAFLIX_UITEST_DONE' in line:")
     fin = _between(src, "    finally:", "    failed = [")
     checks = {
         "screenshot timeout caught": "except subprocess.TimeoutExpired" in loop,

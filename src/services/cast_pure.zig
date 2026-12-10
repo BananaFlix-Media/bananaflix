@@ -611,7 +611,6 @@ test "isLoopbackHost guards the probe tool" {
     try testing.expect(!isLoopbackHost("224.0.0.251"));
 }
 
-
 test "sameTarget compares protocol and identifier" {
     const a = makeDevice(.chromecast, "A", "1.2.3.4", "1.2.3.4");
     const b = makeDevice(.chromecast, "renamed", "1.2.3.4", "1.2.3.4");

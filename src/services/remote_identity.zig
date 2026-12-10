@@ -28,7 +28,7 @@ pub fn writeSearchRow(w: *std.Io.Writer, item: *const resolver.ResolvedItem) !vo
 pub fn fileCard(name: []const u8) mi.Card {
     return .{
         .identity = .{ .kind = .other, .local = std.hash.Wyhash.hash(0x66696c65, name) },
-        .targets = .{ .here = mi.hereFor(name), .opal = !state.app.is_headless },
+        .targets = .{ .here = mi.hereFor(name), .bananaflix = !state.app.is_headless },
     };
 }
 

@@ -94,8 +94,8 @@ test "toLogical scales physical pixels and clamps bad input" {
 }
 
 test "externalUrl allows only http(s) without credentials" {
-    try std.testing.expectEqualStrings("https://opal.example/a?b=1", externalUrl(" https://opal.example/a?b=1\n").?);
-    for ([_][]const u8{ "", "javascript:alert(1)", "file:///etc/passwd", "intent://x#Intent;end", "https://u:p@opal.example/" }) |bad|
+    try std.testing.expectEqualStrings("https://bananaflix.example/a?b=1", externalUrl(" https://bananaflix.example/a?b=1\n").?);
+    for ([_][]const u8{ "", "javascript:alert(1)", "file:///etc/passwd", "intent://x#Intent;end", "https://u:p@bananaflix.example/" }) |bad|
         try std.testing.expect(externalUrl(bad) == null);
 }
 

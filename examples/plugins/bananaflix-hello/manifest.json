@@ -8,8 +8,8 @@
     "schemaVersion": 1,
     "id": "app.bananaflix.example.hello",
     "license": "CC0-1.0",
-    "repository": "https://github.com/salemnopturn/bananaflix",
-    "homepage": "https://github.com/salemnopturn/bananaflix",
+    "repository": "https://github.com/BananaFlix-Media/bananaflix",
+    "homepage": "https://github.com/BananaFlix-Media/bananaflix",
     "categories": ["movies"],
     "capabilities": ["search", "resolve"],
     "requires": ["network"]

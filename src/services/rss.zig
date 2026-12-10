@@ -274,9 +274,9 @@ fn formatSize(bytes: u64) [12]u8 {
     const mb = @as(f64, @floatFromInt(bytes)) / (1024.0 * 1024.0);
     if (mb >= 1024.0) {
         const gb = mb / 1024.0;
-        _ = @import("opal-fmt").bufPrintZ(&buf, "{d:.1} GB", .{gb}) catch {};
+        _ = @import("bananaflix-fmt").bufPrintZ(&buf, "{d:.1} GB", .{gb}) catch {};
     } else {
-        _ = @import("opal-fmt").bufPrintZ(&buf, "{d:.0} MB", .{mb}) catch {};
+        _ = @import("bananaflix-fmt").bufPrintZ(&buf, "{d:.0} MB", .{mb}) catch {};
     }
     return buf;
 }
@@ -486,7 +486,7 @@ pub fn renderContent() void {
                 });
 
                 var seed_buf: [8]u8 = undefined;
-                const seed_str = @import("opal-fmt").bufPrintZ(&seed_buf, "{d}", .{item.seeds}) catch "?";
+                const seed_str = @import("bananaflix-fmt").bufPrintZ(&seed_buf, "{d}", .{item.seeds}) catch "?";
                 _ = dvui.label(@src(), "{s}", .{seed_str}, .{
                     .id_extra = i + 2000,
                     .color_text = .{ .color = seed_color },
@@ -509,7 +509,7 @@ pub fn renderContent() void {
                 });
 
                 var peer_buf: [8]u8 = undefined;
-                const peer_str = @import("opal-fmt").bufPrintZ(&peer_buf, "{d}", .{item.peers}) catch "?";
+                const peer_str = @import("bananaflix-fmt").bufPrintZ(&peer_buf, "{d}", .{item.peers}) catch "?";
                 _ = dvui.label(@src(), "{s}", .{peer_str}, .{
                     .id_extra = i + 9500,
                     .color_text = .{ .color = theme.colors.text_secondary },

@@ -435,7 +435,7 @@ fn discoverServers() void {
     const n = httpGet("https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1", false, connection.account_token[0..connection.account_token_len], buf, &status);
     if (connectionSnapshot().epoch != connection.epoch) return;
     if (n == 0) {
-        if (status) |s| if (plex_pure.authRejected(@intFromEnum(s))) {
+        if (status) |s| if (plex_pure.authRejected(@backingInt(s))) {
             expireAuthSessionFor(connection.epoch);
             return;
         };
@@ -528,7 +528,7 @@ fn fetchSectionsSync() void {
     var status: ?std.http.Status = null;
     const n = httpGet(u, false, serverTok(), &buf, &status);
     if (n == 0) {
-        if (status) |s| if (plex_pure.authRejected(@intFromEnum(s))) {
+        if (status) |s| if (plex_pure.authRejected(@backingInt(s))) {
             expireAuthSession();
             return;
         };
@@ -698,7 +698,7 @@ fn fetchWindow(request: BrowseRequest, start: usize, gen: u64) void {
     var status: ?std.http.Status = null;
     const n = httpGet(u, false, serverTok(), buf, &status);
     if (n == 0) {
-        if (status) |s| if (plex_pure.authRejected(@intFromEnum(s))) expireAuthSession();
+        if (status) |s| if (plex_pure.authRejected(@backingInt(s))) expireAuthSession();
         return;
     }
     var parsed = std.json.parseFromSlice(Json, alloc, buf[0..n], .{}) catch return;
@@ -846,7 +846,7 @@ pub fn searchIntoResult(query: []const u8, out: []SearchItem) SearchResult {
     @import("../core/rate_limit.zig").acquire("plex", 5.0);
     const n = httpGet(url, false, connection.accessToken(), body, &status);
     if (n == 0) {
-        if (status) |code| if (plex_pure.authRejected(@intFromEnum(code))) {
+        if (status) |code| if (plex_pure.authRejected(@backingInt(code))) {
             expireAuthSessionFor(connection.epoch);
             return .{ .status = .unavailable };
         };
@@ -1016,11 +1016,11 @@ fn runWatchedMutation(value: WatchedMutation) void {
         .auth_header = auth,
         .status_out = &status,
     }) orelse {
-        if (status) |code| if (plex_pure.authRejected(@intFromEnum(code))) expireAuthSession();
+        if (status) |code| if (plex_pure.authRejected(@backingInt(code))) expireAuthSession();
         rollbackWatched(request);
         return;
     };
-    const code = if (status) |s| @intFromEnum(s) else 0;
+    const code = if (status) |s| @backingInt(s) else 0;
     if (code < 200 or code >= 300) rollbackWatched(request);
 }
 
@@ -1097,11 +1097,11 @@ fn runRatingMutation(value: RatingMutation) void {
         .auth_header = auth,
         .status_out = &status,
     }) orelse {
-        if (status) |code| if (plex_pure.authRejected(@intFromEnum(code))) expireAuthSession();
+        if (status) |code| if (plex_pure.authRejected(@backingInt(code))) expireAuthSession();
         rollbackRating(request);
         return;
     };
-    const code = if (status) |s| @intFromEnum(s) else 0;
+    const code = if (status) |s| @backingInt(s) else 0;
     if (code < 200 or code >= 300) rollbackRating(request);
 }
 
@@ -1130,7 +1130,7 @@ pub fn playPart(part: []const u8, title: []const u8) void {
     const u = std.fmt.bufPrint(&url, "{s}{s}", .{ server_uri[0..server_uri_len], part }) catch return;
     const headers = [_]@import("../player/player.zig").HttpHeader{.{ .name = "X-Plex-Token", .value = serverTok() }};
     var deep_buf: [320]u8 = undefined;
-    const deep = std.fmt.bufPrint(&deep_buf, "opal://plex{s}", .{part}) catch return;
+    const deep = std.fmt.bufPrint(&deep_buf, "bananaflix://plex{s}", .{part}) catch return;
     @import("browser.zig").playDirect(.{
         .url = u,
         .history_identity = deep,
@@ -1196,7 +1196,7 @@ pub fn resumePlayback(deep_link: []const u8) void {
         playPartTracked(parsed.rating_key, parsed.part, "Plex");
         return;
     }
-    const legacy_prefix = "opal://plex";
+    const legacy_prefix = "bananaflix://plex";
     if (std.mem.startsWith(u8, deep_link, legacy_prefix))
         playPart(deep_link[legacy_prefix.len..], "Plex");
 }

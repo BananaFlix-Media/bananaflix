@@ -101,7 +101,7 @@ pub fn combineGrade(preset: PictureValues, manual: PictureValues) PictureValues 
 }
 
 /// Label of the single mpv video filter that carries the grade.
-pub const grade_filter_label = "@opal-eq";
+pub const grade_filter_label = "@bananaflix-eq";
 
 /// Video filters the grade spec may name. Every one must exist on EVERY
 /// platform's libavfilter. iOS is the constraint: MPVKit 1.0.0

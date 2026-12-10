@@ -2,8 +2,8 @@
 //! their own history, library, favorites, recommendations and sync.
 //!
 //! Design: a profile IS a data directory. The default profile keeps today's
-//! paths (<config>/opal.db, <config>/sync_device); every other profile lives in
-//! <config>/profiles/<id>/ with its own opal.db and sync_device. Nothing in the
+//! paths (<config>/bananaflix.db, <config>/sync_device); every other profile lives in
+//! <config>/profiles/<id>/ with its own bananaflix.db and sync_device. Nothing in the
 //! schema changes and no query needs scoping, so isolation is total by
 //! construction. Household-wide tables (web accounts, paired browsers) stay in
 //! the default profile's db via core/household_db.zig.
@@ -304,7 +304,7 @@ fn seedProfileDb(dir: []const u8, kid: bool) void {
     const db = @import("../core/db.zig");
     const c = db.c;
     var path_buf: [700]u8 = undefined;
-    const path = @import("opal-fmt").bufPrintZ(&path_buf, "{s}/bananaflix.db", .{dir}) catch return;
+    const path = @import("bananaflix-fmt").bufPrintZ(&path_buf, "{s}/bananaflix.db", .{dir}) catch return;
     var h: ?*db.Sqlite3 = null;
     if (c.sqlite3_open_v2(path.ptr, &h, c.SQLITE_OPEN_READWRITE | c.SQLITE_OPEN_CREATE, null) != c.SQLITE_OK) {
         if (h) |bad| _ = c.sqlite3_close_v2(bad);

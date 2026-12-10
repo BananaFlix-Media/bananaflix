@@ -208,7 +208,7 @@ fn moveEntry(idx: usize, dir: i32) void {
     filter_cache_valid = false; // cached match flags are per-index
 }
 
-/// Export the current playlist as M3U to ~/.config/opal/playlists/.
+/// Export the current playlist as M3U to ~/.config/bananaflix/playlists/.
 fn savePlaylist() void {
     const pl = state.app.playlist orelse return;
     const text = pl.serialize(alloc) catch {
@@ -412,7 +412,7 @@ fn renderPlaylistTab() void {
         v_title_trunc: {
             const safe_len = @min(entry.title.len, 80);
             const safe_grp = @min(group_str.len, 30);
-            const res = @import("opal-fmt").bufPrintZ(&label_buf, "{s}\n{s}", .{ entry.title[0..safe_len], group_str[0..safe_grp] }) catch {
+            const res = @import("bananaflix-fmt").bufPrintZ(&label_buf, "{s}\n{s}", .{ entry.title[0..safe_len], group_str[0..safe_grp] }) catch {
                 label_buf[0] = 0;
                 break :v_title_trunc;
             };

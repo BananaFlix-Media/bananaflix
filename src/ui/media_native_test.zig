@@ -360,13 +360,13 @@ fn draw() !void {
 }
 
 test "Native media offline SDL fixture" {
-    if (clock.getenv("OPAL_README_CAPTURE") != null) {
+    if (clock.getenv("BANANAFLIX_README_CAPTURE") != null) {
         try captureReadme();
         return;
     }
     for ([_][2]u32{ .{ 1360, 850 }, .{ 640, 800 } }) |size| {
         for ([_]@TypeOf(mode){ .dock, .player, .more, .playlist, .torrent, .torrent_loading, .file_loading, .torrent_playing, .torrent_playing_unified, .youtube, .podcast_missing, .live_tv, .now_playing }) |view| {
-            if (clock.getenv("OPAL_MEDIA_CASE")) |only| {
+            if (clock.getenv("BANANAFLIX_MEDIA_CASE")) |only| {
                 var cases = std.mem.splitScalar(u8, only, ',');
                 var selected = false;
                 while (cases.next()) |name| if (std.mem.eql(u8, name, @tagName(view))) {

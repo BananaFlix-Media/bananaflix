@@ -1,5 +1,5 @@
 # VERSION: 1.0
-# AUTHORS: Opal
+# AUTHORS: BananaFlix
 """Kisssub / Comicat / MioBT keyword RSS (one site family, same feed shape).
 
 Each item names its torrent by info hash (show-<hash>.html); the magnet is
@@ -11,8 +11,8 @@ from urllib.parse import quote, unquote
 
 from helpers import retrieve_url
 from novaprinter import prettyPrinter
-from opal_release_feed import MAX_BODY, MAX_ROWS, clean_title
-from opal_torrent_util import magnet_from_hash, rfc822_epoch
+from bananaflix_release_feed import MAX_BODY, MAX_ROWS, clean_title
+from bananaflix_torrent_util import magnet_from_hash, rfc822_epoch
 
 _HASH = re.compile(r'(?<![a-f0-9])([a-f0-9]{40})(?![a-f0-9])', re.I)
 

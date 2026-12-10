@@ -9,29 +9,29 @@ pub extern "c" fn main(argc: c_int, argv: [*][*:0]u8) c_int;
 // * expose the backend's main function
 // * use the backend's log function
 pub const dvui_app: dvui.App = .{ .config = .{ .startFn = appOptions }, .frameFn = appFrame, .initFn = appInit, .deinitFn = appDeinit };
-extern fn opal_ios_metadata() void;
-extern fn opal_ios_prepare_environment() void;
+extern fn bananaflix_ios_metadata() void;
+extern fn bananaflix_ios_prepare_environment() void;
 fn appOptions() dvui.App.StartOptions {
-    opal_ios_metadata();
+    bananaflix_ios_metadata();
     return .{ .org = "debpalash", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
 }
 
 // NOTE: this is a static lib (like the Android example), so zig's start.zig never runs and
 // never builds the std.process.Init dvui.App.main needs. Xcode's main.c has the real C main()
 // and calls this exported symbol; hand-build the same minimal Init here.
-export fn opal_ios_main(argc: c_int, argv: [*][*:0]u8) callconv(.c) c_int {
+export fn bananaflix_ios_main(argc: c_int, argv: [*][*:0]u8) callconv(.c) c_int {
     return runDvuiMain(argc, argv) catch |err| {
-        std.log.err("opal_ios_main failed: {t}", .{err});
+        std.log.err("bananaflix_ios_main failed: {t}", .{err});
         return 1;
     };
 }
 
 // All user-entered media URLs use the same validated rule as desktop links.
-export fn opal_ios_valid_media_url(raw: [*:0]const u8) callconv(.c) bool {
+export fn bananaflix_ios_valid_media_url(raw: [*:0]const u8) callconv(.c) bool {
     return @import("services/ios_media_pure.zig").mediaLink(std.mem.span(raw)) != null;
 }
 
-export fn opal_ios_open_media(raw: [*:0]const u8) callconv(.c) bool {
+export fn bananaflix_ios_open_media(raw: [*:0]const u8) callconv(.c) bool {
     // The frame hands this to the desktop open path, which creates a player
     // on demand and routes magnets/.torrent/comics/playlists like a drop.
     const state = @import("core/state.zig");
@@ -47,7 +47,7 @@ export fn opal_ios_open_media(raw: [*:0]const u8) callconv(.c) bool {
     return true;
 }
 
-export fn opal_ios_player_probe(time: *f64, video: *bool) callconv(.c) bool {
+export fn bananaflix_ios_player_probe(time: *f64, video: *bool) callconv(.c) bool {
     const state = @import("core/state.zig");
     if (state.app.active_player_idx >= state.app.players.items.len) return false;
     const p = state.app.players.items[state.app.active_player_idx];
@@ -59,7 +59,7 @@ export fn opal_ios_player_probe(time: *f64, video: *bool) callconv(.c) bool {
 extern "c" var environ: ?[*:null]?[*:0]u8;
 
 fn runDvuiMain(argc: c_int, argv: [*][*:0]u8) !u8 {
-    opal_ios_prepare_environment();
+    bananaflix_ios_prepare_environment();
     const gpa = @import("core/alloc.zig").allocator;
 
     var arena_allocator: std.heap.ArenaAllocator = .init(gpa);
@@ -84,16 +84,16 @@ fn runDvuiMain(argc: c_int, argv: [*][*:0]u8) !u8 {
     });
 }
 
-extern fn opal_ios_log(bytes: [*]const u8, len: usize) void;
+extern fn bananaflix_ios_log(bytes: [*]const u8, len: usize) void;
 pub const panic = std.debug.FullPanic(iosPanic);
 fn iosPanic(message: []const u8, _: ?usize) noreturn {
-    opal_ios_log(message.ptr, message.len);
+    bananaflix_ios_log(message.ptr, message.len);
     std.c.abort();
 }
 fn iosLog(comptime _: std.log.Level, comptime _: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
     var buffer: [2048]u8 = undefined;
     const text = std.fmt.bufPrint(&buffer, format, args) catch "BananaFlix log truncated";
-    opal_ios_log(text.ptr, text.len);
+    bananaflix_ios_log(text.ptr, text.len);
 }
 pub const std_options: std.Options = .{
     .logFn = iosLog,
@@ -112,16 +112,16 @@ pub fn appDeinit(win: *dvui.Window) void {
 /// iOS terminates suspended apps without a deinit. UIKit posts the background
 /// notification on the main (SDL/UI) thread between frames, so the same
 /// desktop close-path saves are safe here.
-export fn opal_ios_background() callconv(.c) void {
+export fn bananaflix_ios_background() callconv(.c) void {
     persist();
     // Background audio keeps mpv running; stop decoding/scaling invisible video.
     @import("core/power.zig").suspendBackgroundVideo();
 }
-export fn opal_ios_foreground() callconv(.c) void {
+export fn bananaflix_ios_foreground() callconv(.c) void {
     @import("core/power.zig").resumeBackgroundVideo();
 }
 /// NSProcessInfo Low Power Mode / thermal state (bridge.m, main thread).
-export fn opal_ios_power_changed(low_power: bool, thermal: c_int) callconv(.c) void {
+export fn bananaflix_ios_power_changed(low_power: bool, thermal: c_int) callconv(.c) void {
     @import("core/power.zig").setDeviceState(low_power, thermal);
 }
 fn persist() void {

@@ -639,7 +639,7 @@ pub fn renderWebUiTab() void {
     {
         if (!webui_port_seeded) {
             webui_port_seeded = true;
-            _ = @import("opal-fmt").bufPrintZ(&webui_port_buf, "{d}", .{remote.port}) catch {};
+            _ = @import("bananaflix-fmt").bufPrintZ(&webui_port_buf, "{d}", .{remote.port}) catch {};
         }
 
         const lan = remote.bind_mode == .lan;

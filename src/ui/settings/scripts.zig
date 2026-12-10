@@ -68,7 +68,7 @@ pub fn renderScriptsTab() void {
     }
 
     // ── Cloud provider picker ──
-    // Keys come from .env ({PREFIX}_API_KEY in ./.env or ~/.config/opal/.env),
+    // Keys come from .env ({PREFIX}_API_KEY in ./.env or ~/.config/bananaflix/.env),
     // never the config DB. Rows show key presence so a missing key is obvious
     // before the first failed request.
     {

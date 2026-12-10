@@ -248,7 +248,7 @@ pub fn universalRoute(out: []u8, source: u8, connection: u64, id: []const u8, pa
     var b: [768]u8 = undefined;
     const an = percentEncode(id, &a);
     const bn = percentEncode(part, &b);
-    return std.fmt.bufPrint(out, "opal://music/{d}/{x}/{s}/{s}", .{ source, connection, a[0..an], b[0..bn] }) catch null;
+    return std.fmt.bufPrint(out, "bananaflix://music/{d}/{x}/{s}/{s}", .{ source, connection, a[0..an], b[0..bn] }) catch null;
 }
 fn decodeRoutePart(text: []const u8, out: []u8) ?usize {
     var i: usize = 0;
@@ -273,7 +273,7 @@ fn decodeRoutePart(text: []const u8, out: []u8) ?usize {
     return n;
 }
 pub fn parseUniversalRoute(url: []const u8) ?UniversalRoute {
-    const prefix = "opal://music/";
+    const prefix = "bananaflix://music/";
     if (!std.mem.startsWith(u8, url, prefix)) return null;
     var parts = std.mem.splitScalar(u8, url[prefix.len..], '/');
     const source = std.fmt.parseInt(u8, parts.next() orelse return null, 10) catch return null;
@@ -294,9 +294,9 @@ test "universal music identity roundtrip does not carry credentials or confuse p
     try std.testing.expectEqual(@as(u64, 0x1234), row.connection);
     try std.testing.expectEqualStrings("track a/b", row.id[0..row.id_len]);
     try std.testing.expectEqualStrings("/library/parts/42/file.mp3", row.part[0..row.part_len]);
-    try std.testing.expect(parseUniversalRoute("opal://music/3/1234/%00/") == null);
-    try std.testing.expect(parseUniversalRoute("opal://music/4/1234/id/") == null);
-    try std.testing.expect(parseUniversalRoute("opal://music/1/1234/id//extra") == null);
+    try std.testing.expect(parseUniversalRoute("bananaflix://music/3/1234/%00/") == null);
+    try std.testing.expect(parseUniversalRoute("bananaflix://music/4/1234/id/") == null);
+    try std.testing.expect(parseUniversalRoute("bananaflix://music/1/1234/id//extra") == null);
 }
 
 test "universal music quota stays bounded and fair for all five providers" {

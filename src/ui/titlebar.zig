@@ -38,29 +38,29 @@ const is_unix_desktop = switch (builtin.os.tag) {
 /// taskbar), and caption double-click doing nothing. Stubbed off-Windows so
 /// this file still compiles everywhere.
 const native = if (is_windows) struct {
-    extern fn opal_titlebar_install_native(win: ?*anyopaque) void;
-    extern fn opal_titlebar_set_geometry(band: f32, controls: f32) void;
-    extern fn opal_titlebar_begin_native_drag(win: ?*anyopaque) c_int;
-    extern fn opal_titlebar_set_max_button(x0: f32, y0: f32, x1: f32, y1: f32) void;
-    extern fn opal_titlebar_max_hover() c_int;
+    extern fn bananaflix_titlebar_install_native(win: ?*anyopaque) void;
+    extern fn bananaflix_titlebar_set_geometry(band: f32, controls: f32) void;
+    extern fn bananaflix_titlebar_begin_native_drag(win: ?*anyopaque) c_int;
+    extern fn bananaflix_titlebar_set_max_button(x0: f32, y0: f32, x1: f32, y1: f32) void;
+    extern fn bananaflix_titlebar_max_hover() c_int;
 } else struct {
-    fn opal_titlebar_set_max_button(x0: f32, y0: f32, x1: f32, y1: f32) void {
+    fn bananaflix_titlebar_set_max_button(x0: f32, y0: f32, x1: f32, y1: f32) void {
         _ = x0;
         _ = y0;
         _ = x1;
         _ = y1;
     }
-    fn opal_titlebar_max_hover() c_int {
+    fn bananaflix_titlebar_max_hover() c_int {
         return 0;
     }
-    fn opal_titlebar_install_native(win: ?*anyopaque) void {
+    fn bananaflix_titlebar_install_native(win: ?*anyopaque) void {
         _ = win;
     }
-    fn opal_titlebar_set_geometry(band: f32, controls: f32) void {
+    fn bananaflix_titlebar_set_geometry(band: f32, controls: f32) void {
         _ = band;
         _ = controls;
     }
-    fn opal_titlebar_begin_native_drag(win: ?*anyopaque) c_int {
+    fn bananaflix_titlebar_begin_native_drag(win: ?*anyopaque) c_int {
         _ = win;
         return 0;
     }
@@ -179,9 +179,9 @@ pub fn publishHitRegions() void {
     if (inlineControls()) {
         // The Win32 caption fallback knows only a full-width band; the
         // SDL hit-test above owns the merged row, so switch the fallback off.
-        native.opal_titlebar_set_geometry(0, 1);
+        native.bananaflix_titlebar_set_geometry(0, 1);
         // Immersive playback hid the row: nothing in it to click or snap.
-        if (inline_band.isEmpty()) native.opal_titlebar_set_max_button(0, 0, 0, 0);
+        if (inline_band.isEmpty()) native.bananaflix_titlebar_set_max_button(0, 0, 0, 0);
     }
 }
 
@@ -207,7 +207,7 @@ pub fn renderInlineControls(overlay: bool) void {
     var max_rect: dvui.Rect.Physical = undefined;
     // Windows 11 shows Snap Layouts when the OS sees HTMAXBUTTON under the
     // pointer; the window procedure then owns hover and click for this button.
-    const native_hover = native.opal_titlebar_max_hover() != 0;
+    const native_hover = native.bananaflix_titlebar_max_hover() != 0;
     if (inlineButton(9712, if (maximized) icons.tvg.lucide.copy else icons.tvg.lucide.square, false, overlay, native_hover, &max_rect)) {
         if (win != null) {
             if (maximized) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
@@ -215,7 +215,7 @@ pub fn renderInlineControls(overlay: bool) void {
     }
     const wp = dvui.windowRectPixels();
     const mf = hit_pure.fracRect(max_rect.x, max_rect.y, max_rect.w, max_rect.h, wp.w, wp.h);
-    native.opal_titlebar_set_max_button(mf.x0, mf.y0, mf.x1, mf.y1);
+    native.bananaflix_titlebar_set_max_button(mf.x0, mf.y0, mf.x1, mf.y1);
     if (inlineButton(9713, icons.tvg.lucide.x, true, overlay, false, null)) {
         close_requested = true;
     }
@@ -248,7 +248,7 @@ pub fn windowTitle(out: *[300]u8, player: ?*@import("../player/player.zig").Medi
         if (player) |p| {
             var buf: [256]u8 = undefined;
             const title = @import("../core/text.zig").safeUtf8Buf(p.playbackDisplayTitle(&buf), &buf);
-            if (title.len > 0) return @import("opal-fmt").bufPrintZ(out, "{s} - BananaFlix", .{title}) catch unreachable;
+            if (title.len > 0) return @import("bananaflix-fmt").bufPrintZ(out, "{s} - BananaFlix", .{title}) catch unreachable;
         }
     }
     return "BananaFlix";
@@ -351,7 +351,7 @@ pub fn ensureEnabled(win: ?*c.sdl.SDL_Window) void {
     installed = true;
     c.sdl.SDL_SetWindowBordered(win, c.sdl.SDL_FALSE);
     c.sdl.SDL_SetWindowResizable(win, c.sdl.SDL_TRUE);
-    native.opal_titlebar_install_native(win);
+    native.bananaflix_titlebar_install_native(win);
 }
 
 /// Mark a widget as a window drag handle for the next hit tests. `r` is a
@@ -367,7 +367,7 @@ pub fn setHeaderDragRect(r: dvui.Rect.Physical) void {
 /// video surface. Windows owns the move from here, including Aero Snap.
 pub fn beginNativeDrag() bool {
     if (!active() or sdl_window == null) return false;
-    return native.opal_titlebar_begin_native_drag(sdl_window) != 0;
+    return native.bananaflix_titlebar_begin_native_drag(sdl_window) != 0;
 }
 
 fn ctlButton(id: u32, icon_data: []const u8, danger: bool) bool {
@@ -416,7 +416,7 @@ pub fn render() void {
         });
         defer left.deinit();
         _ = dvui.image(@src(), .{
-            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "opal-brand" } },
+            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "bananaflix-brand" } },
         }, .{
             .min_size_content = .{ .w = 16, .h = 16 },
             .max_size_content = .{ .w = 16, .h = 16 },
@@ -460,5 +460,5 @@ pub fn render() void {
     band_frac = hit.band_fraction;
     controls_frac = hit.controls_fraction;
     controls_active = true;
-    native.opal_titlebar_set_geometry(band_frac, controls_frac);
+    native.bananaflix_titlebar_set_geometry(band_frac, controls_frac);
 }

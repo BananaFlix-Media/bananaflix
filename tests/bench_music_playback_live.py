@@ -16,7 +16,7 @@ import test_setup_token_live as live
 
 class MusicPlaybackBenchmark(unittest.TestCase):
     def runTest(self):
-        app = live.IsolatedOpal(self)
+        app = live.IsolatedBananaFlix(self)
         self.addCleanup(app.stop)
         token = app.start()
         account = live.register('music-benchmark', host=app.loopback_authority, setup_token=token)

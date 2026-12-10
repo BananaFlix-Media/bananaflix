@@ -34,7 +34,7 @@ for filename in ['novaprinter.py', 'helpers.py', 'nova2.py']:
             ns['enable_socks_proxy'](False)
             del os.environ['qbt_socks_proxy']
 '''
-        result = subprocess.run([os.environ.get('OPAL_TEST_PYTHON38', sys.executable), '-c', probe], cwd=PROJECT,
+        result = subprocess.run([os.environ.get('BANANAFLIX_TEST_PYTHON38', sys.executable), '-c', probe], cwd=PROJECT,
                                 capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -54,7 +54,7 @@ for item in root:
 assert root.find('tokyotoshokan/name').text == 'Tokyo Toshokan'
 assert 'anime' in root.find('tokyotoshokan/categories').text.split()
 '''
-        result = subprocess.run([os.environ.get('OPAL_TEST_PYTHON38', sys.executable), '-c', probe], cwd=PROJECT,
+        result = subprocess.run([os.environ.get('BANANAFLIX_TEST_PYTHON38', sys.executable), '-c', probe], cwd=PROJECT,
                                 capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
 

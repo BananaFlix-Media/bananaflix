@@ -12,7 +12,7 @@ import test_setup_token_live as h
 def run(binary, port):
     h.BINARY = Path(binary).resolve()
     h.PORT = port
-    app = h.IsolatedOpal(unittest.TestCase())
+    app = h.IsolatedBananaFlix(unittest.TestCase())
     try:
         token = app.start()
         response = h.register('horizon_owner', host=app.loopback_authority, setup_token=token)

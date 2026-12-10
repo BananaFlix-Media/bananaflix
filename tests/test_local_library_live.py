@@ -15,9 +15,9 @@ import test_setup_token_live as live
 
 class LocalLibraryLiveTest(unittest.TestCase):
     def setUp(self):
-        self.opal = live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
-        self.database = self.opal.config_root / "bananaflix" / "bananaflix.db"
+        self.bananaflix = live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
+        self.database = self.bananaflix.config_root / "bananaflix" / "bananaflix.db"
         self.database.parent.mkdir(parents=True)
         with sqlite3.connect(self.database) as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
@@ -25,13 +25,13 @@ class LocalLibraryLiveTest(unittest.TestCase):
                 ("web_port", str(live.PORT)), ("web_bind", "loopback"),
                 ("search_sources", "0"), ("auto_download_subs", "0"),
             ])
-        token = self.opal.start()
-        account = live.register("local-library-fixture", host=self.opal.loopback_authority, setup_token=token)
+        token = self.bananaflix.start()
+        account = live.register("local-library-fixture", host=self.bananaflix.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200, account.body)
         self.headers = (("Cookie", account.session_cookie()),)
 
     def request(self, method, path, form=None):
-        return live.request(method, path, host=self.opal.loopback_authority,
+        return live.request(method, path, host=self.bananaflix.loopback_authority,
                             extra_headers=self.headers, form=form)
 
     def page(self, *, q=None, offset=0, limit=64):
@@ -76,7 +76,7 @@ class LocalLibraryLiveTest(unittest.TestCase):
                 self.assertEqual(result.status, 400, result.body)
 
     def test_scan_pagination_corrections_and_deleted_last_page(self):
-        media = self.opal.root / "generated-media"
+        media = self.bananaflix.root / "generated-media"
         media.mkdir()
         files = []
         for i in range(130):

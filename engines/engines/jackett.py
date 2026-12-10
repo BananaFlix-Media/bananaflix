@@ -55,20 +55,20 @@ proxy_manager.enable_proxy(False)  # off by default
 ###############################################################################
 # load configuration
 #
-# Opal change: this engine used to read ONLY engines/engines/jackett.json, while
-# the Plugins page wrote ~/.config/opal/plugins/sources/jackett.json — a file it
+# BananaFlix change: this engine used to read ONLY engines/engines/jackett.json, while
+# the Plugins page wrote ~/.config/bananaflix/plugins/sources/jackett.json — a file it
 # never opened. Install appeared to succeed and changed nothing. The user config
 # now wins, so the Install button controls what it appears to; the in-repo file
 # stays as a fallback for an existing hand-edited setup.
 #
 # Key names: the Plugins page writes {base, apikey} (the endpoint names every
-# other Opal source uses); this engine historically wanted {url, api_key}. Both
+# other BananaFlix source uses); this engine historically wanted {url, api_key}. Both
 # spellings are accepted, so neither side has to know about the other.
-import opal_sources  # noqa: E402  (engines/ is on sys.path, added by nova2.py)
+import bananaflix_sources  # noqa: E402  (engines/ is on sys.path, added by nova2.py)
 
 SOURCE_ID = 'jackett'
 LEGACY_CONFIG_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'jackett.json')
-CONFIG_PATH = os.path.join(opal_sources.sources_dir(), SOURCE_ID + '.json')
+CONFIG_PATH = os.path.join(bananaflix_sources.sources_dir(), SOURCE_ID + '.json')
 CONFIG_DATA: Dict[str, Any] = {
     'api_key': 'YOUR_API_KEY_HERE',  # jackett api
     'url': 'http://127.0.0.1:9117',  # jackett url
@@ -80,7 +80,7 @@ PRINTER_THREAD_LOCK = Lock()
 
 def load_configuration() -> None:
     global CONFIG_DATA
-    loaded: Dict[str, Any] = opal_sources.load(SOURCE_ID)
+    loaded: Dict[str, Any] = bananaflix_sources.load(SOURCE_ID)
     if not loaded:
         try:
             with open(LEGACY_CONFIG_PATH, encoding='utf-8') as f:
@@ -94,7 +94,7 @@ def load_configuration() -> None:
     # source look INSTALLED to the Plugins page and to nova2's install gate
     # without the user ever asking for it.
 
-    # Accept Opal's endpoint names as aliases of this engine's historical ones.
+    # Accept BananaFlix's endpoint names as aliases of this engine's historical ones.
     if 'url' not in loaded and 'base' in loaded:
         loaded['url'] = loaded['base']
     if 'api_key' not in loaded and 'apikey' in loaded:
@@ -318,9 +318,9 @@ class jackett:
         return response
 
     def handle_error(self, error_msg: str, what: str) -> None:
-        # Opal change: this used to emit the error as a RESULT ROW, so a Jackett
+        # BananaFlix change: this used to emit the error as a RESULT ROW, so a Jackett
         # install with no api key yet put "Jackett: api key error!..." into the
-        # user's search results as if it were a torrent. Opal parses stdout rows;
+        # user's search results as if it were a torrent. BananaFlix parses stdout rows;
         # diagnostics belong on stderr (which lands in the app log).
         print(f"jackett: {error_msg} (config: {CONFIG_PATH}, search: '{what}')", file=sys.stderr)
 

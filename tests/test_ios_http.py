@@ -76,7 +76,7 @@ class FoundationHttpTests(unittest.TestCase):
         subprocess.run(['xcrun', 'clang', '-dynamiclib', '-fobjc-arc', '-framework', 'Foundation',
                         str(ROOT / 'mobile/ios/http.m'), '-o', str(output)], check=True, capture_output=True)
         cls.library = c.CDLL(str(output))
-        cls.call = cls.library.opal_apple_http_request
+        cls.call = cls.library.bananaflix_apple_http_request
         cls.call.argtypes = [c.POINTER(Request)]
         cls.call.restype = c.c_int
         cls.server = LoopbackServer(('127.0.0.1', 0), Handler)
@@ -98,7 +98,7 @@ class FoundationHttpTests(unittest.TestCase):
                           payload_len=len(payload or b''), body=c.cast(body, c.c_void_p), body_capacity=capacity,
                           headers=c.cast(response_headers, c.c_void_p), header_capacity=4096,
                           timeout_seconds=1, follow_redirects=follow, https_only=https, cancelled=callback)
-        # Foundation must run on a worker, as it does in Opal's shared services.
+        # Foundation must run on a worker, as it does in BananaFlix's shared services.
         result = []
         worker = threading.Thread(target=lambda: result.append(self.call(c.byref(request))))
         worker.start(); worker.join(5)

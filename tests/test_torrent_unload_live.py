@@ -29,40 +29,40 @@ import test_setup_token_live as setup_live
 
 
 BINARY: Path | None = None
-MAGNET = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=OpalUnloadSmoke"
+MAGNET = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=BananaFlixUnloadSmoke"
 
 
 class TorrentUnloadLiveTest(unittest.TestCase):
     def setUp(self) -> None:
         # The HTTP cases serve the file from 127.0.0.1. Production still
         # refuses loopback; this process env exempts that literal only.
-        self._loopback_prev = os.environ.get("OPAL_ALLOW_LOOPBACK_DOWNLOAD")
-        os.environ["OPAL_ALLOW_LOOPBACK_DOWNLOAD"] = "1"
+        self._loopback_prev = os.environ.get("BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD")
+        os.environ["BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD"] = "1"
         self.addCleanup(self._restore_loopback_download)
         if BINARY is None:
-            self.skipTest("pass --binary or set OPAL_HEADLESS_BIN")
+            self.skipTest("pass --binary or set BANANAFLIX_HEADLESS_BIN")
         if not BINARY.is_file():
             self.fail(f"headless binary does not exist: {BINARY}")
         setup_live.BINARY = BINARY
-        self.opal = setup_live.IsolatedOpal(self)
-        self.addCleanup(self.opal.stop)
+        self.bananaflix = setup_live.IsolatedBananaFlix(self)
+        self.addCleanup(self.bananaflix.stop)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             setup_live.PORT = sock.getsockname()[1]
-        profile = self.opal.config_root / "bananaflix"
+        profile = self.bananaflix.config_root / "bananaflix"
         profile.mkdir(parents=True)
         with sqlite3.connect(profile / "bananaflix.db") as conn:
             conn.execute("CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT)")
             conn.executemany("INSERT INTO config VALUES (?, ?)",
                              [("web_port", str(setup_live.PORT)), ("web_bind", "loopback"),
-                              ("save_path", str(self.opal.root / "downloads"))])
+                              ("save_path", str(self.bananaflix.root / "downloads"))])
 
 
     def _restore_loopback_download(self) -> None:
         if self._loopback_prev is None:
-            os.environ.pop("OPAL_ALLOW_LOOPBACK_DOWNLOAD", None)
+            os.environ.pop("BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD", None)
         else:
-            os.environ["OPAL_ALLOW_LOOPBACK_DOWNLOAD"] = self._loopback_prev
+            os.environ["BANANAFLIX_ALLOW_LOOPBACK_DOWNLOAD"] = self._loopback_prev
 
     def wait_for(self, predicate, timeout=15):
         deadline = time.monotonic() + timeout
@@ -75,29 +75,29 @@ class TorrentUnloadLiveTest(unittest.TestCase):
 
     def test_enabled_row_before_binding_restores_listener_on_restart(self):
         """Saved INSERT OR REPLACE order must not start a default listener."""
-        profile = self.opal.config_root / "bananaflix"
+        profile = self.bananaflix.config_root / "bananaflix"
         with sqlite3.connect(profile / "bananaflix.db") as conn:
             conn.execute("DELETE FROM config WHERE key IN ('web_remote','web_port','web_bind')")
             conn.executemany("INSERT INTO config VALUES (?, ?)",
                              [("web_remote", "1"), ("web_bind", "loopback"),
                               ("web_port", str(setup_live.PORT))])
         for _ in range(2):
-            self.opal.start()
+            self.bananaflix.start()
             token = (profile / "api.token").read_text().strip()
             self.assertEqual(self.api("GET", "/api/status", token).status, 200)
-            self.opal.stop_process()
+            self.bananaflix.stop_process()
             with sqlite3.connect(profile / "bananaflix.db") as conn:
                 binding = dict(conn.execute("SELECT key,value FROM config WHERE key IN ('web_port','web_bind')"))
             self.assertEqual(binding, {"web_port": str(setup_live.PORT), "web_bind": "loopback"})
-        log = self.opal.safe_log()
+        log = self.bananaflix.safe_log()
         self.assertNotIn("forcing process exit", log)
 
     def test_restart_restores_torrents_paused_and_removal_stays_removed(self):
-        profile = self.opal.config_root / "bananaflix"
+        profile = self.bananaflix.config_root / "bananaflix"
         with sqlite3.connect(profile / "bananaflix.db") as conn:
             conn.execute("CREATE TABLE active_torrent_intents(identity TEXT PRIMARY KEY, paused INTEGER, added_at INTEGER DEFAULT 0)")
             conn.execute("INSERT INTO active_torrent_intents(identity,paused) VALUES(?,0)", (MAGNET.split("&dn=")[0],))
-        self.opal.start()
+        self.bananaflix.start()
         token = (profile / "api.token").read_text().strip()
         torrents = self.wait_for(lambda: self.api("GET", "/api/torrents", token).json()["torrents"])
         self.assertTrue(torrents[0]["paused"], torrents)
@@ -105,24 +105,24 @@ class TorrentUnloadLiveTest(unittest.TestCase):
         resumed = self.api("POST", f"/api/torrents/action?action=resume&id={torrents[0]['id']}", token)
         self.assertEqual(resumed.status, 200)
         self.assertFalse(self.api("GET", "/api/torrents", token).json()["torrents"][0]["paused"])
-        self.opal.stop_process()
-        self.opal.start()
+        self.bananaflix.stop_process()
+        self.bananaflix.start()
         torrents = self.wait_for(lambda: self.api("GET", "/api/torrents", token).json()["torrents"])
         self.assertTrue(torrents[0]["paused"], torrents)
         removed = self.api("POST", f"/api/torrents/action?action=cancel&id={torrents[0]['id']}&confirm=1", token)
         self.assertEqual(removed.status, 200)
-        self.opal.stop_process()
+        self.bananaflix.stop_process()
         with sqlite3.connect(profile / "bananaflix.db") as conn:
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM active_torrent_intents").fetchone()[0], 0)
 
     def test_file_removal_preserves_bytes_and_survives_restart(self):
-        dest = self.opal.root / "downloads"
+        dest = self.bananaflix.root / "downloads"
         dest.mkdir()
         (dest / "keep.mp4").write_bytes(b"original bytes")
         (dest / "other.mp4").write_bytes(b"other bytes")
         (dest / "cache.fastresume").write_bytes(b"internal")
-        self.opal.start()
-        token = (self.opal.config_root / "bananaflix" / "api.token").read_text().strip()
+        self.bananaflix.start()
+        token = (self.bananaflix.config_root / "bananaflix" / "api.token").read_text().strip()
         def names():
             return [f["name"] for f in self.api("GET", "/api/downloads", token).json()["files"]]
         self.assertIn("keep.mp4", names())
@@ -132,8 +132,8 @@ class TorrentUnloadLiveTest(unittest.TestCase):
         self.assertNotIn("keep.mp4", names())
         self.assertIn("other.mp4", names())
         self.assertEqual((dest / "keep.mp4").read_bytes(), b"original bytes")
-        self.opal.stop_process()
-        self.opal.start()
+        self.bananaflix.stop_process()
+        self.bananaflix.start()
         self.assertNotIn("keep.mp4", names())
         self.assertIn("other.mp4", names())
 
@@ -160,14 +160,14 @@ class TorrentUnloadLiveTest(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        dest = self.opal.root / "downloads"
+        dest = self.bananaflix.root / "downloads"
         dest.mkdir()
-        (dest / "test.mp4.opal-part").write_bytes(payload[:128])
-        (dest / "test.mp4.opal-part.json").write_text(json.dumps({
+        (dest / "test.mp4.bananaflix-part").write_bytes(payload[:128])
+        (dest / "test.mp4.bananaflix-part.json").write_text(json.dumps({
             "v": 1, "url": f"http://127.0.0.1:{server.server_port}/test.mp4",
             "etag": '\"test\"', "total": len(payload), "segments": 1, "paused": 0, "done": [128]}, separators=(",", ":")))
-        self.opal.start()
-        token = (self.opal.config_root / "bananaflix" / "api.token").read_text().strip()
+        self.bananaflix.start()
+        token = (self.bananaflix.config_root / "bananaflix" / "api.token").read_text().strip()
         def jobs(): return self.api("GET", "/api/downloads", token).json()["jobs"]
         job = self.wait_for(jobs)[0]
         self.assertEqual(job["status"], "paused", job)
@@ -239,10 +239,10 @@ class TorrentUnloadLiveTest(unittest.TestCase):
         self.addCleanup(release.set)
         self.addCleanup(new_release.set)
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        dest = self.opal.root / "downloads"
+        dest = self.bananaflix.root / "downloads"
         dest.mkdir()
-        self.opal.start()
-        token = (self.opal.config_root / "bananaflix" / "api.token").read_text().strip()
+        self.bananaflix.start()
+        token = (self.bananaflix.config_root / "bananaflix" / "api.token").read_text().strip()
         def jobs(): return self.api("GET", "/api/downloads", token).json()["jobs"]
         def start(name):
             url = urllib.parse.quote(f"http://127.0.0.1:{server.server_port}/{name}", safe="")
@@ -262,7 +262,7 @@ class TorrentUnloadLiveTest(unittest.TestCase):
         new = jobs()[0]
         self.assertEqual(new["name"], "new.mp4")
         if new["idx"] == old["idx"]:
-            # The pending SERVER handler is not a live Opal worker. Reuse is
+            # The pending SERVER handler is not a live BananaFlix worker. Reuse is
             # legitimate once cancellation closes and joins that request.
             self.assertTrue(old_closed.wait(1), "slot reused before old connection closed")
             self.assertNotEqual(new["token"], old["token"])
@@ -286,20 +286,20 @@ class TorrentUnloadLiveTest(unittest.TestCase):
         self.assertFalse((dest / "old.mp4").exists())
         action(completed, "dismiss")
         self.assertEqual(jobs(), [])
-        self.assertFalse(list(dest.glob("*.opal-part*")))
+        self.assertFalse(list(dest.glob("*.bananaflix-part*")))
 
     def api(self, method: str, path: str, cookie: str, *, form: dict[str, str] | None = None) -> setup_live.Response:
         return setup_live.request(
             method,
             path,
-            host=self.opal.loopback_authority,
+            host=self.bananaflix.loopback_authority,
             extra_headers=(("Authorization", "Bearer " + cookie),),
             form=form,
         )
 
     def test_cancel_unloads_active_torrent_before_removing_session(self) -> None:
-        self.opal.start()
-        cookie = (self.opal.config_root / "bananaflix" / "api.token").read_text().strip()
+        self.bananaflix.start()
+        cookie = (self.bananaflix.config_root / "bananaflix" / "api.token").read_text().strip()
 
         loaded = self.api("POST", "/api/load", cookie, form={"url": MAGNET})
         self.assertEqual(loaded.status, 200, loaded.body)
@@ -314,7 +314,7 @@ class TorrentUnloadLiveTest(unittest.TestCase):
                 break
             time.sleep(0.1)
         else:
-            self.fail(f"magnet did not create a torrent transfer: {self.opal.safe_log()}")
+            self.fail(f"magnet did not create a torrent transfer: {self.bananaflix.safe_log()}")
         self.assertEqual(len(torrents), 1)
         playing = self.api("GET", "/api/status", cookie)
         self.assertEqual(playing.status, 200, playing.body)
@@ -338,7 +338,7 @@ class TorrentUnloadLiveTest(unittest.TestCase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", default=os.environ.get("OPAL_HEADLESS_BIN"))
+    parser.add_argument("--binary", default=os.environ.get("BANANAFLIX_HEADLESS_BIN"))
     options, unittest_args = parser.parse_known_args()
     if options.binary:
         BINARY = Path(options.binary).expanduser().resolve()

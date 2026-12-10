@@ -8,7 +8,7 @@
     "startup_poll_interval_ms": 100,
     "cold_start": "fresh profile, OS cache retained",
     "playback": "duration validated and position advancing; not first visible frame",
-    "artwork": "encoded bytes through actual Opal proxy/cache; native GPU is measured separately"
+    "artwork": "encoded bytes through actual BananaFlix proxy/cache; native GPU is measured separately"
   },
   "timings": {
     "fresh_profile_health": {

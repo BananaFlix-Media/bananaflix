@@ -24,7 +24,7 @@ pub const ContentKind = enum {
 };
 
 pub fn parseKind(value: []const u8) ContentKind {
-    inline for (comptime @import("opal-reflect").fields(ContentKind)) |field| {
+    inline for (comptime @import("bananaflix-reflect").fields(ContentKind)) |field| {
         if (std.ascii.eqlIgnoreCase(value, field.name)) return @fromBackingInt(@intCast(field.value));
     }
     return .other;

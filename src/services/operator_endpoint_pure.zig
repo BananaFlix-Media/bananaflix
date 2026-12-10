@@ -103,8 +103,8 @@ pub fn fetchOutcome(got_body: bool, status: u16, cancelled: bool, timed_out: boo
 
 /// One line a Python index engine prints on stdout next to its result rows (they
 /// have no `|`, so the row parsers skip them):
-///   #opal-health<TAB><source id><TAB>ok|http|transport|timeout<TAB><status>
-pub const HEALTH_PREFIX = "#opal-health\t";
+///   #bananaflix-health<TAB><source id><TAB>ok|http|transport|timeout<TAB><status>
+pub const HEALTH_PREFIX = "#bananaflix-health\t";
 
 pub const Health = struct { id: []const u8, failure: Failure, status: u16 };
 
@@ -472,31 +472,31 @@ test "fetchOutcome: cancellation is ignored, body is success, errors count" {
 }
 
 test "health lines from index engines parse strictly" {
-    const dead = parseHealthLine("#opal-health\tone337x\ttransport\t0").?;
+    const dead = parseHealthLine("#bananaflix-health\tone337x\ttransport\t0").?;
     try T.expectEqualStrings("one337x", dead.id);
     try T.expectEqual(Outcome.failure, classify(dead.failure, dead.status));
-    const slow = parseHealthLine("#opal-health\tapibay\ttimeout\t0\r").?;
+    const slow = parseHealthLine("#bananaflix-health\tapibay\ttimeout\t0\r").?;
     try T.expectEqual(Failure.timed_out, slow.failure);
-    const http = parseHealthLine("#opal-health\tnyaa\thttp\t503").?;
+    const http = parseHealthLine("#bananaflix-health\tnyaa\thttp\t503").?;
     try T.expectEqual(@as(u16, 503), http.status);
     try T.expectEqual(Outcome.failure, classify(http.failure, http.status));
-    const ok = parseHealthLine("#opal-health\tnyaa\tok\t200").?;
+    const ok = parseHealthLine("#bananaflix-health\tnyaa\tok\t200").?;
     try T.expectEqual(Outcome.success, classify(ok.failure, ok.status));
-    const bare = parseHealthLine("#opal-health\tx\tok\t0").?;
+    const bare = parseHealthLine("#bananaflix-health\tx\tok\t0").?;
     try T.expectEqual(Outcome.success, classify(bare.failure, bare.status));
     // Rate limiting parses but is ignored by classify.
-    const limited = parseHealthLine("#opal-health\tnyaa\thttp\t429").?;
+    const limited = parseHealthLine("#bananaflix-health\tnyaa\thttp\t429").?;
     try T.expectEqual(Outcome.ignore, classify(limited.failure, limited.status));
     // Malformed lines and rows are rejected; a real result row is never a health line.
     try T.expect(parseHealthLine("magnet:?xt=urn:btih:abc|Name|1|2|3|https://x.example") == null);
-    try T.expect(parseHealthLine("#opal-health\t\tok\t200") == null);
-    try T.expect(parseHealthLine("#opal-health\t../etc\tok\t200") == null);
-    try T.expect(parseHealthLine("#opal-health\tx\tweird\t200") == null);
-    try T.expect(parseHealthLine("#opal-health\tx\thttp\tabc") == null);
-    try T.expect(parseHealthLine("#opal-health\tx\thttp\t99") == null);
-    try T.expect(parseHealthLine("#opal-health\tx\thttp\t503\textra") == null);
-    try T.expect(parseHealthLine("#opal-health\tx\thttp") == null);
-    try T.expect(isHealthLine("#opal-health\tx") and !isHealthLine("# opal-health"));
+    try T.expect(parseHealthLine("#bananaflix-health\t\tok\t200") == null);
+    try T.expect(parseHealthLine("#bananaflix-health\t../etc\tok\t200") == null);
+    try T.expect(parseHealthLine("#bananaflix-health\tx\tweird\t200") == null);
+    try T.expect(parseHealthLine("#bananaflix-health\tx\thttp\tabc") == null);
+    try T.expect(parseHealthLine("#bananaflix-health\tx\thttp\t99") == null);
+    try T.expect(parseHealthLine("#bananaflix-health\tx\thttp\t503\textra") == null);
+    try T.expect(parseHealthLine("#bananaflix-health\tx\thttp") == null);
+    try T.expect(isHealthLine("#bananaflix-health\tx") and !isHealthLine("# bananaflix-health"));
 }
 
 test "a torrent index config with a token never reaches the context" {
@@ -509,7 +509,7 @@ test "a torrent index config with a token never reaches the context" {
         .{ .name = "indexer", .value = "private-tracker-name" },
         .{ .name = "mirrors", .value = "https://m.example/MIRRORKEY" },
     };
-    const report = parseHealthLine("#opal-health\ttorznab\thttp\t502").?;
+    const report = parseHealthLine("#bananaflix-health\ttorznab\thttp\t502").?;
     var buf: [1024]u8 = undefined;
     const ctx = buildContext(&buf, .{ .id = report.id, .kind = "torrent", .status = report.status, .count = 5, .span_ms = 10 * 60_000 }, &fields).?;
     for ([_][]const u8{ "KEY-IN-PATH", "URLKEY", "INDEX-API-KEY", "INDEX-TOKEN", "CLEARANCE", "private-tracker", "MIRRORKEY", "/api/v2.0", "apikey" }) |needle| {
@@ -571,9 +571,9 @@ test "invalid, unsure or unchanged answers never reach the probe" {
 
 test "a long address still yields a summary within the limit" {
     var json_buf: [400]u8 = undefined;
-    const long_host = @import("opal-repeat").bytes("a", 50) ++ "." ++ @import("opal-repeat").bytes("b", 50) ++ "." ++ @import("opal-repeat").bytes("c", 50) ++ ".example.org";
+    const long_host = @import("bananaflix-repeat").bytes("a", 50) ++ "." ++ @import("bananaflix-repeat").bytes("b", 50) ++ "." ++ @import("bananaflix-repeat").bytes("c", 50) ++ ".example.org";
     const json = std.fmt.bufPrint(&json_buf, "{{\"base\":\"https://{s}\",\"evidence\":\"e\",\"confidence\":1}}", .{long_host}) catch unreachable;
-    const h = decide(T.allocator, "https://" ++ @import("opal-repeat").bytes("x", 50) ++ ".old-host.org", json, probeOk);
+    const h = decide(T.allocator, "https://" ++ @import("bananaflix-repeat").bytes("x", 50) ++ ".old-host.org", json, probeOk);
     try T.expectEqual(op.State.proposed, h.state);
     try T.expect(h.text().len > 0 and h.text().len <= op.SUMMARY_MAX);
     try T.expect(std.mem.endsWith(u8, h.text(), "(checked: reachable)"));

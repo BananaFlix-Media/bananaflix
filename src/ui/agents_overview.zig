@@ -60,7 +60,7 @@ fn open(target: pure.Target) void {
 // ── Extension points ────────────────────────────────────────────────────
 
 /// EXTENSION POINT: "Ask BananaFlix", a one-line request box. Another agent is building
-/// it (branch v2/ask-opal). It sits at the very top of the Overview. To wire it,
+/// it (branch v2/ask-bananaflix). It sits at the very top of the Overview. To wire it,
 /// call its render function here; nothing else needs to change.
 pub fn renderAskSlot() void {}
 

@@ -7,7 +7,7 @@ pkgver=0.10.0
 pkgrel=1
 pkgdesc="Universal local-first media ecosystem (official BananaFlix binary)"
 arch=('x86_64')
-url="https://github.com/salemnopturn/bananaflix"
+url="https://github.com/BananaFlix-Media/bananaflix"
 license=('GPL-3.0-only')
 provides=("bananaflix=$pkgver")
 conflicts=('bananaflix')
@@ -27,8 +27,8 @@ optdepends=(
 )
 makedepends=('gcc' 'boost' 'pkgconf')
 source=(
-    "https://github.com/salemnopturn/bananaflix/releases/download/v$pkgver/bananaflix-$pkgver-linux-x86_64.tar.gz"
-    "bananaflix-$pkgver.tar.gz::https://github.com/salemnopturn/bananaflix/archive/refs/tags/v$pkgver.tar.gz"
+    "https://github.com/BananaFlix-Media/bananaflix/releases/download/v$pkgver/bananaflix-$pkgver-linux-x86_64.tar.gz"
+    "bananaflix-$pkgver.tar.gz::https://github.com/BananaFlix-Media/bananaflix/archive/refs/tags/v$pkgver.tar.gz"
 )
 sha256sums=('SKIP' 'SKIP') # filled by updpkgsums at submission time
 

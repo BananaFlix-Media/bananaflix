@@ -134,7 +134,7 @@ fn header(snap: cal.Snapshot, list: ?[]const cal.Item) *dvui.BoxWidget {
         if (it.tracked) mine_count += 1;
     }
     for (FILTER_LABELS, 0..) |label, i| {
-        const f: Filter = @enumFromInt(i);
+        const f: Filter = @fromBackingInt(@intCast(i));
         if (f == .movies and !snap.movies) continue;
         if (f == .mine and mine_count == 0) continue;
         if (pill(label, filter == f, ID_BASE + 10 + i)) {

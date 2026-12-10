@@ -44,7 +44,7 @@ SearchResults = TypedDict('SearchResults', {
 
 # Rows printed by the current search worker. nova2's mirror failover reads this
 # to tell "this host returned nothing" from "this host returned results"
-# without intercepting stdout. This must be thread-local: Opal's app-mode
+# without intercepting stdout. This must be thread-local: BananaFlix's app-mode
 # fan-out uses threads, and a process-global counter lets a hit from engine A
 # make engine B falsely conclude that its dead primary host returned rows.
 _printed = threading.local()

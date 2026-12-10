@@ -2,7 +2,7 @@
 ((exceptions) => {
     'use strict';
     if (exceptions.some(host => host.toLowerCase() === location.hostname.toLowerCase())) return;
-    const deny = () => { throw new DOMException('Canvas readback is blocked by Opal. Allow canvas for this site in browser protections.', 'SecurityError'); };
+    const deny = () => { throw new DOMException('Canvas readback is blocked by BananaFlix. Allow canvas for this site in browser protections.', 'SecurityError'); };
     const protect = (prototype, methods) => {
         if (!prototype) return;
         for (const name of methods) {
@@ -16,4 +16,4 @@
     protect(globalThis.OffscreenCanvasRenderingContext2D?.prototype, ['getImageData']);
     protect(globalThis.WebGLRenderingContext?.prototype, ['readPixels']);
     protect(globalThis.WebGL2RenderingContext?.prototype, ['readPixels', 'getBufferSubData']);
-})(__OPAL_EXCEPTIONS__);
+})(__BANANAFLIX_EXCEPTIONS__);

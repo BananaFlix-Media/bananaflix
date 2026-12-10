@@ -12,7 +12,7 @@ or fixture tests pass; **compile** = cross-compiled or built only, never run;
 
 | Feature | Linux | macOS | Windows | Notes |
 | --- | --- | --- | --- | --- |
-| MCP tools (`opal-mcp`, registry, OpenAPI) | live + tests | compile (CI builds it; `zig build opal-mcp`) | compile | Verified live on Linux against the running app. `opal-mcp --version` and `--openapi` run from a ReleaseSafe build, and `docs/openapi.json` is checked for drift (`test-ops`, CI job `openapi-drift`). |
+| MCP tools (`bananaflix-mcp`, registry, OpenAPI) | live + tests | compile (CI builds it; `zig build bananaflix-mcp`) | compile | Verified live on Linux against the running app. `bananaflix-mcp --version` and `--openapi` run from a ReleaseSafe build, and `docs/openapi.json` is checked for drift (`test-ops`, CI job `openapi-drift`). |
 | Wanted list | live + tests | CI only | CI only | Live search and download start against EZTV on Linux. Scoring and backoff are pure Zig tests. |
 | Scheduled agent tasks | tests | - | - | Argv, schedule and limit rules are unit tested. The docs record no unattended run of `claude -p` or `codex exec`. Gemini CLI is not schedulable (unverified approval flow). Windows cannot run them (`sh -c`). |
 | Embedded terminal (Agents page) | live + tests | compile | compile only | Linux: real shell on screen (colours, bold, underline, inverse). macOS: `forkpty` path cross-compiled, never run. Windows: ConPTY written and cross-compiled; non-blocking write behaviour unverified. |
@@ -26,16 +26,16 @@ or fixture tests pass; **compile** = cross-compiled or built only, never run;
 | --- | --- |
 | `zig build test` (full suite) | 3575 of 3577 tests pass, 2 skipped, 0 failed, 438 of 438 build steps |
 | `zig build test-agentic` | 541 of 543 pass, 2 skipped |
-| `zig build -Doptimize=ReleaseSafe` (app plus `opal-mcp`) | builds; both binaries produced |
-| `opal-mcp --version`, `--openapi` | run; `--openapi` output equals `docs/openapi.json` |
-| nfpm 2.41.3 (`deb`, `rpm`, `archlinux` from `packaging/nfpm.yaml`) | packages build; the listing contains `/usr/bin/opal-mcp` |
+| `zig build -Doptimize=ReleaseSafe` (app plus `bananaflix-mcp`) | builds; both binaries produced |
+| `bananaflix-mcp --version`, `--openapi` | run; `--openapi` output equals `docs/openapi.json` |
+| nfpm 2.41.3 (`deb`, `rpm`, `archlinux` from `packaging/nfpm.yaml`) | packages build; the listing contains `/usr/bin/bananaflix-mcp` |
 | AUR `PKGBUILD`s | `bash -n` and `makepkg --printsrcinfo` pass; `package()` of the source package run against the real binaries in `/tmp` |
 | Agent workspace assets (`SKILL.md`, `AGENT_WORKSPACE.md`) | embedded with `@embedFile` (anonymous imports); a packaged binary needs no files beside it |
-| `opal-mcp` token lookup | uses the same config directory rule as the app (`XDG_CONFIG_HOME/opal`, `~/.config/opal`, `%APPDATA%/opal`), independent of install layout; the app finds `opal-mcp` next to its own executable |
+| `bananaflix-mcp` token lookup | uses the same config directory rule as the app (`XDG_CONFIG_HOME/bananaflix`, `~/.config/bananaflix`, `%APPDATA%/bananaflix`), independent of install layout; the app finds `bananaflix-mcp` next to its own executable |
 | Not run here | snapcraft, `linux-compat` Docker staging (`stage.py` only syntax checked), AppImage, `scripts/build-app.sh` (needs macOS `otool`, `codesign`), Windows MSI, any GitHub Actions workflow |
 
 macOS and Windows: nothing in the packaging was built or run. `scripts/build-app.sh`
-copies `opal-mcp` into `Contents/MacOS` (next to the app executable, where the app
+copies `bananaflix-mcp` into `Contents/MacOS` (next to the app executable, where the app
 looks for it) and the later ad-hoc `codesign --deep` covers it, but this is from
-reading the script. The Windows release job stages `opal-mcp.exe` beside `opal.exe`;
+reading the script. The Windows release job stages `bananaflix-mcp.exe` beside `bananaflix.exe`;
 unverified.

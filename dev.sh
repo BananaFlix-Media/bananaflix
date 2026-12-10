@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Opal Dev Server — HMR-style rebuild loop.
+# BananaFlix Dev Server — HMR-style rebuild loop.
 #
 # Watches src/ tools/ build.zig. On change:
 #   - Rebuild. On failure, keep old binary running (zero downtime).
 #   - On success, kill old, launch new.
 #   - Session restore preserves player state across restarts.
-#   - OPAL_DEV_RELOAD=1 tells the app this is a dev reload, so it restores the
+#   - BANANAFLIX_DEV_RELOAD=1 tells the app this is a dev reload, so it restores the
 #     full UI position (page, search, Settings section, TV detail, scroll) no
 #     matter how long the last run lasted (ui/ui_restore.zig).
 #   - Rebuilds try Zig incremental compilation (-fincremental). If it bails
@@ -90,9 +90,9 @@ cleanup() {
     echo
     warn "Shutting down…"
     kill_running
-    pkill -f opal-voice-server 2>/dev/null || true
-    pkill -f opal-tts-server   2>/dev/null || true
-    pkill -f opal-stt-server   2>/dev/null || true
+    pkill -f bananaflix-voice-server 2>/dev/null || true
+    pkill -f bananaflix-tts-server   2>/dev/null || true
+    pkill -f bananaflix-stt-server   2>/dev/null || true
     pkill -f Suwayomi-Server-  2>/dev/null || true
     pkill -f engines/nova2.py  2>/dev/null || true
     exit 0
@@ -100,7 +100,7 @@ cleanup() {
 trap cleanup INT TERM
 
 # Marks every app launched from here as a dev reload (see header).
-export OPAL_DEV_RELOAD=1
+export BANANAFLIX_DEV_RELOAD=1
 
 # ── Build ──────────────────────────────────────────────────────
 # A real Zig compile error ("file.zig:L:C: error:") is the user's to fix — a
@@ -113,7 +113,7 @@ zig_build() {
     if (( VERBOSE )); then
         echo
         local log
-        log=$(mktemp "${TMPDIR:-/tmp}/opal-dev-build.XXXXXX")
+        log=$(mktemp "${TMPDIR:-/tmp}/bananaflix-dev-build.XXXXXX")
         ${ZIG:-zig} build $OPTIMIZE "$@" 2>&1 | tee "$log"
         rc=${PIPESTATUS[0]}
         out=$(cat "$log"); rm -f "$log"
@@ -167,7 +167,7 @@ build_and_launch() {
         (( VERBOSE )) || printf "%bok%b %s\n" "$C_GREEN" "$C_RST" "$elapsed"
         kill_running
         # Launch through a lightweight .app skeleton so macOS gives the dev run a
-        # real bundle identity (name "Opal", logo in Dock + About, Credits body).
+        # real bundle identity (name "BananaFlix", logo in Dock + About, Credits body).
         # Falls back to the bare binary if the wrapper can't be built. CWD stays
         # the project root, so CWD-relative resource lookups still resolve.
         local launch_bin
@@ -196,7 +196,7 @@ build_and_launch() {
 
 # ── Banner ─────────────────────────────────────────────────────
 printf "%b╔════════════════════════════════════════════╗%b\n" "$C_MAGENTA" "$C_RST"
-printf "%b║  Opal Dev Server                           ║%b\n" "$C_MAGENTA" "$C_RST"
+printf "%b║  BananaFlix Dev Server                           ║%b\n" "$C_MAGENTA" "$C_RST"
 printf "%b║  watcher: %-32s ║%b\n" "$C_MAGENTA" "$WATCHER" "$C_RST"
 printf "%b║  mode:    %-32s ║%b\n" "$C_MAGENTA" "${OPTIMIZE:-Debug}" "$C_RST"
 if (( INCREMENTAL )); then INCR_STR="on (auto fallback)"; else INCR_STR="off"; fi

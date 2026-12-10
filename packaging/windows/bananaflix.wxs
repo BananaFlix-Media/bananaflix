@@ -34,14 +34,14 @@
            Name="BananaFlix"
            Language="1033"
            Version="$(var.ProductVersion)"
-           Manufacturer="BananaFlix contributors"
+           Manufacturer="BananaFlix"
            UpgradeCode="a4662bd2-9844-4e81-8afc-b5276f36ae12">
 
     <Package InstallerVersion="500"
              Compressed="yes"
              InstallScope="perMachine"
              Description="BananaFlix - watch, listen and read. A universal local-first media ecosystem."
-             Comments="https://github.com/salemnopturn/bananaflix" />
+             Comments="https://github.com/BananaFlix-Media/bananaflix" />
 
     <MajorUpgrade AllowSameVersionUpgrades="$(var.AllowSameVersionUpgrades)"
                   Schedule="$(var.UpgradeSchedule)"
@@ -50,8 +50,8 @@
 
     <Icon Id="BananaFlixIcon" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="BananaFlixIcon" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/salemnopturn/bananaflix" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/salemnopturn/bananaflix/issues" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/BananaFlix-Media/bananaflix" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/BananaFlix-Media/bananaflix/issues" />
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <!-- Per-machine, 64-bit: C:\Program Files\BananaFlix -->
