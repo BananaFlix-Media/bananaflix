@@ -12,7 +12,7 @@ pub extern "c" fn main(argc: c_int, argv: [*][*:0]u8) c_int;
 pub const dvui_app: dvui.App = .{ .config = .{ .startFn = appOptions }, .frameFn = appFrame, .initFn = appInit, .deinitFn = appDeinit };
 extern fn bananaflix_android_prepare_environment() void;
 fn appOptions() dvui.App.StartOptions {
-    return .{ .org = "debpalash", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
+    return .{ .org = "bananaflix", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
 }
 
 // NOTE: this is a shared lib, so zig's start.zig never runs and never builds

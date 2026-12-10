@@ -205,7 +205,7 @@ class MediaServersLive(unittest.TestCase):
         self.api('plex/sections','POST');self.until('plex',lambda d:d['sections'][0]['title']=='Other Movies' and not d['loading'])
         target='key='+urlencode({'v':selected['key']})[2:] if 'key' in selected else 'idx=0'
         self.api('plex/open?'+target,'POST')
-        current=self.until('plex',lambda d:bool(d['items']) and not d['loading'])
+        current=self.until('plex',lambda d:bool(d['items']) and d['items'][0]['title']=='Generated Movie' and not d['loading'])
         self.assertEqual(current['items'][0]['title'],'Generated Movie','rendered library identity must survive new section ordering')
 
     def test_plex_restore_library_play_resume_tracks_expiry(self):

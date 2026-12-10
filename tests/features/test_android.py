@@ -108,7 +108,7 @@ def test_android_release_workflow():
         "NDK pinned": "27.1.12297006" in apk,
         "native prefix artifact": "android-native-prefix" in apk,
         "cache keyed on pins": "hashFiles('mobile/android/dependencies.json', 'scripts/android-deps.py'" in apk,
-        "TV and Fire TV compatible APKs emitted": "android-tv.apk" in apk and "firetv.apk" in apk,
+        "TV and Fire TV compatible APKs emitted": "android-tv.apk" in apk and "firetv.apk" in apk and "*-firetv.apk" in apk,
     }
     bad = [k for k, ok in checks.items() if not ok]
     return _fail(bad, "APK built post-publish, attached, and checksummed")

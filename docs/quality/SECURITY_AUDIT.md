@@ -49,3 +49,18 @@ Date: 2026-12-10 · Scope: BananaFlix product layer and rebranded core at 0.10.0
 Complete the owner key ceremonies, enable the release environment reviewer, run
 dependency and secret scanning in CI, and schedule an independent review before
 calling the project production-ready.
+
+## Migration addendum (2026-12-10)
+
+- Official repository is `BananaFlix-Media/bananaflix`; `origin` uses the
+  organization, `previous-origin` is historical and no longer resolves.
+- The `release` Environment was created with `XjonathandebritoX` as required
+  reviewer. Publishing still requires the owner's approval.
+- No signing secrets were present or fabricated. Android remains debug-signed
+  without a keystore; Apple/Tizen/webOS/Roku signing remains external.
+- GitHub Pages was enabled for the site workflow; the canonical URL is
+  `https://bananaflix-media.github.io/bananaflix/`.
+- Actions default token permissions remain `read`; jobs that need write access
+  declare it explicitly.
+- The previous repository's disappearance was not caused by this session; the
+  new repository contains the full commit graph and tags.

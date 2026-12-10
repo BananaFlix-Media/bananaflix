@@ -78,6 +78,7 @@ export default function DownloadGrid() {
                     key={f.label}
                     className="file"
                     href={a?.browser_download_url ?? `${REPO}/releases`}
+                    title={a?.digest ? `SHA-256 ${a.digest}` : undefined}
                     onClick={(e) => a && startDownload(e, a.browser_download_url, p.id)}
                   >
                     <b>{f.label}</b>
@@ -100,8 +101,8 @@ export default function DownloadGrid() {
           </span>
         </div>
         <div className="files pkgs">
-          <code>brew install debpalash/tap/bananaflix</code>
-          <code>yay -S bananaflix-media-player-bin</code>
+          <code>brew install BananaFlix-Media/tap/bananaflix</code>
+          <code>yay -S bananaflix-bin</code>
           <code>sudo pacman -U ./bananaflix-*-x86_64.pkg.tar.zst</code>
         </div>
       </div>

@@ -49,7 +49,7 @@ test "Native media offline GPU video renders mpv through SDL's OpenGL renderer" 
     defer gpu_video.resetForTest();
 
     gpu_video.requestRendererHint();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-gpu-video-fixture", .persist_window_geometry = false, .size = .{ .w = W, .h = H }, .vsync = false, .title = "BananaFlix GPU video fixture", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "bananaflix", .app = "BananaFlix-gpu-video-fixture", .persist_window_geometry = false, .size = .{ .w = W, .h = H }, .vsync = false, .title = "BananaFlix GPU video fixture", .hidden = true });
     defer backend.deinit();
     // Later fixtures in this binary keep SDL's default renderer.
     _ = c.sdl.SDL_ResetHint("SDL_RENDER_DRIVER");

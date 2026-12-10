@@ -52,7 +52,7 @@ from `build.zig.zon`, and local signing material is left out.
 - Boost headers (Homebrew's `boost` package).
 - An installed iOS Simulator runtime for simulator testing.
 - For physical devices: Developer Mode, pairing and an existing valid development
-  profile covering the device and `com.debpalash.bananaflix.ios`, with its private
+  profile covering the device and `app.bananaflix.ios`, with its private
   signing identity available locally.
 
 Native media dependencies are downloaded with pinned checksums. The build

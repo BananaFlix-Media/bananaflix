@@ -4462,7 +4462,7 @@ test "Native Browse comic reader toolbar stays on one row and keeps navigation r
         comic.view_mode = .scroll;
         comic.scroll_to_page = false;
         md_chapter_picker = false;
-        var backend = try dvui.backend.initWindow(.{ .io = io_global.io(), .org = "debpalash", .app = "BananaFlix-comic-toolbar", .persist_window_geometry = false, .size = .{ .w = width, .h = 600 }, .vsync = false, .title = "BananaFlix comic toolbar regression", .hidden = true });
+        var backend = try dvui.backend.initWindow(.{ .io = io_global.io(), .org = "bananaflix", .app = "BananaFlix-comic-toolbar", .persist_window_geometry = false, .size = .{ .w = width, .h = 600 }, .vsync = false, .title = "BananaFlix comic toolbar regression", .hidden = true });
         defer backend.deinit();
         var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
         defer window.deinit();

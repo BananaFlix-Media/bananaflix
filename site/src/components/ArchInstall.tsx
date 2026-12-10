@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-const AUR_BIN = "https://aur.archlinux.org/packages/bananaflix-media-player-bin";
-const AUR_SRC = "https://aur.archlinux.org/packages/bananaflix-media-player";
+const AUR_BIN = "https://aur.archlinux.org/packages/bananaflix-bin";
+const AUR_SRC = "https://aur.archlinux.org/packages/bananaflix";
 
 type Way = {
   id: string;
@@ -20,13 +20,13 @@ const WAYS: Way[] = [
     id: "yay",
     label: "yay",
     note: "Installs the official release binary from the AUR and updates with the rest of your system.",
-    lines: ["yay -S bananaflix-media-player-bin"],
+    lines: ["yay -S bananaflix-bin"],
   },
   {
     id: "paru",
     label: "paru",
     note: "Same package, same result — for paru users.",
-    lines: ["paru -S bananaflix-media-player-bin"],
+    lines: ["paru -S bananaflix-bin"],
   },
   {
     id: "pacman",
@@ -42,15 +42,15 @@ const WAYS: Way[] = [
     label: "makepkg",
     note: "No AUR helper? Clone the package and let makepkg call pacman for you.",
     lines: [
-      "git clone https://aur.archlinux.org/bananaflix-media-player-bin.git",
-      "cd bananaflix-media-player-bin && makepkg -si",
+      "git clone https://aur.archlinux.org/bananaflix-bin.git",
+      "cd bananaflix-bin && makepkg -si",
     ],
   },
   {
     id: "source",
     label: "build from source",
     note: "Compiles BananaFlix with zig (0.16+) on your machine. It conflicts with the -bin package, so install only one.",
-    lines: ["yay -S bananaflix-media-player"],
+    lines: ["yay -S bananaflix"],
   },
 ];
 
@@ -112,8 +112,8 @@ export default function ArchInstall() {
       </div>
       <p className="hint">{way.note}</p>
       <p className="links">
-        <a href={AUR_BIN}>bananaflix-media-player-bin on the AUR</a>
-        <a href={AUR_SRC}>bananaflix-media-player on the AUR</a>
+        <a href={AUR_BIN}>bananaflix-bin on the AUR</a>
+        <a href={AUR_SRC}>bananaflix on the AUR</a>
         <span>Update later with <code>yay -Syu</code> or <code>sudo pacman -Syu</code>.</span>
       </p>
     </div>

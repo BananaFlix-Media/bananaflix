@@ -18,6 +18,7 @@ export type Asset = {
   browser_download_url: string;
   download_count: number;
   size: number;
+  digest?: string;
 };
 
 export type Release = {
@@ -75,7 +76,24 @@ export function formatBytes(n: number): string {
 // which is how a tile labelled "Chrome · Firefox" ended up serving the Chrome
 // zip to everyone.
 
-export type OsId = "mac" | "linux" | "windows" | "chrome" | "firefox";
+export type OsId =
+  | "mac"
+  | "mac-intel"
+  | "linux"
+  | "linux-arm64"
+  | "windows"
+  | "windows-arm64"
+  | "android"
+  | "android-tv"
+  | "firetv"
+  | "ios"
+  | "tizen"
+  | "webos"
+  | "roku"
+  | "tvos"
+  | "raspberry-pi"
+  | "chrome"
+  | "firefox";
 
 /** One downloadable file. The download section lists all of them; the menus
  *  only ever offer the platform's primary. */
@@ -135,7 +153,7 @@ export const PLATFORMS: Platform[] = [
     counts: /linux|\.appimage|\.deb|\.rpm|\.pkg\.tar\.zst/,
     next: [
       "Make it executable: `chmod +x BananaFlix-*.AppImage`, then run it.",
-      "Wayland needs `SDL_VIDEODRIVER=wayland`; the .deb, .rpm and Arch .pkg.tar.zst are on the releases page, and Arch users can run `yay -S bananaflix-media-player-bin`.",
+      "Wayland needs `SDL_VIDEODRIVER=wayland`; the .deb, .rpm and Arch .pkg.tar.zst are on the releases page, and Arch users can run `yay -S bananaflix-bin`.",
     ],
   },
   {
@@ -154,6 +172,148 @@ export const PLATFORMS: Platform[] = [
       "Run the .msi. SmartScreen will warn — the installer is unsigned.",
       "Windows is alpha: playback and search work, some services are still rough.",
     ],
+  },
+  {
+    id: "mac-intel",
+    icon: "🍎",
+    title: "macOS Intel",
+    short: "macOS Intel",
+    meta: "x86_64 · experimental",
+    match: [["macos-x86_64", ".dmg"], ["macos-x86_64", ".app.zip"]],
+    files: [
+      { label: ".dmg", hint: "Intel installer", needles: ["macos-x86_64", ".dmg"] },
+      { label: ".app.zip", hint: "portable app", needles: ["macos-x86_64", ".app.zip"] },
+    ],
+    counts: /macos-x86_64/,
+    next: ["Experimental Intel build; verify the SHA-256 and expect Gatekeeper warnings until notarized."],
+  },
+  {
+    id: "linux-arm64",
+    icon: "🐧",
+    title: "Linux ARM64",
+    short: "Linux ARM64",
+    meta: ".deb · .rpm · .tar.gz",
+    match: [["arm64", ".deb"], ["aarch64", ".rpm"], ["linux-arm64", ".tar.gz"]],
+    files: [
+      { label: ".deb", hint: "Debian · Ubuntu arm64", needles: ["arm64", ".deb"] },
+      { label: ".rpm", hint: "Fedora · RHEL aarch64", needles: ["aarch64", ".rpm"] },
+      { label: ".tar.gz", hint: "Raspberry Pi / arm64", needles: ["linux-arm64", ".tar.gz"] },
+    ],
+    counts: /arm64|aarch64/,
+    next: ["Use a 64-bit OS. Raspberry Pi hardware validation is documented separately."],
+  },
+  {
+    id: "windows-arm64",
+    icon: "🪟",
+    title: "Windows ARM64",
+    short: "Windows ARM64",
+    meta: ".zip · experimental",
+    match: [["windows-arm64", ".zip"]],
+    files: [{ label: ".zip", hint: "portable ARM64", needles: ["windows-arm64", ".zip"] }],
+    counts: /windows-arm64/,
+    next: ["Experimental native ARM64 build; validate the DLL closure and device playback before relying on it."],
+  },
+  {
+    id: "android",
+    icon: "🤖",
+    title: "Android",
+    short: "Android",
+    meta: "APK · AAB",
+    match: [["android.apk"]],
+    files: [
+      { label: ".apk", hint: "sideload arm64", needles: ["android.apk"] },
+      { label: ".aab", hint: "store bundle", needles: ["android.aab"] },
+    ],
+    counts: /android\.apk|android\.aab/,
+    next: ["Allow installs from the chosen file manager only. The CI APK is debug-signed without a release keystore."],
+  },
+  {
+    id: "android-tv",
+    icon: "📺",
+    title: "Android TV / Google TV",
+    short: "Android TV",
+    meta: "leanback APK",
+    match: [["android-tv", ".apk"]],
+    files: [{ label: "TV APK", hint: "leanback launcher", needles: ["android-tv", ".apk"] }],
+    counts: /android-tv/,
+    next: ["Enable developer mode and install via ADB. Validate D-pad focus and playback on the device."],
+  },
+  {
+    id: "firetv",
+    icon: "🔥",
+    title: "Amazon Fire TV",
+    short: "Fire TV",
+    meta: "compatible APK",
+    match: [["firetv", ".apk"]],
+    files: [{ label: "Fire TV APK", hint: "Fire OS sideload", needles: ["firetv", ".apk"] }],
+    counts: /firetv/,
+    next: ["Enable apps from unknown sources and install via ADB/Downloader. Amazon store publication is separate."],
+  },
+  {
+    id: "ios",
+    icon: "📱",
+    title: "iOS / iPadOS",
+    short: "iOS",
+    meta: "unsigned IPA",
+    match: [["ios", ".ipa"]],
+    files: [{ label: ".ipa", hint: "sign with your Apple ID", needles: ["ios", ".ipa"] }],
+    counts: /\.ipa/,
+    next: ["The CI IPA is unsigned. Sign it with AltStore/Sideloadly/Xcode and your own Apple account."],
+  },
+  {
+    id: "tizen",
+    icon: "📺",
+    title: "Samsung Tizen",
+    short: "Tizen",
+    meta: ".wgt unsigned",
+    match: [["tizen", ".wgt"]],
+    files: [{ label: ".wgt", hint: "Tizen package", needles: ["tizen", ".wgt"] }],
+    counts: /tizen.*\.wgt/,
+    next: ["Sign with a Samsung developer certificate before installing on a TV."],
+  },
+  {
+    id: "webos",
+    icon: "📺",
+    title: "LG webOS",
+    short: "webOS",
+    meta: ".ipk unsigned",
+    match: [["webos", ".ipk"]],
+    files: [{ label: ".ipk", hint: "webOS package", needles: ["webos", ".ipk"] }],
+    counts: /webos.*\.ipk/,
+    next: ["Sign with an LG developer certificate and install with the webOS CLI."],
+  },
+  {
+    id: "roku",
+    icon: "📺",
+    title: "Roku",
+    short: "Roku",
+    meta: "channel zip",
+    match: [["roku", ".zip"]],
+    files: [{ label: ".zip", hint: "sideload channel", needles: ["roku", ".zip"] }],
+    counts: /roku.*\.zip/,
+    next: ["Enable developer mode on Roku and upload the zip from the development panel."],
+  },
+  {
+    id: "tvos",
+    icon: "📺",
+    title: "Apple tvOS",
+    short: "tvOS",
+    meta: "unsigned app zip",
+    match: [["tvos", ".zip"]],
+    files: [{ label: ".zip", hint: "unsigned app", needles: ["tvos", ".zip"] }],
+    counts: /tvos.*\.zip/,
+    next: ["Sign with Apple provisioning before installing on Apple TV."],
+  },
+  {
+    id: "raspberry-pi",
+    icon: "🍓",
+    title: "Raspberry Pi",
+    short: "Raspberry Pi",
+    meta: "arm64 Linux",
+    match: [["linux-arm64", ".tar.gz"]],
+    files: [{ label: ".tar.gz", hint: "64-bit Raspberry Pi OS", needles: ["linux-arm64", ".tar.gz"] }],
+    counts: /linux-arm64/,
+    next: ["Use Raspberry Pi OS 64-bit and validate graphics acceleration on your model."],
   },
   {
     id: "chrome",
@@ -246,6 +406,6 @@ export function startDownload(e: { preventDefault: () => void }, href: string, o
   a.click();
   a.remove();
   setTimeout(() => {
-    window.location.href = `/thanks?os=${os}`;
+    window.location.href = `${import.meta.env.BASE_URL}thanks?os=${os}`;
   }, 700);
 }

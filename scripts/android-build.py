@@ -215,7 +215,7 @@ def main():
     if a.install or a.launch:
         run(['adb', 'install', '-r', target])
     if a.launch:
-        run(['adb', 'shell', 'am', 'start', '-n', 'app.bananaflix/com.debpalash.bananaflix.BananaFlixActivity'])
+        run(['adb', 'shell', 'am', 'start', '-n', 'app.bananaflix/app.bananaflix.BananaFlixActivity'])
 
 
 if __name__ == '__main__':

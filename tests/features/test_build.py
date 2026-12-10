@@ -1315,7 +1315,7 @@ def test_site_download_flow():
         # The href stays a real asset URL so it survives no-JS and copy-link.
         "the anchor keeps a real asset href": "assetFor" in menu and "href={href ??" in menu,
         "the download starts before the page moves":
-            "a.click()" in lib and "setTimeout" in lib and "/thanks?os=" in lib,
+            "a.click()" in lib and "setTimeout" in lib and "thanks?os=" in lib and "BASE_URL" in lib,
         "the thanks page exists and is noindex":
             bool(thanks_page) and 'noindex={true}' in thanks_page
             and 'name="robots" content="noindex, follow"' in seo,

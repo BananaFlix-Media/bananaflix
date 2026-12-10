@@ -49,3 +49,14 @@ See `docs/licensing/THIRD_PARTY_AUDIT.md` for the full license matrix.
 - [ ] Run `osv-scanner`/`trivy` in CI.
 - [ ] Generate an SBOM per release.
 - [ ] Re-audit after the first CI run reveals the actual runner dependency set.
+
+## Migration addendum (2026-12-10)
+
+- Windows ARM64 uses MSYS2 CLANGARM64 and native aarch64 packages; OCR is
+  disabled because the pinned x86_64 ONNX Runtime package is not used.
+- Android remains arm64-v8a only; armv7/x86_64 are not claimed.
+- macOS Intel and Windows ARM64 are experimental release gates until green runs
+  and device validation.
+- The site now deploys via GitHub Pages; `site/scripts/prefix-base.mjs` rewrites
+  root-relative URLs for the `/bananaflix` base path.
+- No new third-party license was introduced by the migration.

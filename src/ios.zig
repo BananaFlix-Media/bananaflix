@@ -13,7 +13,7 @@ extern fn bananaflix_ios_metadata() void;
 extern fn bananaflix_ios_prepare_environment() void;
 fn appOptions() dvui.App.StartOptions {
     bananaflix_ios_metadata();
-    return .{ .org = "debpalash", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
+    return .{ .org = "bananaflix", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
 }
 
 // NOTE: this is a static lib (like the Android example), so zig's start.zig never runs and

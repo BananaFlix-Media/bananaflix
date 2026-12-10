@@ -139,7 +139,7 @@ pub fn run() !void {
 
 fn runSeeded() !void {
     const alloc = @import("../core/alloc.zig").allocator;
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-seeded-navigation", .persist_window_geometry = false, .size = .{ .w = 1000, .h = 750 }, .vsync = false, .title = "BananaFlix seeded command navigation", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "bananaflix", .app = "BananaFlix-seeded-navigation", .persist_window_geometry = false, .size = .{ .w = 1000, .h = 750 }, .vsync = false, .title = "BananaFlix seeded command navigation", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();

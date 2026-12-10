@@ -126,7 +126,7 @@ fn renderQuery(width: u32, height: u32, rows: []const resolver.ResolvedItem, mov
     // Separate windows must not reuse a simulated frame timestamp: poster
     // uploads share a per-frame budget across the application.
     capture_time_base += 1_000_000_000;
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = @floatFromInt(height) }, .vsync = false, .title = "BananaFlix offline gallery pixel regression", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "bananaflix", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = @floatFromInt(height) }, .vsync = false, .title = "BananaFlix offline gallery pixel regression", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -244,7 +244,7 @@ test "Native Search performance offline warmed maximum gallery scroll frames" {
     for ([_][2]u32{ .{ 1360, 1000 }, .{ 640, 800 } }) |size| {
         workers.init();
         defer workers.finishShutdown();
-        var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(size[0]), .h = @floatFromInt(size[1]) }, .vsync = false, .title = "BananaFlix owned scroll benchmark", .hidden = true });
+        var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "bananaflix", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(size[0]), .h = @floatFromInt(size[1]) }, .vsync = false, .title = "BananaFlix owned scroll benchmark", .hidden = true });
         defer backend.deinit();
         var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
         defer window.deinit();

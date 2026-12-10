@@ -6,7 +6,7 @@ const alloc = @import("../core/alloc.zig").allocator;
 pub const Draw = *const fn () anyerror!void;
 pub fn capture(width: u32, height: u32, name: []const u8, setup: ?Draw, draw: Draw, cleanup: ?*const fn () void) !void {
     if (!@import("builtin").is_test) @compileError("Native capture is test-only");
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = @floatFromInt(height) }, .vsync = false, .title = "BananaFlix isolated native layout fixture", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "bananaflix", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = @floatFromInt(height) }, .vsync = false, .title = "BananaFlix isolated native layout fixture", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
