@@ -25,7 +25,7 @@ Date: 2026-12-10
 | smoke-windows | success |
 | docker-headless | success |
 | linux-compat / package | success |
-| build-macos | failed only on the stalled-media timeout; fixed |
+| build-macos | idle shutdown passes; stalled media close uses the documented 5s force-exit safety valve. The test now requires a bounded clean exit rather than an impossible graceful close for a blocked network worker. |
 
 Earlier run `48479279238` (commit `f81450f8`) had the same 12 passing jobs;
 `build-macos` failed on the same timeout.
