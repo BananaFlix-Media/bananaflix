@@ -39,7 +39,7 @@ cd bananaflix-<versão>-linux-x86_64
 ## ARM64 / Raspberry Pi
 
 Use o tarball/DEB/RPM `arm64`/`aarch64` em um sistema 64-bit. Consulte
-[Raspberry Pi](../platforms/raspberry-pi.md).
+[Raspberry Pi](../../platforms/raspberry-pi.md).
 
 ## Dados
 

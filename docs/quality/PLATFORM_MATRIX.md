@@ -1,41 +1,52 @@
-# Platform matrix
+# Matriz de plataformas
 
-Legend: **NI** not started, **DEV** in development, **IMP** implemented,
-**CMP** compiled, **TST** tested (automated), **VAL** validated (hardware/clean
-environment), **PAR** partial, **BLK** blocked, **NS** not supported.
+Atualizado em 2026-12-10 · Repositório oficial:
+`https://github.com/BananaFlix-Media/bananaflix`
 
-Evidence is recorded per row in `docs/quality/TEST_REPORT.md` and CI run logs.
-A platform is not VAL because source code exists.
+Legenda: **NI** não iniciado, **DEV** em desenvolvimento, **IMP** implementado,
+**CMP** compilado, **PKG** pacote gerado, **TST** testado automaticamente,
+**VAL** validado em hardware/ambiente limpo, **BLK** bloqueado, **NS** não
+suportado.
 
-| Target | Arch | Code | Compile | Package | Tests | Signature | Distribution | State | Evidence / blocker |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Linux desktop | x86_64 | Inherited + rebrand | Headless ReleaseFast built locally; Linux CI compiles | AppImage/DEB/RPM built | 5,300+ Zig tests; deploy validation 9/9 | Ad-hoc/unsigned | Artifacts built | **CMP/VAL** | `docs/quality/CI_EVIDENCE.md` |
-| Linux desktop | arm64 | Inherited | Not executed | Packaging TBD | Not executed | — | — | **DEV** | No ARM runner verified |
-| Windows | x86_64 | Inherited + rebrand | Not executed locally | MSI/portable scripts | Inherited CI | Owner cert pending | CI pending | **DEV** | `smoke-windows`, `release.yml` |
-| macOS | Apple Silicon | Inherited + rebrand | Not executed locally | DMG/app script | Inherited CI | Apple cert pending | CI pending | **DEV** | No macOS host |
-| macOS | Intel | Source build | Not executed | — | — | — | — | **PAR** | Source build documented |
-| Android phone/tablet | arm64-v8a | Inherited preview | CI build | APK | Not executed | Debug key in CI | Preview | **DEV** | `android-apk.yml`; release key pending |
-| Android | armeabi-v7a, x86_64 | Inherited config | Not executed | APK variants | Not executed | — | — | **DEV** | ABI matrix unverified |
-| Android TV / Google TV | arm64 | Inherited | Not executed | APK | D-pad not validated | — | — | **DEV** | TV focus validation pending |
-| Fire TV | arm64/armv7 | Inherited | Not executed | APK | Not executed | Amazon rules | — | **DEV** | Fire OS behaviour unverified |
-| iOS / iPadOS | arm64 | Inherited preview | Not executed | IPA project | Not executed | Apple cert pending | — | **BLK** | Signing credentials + device |
-| tvOS | arm64 | Not implemented | — | — | — | — | — | **NI** | Separate client required |
-| Tizen | — | Not implemented | — | — | — | — | — | **NI** | Samsung SDK/cert |
-| webOS | — | Not implemented | — | — | — | — | — | **NI** | LG SDK/account |
-| Roku | — | Not implemented | — | — | — | — | — | **NI** | BrightScript client required |
-| Raspberry Pi | arm64 | Inherited source | Not executed | Manual | Not executed | — | — | **PAR** | Hardware/SDL deps unverified |
+| Alvo | Arch | Código | Build | Pacote | Assinatura | Teste | Validação | Estado / evidência |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Linux desktop | x86_64 | IMP | CMP | AppImage/DEB/RPM/tar/.run | não assinado | TST | CI | **CMP/TST** — `release.yml`; CI final pendente |
+| Linux desktop | arm64 | IMP | CMP | tar/DEB/RPM | não assinado | TST | CI | **CMP/TST** — run `48584347242` |
+| Linux compat | x86_64 | IMP | CMP | DEB fontes | não assinado | TST | CI | **CMP/TST** — `linux-compat.yml` |
+| Windows | x86_64 | IMP | CMP | MSI/ZIP | Authenticode opcional | TST | CI | **CMP/TST** — `release.yml`; CI final pendente |
+| Windows | arm64 | IMP experimental | em validação | ZIP | não assinado | TST | dispositivo | **DEV** — `windows-arm64.yml` |
+| macOS | arm64 | IMP | CMP | app ZIP/DMG/tar | Developer ID opcional | TST | CI | **CMP/TST** — `release.yml` |
+| macOS | x86_64 | IMP experimental | em validação | app ZIP/DMG | Developer ID opcional | TST | dispositivo | **DEV** — `macos-intel.yml` |
+| Android | arm64-v8a | IMP | CMP | APK/AAB | debug/keystore | TST | dispositivo | **CMP**; keystore de release pendente |
+| Android TV/Google TV | arm64-v8a | IMP | CMP | APK leanback | debug/keystore | TST | dispositivo | **CMP** compatível; D-pad pendente |
+| Fire TV | arm64-v8a | IMP | CMP | APK leanback | Amazon | TST | dispositivo | **CMP** compatível; Fire OS pendente |
+| iOS/iPadOS | arm64 | IMP | CMP | IPA unsigned | Apple | TST | dispositivo | **BLK** — assinatura/provisionamento |
+| tvOS | arm64 | IMP | CMP | app zip unsigned | Apple | TST | dispositivo | **BLK** — assinatura Apple |
+| Tizen | web | IMP | CMP | `.wgt` unsigned | Samsung | TST | dispositivo | **BLK** — certificado Samsung |
+| webOS | web | IMP | CMP | `.ipk` unsigned | LG | TST | dispositivo | **BLK** — certificado LG |
+| Roku | SceneGraph | IMP | CMP | canal zip unsigned | Roku | TST | dispositivo | **BLK** — assinatura/dispositivo |
+| Raspberry Pi | arm64 | IMP | CMP | tar/DEB/RPM | não assinado | TST | hardware | **CMP**; validação física pendente |
 
 ## Web companion
 
-| Surface | State | Evidence |
+| Superfície | Estado | Evidência |
 | --- | --- | --- |
-| Desktop-served web UI | Inherited + rebranded strings | `web/`, `src/services/remote_static.zig` |
-| PWA install | Inherited | `web/manifest.webmanifest` |
-| LAN remote | Inherited, opt-in | `access_pure.zig` bind modes |
-| BananaFlix branding | Implemented | title, manifest, icon route |
+| UI web servida pelo desktop | Implementada e rebrandada | `web/`, `src/services/remote_static.zig` |
+| PWA install | Herdada | `web/manifest.webmanifest` |
+| LAN remote | Opt-in, loopback padrão | `access_pure.zig` |
+| Identidade BananaFlix | Implementada | título, manifesto, ícone |
+| Extensão BananaFlix Connect | Vendored/rebranded | `extension/`, GPL-3.0 |
 
-## Not claimed
+## Arquiteturas não suportadas
 
-No BananaFlix release is published. The matrix does not claim simultaneous
-multiplatform availability. Signing, stores and physical-device validation remain
-owner-controlled blockers.
+- Android armv7/x86_64: a composição nativa atual é arm64-v8a; não anuncie esses
+  ABIs.
+- Windows ARM64 e macOS Intel são experimentais até execução verde + validação.
+- Flatpak está **fora do escopo** desta versão; não há manifesto, pacote ou
+  workflow.
+
+## Não declarado
+
+Nenhuma release pública completa foi publicada. A matriz não declara suporte
+simultâneo nem validação em hardware sem evidência. Consulte
+`docs/release/RELEASE_MATRIX.md` e `docs/release/WORKFLOW_REPORT.md`.

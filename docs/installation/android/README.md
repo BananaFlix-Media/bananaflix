@@ -23,7 +23,7 @@ diretamente no dispositivo; use o APK para sideload.
 ## Android TV / Google TV / Fire TV
 
 O APK inclui `LEANBACK_LAUNCHER` e banner. Consulte
-[Android TV](../platforms/android-tv.md) e [Fire TV](../platforms/fire-tv.md).
+[Android TV](../../platforms/android-tv.md) e [Fire TV](../../platforms/fire-tv.md).
 A navegação por D-pad precisa ser validada no dispositivo.
 
 ## Limitações

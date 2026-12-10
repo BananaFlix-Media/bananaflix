@@ -17,7 +17,7 @@ pacote é assinado para loja nesta versão.
 
 1. Baixe o pacote da release/CI.
 2. Verifique o SHA-256.
-3. Siga o guia da plataforma em [platforms](../platforms/tizen.md).
+3. Siga o guia da plataforma em [platforms](../../platforms/tizen.md).
 4. Ative o modo desenvolvedor no dispositivo e instale pelo utilitário oficial.
 5. Valide navegação por controle remoto, foco, busca, instalação e reprodução.
 

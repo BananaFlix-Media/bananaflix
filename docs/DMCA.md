@@ -107,4 +107,4 @@ notices containing personal information.
 BananaFlix cannot police what users do with a general-purpose player, and this policy
 creates no duty to monitor. Users are responsible for complying with the law in
 their jurisdiction — see [`CONTENT_POLICY.md`](CONTENT_POLICY.md) and the
-disclaimer in [`README.md`](README.md).
+disclaimer in [`README.md`](../README.md).

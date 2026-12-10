@@ -3,7 +3,7 @@
 ## Requisitos
 
 - Windows 10/11 x86_64 (build principal).
-- Windows 11 ARM64 é experimental; consulte [Windows ARM64](../platforms/windows.md).
+- Windows 11 ARM64 é experimental; consulte [Windows ARM64](../../platforms/windows.md).
 - Espaço livre para cache, banco e mídia local.
 
 ## Instalador MSI

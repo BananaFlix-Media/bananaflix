@@ -98,8 +98,8 @@ ideally let a user submit it.
 ### 2.2 AUR (Arch Linux)
 
 The maintained recipes are
-[`bananaflix-media-player`](../packaging/aur/bananaflix-media-player/PKGBUILD) (source) and
-[`bananaflix-media-player-bin`](../packaging/aur/bananaflix-media-player-bin/PKGBUILD)
+[`bananaflix-media-player`](../packaging/aur/bananaflix/PKGBUILD) (source) and
+[`bananaflix-media-player-bin`](../packaging/aur/bananaflix-bin/PKGBUILD)
 (prebuilt release). The release workflow derives `pkgver` from its tag,
 refreshes checksums and `.SRCINFO`, and publishes each package independently.
 

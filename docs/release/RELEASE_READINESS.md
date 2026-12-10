@@ -1,41 +1,41 @@
-# Release readiness
+# Prontidão de release
 
-Date: 2026-12-10 · Version: 0.10.0 (pre-release foundation)
+Data: 2026-12-10 · Versão: 0.10.0 (pré-release) · Repositório:
+`https://github.com/BananaFlix-Media/bananaflix`
 
-## Answers
+## Respostas
 
-| Question | Answer | Evidence |
+| Pergunta | Resposta | Evidência |
 | --- | --- | --- |
-| Is BananaFlix technically implemented? | The product layer and inherited core exist; first slice is functional. | `src/`, SDK, API |
-| Is OpalPlayer integrated as the core? | Yes. Fork with preserved history; playback path untouched. | `git log`, `upstream` remote |
-| Do advertised categories have real functions? | The inherited core implements them; BananaFlix has not revalidated every category. | Requirements table |
-| Were all platforms evaluated? | Yes, in the matrix; most are not validated. | `PLATFORM_MATRIX.md` |
-| Were all mandatory clients compiled? | No. CI is the next step. | CI pending |
-| Do all mandatory packages exist? | Linux AppImage/DEB/RPM, Windows MSI/zip, macOS app/zip/DMG and the Linux compatibility DEB were built and inspected (artifact-only run). | `docs/quality/CI_EVIDENCE.md` |
-| Did all mandatory tests pass? | `zig build test` passes locally; Ubuntu/macOS/Windows unit jobs pass; feature, native, smoke and compatibility jobs pass. | `TEST_REPORT.md` |
-| Is documentation correct? | Core docs exist and mark plans as plans; full audit still in progress. | docs/ |
-| Was security audited? | Internal model/audit drafted; independent review not done. | `SECURITY_AUDIT.md` |
-| Were licenses verified? | Compatibility audit drafted. | `docs/licensing/` |
-| Were workflows approved? | **Yes: 13/13 CI jobs green**, plus a successful artifact-only build. | `docs/quality/CI_EVIDENCE.md` |
-| Is simultaneous launch cleared? | **No.** | Blockers below |
-| What depends on the owner? | Apple/Android/Windows signing, Tizen/webOS/Roku accounts, registry key ceremony, release-environment approval. | Blockers |
+| O produto está implementado? | Camada BananaFlix e núcleo herdado existem; documentação e workflows foram atualizados. | `src/`, `docs/` |
+| OpalPlayer é o núcleo? | Sim; histórico e atribuição preservados. | `git log`, `upstream` |
+| Todas as categorias foram revalidadas? | Não; a matriz distingue herdado, testado e validado. | `PLATFORM_MATRIX.md` |
+| Todos os clientes obrigatórios compilam? | Desktop/ARM64/TV têm workflows; Android/iOS/TV e builds experimentais dependem das execuções finais. | `WORKFLOW_REPORT.md` |
+| Todos os pacotes existem? | Pacotes de CI para Linux/ARM64 e workflows para os demais; nenhuma release completa publicada. | `CI_EVIDENCE.md` |
+| Todos os testes passam? | Testes locais do Zig passam; suíte de features tem apenas falhas de dependências nativas ausentes no host local. CI é a autoridade. | `TEST_REPORT.md` |
+| Documentação está completa? | Estrutura institucional criada; auditoria em `DOCUMENTATION_AUDIT.md`. | `docs/` |
+| Segurança foi auditada externamente? | Não. Modelo/auditoria interna apenas. | `SECURITY_AUDIT.md` |
+| Licenças foram verificadas? | Auditoria interna de compatibilidade; revisão jurídica externa não realizada. | `docs/licensing/` |
+| Workflows foram aprovados? | Execuções finais em andamento; não declarar sucesso antes do estado terminal. | GitHub Actions |
+| Lançamento simultâneo está liberado? | **Não.** | Blockers abaixo |
+| O que depende do proprietário? | Certificados Apple/Android/Tizen/webOS/Roku, contas de loja, hardware, secrets, environment e chave do registro. | Blockers |
 
 ## Blockers
 
-1. **CI validation.** Push and complete Linux, macOS, Windows, native and feature
-   workflows on the rebranded tree.
-2. **Artifact validation.** Produce and smoke-test AppImage, DEB, RPM, MSI, DMG,
-   APK/IPA (where possible).
-3. **Apple signing.** Developer certificate, notarization credentials and a
-   macOS/iOS device for validation.
-4. **Android release signing.** Keystore and repository secrets.
-5. **TV platforms.** Tizen, webOS, tvOS and Roku clients are not implemented.
-6. **Registry production key.** Ed25519 key ceremony and a signed official index.
-7. **Release environment.** Configure the `release` Environment with a required
-   reviewer before publishing.
+1. **CI final:** concluir CI, Android, iOS, TV, macOS Intel e Windows ARM64 no
+   commit final; corrigir falhas solucionáveis.
+2. **Assinatura Apple:** Developer ID/notarização e provisioning iOS/tvOS.
+3. **Android release:** keystore e secrets; o APK atual é debug-signed.
+4. **TV:** certificados/contas Samsung, LG e Roku; validação em hardware.
+5. **Fire TV/Amazon:** conta, assinatura e requisitos da Amazon.
+6. **Hardware:** Android, iOS, TVs e Raspberry Pi.
+7. **Release environment:** criar `release` com revisor e secrets no novo repo.
+8. **Registro:** chave Ed25519 de produção e cerimônia de assinatura.
+9. **Lojas:** processos separados do GitHub Release.
 
-## Verdict
+## Veredito
 
-**PARCIALMENTE CONCLUÍDO / BLOCKED FOR PUBLIC LAUNCH.** The code foundation is
-real and testable, but the simultaneous multiplatform launch criteria are not
-met. A partial package must not be presented as the complete launch.
+**PARCIALMENTE CONCLUÍDO / BLOQUEADO PARA LANÇAMENTO PÚBLICO.** O código, a
+documentação e a infraestrutura estão sendo migrados e validados, mas não há
+evidência para declarar uma release multiplataforma completa e assinada. Nenhum
+pacote parcial deve ser apresentado como lançamento simultâneo.

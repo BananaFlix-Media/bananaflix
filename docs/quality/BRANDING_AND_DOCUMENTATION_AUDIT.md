@@ -89,10 +89,10 @@ A second scan reports the following. Counts are text occurrences, not files.
 
 | Term | Count | Classification and justification |
 | --- | ---: | --- |
-| `OpalPlayer` | 104 | Legitimate upstream core attribution, copyright, license, historical provenance, upstream plugin URLs and tests that guard provenance. |
+| `OpalPlayer` | 113 | Legitimate upstream core attribution, copyright, license, historical provenance, upstream plugin URLs and tests that guard provenance. |
 | `Opal` (outside `OpalPlayer`) | 91 | Historical `CHANGELOG.md` entries (65), historical v0.9 release notes/media metadata (19), and this audit's own classification text (7). No current product surface. |
 | `opal` (lowercase) | 38 | Upstream repository path `OpalPlayer/opal-plugins` in source comments/tests, upstream NOTICE text, historical changelog, and this audit. No current product identifier. |
-| `salemnopturn` | 25 | Stable reverse-DNS bundle identifiers (`com.salemnopturn.bananaflix*`) kept to avoid breaking installed-app updates, the historical provenance audit, the historical fork ADR, the Homebrew tap maintainer identity, the AUR maintainer line, and update/install test fixtures. The official repository URLs no longer use this account. |
+| `salemnopturn` | 26 | Stable reverse-DNS bundle identifiers (`com.salemnopturn.bananaflix*`) kept to avoid breaking installed-app updates, the historical provenance audit, the historical fork ADR, the Homebrew tap maintainer identity, the AUR maintainer line, and update/install test fixtures. The official repository URLs no longer use this account. |
 
 Historical release notes under `docs/releases/v0.9.*` and pre-0.10.0 changelog
 entries intentionally retain the upstream name. They describe what upstream
