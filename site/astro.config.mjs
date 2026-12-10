@@ -8,6 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 // Pages serves `dist/` directly — no adapter, no server, nothing to keep alive.
 export default defineConfig({
   site: "https://bananaflix-media.github.io/bananaflix",
+  base: "/bananaflix",
   output: "static",
   integrations: [react()],
   // Tailwind is here for registry components (react-bits / shadcn), which are

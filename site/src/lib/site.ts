@@ -100,7 +100,8 @@ export const SITE_PAGES: SitePage[] = [
 ];
 
 export function absoluteUrl(path: string): string {
-  return new URL(path, SITE_URL).href;
+  const base = SITE_URL.endsWith("/") ? SITE_URL : `${SITE_URL}/`;
+  return new URL(String(path).replace(/^\/+/, ""), base).href;
 }
 
 export function pageFor(path: string): SitePage {

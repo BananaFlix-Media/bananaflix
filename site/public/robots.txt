@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /thanks
-Disallow: /thanks/
+Disallow: /bananaflix/thanks
+Disallow: /bananaflix/thanks/
 
 Sitemap: https://bananaflix-media.github.io/bananaflix/sitemap.xml

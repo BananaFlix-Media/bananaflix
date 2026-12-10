@@ -22,6 +22,8 @@ const errors = [];
 const seenTitles = new Map();
 const seenDescriptions = new Map();
 const seenCanonicals = new Map();
+const BASE_PATH = "/bananaflix";
+const stripBase = (path) => path === BASE_PATH ? "/" : path.startsWith(`${BASE_PATH}/`) ? path.slice(BASE_PATH.length) : path;
 
 const routeFile = (route) => new URL(
   route === "/" ? "index.html" : route === "/404/" ? "404.html" : `.${route}index.html`,
@@ -49,7 +51,7 @@ if (existsSync(icoUrl)) {
 const sitemapUrl = new URL("sitemap.xml", dist);
 if (existsSync(sitemapUrl)) {
   const sitemap = text(sitemapUrl);
-  const listed = matches(sitemap, /<loc>([^<]+)<\/loc>/g).map((match) => new URL(match[1]).pathname);
+  const listed = matches(sitemap, /<loc>([^<]+)<\/loc>/g).map((match) => stripBase(new URL(match[1]).pathname));
   for (const route of expected) if (!listed.includes(route)) errors.push(`sitemap is missing ${route}`);
   for (const route of listed) if (!expected.includes(route)) errors.push(`unexpected sitemap route: ${route}`);
 }
@@ -72,9 +74,9 @@ for (const route of builtRoutes) {
   if (!/<html[^>]+lang="en"/i.test(html)) errors.push(`${route}: missing html lang`);
   if (!/<title>[^<]{10,}[^<]*<\/title>/i.test(html)) errors.push(`${route}: missing or too-short title`);
   if (!/<meta[^>]+name="description"[^>]+content="[^"]{50,}"/i.test(html)) errors.push(`${route}: missing or too-short description`);
-  if (!/<link[^>]+rel="canonical"[^>]+href="https:\/\/bananaflix\.palash\.dev\//i.test(html)) errors.push(`${route}: missing absolute canonical`);
-  if (!/<link[^>]+rel="icon"[^>]+href="\/favicon\.ico"/i.test(html)) errors.push(`${route}: missing ICO favicon`);
-  if (!/<link[^>]+rel="manifest"[^>]+href="\/site\.webmanifest"/i.test(html)) errors.push(`${route}: missing web manifest`);
+  if (!/<link[^>]+rel="canonical"[^>]+href="https:\/\/bananaflix-media\.github\.io\/bananaflix\//i.test(html)) errors.push(`${route}: missing absolute canonical`);
+  if (!/<link[^>]+rel="icon"[^>]+href="\/bananaflix\/favicon\.ico"/i.test(html)) errors.push(`${route}: missing ICO favicon`);
+  if (!/<link[^>]+rel="manifest"[^>]+href="\/bananaflix\/site\.webmanifest"/i.test(html)) errors.push(`${route}: missing web manifest`);
   if (!/<meta[^>]+property="og:image"[^>]+content="https:\/\//i.test(html)) errors.push(`${route}: missing absolute og:image`);
   if (!/<script[^>]+type="application\/ld\+json"/i.test(html)) errors.push(`${route}: missing JSON-LD`);
   if (!expected.includes(route) && !noindex) errors.push(`${route}: utility page must be noindex`);
@@ -103,7 +105,8 @@ for (const route of builtRoutes) {
     if (href.startsWith("//")) continue;
     const target = new URL(href, "https://bananaflix-media.github.io/bananaflix");
     const targetRoute = target.pathname.endsWith("/") || /\.[a-z0-9]+$/i.test(target.pathname) ? target.pathname : `${target.pathname}/`;
-    if (!/\.[a-z0-9]+$/i.test(targetRoute) && !existsSync(routeFile(targetRoute))) errors.push(`${route}: broken internal link ${href}`);
+    const localRoute = stripBase(targetRoute);
+    if (!/\.[a-z0-9]+$/i.test(localRoute) && !existsSync(routeFile(localRoute))) errors.push(`${route}: broken internal link ${href}`);
     if (target.pathname === route.replace(/index\.html$/, "") && target.hash) {
       const id = target.hash.slice(1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (!new RegExp(`\\bid="${id}"`).test(html)) errors.push(`${route}: missing fragment target ${target.hash}`);
