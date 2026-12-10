@@ -39,11 +39,11 @@ services:
     cap_add:
       - net_admin
 
-  opal:
+  bananaflix:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: opal:headless
+    image: bananaflix:headless
     restart: unless-stopped
     environment:
       OPAL_HEADLESS: "1"

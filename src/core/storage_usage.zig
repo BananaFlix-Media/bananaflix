@@ -135,7 +135,7 @@ fn worker() void {
         // and the WAL alone can be tens of MB, so counting only the .db under-
         // reports it.
         var db: u64 = 0;
-        for ([_][]const u8{ "opal.db", "opal.db-wal", "opal.db-shm", "queue.db" }) |name| {
+        for ([_][]const u8{ "bananaflix.db", "bananaflix.db-wal", "bananaflix.db-shm", "queue.db" }) |name| {
             const fp = std.fmt.bufPrint(&p, "{s}/{s}", .{ cfg, name }) catch continue;
             db += fileSize(fp);
         }
@@ -145,7 +145,7 @@ fn worker() void {
         // that is not a rounding detail: 100 MB of poster art in a 120 MB
         // opal.db meant the "not removable" row was 87% reclaimable cache.
         const db_only = if (db > posters) db - posters else 0;
-        const fp = std.fmt.bufPrint(&p, "{s}/opal.db", .{cfg}) catch "";
+        const fp = std.fmt.bufPrint(&p, "{s}/bananaflix.db", .{cfg}) catch "";
         add(&built, "Library database", fp, "Watch history, library, settings — not removable", .user_data, db_only);
     }
 

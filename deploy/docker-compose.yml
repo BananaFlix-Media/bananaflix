@@ -11,11 +11,11 @@
 # one-time file is deleted after successful registration; logs print its path,
 # never its value.
 services:
-  opal:
+  bananaflix:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: opal:headless
+    image: bananaflix:headless
     restart: unless-stopped
     environment:
       # Explicit container binding; host publication stays loopback.

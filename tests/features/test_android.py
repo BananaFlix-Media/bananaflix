@@ -104,7 +104,7 @@ def test_android_release_workflow():
         "checksum appended to the manifest": "SHA256SUMS.txt --clobber" in apk and "sha256sum BananaFlix-*-android.apk" in apk,
         "stale android line dropped first": "grep -v -- '-android\\.apk'" in apk,
         "tag must match the app version": "check-release-version.py" in apk,
-        "PR builds never upload": "if: env.OPAL_RELEASE_TAG != ''" in apk,
+        "PR builds never upload": "if: env.BANANAFLIX_RELEASE_TAG != ''" in apk,
         "NDK pinned": "27.1.12297006" in apk,
         "native prefix artifact": "android-native-prefix" in apk,
         "cache keyed on pins": "hashFiles('mobile/android/dependencies.json', 'scripts/android-deps.py'" in apk,
