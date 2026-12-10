@@ -71,7 +71,7 @@ def write_assets():
         shutil.copy2(ROOT / 'src/assets/fonts' / font, assets / 'fonts' / font)
     icon = OUT / 'res/mipmap-xxxhdpi'
     icon.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / 'assets/bananaflix_logo.png', icon / 'ic_launcher.png')
+    shutil.copy2(ROOT / 'assets/brand/generated/icon-256.png', icon / 'ic_launcher.png')
 
 
 def stub_libs():

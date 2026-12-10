@@ -293,16 +293,16 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# ── 4. Optional icon (assets/bananaflix_logo.png → .icns) ────────────
-if [ -f "$ROOT/assets/bananaflix_logo.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
+# ── 4. Optional icon (assets/brand/generated/icon-1024.png → .icns) ────────────
+if [ -f "$ROOT/assets/brand/generated/icon-1024.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
     echo "[build-app] Generating icon…"
     ICON_SET="$APP_DIR/Contents/Resources/bananaflix.iconset"
     mkdir -p "$ICON_SET"
     for SIZE in 16 32 64 128 256 512; do
-        sips -s format png -z $SIZE $SIZE "$ROOT/assets/bananaflix_logo.png" \
+        sips -s format png -z $SIZE $SIZE "$ROOT/assets/brand/generated/icon-1024.png" \
             --out "$ICON_SET/icon_${SIZE}x${SIZE}.png" >/dev/null 2>&1 || true
         DOUBLE=$((SIZE * 2))
-        sips -s format png -z $DOUBLE $DOUBLE "$ROOT/assets/bananaflix_logo.png" \
+        sips -s format png -z $DOUBLE $DOUBLE "$ROOT/assets/brand/generated/icon-1024.png" \
             --out "$ICON_SET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null 2>&1 || true
     done
     iconutil -c icns "$ICON_SET" -o "$APP_DIR/Contents/Resources/bananaflix.icns" 2>/dev/null || \

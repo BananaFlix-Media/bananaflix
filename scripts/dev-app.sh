@@ -106,12 +106,12 @@ fi
 if [ ! -f "$RES/bananaflix.icns" ]; then
     if [ -f "$ROOT/dist/BananaFlix.app/Contents/Resources/bananaflix.icns" ]; then
         cp "$ROOT/dist/BananaFlix.app/Contents/Resources/bananaflix.icns" "$RES/bananaflix.icns"
-    elif [ -f "$ROOT/assets/bananaflix_logo.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
+    elif [ -f "$ROOT/assets/brand/generated/icon-1024.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
         SET="$RES/bananaflix.iconset"; mkdir -p "$SET"
         for S in 16 32 64 128 256 512; do
-            sips -s format png -z "$S" "$S" "$ROOT/assets/bananaflix_logo.png" --out "$SET/icon_${S}x${S}.png" >/dev/null 2>&1 || true
+            sips -s format png -z "$S" "$S" "$ROOT/assets/brand/generated/icon-1024.png" --out "$SET/icon_${S}x${S}.png" >/dev/null 2>&1 || true
             D=$((S * 2))
-            sips -s format png -z "$D" "$D" "$ROOT/assets/bananaflix_logo.png" --out "$SET/icon_${S}x${S}@2x.png" >/dev/null 2>&1 || true
+            sips -s format png -z "$D" "$D" "$ROOT/assets/brand/generated/icon-1024.png" --out "$SET/icon_${S}x${S}@2x.png" >/dev/null 2>&1 || true
         done
         iconutil -c icns "$SET" -o "$RES/bananaflix.icns" 2>/dev/null || true
         rm -rf "$SET"
