@@ -160,7 +160,7 @@ jobs:
           mkdir -p bananaflix-${VERSION}-linux-x86_64
           cp zig-out/bin/bananaflix zig-out/bin/bananaflix-mcp bananaflix-${VERSION}-linux-x86_64/
           cp libtorrent_wrapper.so bananaflix-${VERSION}-linux-x86_64/ 2>/dev/null || true
-          cp LICENSE docs/NOTICE.md README.md bananaflix-${VERSION}-linux-x86_64/
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md bananaflix-${VERSION}-linux-x86_64/
           cp -R docs/licenses bananaflix-${VERSION}-linux-x86_64/
           mkdir -p bananaflix-${VERSION}-linux-x86_64/scripts bananaflix-${VERSION}-linux-x86_64/web
           cp -r engines bananaflix-${VERSION}-linux-x86_64/
@@ -201,6 +201,7 @@ jobs:
           cp assets/logo.svg AppDir/usr/lib/bananaflix/web/icon.svg
           cp data/plugins-manifest.json data/manga-sources-sfw.json AppDir/usr/lib/bananaflix/
           cp -R docs/licenses AppDir/usr/lib/bananaflix/
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md AppDir/usr/lib/bananaflix/licenses/
           cp packaging/bananaflix.desktop AppDir/bananaflix.desktop
           cp assets/logo.svg AppDir/bananaflix.svg
           cp assets/logo.svg AppDir/.DirIcon
@@ -300,7 +301,7 @@ jobs:
           cp libtorrent_wrapper.so staging/
           cp packaging/bananaflix.desktop staging/
           cp assets/logo.svg staging/bananaflix.svg
-          cp LICENSE staging/
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md staging/
           cp -R docs/licenses staging/
           cp -r engines staging/
           mkdir -p staging/scripts staging/web
@@ -559,7 +560,7 @@ jobs:
           # that is missing the whole payload above is unreachable at runtime.
           test -f staging/engines/nova2.py \
             || { echo "::error::engines/nova2.py missing from staging"; exit 1; }
-          cp LICENSE docs/NOTICE.md staging/
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md staging/
           cat > staging/README.txt <<EOF
           BananaFlix ${VERSION} — portable Windows build (x86_64) — ALPHA
 

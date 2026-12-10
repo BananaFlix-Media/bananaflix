@@ -66,4 +66,6 @@ package() {
     install -Dm644 assets/logo.svg           "$pkgdir/usr/share/icons/hicolor/scalable/apps/bananaflix.svg"
     install -Dm644 docs/licenses/libwebp.txt "$pkgdir/usr/share/licenses/$pkgname/libwebp.txt"
     install -Dm644 LICENSE                   "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 NOTICE                    "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+    install -Dm644 THIRD_PARTY_NOTICES.md    "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_NOTICES.md"
 }

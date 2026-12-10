@@ -318,6 +318,9 @@ fi
 # in assets/ so the dev-app skeleton (scripts/dev-app.sh) uses the same text.
 if [ -f "$ROOT/assets/Credits.rtf" ]; then
     cp "$ROOT/assets/Credits.rtf" "$APP_DIR/Contents/Resources/Credits.rtf"
+cp "$ROOT/LICENSE" "$APP_DIR/Contents/Resources/LICENSE"
+cp "$ROOT/NOTICE" "$APP_DIR/Contents/Resources/NOTICE"
+cp "$ROOT/THIRD_PARTY_NOTICES.md" "$APP_DIR/Contents/Resources/THIRD_PARTY_NOTICES.md"
     echo "[build-app] Credits.rtf written (About panel body)"
 fi
 

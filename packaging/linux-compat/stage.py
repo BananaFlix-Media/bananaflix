@@ -55,6 +55,8 @@ for source, dest in [('packaging/bananaflix.desktop', 'usr/share/applications/ba
                      ('assets/logo.svg', 'usr/share/icons/hicolor/scalable/apps/bananaflix.svg'),
                      ('docs/licenses/libwebp.txt', 'usr/share/doc/bananaflix/libwebp.txt'),
                      ('LICENSE', 'usr/share/doc/bananaflix/LICENSE'),
+                     ('NOTICE', 'usr/share/doc/bananaflix/NOTICE'),
+                     ('THIRD_PARTY_NOTICES.md', 'usr/share/doc/bananaflix/THIRD_PARTY_NOTICES.md'),
                      ('packaging/linux-compat/README.md', 'usr/share/doc/bananaflix/COMPATIBILITY.md')]:
     path = ROOT / dest
     path.parent.mkdir(parents=True, exist_ok=True)
