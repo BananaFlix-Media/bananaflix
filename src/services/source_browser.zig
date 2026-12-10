@@ -21,7 +21,7 @@ pub fn supported() bool {
 fn executable(buf: []u8) ?[]const u8 {
     var dir_buf: [4096]u8 = undefined;
     const dir = io.selfExeDirPath(&dir_buf) catch return null;
-    const path = std.fmt.bufPrint(buf, "{s}/opal-source-helper", .{dir}) catch return null;
+    const path = std.fmt.bufPrint(buf, "{s}/bananaflix-source-helper", .{dir}) catch return null;
     io.cwdAccess(path, .{ .execute = true }) catch return null;
     return path;
 }

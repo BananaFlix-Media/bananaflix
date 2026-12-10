@@ -6,8 +6,8 @@ diff --git a/build.zig b/build.zig
      }
 
 +    {
-+        const helper = addExe(b, exe_config, "opal-source-helper", "opal_source_helper_check", "src/opal_source_helper.zig");
-+        const step = b.step("opal-source-helper", "Build Opal's source browser");
++        const helper = addExe(b, exe_config, "bananaflix-source-helper", "bananaflix_source_helper_check", "src/bananaflix_source_helper.zig");
++        const step = b.step("bananaflix-source-helper", "Build BananaFlix's source browser");
 +        step.dependOn(&b.addInstallArtifact(helper, .{}).step);
 +    }
 +
