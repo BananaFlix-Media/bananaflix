@@ -44,5 +44,7 @@ simulated with fake credentials or fabricated artifacts.
 
 ## Verification
 
-The final commit hash, pushed refs, tags and workflow runs are recorded in the
-final migration report and in `docs/quality/CI_EVIDENCE.md` once CI completes.
+Initial migration commit: `18554a4362ae086d874d99e69acb29d2a9cc4818`.
+The official `main` and all 34 existing tags were pushed without force. The
+final follow-up commit is recorded by `git log`; workflow evidence is added to
+`docs/quality/CI_EVIDENCE.md` once the new-repository runs finish.
