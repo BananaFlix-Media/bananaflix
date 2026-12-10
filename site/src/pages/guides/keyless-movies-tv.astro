@@ -1,6 +1,4 @@
 ---
-import { Picture } from "astro:assets";
-import proofImage from "../../assets/bananaflix-v066-keyless-search-frame.png";
 import PageLayout from "../../layouts/PageLayout.astro";
 import { REPO, breadcrumbSchema, pageFor } from "../../lib/site";
 
@@ -13,32 +11,28 @@ const page = pageFor("/guides/keyless-movies-tv/");
   description={page.description}
   eyebrow="Catalog guide"
   heading="Browse Movies and TV without a TMDB key"
-  lead="BananaFlix 0.6.6 uses Cinemeta for browsing and search. TMDB remains optional for richer metadata."
+  lead="BananaFlix uses Cinemeta for browsing and search when no catalog key is configured. TMDB remains optional for richer metadata."
   parent={{ href: "/features/", label: "Features" }}
   jsonLd={breadcrumbSchema("Movies and TV without a catalog key", page.path, { name: "Features", path: "/features/" })}
 >
   <section class="page-section">
     <div class="wrap">
       <div class="prose guide-copy">
-        <p class="eyebrow">Available in v0.6.6</p>
+        <p class="eyebrow">Keyless catalog</p>
         <h2>What works without a catalog key</h2>
         <p>Open Movies &amp; TV after installing BananaFlix. Cinemeta supplies trending, popular, top-rated, genre-filtered and search results without a setup token.</p>
         <p>Opening a TV result shows its seasons and episodes in the same desktop and web drill-down used by TMDB-backed results. Episode names, summaries, dates and thumbnails come from the catalog response.</p>
       </div>
 
       <figure class="guide-proof">
-        <Picture
-          src={proofImage}
-          widths={[480, 800, 1080, 1600]}
-          sizes="(max-width: 1120px) calc(100vw - 40px), 1080px"
-          formats={["avif", "webp"]}
-          alt="BananaFlix 0.6.6 Movies and TV search results for Breaking Bad, with keyless catalog status and eight titles visible"
+        <img
+          src="/assets/bananaflix2.jpg"
+          alt="BananaFlix official mascot artwork"
           loading="lazy"
           decoding="async"
         />
         <figcaption>
-          Recorded on BananaFlix 0.6.6 with the TMDB field empty. Cinemeta returned eight titles for this query; catalog results can change.
-          <a href={proofImage.src}>Open the full-size frame.</a>
+          Official BananaFlix artwork. Catalog results and available metadata depend on the enabled sources.
         </figcaption>
       </figure>
 
