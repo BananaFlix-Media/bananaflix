@@ -2,6 +2,13 @@
 
 Date: 2026-12-10
 
+## Final green run
+
+- Workflow: `CI`
+- Run: `48517328085`
+- Commit: `77e91c25b4d34b209deab04a8757281f88e6c78e`
+- Result: **13/13 jobs success**.
+
 ## CI workflow
 
 - Workflow: `CI` (`.github/workflows/ci.yml`)
@@ -37,17 +44,17 @@ Earlier run `48479279238` (commit `f81450f8`) had the same 12 passing jobs;
 - Run: `48479335468` (commit `f81450f8`)
 - Result: **success** (publish/ios/android/aur/homebrew skipped by design)
 
-| Artifact | Size | SHA-256 |
+| Artifact (final artifact run 48527182975) | Size | SHA-256 |
 | --- | ---: | --- |
-| BananaFlix-0.10.0-x86_64.AppImage | 16 MB | `cd43554130b2744d6d9fad163602346460801498af928be78708b6fce882eefe` |
-| bananaflix_0.10.0_amd64.deb | 15 MB | `453c881265e8e02f3ee25d70faaf4e7c073940db7e5a9d492a6099f9ff0057f8` |
-| bananaflix-0.10.0-1.x86_64.rpm | 16 MB | `6fb56082e339feeddf38178fa61976fb1819e205ff11bf5c57f1e8e017a71e81` |
-| bananaflix-0.10.0-linux-x86_64.tar.gz | 15 MB | `95624122bbf132b29e89f789bf2d1c2aa0ec0e9b2b13f01b5b0fe41a1208192a` |
-| BananaFlix-0.10.0-windows-x86_64.msi | 88 MB | `acb636f5f319d9289dfef4f0c7c3a50cf20dd195f0020eef863c0a29983e040d` |
-| bananaflix-0.10.0-windows-x86_64.zip | 110 MB | `3eb9bcb31bab28946749e83b9cd59cdce1c72090d413778160a8dbeda85e57a6` |
-| BananaFlix-0.10.0-macos-arm64.app.zip | 68 MB | `0eb0c6ecb8c8009ec4b9672ef9963aba248b121cd8ec7b4d662a69e4ecee8174` |
-| BananaFlix-0.10.0-macos-arm64.dmg | 68 MB | `14dce79928bd73a66f6ea9a0b25933135aaf337911cf04fe00d2db84ff75daaf` |
-| bananaflix-0.10.0-macos-arm64.tar.gz | 12 MB | `7f4cd7cb34fed2d1290c05cc6b6bcf58eefd12465fb0dac5bed04a7f11af2c6d` |
+| BananaFlix-0.10.0-x86_64.AppImage | 16 MB | `9b3263136bb3560057d34c360e7e632794ee8daf64e43066abd3b1688f4ccecd` |
+| bananaflix_0.10.0_amd64.deb | 15 MB | `c9be1e8e49688c2593812da70b810796eb4c9030c059f5f7e23c36f16d1fcebe` |
+| bananaflix-0.10.0-1.x86_64.rpm | 16 MB | `9774cbcc21b8064b4d5ac95498ac77bb814206a2bd24b9da90f674a3bd3dae95` |
+| bananaflix-0.10.0-linux-x86_64.tar.gz | 15 MB | `893ba43629608669404ab48e3b0feef4c6937c7cca42c911452c18363459ad7a` |
+| BananaFlix-0.10.0-windows-x86_64.msi | 88 MB | `a13c0ab0f1a5b1f351011770e1c22d30f89bcd65ebc6ec80381077869b52f40c` |
+| bananaflix-0.10.0-windows-x86_64.zip | 110 MB | `3038bafe9056705a3579167c9e41aebad51da28ea8385ac1cc8a80281fafccf2` |
+| BananaFlix-0.10.0-macos-arm64.app.zip | 71 MB | `35b862f5e67030a9e8d8188481ce59ae8951cafc47a7b5b974b35992aac90a6d` |
+| BananaFlix-0.10.0-macos-arm64.dmg | 71 MB | `758acc55a93bccb1ed4791a5c39c80f52e171c8402e54a25901fa22173b2d116` |
+| bananaflix-0.10.0-macos-arm64.tar.gz | 12 MB | `f46c07963b54286339b3857fd83ab621b566d9fa2c2809a649ff4eaec85e4486` |
 | bananaflix_0.10.0_compat_amd64.deb | 69 MB | built by `linux-compat / package` (run succeeded) |
 
 ## Artifact inspection

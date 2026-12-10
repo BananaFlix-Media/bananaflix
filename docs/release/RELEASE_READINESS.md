@@ -16,7 +16,7 @@ Date: 2026-12-10 · Version: 0.10.0 (pre-release foundation)
 | Is documentation correct? | Core docs exist and mark plans as plans; full audit still in progress. | docs/ |
 | Was security audited? | Internal model/audit drafted; independent review not done. | `SECURITY_AUDIT.md` |
 | Were licenses verified? | Compatibility audit drafted. | `docs/licensing/` |
-| Were workflows approved? | CI is green except the mac teardown timeout being re-run; artifact build is green. | `docs/quality/CI_EVIDENCE.md` |
+| Were workflows approved? | **Yes: 13/13 CI jobs green**, plus a successful artifact-only build. | `docs/quality/CI_EVIDENCE.md` |
 | Is simultaneous launch cleared? | **No.** | Blockers below |
 | What depends on the owner? | Apple/Android/Windows signing, Tizen/webOS/Roku accounts, registry key ceremony, release-environment approval. | Blockers |
 
