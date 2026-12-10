@@ -113,3 +113,28 @@ documentation/workflow commit: `15495ab6`.
   (`file`: PE32+ ARM64).
 - Packaging failed only because `zip` was absent from the MSYS2 install list.
   Workflow corrected to install `zip`; rerun required.
+
+### Final platform artifacts observed
+
+- Linux ARM64 run `48598528418` (commit `c97d6a24`):
+  - `bananaflix-0.10.0-linux-arm64.tar.gz` — `1f023e8b140da8cd7a2965025f7406f6cd5c9d2b2423ae41404e2a9e4fb1dab5`
+  - `bananaflix_0.10.0_arm64.deb` — `18ce368f8c1ef15021be5067884ec8893481abf43eeac7ddae8a45b85a51f93e`
+  - `bananaflix-0.10.0-1.aarch64.rpm` — `0eea707e52e8d7e66858cf9445781e80eb34ef23d7bab7eabd4c8b2ab3ac04d9`
+  - DEB version is `0.10.0`; wrapper, engines, web UI and desktop entry are present.
+- Windows ARM64 run `48598554158` (commit `c97d6a24`):
+  - inner portable zip `bananaflix-0.10.0-windows-arm64.zip` — `b62acf6e4e2d5c3fac32a77dd924c587bda7d15b591e016582e0ef428f95e8cd`
+  - `bananaflix.exe` and `torrent_wrapper.dll` are PE32+ ARM64; no Windows system DLLs are bundled.
+- TV clients run `48598536744` (commit `c97d6a24`):
+  - Tizen `.wgt` — `a426b87fdeec21de44ab8deadee7cc6f923f28685ede1eaf511a3a7af4689efd`
+  - webOS `.ipk` — `aa1a7c58cb63695cdc3f206ae345b87d11504591e4befc2675277321e71b5fa2`
+  - Roku `.zip` — `1093b3efab45064bffcdadb02affb69ab257c80d6641c98baf34dbf7b89b547a`
+  - tvOS `.zip` — `f3cfbf974082a730623318ed4cc8236e468e791c65f9ad0e5d3307faae6f29a2`
+- iOS run `48598518074` (commit `c97d6a24`):
+  - `BananaFlix-0.10.0-ios.ipa` — `61489fc4c985850008d77b74413d7e08ad7e74eff12d783fe1f264d36e784ba0`
+  - Unsigned IPA; bundle id `app.bananaflix.ios`, version `0.10.0`.
+- Android run `48598507317` (commit `c97d6a24`):
+  - APK — `910adf77a5a733c0cd114403950ed2b812c5c3cd81fccdb4380116927471509d`
+  - AAB — `b5c54df36b8dca3676d0c51c86cdf67860dbd329cb5116dc5668a17a6e909481`
+  - Android TV copy — same hash as APK. Fire TV copy was missing from this run because the upload glob did not include it; fixed in `c54e7bfc` and requires a rerun.
+
+These hashes are evidence for validation, not a published Release. The official release job recomputes them from the tagged commit.

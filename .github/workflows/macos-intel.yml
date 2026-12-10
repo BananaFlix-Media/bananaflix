@@ -22,10 +22,15 @@ jobs:
         with:
           version: 0.17.0
       - name: Install native dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
           echo "HOMEBREW_PREFIX=$(brew --prefix)" >> "$GITHUB_ENV"
           ./scripts/install-macos-deps.sh create-dmg
-          ./scripts/install-macos-ffmpeg.sh
+          # Intel bottles for FFmpeg are available on the macOS 15 runner; use
+          # them instead of compiling FFmpeg from source. libmpv is still built
+          # from the pinned source for a stable ABI.
+          brew install ffmpeg
           ./scripts/install-macos-mpv.sh
           rustup toolchain install stable --profile minimal
       - name: Fetch Zig packages
