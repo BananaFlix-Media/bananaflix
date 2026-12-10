@@ -102,7 +102,7 @@ def test_android_release_workflow():
         "android job guards on publish success": "needs.publish.result == 'success'" in release,
         "APK built by the tested packager": "scripts/android-build.py --apk" in apk,
         "checksum appended to the manifest": "SHA256SUMS.txt --clobber" in apk and "sha256sum BananaFlix-*-android*.apk" in apk,
-        "stale android line dropped first": "grep -v -- '-android.*\\.\\(apk\\|aab\\)'" in apk,
+        "stale android line dropped first": "grep -v -E -- '-(android|firetv).*\\.(apk|aab)'" in apk,
         "tag must match the app version": "check-release-version.py" in apk,
         "PR builds never upload": "if: env.BANANAFLIX_RELEASE_TAG != ''" in apk,
         "NDK pinned": "27.1.12297006" in apk,

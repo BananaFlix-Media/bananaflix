@@ -136,7 +136,7 @@ jobs:
         run: |
           gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-android*.apk dist/BananaFlix-*-firetv.apk dist/BananaFlix-*-android.aab --clobber
           gh release download "$BANANAFLIX_RELEASE_TAG" -p SHA256SUMS.txt -D published
-          grep -v -- '-android.*\.\(apk\|aab\)' published/SHA256SUMS.txt > SHA256SUMS.txt || true
+          grep -v -E -- '-(android|firetv).*\.(apk|aab)' published/SHA256SUMS.txt > SHA256SUMS.txt || true
           (cd dist && sha256sum BananaFlix-*-android*.apk BananaFlix-*-firetv.apk BananaFlix-*-android.aab) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$BANANAFLIX_RELEASE_TAG" SHA256SUMS.txt --clobber
