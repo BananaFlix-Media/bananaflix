@@ -807,15 +807,15 @@ test "readerRoute routes comics vs ebooks vs unsupported" {
 
 test "basicAuthHeader base64-encodes user:pass" {
     var buf: [128]u8 = undefined;
-    // "opal:secret" → b3BhbDpzZWNyZXQ=
-    const hdr = basicAuthHeader("opal", "secret", &buf).?;
-    try testing.expectEqualStrings("Authorization: Basic b3BhbDpzZWNyZXQ=", hdr);
+    // "bananaflix:secret" → YmFuYW5hZmxpeDpzZWNyZXQ=
+    const hdr = basicAuthHeader("bananaflix", "secret", &buf).?;
+    try testing.expectEqualStrings("Authorization: Basic YmFuYW5hZmxpeDpzZWNyZXQ=", hdr);
     // No ':' in the base64 payload → safe for the header name/value split.
     const val = hdr["Authorization:".len..];
     try testing.expect(std.mem.indexOfScalar(u8, val, ':') == null);
     // Overflow is reported, not clobbered.
     var tiny: [8]u8 = undefined;
-    try testing.expect(basicAuthHeader("opal", "secret", &tiny) == null);
+    try testing.expect(basicAuthHeader("bananaflix", "secret", &tiny) == null);
 }
 
 test "resolveHref handles absolute / root-relative / doc-relative / scheme-relative" {

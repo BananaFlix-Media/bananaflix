@@ -50,7 +50,7 @@ pub fn codexToml(buf: []u8, mcp_path: []const u8) ?[]const u8 {
 /// Generic `mcpServers` JSON for any other client.
 pub fn jsonConfig(buf: []u8, mcp_path: []const u8) ?[]const u8 {
     var w = std.Io.Writer.fixed(buf);
-    w.writeAll("{\"mcpServers\":{\"opal\":{\"command\":\"") catch return null;
+    w.writeAll("{\"mcpServers\":{\"bananaflix\":{\"command\":\"") catch return null;
     writeEscaped(&w, mcp_path, '"') catch return null;
     w.writeAll("\"}}}") catch return null;
     return w.buffered();
@@ -60,7 +60,7 @@ pub fn jsonConfig(buf: []u8, mcp_path: []const u8) ?[]const u8 {
 /// token, no quotes or backslashes). Used for unattended runs.
 pub fn jsonConfigWithArgs(buf: []u8, mcp_path: []const u8, args: []const []const u8) ?[]const u8 {
     var w = std.Io.Writer.fixed(buf);
-    w.writeAll("{\"mcpServers\":{\"opal\":{\"command\":\"") catch return null;
+    w.writeAll("{\"mcpServers\":{\"bananaflix\":{\"command\":\"") catch return null;
     writeEscaped(&w, mcp_path, '"') catch return null;
     w.writeAll("\",\"args\":[") catch return null;
     for (args, 0..) |arg, i| {
@@ -97,21 +97,21 @@ test "codex and json escape backslashes and quotes" {
     var b: [160]u8 = undefined;
     try std.testing.expectEqualStrings("[mcp_servers.bananaflix]\ncommand = \"/usr/bin/bananaflix-mcp\"\n", codexToml(&b, "/usr/bin/bananaflix-mcp").?);
     try std.testing.expectEqualStrings("[mcp_servers.bananaflix]\ncommand = \"C:\\\\BananaFlix\\\\bananaflix-mcp.exe\"\n", codexToml(&b, "C:\\BananaFlix\\bananaflix-mcp.exe").?);
-    try std.testing.expectEqualStrings("{\"mcpServers\":{\"opal\":{\"command\":\"C:\\\\BananaFlix\\\\bananaflix-mcp.exe\"}}}", jsonConfig(&b, "C:\\BananaFlix\\bananaflix-mcp.exe").?);
+    try std.testing.expectEqualStrings("{\"mcpServers\":{\"bananaflix\":{\"command\":\"C:\\\\BananaFlix\\\\bananaflix-mcp.exe\"}}}", jsonConfig(&b, "C:\\BananaFlix\\bananaflix-mcp.exe").?);
     var parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, jsonConfig(&b, "/a \"b\"/bananaflix-mcp").?, .{});
     defer parsed.deinit();
-    try std.testing.expectEqualStrings("/a \"b\"/bananaflix-mcp", parsed.value.object.get("mcpServers").?.object.get("opal").?.object.get("command").?.string);
+    try std.testing.expectEqualStrings("/a \"b\"/bananaflix-mcp", parsed.value.object.get("mcpServers").?.object.get("bananaflix").?.object.get("command").?.string);
 }
 
 test "audit path" {
     var b: [64]u8 = undefined;
-    try std.testing.expectEqualStrings("/home/u/.config/opal/mcp-audit.jsonl", auditLogPath(&b, "/home/u/.config/opal").?);
+    try std.testing.expectEqualStrings("/home/u/.config/bananaflix/mcp-audit.jsonl", auditLogPath(&b, "/home/u/.config/bananaflix").?);
 }
 
 test "json config with args lists them and refuses quotes" {
     var b: [256]u8 = undefined;
     try std.testing.expectEqualStrings(
-        "{\"mcpServers\":{\"opal\":{\"command\":\"/x/bananaflix-mcp\",\"args\":[\"--deny-prefix\",\"agent_task\"]}}}",
+        "{\"mcpServers\":{\"bananaflix\":{\"command\":\"/x/bananaflix-mcp\",\"args\":[\"--deny-prefix\",\"agent_task\"]}}}",
         jsonConfigWithArgs(&b, "/x/bananaflix-mcp", &.{ "--deny-prefix", "agent_task" }).?,
     );
     try std.testing.expect(jsonConfigWithArgs(&b, "/x", &.{"a\"b"}) == null);

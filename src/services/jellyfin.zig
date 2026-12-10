@@ -386,7 +386,7 @@ pub fn authenticate() void {
             const url = std.fmt.bufPrint(&url_buf, "{s}/Users/AuthenticateByName", .{server}) catch return;
 
             var auth_hdr: [256]u8 = undefined;
-            const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+            const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
             const auth_val = std.fmt.bufPrint(&auth_hdr, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\"", .{ device_id, @import("../core/app_meta.zig").version }) catch return;
 
             var resp_buf: [16384]u8 = undefined;
@@ -815,7 +815,7 @@ pub fn requestTranscodeRecovery(identity: []const u8, player_idx: usize) bool {
                     req.item_id[0..req.item_id_len],
                     user_id[0..user_id_len],
                 }) catch break :request_block;
-                const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+                const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
                 const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{
                     device_id,
                     @import("../core/app_meta.zig").version,
@@ -1242,7 +1242,7 @@ fn jfGet(url: []const u8) ?[]u8 {
     const token = state.app.jf.token[0..state.app.jf.token_len];
 
     var auth_buf: [600]u8 = undefined;
-    const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+    const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
     const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{ device_id, @import("../core/app_meta.zig").version, token }) catch return null;
 
     const resp_buf = alloc.alloc(u8, 256 * 1024) catch return null;
@@ -1412,7 +1412,7 @@ fn runUserDataMutation(request: UserDataMutation) void {
         return;
     };
     var auth_buf: [600]u8 = undefined;
-    const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+    const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
     const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{
         device_id, @import("../core/app_meta.zig").version, connection.token[0..connection.token_len],
     }) catch {

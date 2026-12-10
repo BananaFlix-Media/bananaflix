@@ -588,9 +588,9 @@ fn requirePosix() !void {
 test "bounded process returns output and zero exit" {
     try requirePosix();
     var output: [32]u8 = undefined;
-    const result = run(&.{ "/bin/sh", "-c", "printf 'opal'" }, &output, .{});
+    const result = run(&.{ "/bin/sh", "-c", "printf 'bananaflix'" }, &output, .{});
     try std.testing.expect(result.ok());
-    try std.testing.expectEqualStrings("opal", result.output);
+    try std.testing.expectEqualStrings("bananaflix", result.output);
     try std.testing.expectEqual(@as(?u8, 0), result.exit_code);
 }
 

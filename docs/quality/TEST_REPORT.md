@@ -8,7 +8,7 @@ provisioned into a private sysroot because the host lacks system `-dev` packages
 
 | Command | Result | Evidence |
 | --- | --- | --- |
-| `zig build test` (with private sysroot) | **PASS** (exit 0) | 5,321 tests, 2 skipped; only failure before the OpenAPI refresh was the committed spec, regenerated from `bananaflix-mcp --openapi` |
+| `zig build test` (with private sysroot) | **PASS** (exit 0) | 5,300+ tests, 2 skipped; only failure before the OpenAPI refresh was the committed spec, regenerated from `bananaflix-mcp --openapi` |
 | `zig test src/services/api_v1_pure.zig` | **PASS** 5/5 | exact/prefix rewrite, unknown routes, meta, meta detection |
 | `python3 -m unittest tests.sdk.test_sdk -v` | **PASS** 13/13 | manifest, digest, index, Ed25519 envelope, CLI, schemas |
 | `python3 -m unittest tests.sdk.test_api_contract -v` | **PASS** 5/5 | OpenAPI/router parity, version, permission-order check |
@@ -29,6 +29,11 @@ GET /api/v1/nope (Bearer token)          -> 404 with apiVersion=1
 ```
 
 This exercises the real HTTP server, token file, v1 rewrite and permission path.
+
+`python3 scripts/validate-headless-deploy.py --binary zig-out/bin/bananaflix`
+reported **9/9 non-failing steps** (Caddy TLS step skipped because Caddy is not
+installed locally): startup, first-admin bootstrap, Range/seek, media identity,
+SSE, reconnect, restart persistence and session expiry all passed.
 
 ## Feature-suite failure classification (local run)
 

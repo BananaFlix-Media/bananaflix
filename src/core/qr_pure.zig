@@ -752,7 +752,7 @@ test "too long is an error, not a truncated code" {
 
 test "paintRgba scales and adds the quiet zone" {
     var m: Matrix = .{};
-    try encode("opal", &m);
+    try encode("bananaflix", &m);
     var px: [(21 + 8) * (21 + 8) * 4 * 4]u8 = undefined;
     const edge = paintRgba(&m, 2, 4, .{ 0, 0, 0, 255 }, .{ 255, 255, 255, 255 }, &px).?;
     try std.testing.expectEqual(@as(usize, (21 + 8) * 2), edge);

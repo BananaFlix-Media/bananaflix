@@ -1128,7 +1128,7 @@ fn writeTool(s: *std.json.Stringify, op: *const Op) !void {
 // ── JSON-RPC / MCP server ───────────────────────────────────────────────
 
 pub const protocol_version = "2025-06-18";
-pub const server_name = "opal";
+pub const server_name = "bananaflix";
 
 pub const Response = struct { status: u16, body: []const u8 };
 

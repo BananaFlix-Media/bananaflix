@@ -11,7 +11,7 @@ Status vocabulary: **implemented**, **tested**, **validated**, **planned**,
 | R1.2 | Official icon and mascot preserved byte-for-byte in `assets/brand/` | Implemented |
 | R1.3 | README displays both official images with working relative paths | Implemented |
 | R1.4 | App window, About, web UI, packaging and store use BananaFlix identity | Implemented |
-| R1.5 | Dark, light and system themes with accessible contrast | Dark/brand implemented; light/system inherited (verify in UI validation) |
+| R1.5 | Dark, light and system themes with accessible contrast | Brand dark + light presets implemented and contrast-gated; system-follow mode planned |
 | R1.6 | Brazilian Portuguese interface | Implemented (complete string table) |
 
 ## R2. Core preservation

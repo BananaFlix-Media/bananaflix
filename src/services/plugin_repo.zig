@@ -851,10 +851,10 @@ test "Native global modals offline SDL pixel capture: starter installation recov
     source_config.reload();
     // A regular file where the source directory belongs makes every write
     // fail, even when the tests run as root.
-    try temp.dir.writeFile(testing.io, .{ .sub_path = "opal", .data = "" });
+    try temp.dir.writeFile(testing.io, .{ .sub_path = "bananaflix", .data = "" });
     const failure = installStarterPack();
     try testing.expect(!failure.ready() and failure.failed > 0);
-    try temp.dir.deleteFile(testing.io, "opal");
+    try temp.dir.deleteFile(testing.io, "bananaflix");
     const success = installStarterPack();
     try testing.expect(success.ready() and success.installed > 0 and success.failed == 0);
     const repeated = installStarterPack();

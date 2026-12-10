@@ -20,8 +20,8 @@ def test_theme_caption_contrast():
         return sum(linear(v) * weight for v, weight in zip(rgb, (0.2126, 0.7152, 0.0722)))
 
     palettes = re.findall(r"const (\w+)_colors = ThemeColors\{(.*?)\n\};", content, re.S)
-    if len(palettes) != 8:
-        return "fail", f"Expected eight shipped palettes, found {len(palettes)}"
+    if len(palettes) != 9:
+        return "fail", f"Expected nine shipped palettes, found {len(palettes)}"
     failures = []
     for name, body in palettes:
         colors = {key: tuple(map(int, values)) for key, *values in re.findall(
@@ -42,12 +42,12 @@ def test_theme_presets():
     with open(theme_file) as f:
         content = f.read()
     presets = []
-    for name in ["bananaflix", "midnight", "abyss", "phantom", "nord", "solarized", "rose", "ember"]:
+    for name in ["bananaflix", "midnight", "abyss", "phantom", "nord", "solarized", "rose", "ember", "light"]:
         if f".{name}" in content or f'"{name}"' in content:
             presets.append(name)
-    if len(presets) == 8:
-        return "pass", f"8 presets: {', '.join(presets)}"
-    return "warn", f"Only {len(presets)}/8 presets found"
+    if len(presets) == 9:
+        return "pass", f"9 presets: {', '.join(presets)}"
+    return "warn", f"Only {len(presets)}/9 presets found"
 
 
 @test("Theme Cycle Function", "Theming")
@@ -615,8 +615,8 @@ def test_theme_state_ladder():
     """Regression: bg_hover == bg_elevated in every preset, so hovering a raised
     control gave no feedback and components hand-rolled lighten(6) offsets."""
     pals = _palettes()
-    if len(pals) != 8:
-        return "fail", f"expected 8 palettes, parsed {len(pals)}"
+    if len(pals) != 9:
+        return "fail", f"expected 9 palettes, parsed {len(pals)}"
     bad = []
     for name, c in pals.items():
         ladder = [c[k][:3] for k in ("bg_app", "bg_surface", "bg_pressed", "bg_elevated", "bg_hover")]
@@ -627,7 +627,7 @@ def test_theme_state_ladder():
             bad.append(f"{name}: bg_selected duplicates a neutral step")
         if c["accent_hover"] == c["accent"] or c["accent_pressed"] == c["accent"]:
             bad.append(f"{name}: accent hover/pressed not distinct")
-    return ("fail", "; ".join(bad)) if bad else ("pass", "8 presets: 5-step ladder + selected + accent states distinct")
+    return ("fail", "; ".join(bad)) if bad else ("pass", "9 presets: 5-step ladder + selected + accent states distinct")
 
 
 @test("Accent, focus ring and semantic tokens meet WCAG in every preset", "Theming")
@@ -647,7 +647,7 @@ def test_theme_semantic_contrast():
         for sem in ("danger", "success", "warning"):
             if _ratio(g(sem), g(sem + "_bg")) < 4.5:
                 low.append(f"{name}.{sem}/{sem}_bg")
-    return ("fail", ", ".join(low)) if low else ("pass", "on-accent x3, accent+focus 3:1, semantic/_bg 4.5:1 in 8 presets")
+    return ("fail", ", ".join(low)) if low else ("pass", "on-accent x3, accent+focus 3:1, semantic/_bg 4.5:1 in 9 presets")
 
 
 @test("Web theme mirrors every native preset", "Theming")

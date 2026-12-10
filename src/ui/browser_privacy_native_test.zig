@@ -222,7 +222,7 @@ test "Native browser protections first party integration loads and exchanges act
     }
     try std.testing.expect(Native.opal_browser_integration_test_messages() > before);
     var result: [256]u8 = undefined;
-    try std.testing.expectEqualStrings("Read in BananaFlix", try evaluate("document.querySelector('[data-opal-read]')?.textContent || 'missing'", &result));
+    try std.testing.expectEqualStrings("Read in Opal", try evaluate("document.querySelector('[data-opal-read]')?.textContent || 'missing'", &result));
     const Input = struct {
         extern fn opal_browser_test_focus() void;
         extern fn opal_browser_test_key(text: [*:0]const u8, code: c_ushort, command: c_int, repeat: c_int) void;

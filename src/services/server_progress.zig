@@ -182,7 +182,7 @@ fn snapshotConnection(update: *Update) bool {
     update.token_len = @min(token.len, update.token.len);
     @memcpy(update.token[0..update.token_len], token[0..update.token_len]);
     if (update.provider == .jellyfin or update.provider == .plex) {
-        const id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+        const id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
         update.device_id_len = @min(id.len, update.device_id.len);
         @memcpy(update.device_id[0..update.device_id_len], id[0..update.device_id_len]);
     }

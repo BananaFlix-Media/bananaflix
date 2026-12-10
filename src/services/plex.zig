@@ -301,7 +301,7 @@ pub fn disconnect() void {
 fn httpGet(url: []const u8, post: bool, tok: []const u8, buf: []u8, status_out: ?*?std.http.Status) usize {
     var tok_hdr: [180]u8 = undefined;
     const th = std.fmt.bufPrint(&tok_hdr, "X-Plex-Token: {s}", .{tok}) catch return 0;
-    const client_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+    const client_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
     const extra_headers = [_]std.http.Header{
         .{ .name = "X-Plex-Product", .value = "BananaFlix" },
         .{ .name = "X-Plex-Client-Identifier", .value = client_id },
@@ -1153,7 +1153,7 @@ pub fn transcodeRecoveryUrl(identity: []const u8, out: []u8) ?[]const u8 {
     if (!io.randomSecure(&random)) return null;
     defer @memset(&random, 0);
     const session = std.fmt.bytesToHex(random, .lower);
-    const client_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+    const client_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
     return plex_pure.transcodeUrl(
         server_uri[0..server_uri_len],
         parsed.rating_key,

@@ -1013,6 +1013,7 @@ fn applyConfig(key: []const u8, val: []const u8) void {
         @import("i18n.zig").setPreference(val);
     } else if (std.mem.eql(u8, key, "theme_preset")) {
         const presets = [_]struct { name: []const u8, preset: theme.ThemePreset }{
+            .{ .name = "BananaFlix", .preset = .bananaflix },
             .{ .name = "Midnight", .preset = .midnight },
             .{ .name = "Abyss", .preset = .abyss },
             .{ .name = "Phantom", .preset = .phantom },
@@ -1020,6 +1021,7 @@ fn applyConfig(key: []const u8, val: []const u8) void {
             .{ .name = "Solarized", .preset = .solarized },
             .{ .name = "Rosé", .preset = .rose },
             .{ .name = "Ember", .preset = .ember },
+            .{ .name = "Light", .preset = .light },
         };
         for (presets) |p| {
             if (std.mem.eql(u8, val, p.name)) {

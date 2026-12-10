@@ -34,6 +34,10 @@ on:
         description: "Replace the macOS and Windows downloads on the existing release"
         type: boolean
         default: false
+      artifacts_only:
+        description: "Build and upload artifacts without creating a GitHub Release (validation)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -807,7 +811,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: extension
-          path: extension/out/bananaflix-connect-*.zip
+          path: extension/out/opal-connect-*.zip
           if-no-files-found: error
 
   linux-compat:
@@ -826,7 +830,7 @@ jobs:
     # Tag releases need every platform package. Desktop refreshes retain
     # the other downloads and their checksums from the existing release.
     if: >-
-      ${{ !cancelled() && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
+      ${{ !inputs.artifacts_only && !cancelled() && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
           (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success')) }}
     needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension]
     runs-on: ubuntu-24.04

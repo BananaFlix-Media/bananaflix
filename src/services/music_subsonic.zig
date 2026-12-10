@@ -295,7 +295,7 @@ pub fn playUniversalRoute(route_url: []const u8, title: []const u8, artist: []co
     var url_buf: [2048]u8 = undefined;
     const stream = switch (route.source) {
         SRC_SUBSONIC => pure.buildStreamUrl(&url_buf, base, auth, id),
-        SRC_JELLYFIN => jf_pure.buildStreamUrl(&url_buf, base, auth, id, "opal"),
+        SRC_JELLYFIN => jf_pure.buildStreamUrl(&url_buf, base, auth, id, "bananaflix"),
         SRC_PLEX => px_pure.buildStreamUrl(&url_buf, base, auth, route.part[0..route.part_len]),
         else => null,
     } orelse return false;
@@ -1087,7 +1087,7 @@ fn playCopiedSong(song: pure.MusicSong, source: u8) void {
         SRC_JELLYFIN => {
             if (id.len == 0) return;
             const c = jfCreds(&b, &tokb) orelse return;
-            const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+            const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
             url = jf_pure.buildStreamUrl(&url_buf, c.base, c.token, id, device_id) orelse return;
         },
         SRC_PLEX => {
@@ -1233,7 +1233,7 @@ fn downloadCopiedSong(song: pure.MusicSong, source: u8) void {
             SRC_JELLYFIN => blk: {
                 if (id.len == 0) return;
                 const c = jfCreds(&b, &tokb) orelse return;
-                const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
+                const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "bananaflix";
                 break :blk jf_pure.buildStreamUrl(&url_buf, c.base, c.token, id, device_id) orelse return;
             },
             SRC_PLEX => blk: {

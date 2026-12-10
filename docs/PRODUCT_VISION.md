@@ -29,7 +29,7 @@ experiences:
 The official identity is a fun, cinematic banana: 3D glasses, a red cinema chair,
 popcorn, a drink, and a blue/purple neon ring. Yellow is the signature colour;
 red is the accent; electric blue and violet carry the technology layer. The UI is
-dark by default, with light and system themes.
+dark by default, with a light theme and several dark presets.
 
 The mascot is a character, not a logo substitution. The icon and mascot are
 preserved byte-for-byte in `assets/brand/` and are never replaced by generated

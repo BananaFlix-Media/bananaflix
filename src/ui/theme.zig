@@ -21,6 +21,7 @@ pub const ThemePreset = enum(u8) {
     solarized, // Solarized dark, orange accent
     rose, // Dark rose, pink accent
     ember, // Dark warm, amber/orange accent
+    light, // Light surfaces, dark ink, deep gold accent
 };
 
 /// Complete color palette for a theme (design tokens — runtime resolved per preset).
@@ -88,6 +89,41 @@ pub const ThemeColors = struct {
 // hover/pressed fills; accent + focus_ring clear 3:1 on bg_surface; semantic
 // fg clears 4.5:1 on its *_bg. Enforced at comptime below (theme_pure) and by
 // tests/features/test_theming.py.
+
+const light_colors = ThemeColors{
+    .bg_deep = .{ .r = 233, .g = 229, .b = 240, .a = 255 },
+    .bg_app = .{ .r = 240, .g = 237, .b = 245, .a = 255 },
+    .bg_surface = .{ .r = 245, .g = 242, .b = 250, .a = 255 },
+    .bg_pressed = .{ .r = 250, .g = 248, .b = 253, .a = 255 },
+    .bg_elevated = .{ .r = 253, .g = 252, .b = 255, .a = 255 },
+    .bg_hover = .{ .r = 255, .g = 255, .b = 255, .a = 255 },
+    .bg_selected = .{ .r = 255, .g = 240, .b = 184, .a = 255 },
+    .border_subtle = .{ .r = 0, .g = 0, .b = 0, .a = 24 },
+    .border_strong = .{ .r = 0, .g = 0, .b = 0, .a = 44 },
+    .bg_glass = .{ .r = 255, .g = 255, .b = 255, .a = 210 },
+    .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 110 },
+    .scrim = .{ .r = 0, .g = 0, .b = 0, .a = 70 },
+    .accent = .{ .r = 122, .g = 92, .b = 0, .a = 255 },
+    .accent_hover = .{ .r = 134, .g = 102, .b = 0, .a = 255 },
+    .accent_pressed = .{ .r = 98, .g = 73, .b = 0, .a = 255 },
+    .accent_dim = .{ .r = 122, .g = 92, .b = 0, .a = 64 },
+    .accent_glow = .{ .r = 122, .g = 92, .b = 0, .a = 40 },
+    .focus_ring = .{ .r = 107, .g = 78, .b = 0, .a = 255 },
+    .text_primary = .{ .r = 23, .g = 19, .b = 32, .a = 255 },
+    .text_secondary = .{ .r = 75, .g = 68, .b = 88, .a = 255 },
+    .text_tertiary = .{ .r = 107, .g = 99, .b = 119, .a = 255 },
+    .text_on_accent = .{ .r = 255, .g = 255, .b = 255, .a = 255 },
+    .danger = .{ .r = 176, .g = 0, .b = 58, .a = 255 },
+    .danger_bg = .{ .r = 255, .g = 232, .b = 239, .a = 255 },
+    .danger_dim = .{ .r = 176, .g = 0, .b = 58, .a = 40 },
+    .success = .{ .r = 11, .g = 107, .b = 69, .a = 255 },
+    .success_bg = .{ .r = 228, .g = 247, .b = 238, .a = 255 },
+    .success_dim = .{ .r = 11, .g = 107, .b = 69, .a = 40 },
+    .warning = .{ .r = 122, .g = 82, .b = 0, .a = 255 },
+    .warning_bg = .{ .r = 255, .g = 243, .b = 214, .a = 255 },
+    .warning_dim = .{ .r = 122, .g = 82, .b = 0, .a = 40 },
+    .shadow = .{ .r = 40, .g = 32, .b = 20, .a = 60 },
+};
 
 const bananaflix_colors = ThemeColors{
     .bg_deep = .{ .r = 8, .g = 6, .b = 14, .a = 255 },
@@ -383,6 +419,7 @@ pub fn getThemeColors(preset: ThemePreset) ThemeColors {
         .solarized => solarized_colors,
         .rose => rose_colors,
         .ember => ember_colors,
+        .light => light_colors,
     };
 }
 
@@ -420,6 +457,7 @@ pub fn presetName(preset: ThemePreset) []const u8 {
         .solarized => "Solarized",
         .rose => "Rosé",
         .ember => "Ember",
+        .light => "Light",
     };
 }
 
@@ -454,7 +492,7 @@ pub fn setPreset(preset: ThemePreset) void {
 /// Cycle to next theme
 pub fn cycleTheme() void {
     const next = @intFromEnum(active_preset) +% 1;
-    const preset: ThemePreset = if (next > @intFromEnum(ThemePreset.ember))
+    const preset: ThemePreset = if (next > @intFromEnum(ThemePreset.light))
         .midnight
     else
         @enumFromInt(next);

@@ -202,7 +202,7 @@ pub fn mcpConfigJson(buf: []u8, mcp_path: []const u8, port: u16, token_file: []c
     s.beginObject() catch return null;
     s.objectField("mcpServers") catch return null;
     s.beginObject() catch return null;
-    s.objectField("opal") catch return null;
+    s.objectField("bananaflix") catch return null;
     s.beginObject() catch return null;
     s.objectField("command") catch return null;
     s.write(mcp_path) catch return null;
@@ -1153,7 +1153,7 @@ test "mcp config carries the policy and a token FILE path, never a token" {
     const cfg = mcpConfigJson(&buf, "/opt/BananaFlix App/bananaflix-mcp", 41595, "/home/u/.config/bananaflix/api.token", false).?;
     var parsed = try parseJsonValue(testing.allocator, cfg);
     defer parsed.deinit();
-    const server = parsed.value.object.get("mcpServers").?.object.get("opal").?.object;
+    const server = parsed.value.object.get("mcpServers").?.object.get("bananaflix").?.object;
     try testing.expectEqualStrings("/opt/BananaFlix App/bananaflix-mcp", server.get("command").?.string);
     const args = server.get("args").?.array.items;
     try testing.expectEqualStrings("--allow", args[0].string);

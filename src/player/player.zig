@@ -3674,7 +3674,7 @@ pub fn updateTorrentBackgroundTasks() void {
                                     p.selected_file_idx = next_idx;
                                     p.torrent_is_ready = false;
                                     p.has_metadata = true;
-                                    logs.pushLog("info", "opal", "Auto-advancing to next episode...", false);
+                                    logs.pushLog("info", "bananaflix", "Auto-advancing to next episode...", false);
                                     continue;
                                 }
                             }
@@ -3687,7 +3687,7 @@ pub fn updateTorrentBackgroundTasks() void {
                     // Wait and reload with a longer backoff to give pieces time to arrive.
                     const now = @import("../core/io_global.zig").milliTimestamp();
                     if (now - p.last_error_time > 3000) {
-                        logs.pushLog("warn", "opal", "Buffering: waiting for torrent data...", true);
+                        logs.pushLog("warn", "bananaflix", "Buffering: waiting for torrent data...", true);
 
                         // Reload from where we actually were, not from the start.
                         // Without this the reload fell back to the coarse
@@ -4020,7 +4020,7 @@ pub fn updateTorrentBackgroundTasks() void {
                         if (exec_count > 0) {
                             var lb: [128]u8 = undefined;
                             const msg = std.fmt.bufPrint(&lb, "Blocked: this torrent contains {d} executable file(s), possible malware. Nothing was opened.", .{exec_count}) catch "Blocked: this torrent contains executable files";
-                            logs.pushLog("error", "opal", msg, true);
+                            logs.pushLog("error", "bananaflix", msg, true);
                             p.selected_file_idx = -2;
                             p.is_loading = false;
                             // An episode moves on to its next source at once.
@@ -4047,7 +4047,7 @@ pub fn updateTorrentBackgroundTasks() void {
                                 (std.fmt.bufPrint(&lb, "No playable media — {d} executable/archive file(s) NOT opened (possible malware)", .{risky_count}) catch "No playable media in torrent")
                             else
                                 "No playable media found in this torrent";
-                            logs.pushLog("error", "opal", msg, true);
+                            logs.pushLog("error", "bananaflix", msg, true);
                             p.selected_file_idx = -2; // terminal: won't re-enter (-1 gate)
                             p.is_loading = false;
                             if (!skipRejectedEpisodeTorrent(p)) state.showToast(msg);
@@ -4056,7 +4056,7 @@ pub fn updateTorrentBackgroundTasks() void {
 
                         if (risky_count > 0) {
                             var lb: [96]u8 = undefined;
-                            logs.pushLog("warn", "opal", std.fmt.bufPrint(&lb, "Skipped {d} executable/archive file(s) in this torrent (not opened)", .{risky_count}) catch "Skipped non-media files", false);
+                            logs.pushLog("warn", "bananaflix", std.fmt.bufPrint(&lb, "Skipped {d} executable/archive file(s) in this torrent (not opened)", .{risky_count}) catch "Skipped non-media files", false);
                         }
 
                         p.selected_file_idx = max_idx;
@@ -4080,7 +4080,7 @@ pub fn updateTorrentBackgroundTasks() void {
                         c.mpv.torrent_get_file_name(state.torrentSession(), p.current_torrent_id, p.selected_file_idx, &g_name, g_name.len);
                         if (@import("../core/media_ext.zig").torrentFileRefusal(std.mem.sliceTo(&g_name, 0))) |why| {
                             c.mpv.torrent_set_file_priority(state.torrentSession(), p.current_torrent_id, p.selected_file_idx, 0);
-                            logs.pushLog("error", "opal", why, true);
+                            logs.pushLog("error", "bananaflix", why, true);
                             p.selected_file_idx = -2; // terminal: won't re-enter (-1 gate)
                             p.is_loading = false;
                             if (!skipRejectedEpisodeTorrent(p)) state.showToastTyped(why, .err);
