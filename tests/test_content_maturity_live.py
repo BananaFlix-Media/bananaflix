@@ -120,9 +120,9 @@ class ContentMaturityLive(unittest.TestCase):
         self.addCleanup(self.fixture.shutdown)
         self.opal = harness.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
-        config = self.opal.config_root/'opal'
+        config = self.opal.config_root/'bananaflix'
         config.mkdir(parents=True)
-        with sqlite3.connect(config/'opal.db') as conn:
+        with sqlite3.connect(config/'bananaflix.db') as conn:
             conn.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             conn.executemany('INSERT INTO config VALUES(?,?)', [('web_port',str(harness.PORT)),('web_bind','loopback'),('search_sources','32768'),('auto_download_subs','0'),('playback_volume','0')])
         token = self.opal.start()

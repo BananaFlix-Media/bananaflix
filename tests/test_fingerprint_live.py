@@ -15,8 +15,8 @@ def run(binary, port):
     h.BINARY=Path(binary).resolve(); h.PORT=port
     app=h.IsolatedOpal(unittest.TestCase())
     try:
-        profile=app.config_root/'opal';profile.mkdir(parents=True)
-        with h.database(profile/'opal.db') as db:
+        profile=app.config_root/'bananaflix';profile.mkdir(parents=True)
+        with h.database(profile/'bananaflix.db') as db:
             db.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)')
             db.execute("INSERT INTO config VALUES('skip_mode','1')")
         for episode in (1,2):
@@ -47,7 +47,7 @@ def run(binary, port):
         else: raise AssertionError(snap)
         assert not snap['chapters'],snap
         assert snap['skip']['kind']=='intro',snap['skip']
-        with h.database(profile/'opal.db') as db:
+        with h.database(profile/'bananaflix.db') as db:
             assert db.execute('SELECT COUNT(*) FROM media_fingerprints').fetchone()[0]==2
         req('POST','/api/player/action?action=skip-segment')
         time.sleep(.3)

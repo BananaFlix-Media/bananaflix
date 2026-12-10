@@ -18,9 +18,9 @@ class GutenbergDiscovery(unittest.TestCase):
             self.skipTest('pass --public to verify publisher metadata')
         self.opal = live.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root/'opal'
+        profile = self.opal.config_root/'bananaflix'
         profile.mkdir(parents=True)
-        with sqlite3.connect(profile/'opal.db') as db:
+        with sqlite3.connect(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('content_cache_enabled', '0'), ('search_sources', '0')])
         token = self.opal.start()

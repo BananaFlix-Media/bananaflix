@@ -834,7 +834,7 @@ def test_web_play_here():
             and "classifyName || url" in ui,
         # Media/SSE rely on the same-origin HttpOnly cookie; secrets never enter URLs.
         "stream url uses cookie auth": "function streamUrl(" in ui and "&t=" not in ui
-            and "opal_session" in rm and "HttpOnly" in rm and "SameSite=Strict" in rm,
+            and "bananaflix_session" in rm and "HttpOnly" in rm and "SameSite=Strict" in rm,
         # The web page holds a SESSION token; /stream used to accept only the
         # machine api.token, so a logged-in user could not stream at all.
         "stream accepts sessions": "if (!isAuthorized(t))" in rm,
@@ -896,7 +896,7 @@ def test_web_ui_security_boundaries():
     ))
     checks = {
         "HttpOnly strict session cookie": all(x in remote for x in
-            ("opal_session", "HttpOnly", "SameSite=Strict", "extractSessionCookie")),
+            ("bananaflix_session", "HttpOnly", "SameSite=Strict", "extractSessionCookie")),
         "browser token not persisted": "localStorage.setItem('opal_token'" not in scripts,
         "credentials absent from media URLs": "&t=" not in scripts and "?t=" not in scripts,
         "CSP locks active content": all(x in static for x in

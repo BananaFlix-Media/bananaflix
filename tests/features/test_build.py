@@ -675,27 +675,27 @@ while [ "$#" -gt 0 ]; do
     shift
 done
 case "$url" in
-    */SHA256SUMS.txt) printf 'testhash  opal_9.9.9_amd64.deb\n' > "$out" ;;
+    */SHA256SUMS.txt) printf 'testhash  bananaflix_9.9.9_amd64.deb\n' > "$out" ;;
     *) : > "$out" ;;
 esac
 ''')
         fake("dpkg-deb", r'''
 dest="$3"
-mkdir -p "$dest/usr/bin" "$dest/usr/lib/opal/engines" \
+mkdir -p "$dest/usr/bin" "$dest/usr/lib/bananaflix/engines" \
          "$dest/usr/share/icons/hicolor/scalable/apps"
-printf '#!/bin/sh\nexit 0\n' > "$dest/usr/bin/opal"
-chmod +x "$dest/usr/bin/opal"
+printf '#!/bin/sh\nexit 0\n' > "$dest/usr/bin/bananaflix"
+chmod +x "$dest/usr/bin/bananaflix"
 printf '# nova2 fixture\n' > "$dest/usr/lib/bananaflix/engines/nova2.py"
-printf 'fixture\n' > "$dest/usr/lib/opal/plugins-manifest.json"
-printf '<svg/>\n' > "$dest/usr/share/icons/hicolor/scalable/apps/opal.svg"
+printf 'fixture\n' > "$dest/usr/lib/bananaflix/plugins-manifest.json"
+printf '<svg/>\n' > "$dest/usr/share/icons/hicolor/scalable/apps/bananaflix.svg"
 ''')
 
         env = os.environ.copy()
         env.update({
             "XDG_CONFIG_HOME": str(home / "config"),
             "TEST_ROOT": str(home),
-            "OPAL_PREFIX": str(prefix),
-            "OPAL_VERSION": "v9.9.9",
+            "BANANAFLIX_PREFIX": str(prefix),
+            "BANANAFLIX_VERSION": "v9.9.9",
             "PATH": str(fakebin) + os.pathsep + env.get("PATH", ""),
         })
         shell = _posix_shell()
@@ -708,16 +708,16 @@ printf '<svg/>\n' > "$dest/usr/share/icons/hicolor/scalable/apps/opal.svg"
         dynamic = {
             "rootless install exits successfully": proc.returncode == 0,
             "sudo was not invoked": not (home / "sudo-was-called").exists(),
-            "launcher installed": (prefix / "bin/opal").is_file(),
-            "app installed beside resources": (prefix / "lib/opal/opal").is_file(),
-            "nova2 resource installed": (prefix / "lib/opal/engines/nova2.py").is_file(),
+            "launcher installed": (prefix / "bin/bananaflix").is_file(),
+            "app installed beside resources": (prefix / "lib/bananaflix/bananaflix").is_file(),
+            "nova2 resource installed": (prefix / "lib/bananaflix/engines/nova2.py").is_file(),
         }
         bad = [name for name, ok in dynamic.items() if not ok]
         if bad:
             detail = proc.stderr.strip() or proc.stdout.strip()
             return "fail", "rootless execution failed: " + ", ".join(bad) + " — " + detail[-200:]
 
-        launched = subprocess.run([str(prefix / "bin/opal")], env=env)
+        launched = subprocess.run([str(prefix / "bin/bananaflix")], env=env)
         if launched.returncode != 0:
             return "fail", "installed user-local launcher did not execute"
 

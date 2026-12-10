@@ -55,8 +55,8 @@ dest="$3"
 mkdir -p "$dest/usr/bin" "$dest/usr/lib/bananaflix/engines"
 printf '#!/bin/sh\nexit 99\n' > "$dest/usr/bin/bananaflix"
 chmod +x "$dest/usr/bin/bananaflix"
-printf '#!/bin/sh\nexit 0\n' > "$dest/usr/lib/bananaflix/opal"
-chmod +x "$dest/usr/lib/bananaflix/opal"
+printf '#!/bin/sh\nexit 0\n' > "$dest/usr/lib/bananaflix/bananaflix"
+chmod +x "$dest/usr/lib/bananaflix/bananaflix"
 printf '# fixture\n' > "$dest/usr/lib/bananaflix/engines/nova2.py"
 ''')
             fake('apt-get', 'touch "$TEST_ROOT/apt-called"\n')

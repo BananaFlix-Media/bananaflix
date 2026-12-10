@@ -62,12 +62,12 @@ class ProgressiveAudioBrowse(unittest.TestCase):
         self.opal = live.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
         self.addCleanup(self.server.release.set)
-        profile = self.opal.config_root/'opal'
+        profile = self.opal.config_root/'bananaflix'
         sources = profile/'plugins'/'sources'
         sources.mkdir(parents=True)
         for provider, path in (('podcast-nasa', '/slow'), ('podcast-bbc', '/fast')):
             (sources/(provider+'.json')).write_text(json.dumps({'feed': self.base+path, '_v': '1.0.0'}))
-        with live.database(profile/'opal.db') as db:
+        with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('content_cache_enabled', '0'), ('search_sources', '0')])
         with mock.patch.dict(os.environ, {'OPAL_PODCAST_TRACE': '1'}):

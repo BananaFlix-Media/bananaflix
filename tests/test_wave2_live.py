@@ -40,7 +40,7 @@ def run(binary, port):
         claimed=h.register('wave2_owner',host=app.loopback_authority,setup_token=token)
         assert claimed.status==200
         cookie=claimed.session_cookie()
-        machine=(app.config_root/'opal/api.token').read_text().strip()
+        machine=(app.config_root/'bananaflix/api.token').read_text().strip()
         def req(method,path,form=None,machine_auth=False,status=200):
             headers=(('Authorization','Bearer '+machine),) if machine_auth else (('Cookie',cookie),)
             r=h.request(method,path,host=app.loopback_authority,origin='http://'+app.loopback_authority,form=form,extra_headers=headers)
@@ -75,7 +75,7 @@ def run(binary, port):
         req('POST','/api/moments/create',{'title':'Too long','start':'0','end':'121'},status=400)
         clip=req('POST','/api/moments/create',{'title':'Blue moment','start':'1','end':'3'})
         if os.name == 'posix':
-            clip_file=app.config_root/'opal/moments'/f"{clip['id']}.mp4"
+            clip_file=app.config_root/'bananaflix/moments'/f"{clip['id']}.mp4"
             assert clip_file.stat().st_mode & 0o777 == 0o600
             assert clip_file.parent.stat().st_mode & 0o777 == 0o700
         feed=req('GET','/api/moments')['moments']

@@ -14,7 +14,7 @@ class App:
         h.BINARY=Path(binary).resolve();h.PORT=port
         token=self.app.start(); account=h.register(f'owner-{port}',host=self.host,setup_token=token)
         assert account.status==200
-        self.cookie=account.session_cookie();self.token=(self.app.config_root/'opal/api.token').read_text().strip()
+        self.cookie=account.session_cookie();self.token=(self.app.config_root/'bananaflix/api.token').read_text().strip()
     def req(self,method,path,form=None,status=200):
         h.PORT=self.port
         r=h.request(method,path,host=self.host,origin='http://'+self.host,form=form,extra_headers=(('Cookie',self.cookie),))
@@ -39,7 +39,7 @@ def run(binary,port):
         subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=960x540:rate=15:duration=50','-f','lavfi','-i','sine=frequency=440:duration=50','-c:v','libx264','-preset','ultrafast','-c:a','aac','-movflags','+faststart','-y',str(media)],check=True)
         mkv=a.app.root/'generated.mkv'
         subprocess.run(['ffmpeg','-v','error','-i',str(media),'-c','copy','-y',str(mkv)],check=True)
-        with h.database(a.app.config_root/'opal/opal.db') as db:
+        with h.database(a.app.config_root/'bananaflix/opal.db') as db:
             for file in (media,mkv): db.execute('INSERT INTO local_media(path,root,title) VALUES(?,?,?)',(str(file),str(a.app.root),file.stem))
             ids={Path(path).suffix:rowid for rowid,path in db.execute('SELECT rowid,path FROM local_media')}
         for suffix,quality,expected in [('.mp4','original','direct'),('.mkv','original','remux'),('.mp4','480p','transcode')]:
@@ -77,7 +77,7 @@ def run(binary,port):
         a.req('POST','/api/handoff/bring',{'peer':'http://'+b.host,'token':b.token})
         a.wait('/api/status',lambda x:x.get('dur',0)>45 and x.get('pos',0)>=19)
         print('PASS: bring retrieves playback from the receiver on this Mac')
-        with h.database(a.app.config_root/'opal/opal.db') as db:
+        with h.database(a.app.config_root/'bananaflix/opal.db') as db:
             doc=db.execute("INSERT INTO recall_docs(source,source_key,kind,title,body,link) VALUES('local','moment-fixture','movie','Harbor mystery','brass compass',?) RETURNING id",(str(media),)).fetchone()[0]
             moment=db.execute('INSERT INTO recall_moments(doc_id,start_ms,end_ms,text) VALUES(?,32000,37000,?) RETURNING id',(doc,'They discover the brass compass beside the harbor.')).fetchone()[0]
             db.execute('INSERT INTO recall_moments_fts(rowid,text) VALUES(?,?)',(moment,'They discover the brass compass beside the harbor.'))

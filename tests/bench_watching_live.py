@@ -13,13 +13,13 @@ args=parser.parse_args()
 live.BINARY=args.binary.resolve();live.PORT=args.port
 opal=live.IsolatedOpal(unittest.TestCase())
 try:
- config=opal.config_root/'opal';config.mkdir(parents=True,exist_ok=True)
- with sqlite3.connect(config/'opal.db') as db:
+ config=opal.config_root/'bananaflix';config.mkdir(parents=True,exist_ok=True)
+ with sqlite3.connect(config/'bananaflix.db') as db:
   db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
   db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources','0'),('auto_download_subs','0')])
  token=opal.start(); account=live.register('watch-measure',host=opal.loopback_authority,setup_token=token);assert account.status==200
  headers=(("Cookie",account.session_cookie()),)
- with sqlite3.connect(config/'opal.db') as db:
+ with sqlite3.connect(config/'bananaflix.db') as db:
   for i in range(200):
    ident=880000+i
    db.execute('INSERT INTO tv_shows(tmdb_id,name,tracked,last_aired_season,last_aired_episode) VALUES(?,?,1,1,8)',(ident,f'Fixture {i:03d} '+('context '*12)))

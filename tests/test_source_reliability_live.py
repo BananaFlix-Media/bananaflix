@@ -45,10 +45,10 @@ class SourceReliabilityTest(unittest.TestCase):
             self.addCleanup(s.server_close); self.addCleanup(s.shutdown)
         self.good,self.bad=self.servers
         self.opal=live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        profile=self.opal.config_root/'opal'; sources=profile/'plugins'/'sources'; sources.mkdir(parents=True)
+        profile=self.opal.config_root/'bananaflix'; sources=profile/'plugins'/'sources'; sources.mkdir(parents=True)
         (sources/'openverse.json').write_text(json.dumps({'base':self.good.base,'_v':'1.0.0'}))
         (sources/'somafm.json').write_text(json.dumps({'base':self.bad.base if self._testMethodName.endswith('failover') else self.good.base,'mirrors':self.good.base,'_v':'1.0.0'}))
-        with sqlite3.connect(profile/'opal.db') as db:
+        with sqlite3.connect(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources',str((1<<9)|(1<<10))),('auto_download_subs','0'),('content_cache_enabled','0')])
         proxy_env={'HTTPS_PROXY':self.good.base, 'https_proxy':self.good.base,

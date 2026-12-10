@@ -92,7 +92,7 @@ class StaticAssetsLiveTest(unittest.TestCase):
             (package / "engines").mkdir()
             # This marker is consulted by detectResourceRoot; no source plugin is run.
             (package / "engines/nova2.py").write_text("# isolated static-resource marker\n")
-            executable = package / "bin/opal"
+            executable = package / "bin/bananaflix"
             shutil.copy2(BINARY, executable)
             for route, bundled, _, _, _ in self.assets:
                 target = package / "web" / bundled

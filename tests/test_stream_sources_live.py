@@ -57,7 +57,7 @@ if item == 'timeout': time.sleep(40)
 if item == 'broken': print('{{invalid'); sys.exit(0)
 print(json.dumps({{'url':{media!r}+'&item='+item,'headers':{{'Referer':'https://fixture.test/','User-Agent':'OpalFixture'}}}}))
 ''')
-        with live.database(profile / 'opal.db') as db:
+        with live.database(profile / 'bananaflix.db') as db:
             db.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources','1'),('auto_download_subs','0'),('content_cache_enabled','0')])
         token = self.opal.start()
@@ -166,7 +166,7 @@ print(json.dumps({{'url':{media!r}+'&item='+item,'headers':{{'Referer':'https://
         self.wait(lambda: any(r['preferred'] for r in self.api('unified_search')['results']))
         preferred = next(r for r in self.api('unified_search')['results'] if r['key'] == row['key'])
         self.assertEqual(preferred['score'],max(0,row['score']-32))
-        with live.database(self.opal.config_root/'opal'/'opal.db') as db:
+        with live.database(self.opal.config_root/'bananaflix'/'bananaflix.db') as db:
             stored = db.execute("SELECT key,value FROM config WHERE key LIKE 'source_preference:%'").fetchall()
         self.assertEqual(len(stored),1); self.assertEqual(stored[0][1],'stream-fixture')
         self.assertNotIn(self.media,json.dumps(self.api('unified_search')))

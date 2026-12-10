@@ -89,12 +89,12 @@ class ParallelBrowse(unittest.TestCase):
         self.opal = live.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
         self.addCleanup(self.fixture.release.set)
-        profile = self.opal.config_root/'opal'
+        profile = self.opal.config_root/'bananaflix'
         sources = profile/'plugins'/'sources'
         sources.mkdir(parents=True)
         for provider in ('comicfury', 'weebcentral', 'royalroad', 'novelfire'):
             (sources/(provider+'.json')).write_text(json.dumps({'base': self.base+'/'+provider, '_v': '1.0.0'}), encoding='utf-8')
-        with live.database(profile/'opal.db') as db:
+        with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('content_cache_enabled', '0'), ('search_sources', '0'), ('extraction_browser_opt_in', '0')])
         env = {'HTTPS_PROXY': self.base, 'https_proxy': self.base, 'NO_PROXY': 'localhost,127.0.0.1,::1', 'no_proxy': 'localhost,127.0.0.1,::1', 'ALL_PROXY': '', 'all_proxy': '', 'OPAL_ALLOW_LOOPBACK_DOWNLOAD': '1'}

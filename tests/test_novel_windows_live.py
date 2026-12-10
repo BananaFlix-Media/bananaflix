@@ -55,7 +55,7 @@ class NovelWindowsTest(unittest.TestCase):
         profile = self.opal.config_root / 'bananaflix'
         sources = profile / 'plugins' / 'sources'; sources.mkdir(parents=True)
         (sources / 'wuxiaclick.json').write_text(json.dumps({'base':self.base,'_v':'1.0.0'}))
-        with sqlite3.connect(profile / 'opal.db') as db:
+        with sqlite3.connect(profile / 'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port',str(live.PORT)),('web_bind','loopback'),('content_cache_enabled','0'),('auto_download_subs','0')])
         old = os.environ.get('CURL_CA_BUNDLE'); os.environ['CURL_CA_BUNDLE'] = str(cert)

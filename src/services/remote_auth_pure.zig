@@ -14,7 +14,7 @@ pub fn cookieValue(header: []const u8, wanted: []const u8) ?[]const u8 {
 }
 
 test "session cookie is selected exactly" {
-    try std.testing.expectEqualStrings("abc123", cookieValue("theme=dark; opal_session=abc123; x=1", "opal_session").?);
-    try std.testing.expect(cookieValue("not_opal_session=x", "opal_session") == null);
-    try std.testing.expectEqualStrings("", cookieValue("opal_session=", "opal_session").?);
+    try std.testing.expectEqualStrings("abc123", cookieValue("theme=dark; bananaflix_session=abc123; x=1", "bananaflix_session").?);
+    try std.testing.expect(cookieValue("not_bananaflix_session=x", "bananaflix_session") == null);
+    try std.testing.expectEqualStrings("", cookieValue("bananaflix_session=", "bananaflix_session").?);
 }

@@ -92,9 +92,9 @@ class MediaServersLive(unittest.TestCase):
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
         self.addCleanup(self.server.server_close);self.addCleanup(self.server.shutdown)
         self.base=f'http://127.0.0.1:{self.server.server_port}'
-        profile=self.opal.config_root/'opal';profile.mkdir(parents=True)
+        profile=self.opal.config_root/'bananaflix';profile.mkdir(parents=True)
         (profile/'plex.json').write_text(json.dumps({'token':'fixture-plex-account','server_token':'fixture-plex-server','server':self.base,'name':'Isolated fixture'}))
-        with live.database(profile/'opal.db') as db:
+        with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('auto_download_subs','0'),('playback_volume','0')])
         token=self.opal.start();account=live.register('media-server-fixture',host=self.opal.loopback_authority,setup_token=token)
@@ -157,7 +157,7 @@ class MediaServersLive(unittest.TestCase):
         deadline=time.monotonic()+7
         rows=[]
         while time.monotonic()<deadline:
-            with live.database(self.opal.config_root/'opal'/'opal.db') as db:
+            with live.database(self.opal.config_root/'bananaflix'/'bananaflix.db') as db:
                 rows=db.execute('SELECT link FROM watch_history WHERE position_secs>=55').fetchall()
             if rows:break
             time.sleep(.1)
@@ -215,7 +215,7 @@ class MediaServersLive(unittest.TestCase):
         self.api('plex/play?id=123','POST');self.playback('plex')
         self.expired=True;self.api('plex/sections','POST');self.until('plex',lambda d:not d['connected'])
         self.opal.stop_process();self.expired=False
-        profile=self.opal.config_root/'opal'
+        profile=self.opal.config_root/'bananaflix'
         (profile/'plex.json').write_text(json.dumps({'token':'fixture-plex-account-new','server_token':'fixture-plex-server-new','server':self.base,'name':'Reconnected fixture'}))
         self.opal.start(require_setup=False)
         self.until('plex',lambda d:d['connected'])

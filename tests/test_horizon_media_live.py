@@ -16,7 +16,7 @@ def run(binary, port, model):
     try:
         profile = app.config_root / 'bananaflix'
         profile.mkdir(parents=True)
-        with h.database(profile / 'opal.db') as conn:
+        with h.database(profile / 'bananaflix.db') as conn:
             conn.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)')
             conn.execute("INSERT INTO config VALUES('skip_mode','1')")
         models = profile / 'models'

@@ -39,9 +39,9 @@ class WebcomicSources(unittest.TestCase):
         threading.Thread(target=self.fixture.serve_forever,daemon=True).start()
         self.addCleanup(self.fixture.server_close);self.addCleanup(self.fixture.shutdown)
         self.opal=live.IsolatedOpal(self);self.addCleanup(self.opal.stop)
-        profile=self.opal.config_root/'opal';sources=profile/'plugins'/'sources';sources.mkdir(parents=True)
+        profile=self.opal.config_root/'bananaflix';sources=profile/'plugins'/'sources';sources.mkdir(parents=True)
         for provider in ('xkcd','smbc','readallcomics'):(sources/(provider+'.json')).write_text(json.dumps({'base':self.fixture.base,'_v':'1.0.0'}))
-        with live.database(profile/'opal.db') as db:
+        with live.database(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('search_sources','32'),('auto_download_subs','0'),('content_cache_enabled','0')])
         token=self.opal.start();account=live.register('comic-fixture',host=self.opal.loopback_authority,setup_token=token)

@@ -47,8 +47,8 @@ class HlsPlaybackLiveTest(unittest.TestCase):
         self.fixture=ThreadingHTTPServer(('127.0.0.1',0),partial(HlsFiles,directory=str(media)))
         threading.Thread(target=self.fixture.serve_forever,daemon=True).start()
         self.addCleanup(self.fixture.server_close); self.addCleanup(self.fixture.shutdown)
-        profile=self.opal.config_root/'opal'; profile.mkdir(parents=True)
-        with sqlite3.connect(profile/'opal.db') as db:
+        profile=self.opal.config_root/'bananaflix'; profile.mkdir(parents=True)
+        with sqlite3.connect(profile/'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)',[('web_port',str(live.PORT)),('web_bind','loopback'),('web_remote','1'),('auto_download_subs','0'),('playback_volume','0')])
         token=self.opal.start(); account=live.register('local-hls-fixture',host=self.opal.loopback_authority,setup_token=token)

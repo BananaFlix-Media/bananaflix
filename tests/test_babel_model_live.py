@@ -24,7 +24,7 @@ def run(binary, model, port, model_port, embeddings=False):
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', model_port))
         profile = app.config_root / 'bananaflix'; profile.mkdir(parents=True)
-        with h.database(profile/'opal.db') as db:
+        with h.database(profile/'bananaflix.db') as db:
             db.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)')
             db.executemany('INSERT INTO config VALUES(?,?)', [
                 ('ai_backend','cloud'), ('ai_cloud_provider','openrouter'),
@@ -62,13 +62,13 @@ def run(binary, model, port, model_port, embeddings=False):
                 ('Two musicians fall in love while playing jazz', 'a romantic story about performers making music'),
                 ('A family rescues an injured dog from the forest', 'parents and children save a wounded puppy in the woods'),
             ]
-            with h.database(profile/'opal.db') as db:
+            with h.database(profile/'bananaflix.db') as db:
                 for i,(title,_) in enumerate(cases):
                     file=app.root/f'quality-{i}.mkv';file.symlink_to(media)
                     db.execute('INSERT INTO local_media(path,root,title) VALUES(?,?,?)',(str(file),str(app.root),title))
             deadline=time.monotonic()+90
             while time.monotonic()<deadline:
-                with h.database(profile/'opal.db') as db:
+                with h.database(profile/'bananaflix.db') as db:
                     row=db.execute("SELECT value FROM recall_meta WHERE key='embed_dim'").fetchone()
                     count=db.execute('SELECT COUNT(*) FROM recall_docs WHERE embedded=1').fetchone()[0]
                 if row and int(row[0])>0 and count>=len(cases): break

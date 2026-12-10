@@ -125,7 +125,7 @@ class CategoryActions(unittest.TestCase):
         sources.mkdir(parents=True)
         (sources / 'comicfury.json').write_text(json.dumps({'base': 'https://comicfury.com'}))
         (sources / 'podcast-waveform.json').write_text(json.dumps({'feed': self.fixture.base + '/feed.xml'}))
-        with live.database(profile / 'opal.db') as db:
+        with live.database(profile / 'bananaflix.db') as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany('INSERT INTO config VALUES(?,?)', [('web_port', str(live.PORT)), ('web_bind', 'loopback'), ('search_sources', '32'), ('auto_download_subs', '0'), ('playback_volume', '0'), ('content_cache_enabled', '0')])
             if WINDOWED:
@@ -201,7 +201,7 @@ class CategoryActions(unittest.TestCase):
 
     def test_corrupt_numeric_settings_survive_restart(self):
         self.opal.stop_process()
-        with live.database(self.opal.config_root / 'bananaflix' / 'opal.db') as db:
+        with live.database(self.opal.config_root / 'bananaflix' / 'bananaflix.db') as db:
             db.executemany('INSERT OR REPLACE INTO config(key,value) VALUES(?,?)',
                            [('tts_speed', 'NaN'), ('drawer_width_px', 'inf'),
                             ('session_position', '1e200')])
@@ -221,7 +221,7 @@ class CategoryActions(unittest.TestCase):
         self.until('status', lambda d: d.get('pos', 0) > .3)
         self.api('player/action?action=seek&value=42', 'POST')
         self.until('status', lambda d: 35 <= d.get('pos', 0) < 65)
-        profile_db = self.opal.config_root / 'bananaflix' / 'opal.db'
+        profile_db = self.opal.config_root / 'bananaflix' / 'bananaflix.db'
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
             with live.database(profile_db) as db:

@@ -59,7 +59,7 @@ class HeadlessPlaybackTests(unittest.TestCase):
         # The default visualizer must not synthesize video on a headless host.
         profile = self.opal.config_root / 'bananaflix'
         profile.mkdir(parents=True, exist_ok=True)
-        with harness.database(profile / 'opal.db') as database:
+        with harness.database(profile / 'bananaflix.db') as database:
             database.execute('CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT NOT NULL)')
             database.execute('INSERT INTO config VALUES(?, ?)', ('audio_vis', 'Bars'))
 

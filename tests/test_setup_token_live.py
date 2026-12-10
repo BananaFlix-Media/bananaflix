@@ -496,7 +496,7 @@ class SetupTokenLiveTest(unittest.TestCase):
         cookie_headers = claimed.header_values("set-cookie")
         self.assertEqual(len(cookie_headers), 1)
         cookie = cookie_headers[0]
-        self.assertIn("opal_session=", cookie)
+        self.assertIn("bananaflix_session=", cookie)
         self.assertIn("HttpOnly", cookie)
         self.assertIn("SameSite=Strict", cookie)
         self.assertIn("Path=/", cookie)
@@ -545,7 +545,7 @@ class SetupTokenLiveTest(unittest.TestCase):
         winners = [response for response in responses if response.status == 200]
         self.assertEqual(len(winners), 1)
         self.assertEqual(winners[0].json(), {"ok": True})
-        self.assertTrue(winners[0].session_cookie().startswith("opal_session="))
+        self.assertTrue(winners[0].session_cookie().startswith("bananaflix_session="))
         self.assertFalse(self.opal.setup_path.exists(), "winning claim did not consume token")
 
     def test_browser_extension_origin_can_present_capability(self) -> None:
@@ -558,7 +558,7 @@ class SetupTokenLiveTest(unittest.TestCase):
         )
         self.assertEqual(claimed.status, 200, claimed.body)
         self.assertEqual(claimed.json(), {"ok": True})
-        self.assertTrue(claimed.session_cookie().startswith("opal_session="))
+        self.assertTrue(claimed.session_cookie().startswith("bananaflix_session="))
         self.assertFalse(self.opal.setup_path.exists(), "extension claim did not consume token")
 
     def test_unclaimed_token_survives_restart(self) -> None:

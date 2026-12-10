@@ -340,7 +340,7 @@ fn extractBearer(request: []const u8) ?[]const u8 {
     return null;
 }
 
-const SESSION_COOKIE = "opal_session";
+const SESSION_COOKIE = "bananaflix_session";
 
 fn extractSessionCookie(request: []const u8) ?[]const u8 {
     const raw = (requestHeader(request, "cookie") catch return null) orelse return null;
@@ -353,8 +353,8 @@ fn extractCredential(request: []const u8) ?[]const u8 {
     return extractBearer(request) orelse extractSessionCookie(request);
 }
 
-const SESSION_COOKIE_SET = "Set-Cookie: opal_session={s}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict\r\n";
-const SESSION_COOKIE_SECURE = "Set-Cookie: opal_session={s}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict; Secure\r\n";
+const SESSION_COOKIE_SET = "Set-Cookie: bananaflix_session={s}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict\r\n";
+const SESSION_COOKIE_SECURE = "Set-Cookie: bananaflix_session={s}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict; Secure\r\n";
 
 /// Explicit deployment policy, never inferred from client-controlled headers.
 fn httpsProxyMode() bool {
@@ -366,7 +366,7 @@ fn effectiveBindMode() access_pure.BindMode {
     return if (io_g.getenv("OPAL_WEB_BIND")) |mode| access_pure.bindModeFromString(mode) else bind_mode;
 }
 
-const SESSION_COOKIE_CLEAR = "Set-Cookie: opal_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict\r\n";
+const SESSION_COOKIE_CLEAR = "Set-Cookie: bananaflix_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict\r\n";
 
 const HeaderError = error{ DuplicateHeader, MalformedHeader };
 

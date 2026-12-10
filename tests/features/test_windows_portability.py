@@ -470,7 +470,7 @@ def test_storage_page_itemised():
         if want not in svc:
             return "fail", f"storage scan does not account for {want!r}"
     # The DB row must include the WAL — it alone can be tens of MB.
-    if "opal.db-wal" not in svc:
+    if "bananaflix.db-wal" not in svc:
         return "fail", "db row ignores the WAL, under-reporting library size"
     return "pass", "disk usage itemised across caches, downloads and user data"
 
