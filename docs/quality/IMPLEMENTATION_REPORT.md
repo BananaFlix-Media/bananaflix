@@ -83,8 +83,8 @@ contract tests pass. Full CI/platform validation is the next gate.
 ## Migration and documentation completion (2026-12-10)
 
 - Official repository moved to `https://github.com/BananaFlix-Media/bananaflix`
-  with full history (1,052 commits) and 34 tags; `previous-origin` retains the
-  historical URL and `upstream` remains OpalPlayer.
+  with full history (1,052 commits) and 34 tags; the deleted historical repository
+  URL is documented but no longer configured as a remote. `upstream` remains OpalPlayer.
 - Browser extension converted from an upstream submodule to a vendored GPL-3.0
   component and rebranded as BananaFlix Connect.
 - Institutional documentation added under `docs/`: index, getting started, user

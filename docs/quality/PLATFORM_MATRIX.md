@@ -14,17 +14,17 @@ suportado.
 | Linux desktop | arm64 | IMP | CMP | tar/DEB/RPM | não assinado | TST | CI | **CMP/TST** — run `48584347242` |
 | Linux compat | x86_64 | IMP | CMP | DEB fontes | não assinado | TST | CI | **CMP/TST** — `linux-compat.yml` |
 | Windows | x86_64 | IMP | CMP | MSI/ZIP | Authenticode opcional | TST | CI | **CMP/TST** — `release.yml`; CI final pendente |
-| Windows | arm64 | IMP experimental | em validação | ZIP | não assinado | TST | dispositivo | **DEV** — `windows-arm64.yml` |
-| macOS | arm64 | IMP | CMP | app ZIP/DMG/tar | Developer ID opcional | TST | CI | **CMP/TST** — `release.yml` |
+| Windows | arm64 | IMP experimental | CMP | ZIP | não assinado | TST | dispositivo | **CMP/TST** — run 48598554158; hardware pendente |
+| macOS | arm64 | IMP | CMP | app ZIP/DMG/tar | Developer ID opcional | TST | CI | **CMP/TST** — release run 48605740408 |
 | macOS | x86_64 | IMP experimental | em validação | app ZIP/DMG | Developer ID opcional | TST | dispositivo | **DEV** — `macos-intel.yml` |
-| Android | arm64-v8a | IMP | CMP | APK/AAB | debug/keystore | TST | dispositivo | **CMP**; keystore de release pendente |
+| Android | arm64-v8a | IMP | CMP | APK/AAB | debug/keystore | TST | dispositivo | **CMP/TST** — run 48598507317; keystore pendente |
 | Android TV/Google TV | arm64-v8a | IMP | CMP | APK leanback | debug/keystore | TST | dispositivo | **CMP** compatível; D-pad pendente |
 | Fire TV | arm64-v8a | IMP | CMP | APK leanback | Amazon | TST | dispositivo | **CMP** compatível; Fire OS pendente |
-| iOS/iPadOS | arm64 | IMP | CMP | IPA unsigned | Apple | TST | dispositivo | **BLK** — assinatura/provisionamento |
-| tvOS | arm64 | IMP | CMP | app zip unsigned | Apple | TST | dispositivo | **BLK** — assinatura Apple |
-| Tizen | web | IMP | CMP | `.wgt` unsigned | Samsung | TST | dispositivo | **BLK** — certificado Samsung |
-| webOS | web | IMP | CMP | `.ipk` unsigned | LG | TST | dispositivo | **BLK** — certificado LG |
-| Roku | SceneGraph | IMP | CMP | canal zip unsigned | Roku | TST | dispositivo | **BLK** — assinatura/dispositivo |
+| iOS/iPadOS | arm64 | IMP | CMP | IPA unsigned | Apple | TST | dispositivo | **CMP/TST** — run 48598518074; assinatura pendente |
+| tvOS | arm64 | IMP | CMP | app zip unsigned | Apple | TST | dispositivo | **CMP/TST** — run 48598536744; assinatura pendente |
+| Tizen | web | IMP | CMP | `.wgt` unsigned | Samsung | TST | dispositivo | **CMP/TST** — run 48598536744; certificado pendente |
+| webOS | web | IMP | CMP | `.ipk` unsigned | LG | TST | dispositivo | **CMP/TST** — run 48598536744; certificado pendente |
+| Roku | SceneGraph | IMP | CMP | canal zip unsigned | Roku | TST | dispositivo | **CMP/TST** — run 48598536744; assinatura pendente |
 | Raspberry Pi | arm64 | IMP | CMP | tar/DEB/RPM | não assinado | TST | hardware | **CMP**; validação física pendente |
 
 ## Web companion

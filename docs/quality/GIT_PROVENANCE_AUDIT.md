@@ -64,7 +64,7 @@ evidence of a false human identity or a compromised repository.
 - The fork preserves the upstream `main` history; subsequent commits are ordinary
   BananaFlix changes.
 - `origin` = `https://github.com/BananaFlix-Media/bananaflix.git`;
-  `previous-origin` = historical URL (currently unavailable);
+  the old URL is historical and no longer configured as a remote;
   `upstream` = `https://github.com/OpalPlayer/OpalPlayer`.
 
 ## Corrections
@@ -89,6 +89,6 @@ evidence of a false human identity or a compromised repository.
 This audit records the original personal-repository state and the later
 migration. The official repository is now
 `https://github.com/BananaFlix-Media/bananaflix`; the old remote is retained as
-`previous-origin` but stopped resolving after the migration push. The new
+the old URL but it was deleted after the migration push. The new
 repository contains the full commit graph (1,052 commits) and all 34 tags. The
 old URL in this document is historical evidence, not the current destination.

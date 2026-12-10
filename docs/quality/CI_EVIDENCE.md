@@ -138,3 +138,9 @@ documentation/workflow commit: `15495ab6`.
   - Android TV copy — same hash as APK. Fire TV copy was missing from this run because the upload glob did not include it; fixed in `c54e7bfc` and requires a rerun.
 
 These hashes are evidence for validation, not a published Release. The official release job recomputes them from the tagged commit.
+
+### iOS after the final organization change
+
+- Run `48616616313` (commit `db01a29f`), workflow `iOS IPA`: **success**.
+- IPA: `BananaFlix-0.10.0-ios.ipa` — `2c4ccffd7fdf7bd8d0c7627619f973764873187e85d6c266d31bc263eb99631c`.
+- Bundle id `app.bananaflix.ios`, version `0.10.0`, unsigned.

@@ -11,7 +11,7 @@ autenticação: `XjonathandebritoX` (admin da organização).
 | Repositório | `BananaFlix-Media/bananaflix` | público |
 | Branch padrão | `main` | confirmado |
 | Remoto `origin` | `https://github.com/BananaFlix-Media/bananaflix.git` | push habilitado |
-| Remoto histórico | `previous-origin` | URL antiga; atualmente não resolve |
+| Remoto histórico | removido | repositório antigo excluído; URL mantida apenas na documentação |
 | Remoto upstream | `upstream` | `OpalPlayer/OpalPlayer` |
 | Actions | habilitado | `allowed_actions: all`; token padrão `read` |
 | Secrets | 0 | nenhum segredo migrado |
@@ -54,3 +54,12 @@ autenticação: `XjonathandebritoX` (admin da organização).
 - Não foi desabilitada proteção para permitir push.
 - Não foi publicada release parcial.
 - Não foi usado force push, reset ou clean.
+
+## Site directory
+
+The operational Astro site lives in `site/` (not a duplicate `website/`). Its
+workflow is `.github/workflows/site.yml`, and it deploys to GitHub Pages at
+`https://bananaflix-media.github.io/bananaflix/`. The older Cloudflare Pages
+configuration is not the active production path in this repository. Renaming
+the directory would break the verified deployment, so it is documented here as
+an intentional structural decision.

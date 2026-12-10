@@ -7,8 +7,8 @@ Data: 2026-12-10 · Repositório: `BananaFlix-Media/bananaflix`
 - Commit inicial: `18554a43`.
 - Commit de documentação: `03163e3a`.
 - `main` e 34 tags enviados sem force push.
-- `origin` = `BananaFlix-Media/bananaflix`; `previous-origin` =
-  `salemnopturn/bananaflix`; `upstream` = `OpalPlayer/OpalPlayer`.
+- `origin` = `BananaFlix-Media/bananaflix`; the deleted historical URL is not
+  configured; `upstream` = `OpalPlayer/OpalPlayer`.
 
 ## Execuções
 
@@ -57,3 +57,19 @@ foi reexecutar com `ref=main`; não é uma falha de código.
 The final commit is `c97d6a24`; all workflows must be rerun on it after the
 Android/Windows fixes. This report must be updated with terminal results before
 any release is published.
+
+## Final validation additions
+
+| Workflow | Run | Commit | Result |
+| --- | --- | --- | --- |
+| iOS IPA | 48616616313 | `db01a29f` | **success** (unsigned IPA; hash recorded) |
+| Windows ARM64 | 48598554158 | `c97d6a24` | **success** (PE32+ ARM64; no system DLLs) |
+| Android APK | 48598507317 | `c97d6a24` | **success** (APK/AAB; Fire TV upload fixed later) |
+| TV clients | 48598536744 | `c97d6a24` | **success** |
+| Linux ARM64 | 48598528418 | `c97d6a24` | **success** |
+| Site | 48612747366 | `c54e7bfc` | **success**; GitHub Pages live |
+| macOS Intel | 48616622878 | `db01a29f` | in progress; install deps |
+| CI | 48619032381 | `7c5e05a1` | in progress |
+
+The final tag must rebuild artifacts from its own commit; validation hashes are
+not a substitute for release checksums.

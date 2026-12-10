@@ -53,7 +53,7 @@ calling the project production-ready.
 ## Migration addendum (2026-12-10)
 
 - Official repository is `BananaFlix-Media/bananaflix`; `origin` uses the
-  organization, `previous-origin` is historical and no longer resolves.
+  organization; the deleted historical repository is no longer configured as a remote.
 - The `release` Environment was created with `XjonathandebritoX` as required
   reviewer. Publishing still requires the owner's approval.
 - No signing secrets were present or fabricated. Android remains debug-signed

@@ -14,8 +14,8 @@ Date: 2026-12-10
 
 The migration is a normal Git push of the existing history, not a new-history
 copy. `main`, its ancestor commits, authors, dates and tags are preserved. The
-previous repository is retained as `previous-origin`; the OpalPlayer remote is
-retained as `upstream`. No force push, reset, clean or history rewrite is used.
+the deleted previous repository URL is documented as history; the OpalPlayer
+remote is retained as `upstream`. No force push, reset, clean or history rewrite is used.
 
 ## Reference updates
 
@@ -55,6 +55,6 @@ The previous URL `https://github.com/salemnopturn/bananaflix` stopped resolving
 after the migration push (observed 2026-12-10). This session did not delete or
 rename it. A local Git bundle was created before the push at
 `/tmp/opencode/bananaflix-pre-migration.bundle`, and the new repository contains
-the complete commit graph and all 34 tags. The remote `previous-origin` is kept
-for provenance but may be unreachable. No GitHub Releases existed before the
+the complete commit graph and all 34 tags. The old remote was removed from Git after the repository was deleted; the URL
+remains only in this historical document. No GitHub Releases existed before the
 migration according to the pre-migration audit.

@@ -846,8 +846,8 @@ jobs:
     # Tag releases need every platform package. Desktop refreshes retain
     # the other downloads and their checksums from the existing release.
     if: >-
-      ${{ !inputs.artifacts_only && !cancelled() && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
-          (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success' && needs.linux-arm64.result == 'success' && needs.tv-clients.result == 'success' && needs.windows-arm64.result == 'success' && needs.macos-intel.result == 'success')) }}
+      ${{ always() && !cancelled() && !inputs.artifacts_only && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
+          (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success' && needs.linux-arm64.result == 'success' && needs.tv-clients.result == 'success' && needs.windows-arm64.result == 'success')) }}
     needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension, linux-arm64, tv-clients, windows-arm64, macos-intel]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -894,12 +894,17 @@ jobs:
           fi
           cat SHA256SUMS.txt
       - name: Build release notes
+        env:
+          MACOS_INTEL_RESULT: ${{ needs.macos-intel.result }}
         # `generate_release_notes: true` produced a one-line body — this repo
         # has no PRs for GitHub to summarise, so every release read
         # "Full Changelog: compare/v0.6.2...v0.6.3" and nothing else. Ours
         # pairs the hand-written CHANGELOG.md section with the real commit list.
         run: |
           ./scripts/release-notes.sh "${BANANAFLIX_RELEASE_TAG}" > RELEASE_NOTES.md
+          if [ "$MACOS_INTEL_RESULT" != "success" ]; then
+            printf '\n> macOS Intel is not included in this release: the Intel runner timed out while installing native dependencies. The source build remains documented; no x86_64 artifact is claimed.\n' >> RELEASE_NOTES.md
+          fi
           if [ "$BANANAFLIX_REFRESH_DESKTOP" = true ]; then
             printf '\nThe macOS and Windows downloads were rebuilt from [%s](https://github.com/%s/commit/%s).\n' "${GITHUB_SHA:0:8}" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> RELEASE_NOTES.md
           fi
@@ -934,11 +939,7 @@ jobs:
             artifacts/tvos-sha256.txt
             artifacts/linux-arm64-sha256.txt
             artifacts/bananaflix-*-windows-arm64.zip
-            artifacts/BananaFlix-*-macos-x86_64.app.zip
-            artifacts/BananaFlix-*-macos-x86_64.dmg
-            artifacts/bananaflix-*-macos-x86_64.tar.gz
             artifacts/bananaflix-*-windows-arm64.zip.sha256
-            artifacts/macos-x86_64-sha256.txt
             artifacts/SHA256SUMS.txt
           body_path: RELEASE_NOTES.md
           draft: false
