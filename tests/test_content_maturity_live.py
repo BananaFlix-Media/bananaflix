@@ -2,7 +2,7 @@
 """Opt-in isolated catalog and playback tests using local synthetic fixtures.
 Playback tests generate silence WAVs; no external or copyrighted media is fetched.
 Metadata-only fixtures return HTTP404 for authorized audio requests.
-Run: python3 tests/test_content_maturity_live.py --binary zig-out/bin/opal
+Run: python3 tests/test_content_maturity_live.py --binary zig-out/bin/bananaflix
 """
 import argparse
 import base64

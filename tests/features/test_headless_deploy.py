@@ -95,7 +95,7 @@ def test_docs():
 
 def _headless_binary():
     """A headless build only. The GUI binary links SDL and would open a window."""
-    candidates = [os.environ.get("OPAL_HEADLESS_BIN", ""), os.path.join(PROJECT_DIR, "zig-out", "bin", "opal")]
+    candidates = [os.environ.get("OPAL_HEADLESS_BIN", ""), os.path.join(PROJECT_DIR, "zig-out", "bin", "bananaflix")]
     for path in candidates:
         if not path or not os.access(path, os.X_OK):
             continue

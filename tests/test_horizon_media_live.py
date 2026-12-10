@@ -14,7 +14,7 @@ def run(binary, port, model):
     h.PORT = port
     app = h.IsolatedOpal(unittest.TestCase())
     try:
-        profile = app.config_root / 'opal'
+        profile = app.config_root / 'bananaflix'
         profile.mkdir(parents=True)
         with h.database(profile / 'opal.db') as conn:
             conn.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)')
@@ -71,7 +71,7 @@ def run(binary, port, model):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('--binary',default='zig-out/bin/opal')
+    p.add_argument('--binary',default='zig-out/bin/bananaflix')
     p.add_argument('--port',type=int,default=42985)
     p.add_argument('--model',required=True)
     a=p.parse_args()

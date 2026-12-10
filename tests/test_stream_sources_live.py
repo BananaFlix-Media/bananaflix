@@ -39,7 +39,7 @@ class StreamSources(unittest.TestCase):
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close); self.addCleanup(self.server.shutdown)
         self.opal = live.IsolatedOpal(self); self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root / 'opal'
+        profile = self.opal.config_root / 'bananaflix'
         plugin = profile / 'plugins' / 'stream-fixture'; plugin.mkdir(parents=True)
         (plugin / 'manifest.json').write_text(json.dumps({'id':'stream-fixture', 'name':'Stream fixture', 'version':'1.0.0', 'allow_unsafe':True}))
         media = f'http://127.0.0.1:{self.server.server_port}/audio.wav?token=' + 'a' * 3000

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Isolated route-level privilege/transport regression tests; requires headless binary.
-Run: python3 tests/test_remote_privileges_live.py --binary zig-out/bin/opal --port 41987
+Run: python3 tests/test_remote_privileges_live.py --binary zig-out/bin/bananaflix --port 41987
 """
 import os
 from pathlib import Path

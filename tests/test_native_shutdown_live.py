@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in macOS native idle shutdown regression; fresh HOME/XDG and unused port.
 
-Build native first, then run with --binary zig-out/bin/opal. --launcher can
+Build native first, then run with --binary zig-out/bin/bananaflix. --launcher can
 instead name a prebuilt zig-build-run wrapper, exercising its parent exit too.
 No existing Opal listener or user profile is accessed.
 """
@@ -26,9 +26,9 @@ class NativeShutdownLive(unittest.TestCase):
     def test_sigterm_closes_idle_desktop_and_its_launcher(self):
         opal = harness.IsolatedOpal(self)
         self.addCleanup(opal.stop)
-        profile = opal.config_root / "opal"
+        profile = opal.config_root / "bananaflix"
         profile.mkdir(parents=True)
-        with sqlite3.connect(profile / "opal.db") as connection:
+        with sqlite3.connect(profile / "bananaflix.db") as connection:
             connection.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)")
             connection.executemany("INSERT INTO config VALUES(?,?)", [
                 ("web_port", str(harness.PORT)), ("web_bind", "loopback"),
@@ -48,7 +48,7 @@ class NativeShutdownLive(unittest.TestCase):
         owned = []
         for line in subprocess.check_output(["ps", "-axo", "pid=,pgid=,comm="], text=True).splitlines():
             fields = line.strip().split(None, 2)
-            if len(fields) == 3 and int(fields[1]) == opal.process.pid and Path(fields[2]).name.casefold() == "opal":
+            if len(fields) == 3 and int(fields[1]) == opal.process.pid and Path(fields[2]).name.casefold() == "bananaflix":
                 owned.append(int(fields[0]))
         self.assertEqual(len(owned), 1, "exact native PID missing from owned process group")
         os.kill(owned[0], signal.SIGTERM)
@@ -78,9 +78,9 @@ class NativeShutdownLive(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         opal = harness.IsolatedOpal(self)
         self.addCleanup(opal.stop)
-        profile = opal.config_root / "opal"
+        profile = opal.config_root / "bananaflix"
         profile.mkdir(parents=True)
-        with sqlite3.connect(profile / "opal.db") as db:
+        with sqlite3.connect(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)")
             db.executemany("INSERT INTO config VALUES(?,?)", [
                 ("web_port", str(harness.PORT)), ("web_bind", "loopback"),

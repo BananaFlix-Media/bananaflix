@@ -4,7 +4,7 @@
 Run after a headless build::
 
     zig build -Dheadless=true
-    python3 tests/test_remote_resource_limits_live.py --binary zig-out/bin/opal
+    python3 tests/test_remote_resource_limits_live.py --binary zig-out/bin/bananaflix
 
 The harness always launches a fresh isolated process and refuses to connect if
 the fixed test port is already occupied.

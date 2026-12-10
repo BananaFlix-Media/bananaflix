@@ -113,12 +113,12 @@ def main():
             for session in range(args.startup_pairs):
                 opal = live.IsolatedOpal(check)
                 try:
-                    profile = opal.config_root / "opal"
+                    profile = opal.config_root / "bananaflix"
                     sources = profile / "plugins/sources"
                     sources.mkdir(parents=True)
                     for source in ("openverse", "somafm"):
                         (sources / f"{source}.json").write_text(json.dumps({"base": fixture.base, "_v": "1.0.0"}))
-                    with sqlite3.connect(profile / "opal.db") as db:
+                    with sqlite3.connect(profile / "bananaflix.db") as db:
                         db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
                         db.executemany("INSERT INTO config VALUES(?,?)", [("web_port", str(live.PORT)),
                             ("web_bind", "loopback"), ("web_remote", "1"), ("search_sources", str((1 << 9) | (1 << 10))),

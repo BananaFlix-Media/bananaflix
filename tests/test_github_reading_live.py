@@ -34,13 +34,13 @@ class GitHubReadingLiveTest(unittest.TestCase):
     def setUp(self):
         self.opal = live.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
-        profile = self.opal.config_root / "opal"
+        profile = self.opal.config_root / "bananaflix"
         sources = profile / "plugins" / "sources"
         sources.mkdir(parents=True)
         for provider, base in (("standardebooks", "https://standardebooks.org"),
                                ("wuxiaclick", "https://wuxia.click")):
             (sources / f"{provider}.json").write_text(json.dumps({"base": base}), encoding="utf-8")
-        with sqlite3.connect(profile / "opal.db") as db:
+        with sqlite3.connect(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany("INSERT INTO config VALUES(?,?)", [
                 ("web_port", str(live.PORT)), ("web_bind", "loopback"),

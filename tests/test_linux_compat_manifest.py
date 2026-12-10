@@ -17,10 +17,10 @@ NFPM = os.environ.get('OPAL_TEST_NFPM') or shutil.which('nfpm')
 class CompatManifestTests(unittest.TestCase):
     def test_launchers_and_nested_resources_keep_distinct_paths(self):
         payload = {
-            'bin/opal': b'system launcher',
-            'lib/opal/opal': b'private launcher',
-            'lib/opal/engines/nova2.py': b'engine resource',
-            'share/doc/opal/LICENSE': b'license',
+            'bin/bananaflix': b'system launcher',
+            'lib/bananaflix/bananaflix': b'private launcher',
+            'lib/bananaflix/engines/nova2.py': b'engine resource',
+            'share/doc/bananaflix/LICENSE': b'license',
         }
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -28,7 +28,7 @@ class CompatManifestTests(unittest.TestCase):
                 path = root / 'compat-artifacts/compat-root/usr' / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
-            package = root / 'opal.deb'
+            package = root / 'bananaflix.deb'
             result = subprocess.run([NFPM, 'package', '-f', str(PROJECT / 'packaging/linux-compat/nfpm.yaml'),
                                      '-p', 'deb', '-t', str(package)], cwd=root,
                                     env=dict(os.environ, VERSION='0.8.8'), capture_output=True, text=True)

@@ -15,6 +15,21 @@ provisioned into a private sysroot because the host lacks system `-dev` packages
 | `python3 scripts/release-media.py v0.10.0` | **PASS** | 1 release visual verified |
 | `python3 tests/test_features.py` | **645 passed, 66 failed, 2 warnings, 37 skipped** | Local environment lacks SDL/Pulse/libtorrent dev headers and some native fixtures; failures are split below |
 
+## Live headless smoke test
+
+The rebranded headless binary was built locally with the private sysroot and run
+against an isolated `XDG_CONFIG_HOME`:
+
+```
+zig-out/bin/bananaflix (19,038,896 bytes, ReleaseFast, -Dheadless=true)
+GET /health                              -> 200
+GET /api/v1/meta (Bearer token)          -> 200, apiVersion=1, appVersion=0.10.0
+GET /api/v1/status (Bearer token)        -> 200
+GET /api/v1/nope (Bearer token)          -> 404 with apiVersion=1
+```
+
+This exercises the real HTTP server, token file, v1 rewrite and permission path.
+
 ## Feature-suite failure classification (local run)
 
 | Class | Count (approx.) | Examples | Action |

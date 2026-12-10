@@ -57,7 +57,7 @@ def database_path():
     if explicit:
         return os.path.abspath(os.path.expanduser(explicit))
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return os.path.join(config, "opal", "opal.db")
+    return os.path.join(config, "bananaflix", "bananaflix.db")
 
 
 DB_PATH = database_path()

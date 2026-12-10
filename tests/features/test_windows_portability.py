@@ -240,7 +240,7 @@ def test_bridge_path_windows_aware():
         return "fail", "browser.zig has no fn getBridgePath()"
     body = _strip_comments(m.group(1))
     if '.config/opal' in body:
-        return "fail", "getBridgePath hardcodes ~/.config/opal — wrong on Windows"
+        return "fail", "getBridgePath hardcodes ~/.config/bananaflix — wrong on Windows"
     if 'getenv("HOME")' in body:
         return "fail", 'getBridgePath uses getenv("HOME") — unset on Windows'
     if "configDir" not in body:
@@ -450,7 +450,7 @@ def test_browser_managed_python():
 @test("storage: page accounts for every store, not just one cache", "Storage")
 def test_storage_page_itemised():
     # The page used to render a single hardcoded line —
-    # "SQLite: ~/.config/opal/opal.db" — which was the WRONG PATH on Windows
+    # "SQLite: ~/.config/bananaflix/opal.db" — which was the WRONG PATH on Windows
     # (%APPDATA%\opal) and Linux ($XDG_CONFIG_HOME), carried no size, and
     # ignored everything else. A real install measured 1.3 GB while the page
     # reported 0.3 MB (models 715M, venv 248M, Suwayomi jar 166M, db 113M).
@@ -460,13 +460,13 @@ def test_storage_page_itemised():
         return "fail", "core/storage_usage.zig missing"
     # Code only — the replacement's doc comment quotes the old string on purpose
     # so nobody reintroduces it.
-    if "SQLite: ~/.config/opal" in _strip_comments(ui):
+    if "SQLite: ~/.config/bananaflix" in _strip_comments(ui):
         return "fail", "storage page still hardcodes a POSIX-only db path"
     if "renderDiskUsageSection" not in ui:
         return "fail", "storage page has no disk-usage section"
     # Each store the app actually owns must be accounted for.
     for want in ("models", "venv", "suwayomi", "sherpa-onnx", "bin",
-                 "content", "thumbs", "subs", "iptv-channels.json", "opal.db"):
+                 "content", "thumbs", "subs", "iptv-channels.json", "bananaflix.db"):
         if want not in svc:
             return "fail", f"storage scan does not account for {want!r}"
     # The DB row must include the WAL — it alone can be tens of MB.
@@ -640,15 +640,15 @@ def test_ytdlp_verifies_execution():
     return "pass", "bad bundled yt-dlp is disowned without racing readers, then replaced"
 
 
-@test("portability: no hand-built ~/.config/opal paths", "Windows")
+@test("portability: no hand-built ~/.config/bananaflix paths", "Windows")
 def test_no_hardcoded_config_path():
     # paths.configDir() is %APPDATA%\opal on Windows and honours XDG_CONFIG_HOME
     # on POSIX. Building "{home}/.config/opal/..." by hand bypassed both, so
     # Windows split its state across two trees — config.tsv in %APPDATA%\opal,
-    # everything else under a literal C:\Users\x\.config\opal — and an
+    # everything else under a literal C:\Users\x\.config\bananaflix — and an
     # XDG_CONFIG_HOME user got the same split on Linux.
     #
-    # Display strings are exempt: a label reading "~/.config/opal/scripts" is
+    # Display strings are exempt: a label reading "~/.config/bananaflix/scripts" is
     # cosmetic, not a path the code resolves.
     offenders = []
     for rel, text in _zig_sources():
@@ -668,7 +668,7 @@ def test_no_hardcoded_config_path():
     mcp = _read("src/mcp_main.zig")
     pure = _read("src/core/config_path_pure.zig")
     if not ("config_path.resolve(" in paths and "config_path.resolve(" in mcp
-            and '"AppData/Roaming/opal"' in pure and '".config/opal"' in pure):
+            and '"AppData/Roaming/bananaflix"' in pure and '".config/bananaflix"' in pure):
         return "fail", "desktop and standalone MCP config paths do not share one policy"
     return "pass", "desktop and standalone MCP resolve the same config directory policy"
 

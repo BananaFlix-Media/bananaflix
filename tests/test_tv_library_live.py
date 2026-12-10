@@ -15,7 +15,7 @@ class TvLibraryTest(unittest.TestCase):
         account = live.register("tv-regression", host=opal.loopback_authority, setup_token=token)
         self.assertEqual(account.status, 200, account.body)
         headers = (("Cookie", account.session_cookie()),)
-        database = opal.config_root / "opal" / "opal.db"
+        database = opal.config_root / "bananaflix" / "bananaflix.db"
         with sqlite3.connect(database) as db:
             db.execute("INSERT INTO tv_shows(tmdb_id,name,tracked,last_aired_season,last_aired_episode) VALUES(991234,'Long show fixture',1,75,600)")
             db.executemany("INSERT INTO tv_seasons VALUES(991234,?,?)", [(s, 30 if s < 75 else 600) for s in range(1, 76)])

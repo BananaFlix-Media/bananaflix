@@ -115,7 +115,7 @@ def test_plugins_navbar_menu():
 def test_source_table_capacity():
     """Reported as "some sources are not installing".
 
-    Install writes `~/.config/opal/plugins/sources/<id>.json` — that part always
+    Install writes `~/.config/bananaflix/plugins/sources/<id>.json` — that part always
     worked. `reload()` then flattens EVERY key of EVERY file into one fixed
     table, so the table is sized in FIELDS, not sources: `{"base":…,"api":…}`
     costs two slots, torrentio costs three. The table held 64 slots and dropped

@@ -28,9 +28,9 @@ class SessionCloseTest(unittest.TestCase):
             "-c:v", "mpeg4", "-q:v", "4", "-g", "24", "-c:a", "aac", str(media),
         ], capture_output=True, text=True, timeout=30)
         self.assertEqual(generated.returncode, 0, generated.stderr)
-        profile = opal.config_root / "opal"
+        profile = opal.config_root / "bananaflix"
         profile.mkdir(parents=True)
-        with sqlite3.connect(profile / "opal.db") as db:
+        with sqlite3.connect(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT)")
             db.executemany("INSERT INTO config VALUES (?,?)", [
                 ("web_remote", "1"), ("web_port", str(live.PORT)),
@@ -77,9 +77,9 @@ class SessionCloseTest(unittest.TestCase):
             audio.setsampwidth(2)
             audio.setframerate(8000)
             audio.writeframes(b"\0\0" * 8000 * 60)
-        profile = opal.config_root / "opal"
+        profile = opal.config_root / "bananaflix"
         profile.mkdir(parents=True)
-        with sqlite3.connect(profile / "opal.db") as db:
+        with sqlite3.connect(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT)")
             db.executemany("INSERT INTO config VALUES (?,?)", [
                 ("web_remote", "1"), ("web_port", str(live.PORT)),
@@ -108,7 +108,7 @@ class SessionCloseTest(unittest.TestCase):
         print(f"loaded-media shutdown: {time.monotonic() - close_started:.3f}s", flush=True)
         self.assertLess(time.monotonic() - close_started, 3, "loaded media shutdown was slow")
         self.assertNotIn("forcing process exit", opal.safe_log())
-        database = opal.config_root / "opal" / "opal.db"
+        database = opal.config_root / "bananaflix" / "bananaflix.db"
         with sqlite3.connect(database) as db:
             saved = dict(db.execute("SELECT key, value FROM config WHERE key LIKE 'session_%'"))
         self.assertEqual(saved["session_saved"], "1")

@@ -83,7 +83,7 @@ pub fn metaJson(buf: []u8, app_version: []const u8) ![]const u8 {
         \\"core":{{"name":"OpalPlayer","baseline":"0.9.10"}},
         \\"auth":{{"scheme":"Bearer","tokenFile":"api.token","loopbackOnlyByDefault":true}},
         \\"domains":["catalog","library","history","queue","search","collections","live-tv","anime","music","podcasts","sources","plugins","profiles","localization"],
-        \\"links":{{"openapi":"/api/v1/openapi.json","legacy":"/api"}}}}
+        \\"links":{{"openapi":"https://github.com/salemnopturn/bananaflix/blob/main/api/openapi/v1.json","legacy":"/api"}}}}
     , .{ version, app_version });
 }
 

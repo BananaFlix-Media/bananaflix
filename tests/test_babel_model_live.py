@@ -23,7 +23,7 @@ def run(binary, model, port, model_port, embeddings=False):
     try:
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', model_port))
-        profile = app.config_root / 'opal'; profile.mkdir(parents=True)
+        profile = app.config_root / 'bananaflix'; profile.mkdir(parents=True)
         with h.database(profile/'opal.db') as db:
             db.execute('CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT)')
             db.executemany('INSERT INTO config VALUES(?,?)', [

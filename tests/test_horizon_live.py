@@ -26,7 +26,7 @@ def run(binary, port):
         assert good(request('GET', '/api/profiles'))['active'] == 'default'
         media = app.root / 'sample.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=blue:s=160x90:d=3', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', str(media)], check=True)
-        db = app.config_root / 'opal' / 'opal.db'
+        db = app.config_root / 'bananaflix' / 'opal.db'
         with h.database(db) as conn:
             conn.execute('INSERT INTO local_media(path,root,title) VALUES(?,?,?)', (str(media), str(app.root), 'Horizon sample'))
             mid = conn.execute('SELECT rowid FROM local_media WHERE path=?', (str(media),)).fetchone()[0]
@@ -68,7 +68,7 @@ def run(binary, port):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', default='zig-out/bin/opal')
+    parser.add_argument('--binary', default='zig-out/bin/bananaflix')
     parser.add_argument('--port', type=int, default=42984)
     args = parser.parse_args()
     run(args.binary, args.port)

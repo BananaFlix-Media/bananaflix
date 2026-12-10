@@ -52,7 +52,7 @@ class NovelWindowsTest(unittest.TestCase):
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.shutdown)
         self.base = f'https://localhost:{self.server.server_port}'
-        profile = self.opal.config_root / 'opal'
+        profile = self.opal.config_root / 'bananaflix'
         sources = profile / 'plugins' / 'sources'; sources.mkdir(parents=True)
         (sources / 'wuxiaclick.json').write_text(json.dumps({'base':self.base,'_v':'1.0.0'}))
         with sqlite3.connect(profile / 'opal.db') as db:

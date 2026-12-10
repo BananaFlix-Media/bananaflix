@@ -212,7 +212,7 @@ build_and_launch
 # macOS /bin/bash 3.2 brace-expanded `{printf "%.3f", …}` inside the old
 # double-quoted $(awk "…"), leaving awk a non-BEGIN program that read stdin —
 # the fswatch pipe — so the loop hung after the first change and never rebuilt.
-DEBOUNCE_S=$(awk -v ms="$DEBOUNCE_MS" 'BEGIN { printf "%.3f", ms / 1000 }' </dev/null)
+DEBOUNCE_S=$(LC_ALL=C awk -v ms="$DEBOUNCE_MS" 'BEGIN { printf "%.3f", ms / 1000 }' </dev/null)
 debounce() { sleep "$DEBOUNCE_S"; }
 
 case "$WATCHER" in

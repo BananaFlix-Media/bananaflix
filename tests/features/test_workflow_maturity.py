@@ -386,7 +386,7 @@ def test_docs_references_resolve():
                          "docs/next-level-research.md", "docs/CHANGELOG.md") if (root / p).exists()]
     if missing or stale:
         return "fail", f"missing={sorted(missing)[:8]} stale={stale}"
-    assert "## 🚀 v2 — active plan" in _src("ROADMAP.md")
+    assert "## Now" in _src("ROADMAP.md")
     return "pass", f"{len(scan)} files scanned; docs/ references resolve; v2 plan lives in ROADMAP.md"
 
 

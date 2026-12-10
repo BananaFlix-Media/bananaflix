@@ -748,7 +748,7 @@ def test_file_associations_single_instance():
             and "<string>Alternate</string>" not in s,
         "scripts/dev-app.sh": lambda s: "CFBundleDocumentTypes" in s
             and "<string>Default</string>" in s,
-        "packaging/opal.desktop": lambda s: "MimeType=" in s
+        "packaging/bananaflix.desktop": lambda s: "MimeType=" in s
             and ("%U" in s or "%f" in s),
         "packaging/windows/bananaflix.wxs": lambda s: "BananaFlix.MediaFile" in s
             and "RegisteredApplications" in s
@@ -1455,7 +1455,7 @@ def test_download_management_live():
         )
         if built.returncode:
             return "fail", built.stderr[-2000:]
-        binary = os.path.join(prefix, "bin", "opal.exe" if os.name == "nt" else "opal")
+        binary = os.path.join(prefix, "bin", "bananaflix.exe" if os.name == "nt" else "bananaflix")
         result = subprocess.run(
             [sys.executable, "tests/test_torrent_unload_live.py", "--binary", binary],
             cwd=PROJECT_DIR, capture_output=True, text=True, timeout=120,
@@ -1487,7 +1487,7 @@ def test_linux_compatibility_release_gate():
     manifest = _src("packaging/linux-compat/nfpm.yaml")
     checks = {
         "build uses Focal": "FROM ubuntu:20.04" in docker,
-        "release keys cannot reuse preview binary": "ARG OPAL_BUILD_CACHE_KEY" in docker and "inputs.release && github.run_id" in workflow and "release: true" in release,
+        "release keys cannot reuse preview binary": "ARG BANANAFLIX_BUILD_CACHE_KEY" in docker and "inputs.release && github.run_id" in workflow and "release: true" in release,
         "host glibc dependency declared": "libc6 (>= 2.31)" in manifest,
         "native ABI floor verified": "requires glibc newer than 2.31" in _src("packaging/linux-compat/stage.py"),
         "GCC9 float conversion dependency pinned": "230d20e4e4ac1f6a9df92c4d746c6ec536cdb0c085bc8635d4b88cead5dc22cb" in _src("packaging/linux-compat/build-runtime.sh"),
@@ -1498,10 +1498,10 @@ def test_linux_compatibility_release_gate():
         "account setup covered": "api/auth/register" in smoke and "protected API accepted" in smoke,
         "SQLite runtime supports account queries": "sqlite-3.53.4" in (_src("packaging/linux-compat/build-media.sh") + _src("packaging/linux-compat/build-runtime.sh")),
         "actual package install and launch": "smoke.Dockerfile" in workflow and "docker run --rm" in workflow,
-        "both layouts launched": "launch('/usr/bin/opal'" in smoke and "launch('/tmp/local-opal/bin/opal'" in smoke,
+        "both layouts launched": "launch('/usr/bin/bananaflix'" in smoke and "launch('/tmp/local-bananaflix/bin/bananaflix'" in smoke,
         "publish waits for compatibility proof": "needs: [macos-arm64, linux-x86_64, linux-compat," in release,
         "publish excludes Docker build records": 'pattern: "!*.dockerbuild"' in release,
-        "corresponding sources published": "artifacts/opal-*-linux-compat-sources.tar.gz" in release,
+        "corresponding sources published": "artifacts/bananaflix-*-linux-compat-sources.tar.gz" in release,
     }
     bad = [name for name, ok in checks.items() if not ok]
     if bad:
@@ -1550,7 +1550,7 @@ def test_linux_compat_manifest_tree():
 def test_linux_compat_cached_sdk():
     workflow = _src(".github/workflows/linux-compat.yml")
     docker = _src("packaging/linux-compat/Dockerfile")
-    if workflow.count("build-contexts: cached_zig=${{ steps.sdk.outputs.path }}") != 2 or "FROM ${OPAL_ZIG_SOURCE} AS zig-toolchain" not in docker or 'zig version)" = 0.17.0' not in docker or "1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026" not in docker:
+    if workflow.count("build-contexts: cached_zig=${{ steps.sdk.outputs.path }}") != 2 or "FROM ${BANANAFLIX_ZIG_SOURCE} AS zig-toolchain" not in docker or 'zig version)" = 0.17.0' not in docker or "1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026" not in docker:
         return "fail", "cached SDK selection, pinned version or standalone checksum missing"
     result = subprocess.run([sys.executable, "tests/test_linux_compat_toolchain.py"], cwd=PROJECT_DIR,
                             capture_output=True, text=True, timeout=100)
@@ -1652,7 +1652,7 @@ def test_release_ios_ipa():
         "release calls the IPA workflow after publish": "uses: ./.github/workflows/ios-ipa.yml" in release and "needs: publish" in release,
         "IPA built by the tested packager": "scripts/ios-device.py --ipa" in ipa,
         # REGRESSION: v0.9.4's hand-uploaded IPA was missing from SHA256SUMS.txt.
-        "IPA checksum appended to the manifest": "SHA256SUMS.txt --clobber" in ipa and "shasum -a 256 Opal-*-ios.ipa" in ipa,
+        "IPA checksum appended to the manifest": "SHA256SUMS.txt --clobber" in ipa and "shasum -a 256 BananaFlix-*-ios.ipa" in ipa,
         "tag must match the app version": "check-release-version.py" in ipa,
         "PR builds never upload": "if: env.BANANAFLIX_RELEASE_TAG != ''" in ipa,
     }

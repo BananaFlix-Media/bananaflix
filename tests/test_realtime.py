@@ -17,7 +17,7 @@ import urllib.request
 import urllib.error
 import sqlite3
 
-DB_PATH = os.path.expanduser("~/.config/opal/opal.db")
+DB_PATH = os.path.expanduser("~/.config/bananaflix/bananaflix.db")
 LLM_URL = "http://127.0.0.1:8080"
 EMBED_URL = "http://127.0.0.1:8082"
 RESULTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results.json")

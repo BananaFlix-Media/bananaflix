@@ -189,7 +189,7 @@ def test_deploy_profiles():
     serve = rd("deploy/tailscale-serve.json")
     doc = rd("docs/headless-deploy.md")
     checks = {
-        "caddy compose": "caddy:2" in tls and "opal" in tls and "443:443" in tls,
+        "caddy compose": "caddy:2" in tls and "bananaflix" in tls and "443:443" in tls,
         "caddyfile proxies opal": "reverse_proxy 127.0.0.1:41595" in caddy and "{$DOMAIN}" in caddy,
         "tailscale sidecar": "tailscale/tailscale" in ts and "network_mode: service:tailscale" in ts
             and "TS_AUTHKEY" in ts,

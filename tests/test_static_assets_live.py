@@ -2,7 +2,7 @@
 """Isolated socket regression for static-body lifetime and HTTP validators.
 
 Run after a headless build:
-    python3 tests/test_static_assets_live.py --binary zig-out/bin/opal
+    python3 tests/test_static_assets_live.py --binary zig-out/bin/bananaflix
 
 A fresh XDG config listens on 41699. No existing session is paired or modified.
 Packaged mode stages copied public assets and an executable-relative resource
@@ -67,9 +67,9 @@ class StaticAssetsLiveTest(unittest.TestCase):
         harness.PORT = PORT
         self.opal = harness.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
-        config = self.opal.config_root / "opal"
+        config = self.opal.config_root / "bananaflix"
         config.mkdir(parents=True)
-        with sqlite3.connect(config / "opal.db") as connection:
+        with sqlite3.connect(config / "bananaflix.db") as connection:
             connection.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             connection.executemany("INSERT INTO config VALUES(?,?)", [
                 ("web_port", str(PORT)), ("web_bind", "loopback"),

@@ -2,7 +2,7 @@
 """Isolated local-index API regression tests; generated files, no media/network fetch.
 
 Run against a freshly built headless binary:
-  python3 tests/test_local_library_live.py --binary zig-out/bin/opal
+  python3 tests/test_local_library_live.py --binary zig-out/bin/bananaflix
 """
 import argparse
 from pathlib import Path
@@ -17,7 +17,7 @@ class LocalLibraryLiveTest(unittest.TestCase):
     def setUp(self):
         self.opal = live.IsolatedOpal(self)
         self.addCleanup(self.opal.stop)
-        self.database = self.opal.config_root / "opal" / "opal.db"
+        self.database = self.opal.config_root / "bananaflix" / "bananaflix.db"
         self.database.parent.mkdir(parents=True)
         with sqlite3.connect(self.database) as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")

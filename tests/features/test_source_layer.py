@@ -3,7 +3,7 @@
 A4/A3  Torznab was hardcoded to Jackett's URL shape, so the source shipped as
        "Torznab / Prowlarr" could not reach Prowlarr or bitmagnet; and jackett.py
        read its own engines/engines/jackett.json while the Plugins page wrote
-       ~/.config/opal/plugins/sources/jackett.json.
+       ~/.config/bananaflix/plugins/sources/jackett.json.
 A1     The ~25 nova2 Python engines hardcoded their URLs and never opened the
        source files the Plugins page writes — install/uninstall controlled
        nothing for them.
@@ -509,7 +509,7 @@ def test_index_engine_health_reports():
 def test_source_version_migration():
     """A source installed once kept its endpoints forever.
 
-    The installed file at ~/.config/opal/plugins/sources/<id>.json overrides both
+    The installed file at ~/.config/bananaflix/plugins/sources/<id>.json overrides both
     the manifest AND the engine's own hardcoded default, and nothing ever compared
     the manifest's per-plugin `version` against what was on disk. So a corrected
     endpoint could never reach anyone who had already installed the source.
@@ -571,7 +571,7 @@ def test_dead_sources_are_retired():
     migrateStaleSources walks the manifest, so a source *removed* from the
     manifest is precisely the one it cannot reach — the install file stays, and
     the file is what the loaders read. `stremio.loadInstalledAddons()` scans
-    ~/.config/opal/plugins/sources itself and accepts any file with a "stremio"
+    ~/.config/bananaflix/plugins/sources itself and accepts any file with a "stremio"
     field, so `cyberflix` and `knightcrawler` were still live add-ons in an
     existing profile after both were deleted from `addKnownAddons` — measured
     2026-07-30: cyberflix's manifest returns 404 and knightcrawler serves a page

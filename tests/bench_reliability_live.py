@@ -249,12 +249,12 @@ class Workload:
 
     # ── Phases ──
     def launch(self):
-        profile = self.opal.config_root / "opal"
+        profile = self.opal.config_root / "bananaflix"
         sources = profile / "plugins/sources"
         sources.mkdir(parents=True)
         for source in ("openverse", "comicbookplus"):
             (sources / f"{source}.json").write_text(json.dumps({"base": self.fixture.base, "_v": "1.0.0"}))
-        with live.database(profile / "opal.db") as db:
+        with live.database(profile / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany("INSERT INTO config VALUES(?,?)", [
                 ("web_port", str(live.PORT)), ("web_bind", "loopback"), ("web_remote", "1"),

@@ -73,8 +73,8 @@ pub fn headlessMain() !void {
     remote.start();
     io.sleep(300 * std.time.ns_per_ms); // let the listener come up before printing
     std.debug.print(
-        "[opal] web ui:    http://localhost:{d}/  (remote access: docs/secure-remote.md)\n" ++
-            "[opal] first run: open the web UI and create your admin account\n" ++
+        "[bananaflix] web ui:    http://localhost:{d}/  (remote access: docs/secure-remote.md)\n" ++
+            "[bananaflix] first run: open the web UI and create your admin account\n" ++
             "[bananaflix] api token: $XDG_CONFIG_HOME/bananaflix/api.token  (for automation / the browser extension)\n",
         .{remote.port},
     );

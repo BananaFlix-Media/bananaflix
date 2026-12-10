@@ -568,7 +568,7 @@ def test_anime_lists_plugin():
 
     checks = {
         # Registered through the EXISTING source-plugin contract (plugin_repo.zig
-        # reads this manifest; install writes ~/.config/opal/plugins/sources/<id>.json).
+        # reads this manifest; install writes ~/.config/bananaflix/plugins/sources/<id>.json).
         "manifest entry": entry is not None and entry.get("type") == "anime",
         "manifest endpoint": bool(entry and "OpalPlayer/plugins/main/lists" in entry["endpoints"]["base"]),
         # Plugin can still override the endpoint...
@@ -2131,7 +2131,7 @@ def test_airplay_pairing_wiring():
     js, html, ops = _src("web/js/now-playing.js"), _src("web/index.html"), _src("src/services/ops_pure.zig")
     openapi = _src("docs/openapi.json")
     checks = {
-        "pair argv in pure": '"--protocol", "airplay", "--remote-name", "Opal", "pair"' in pure,
+        "pair argv in pure": '"--protocol", "airplay", "--remote-name", "BananaFlix", "pair"' in pure,
         "production routes through pure": all(f"pure.{f}(" in cast for f in (
             "pairArgv", "pairPromptSeen", "validPin", "pairOutcome", "playNeedsPairing", "carryNeedsPairing", "markNeedsPairing", "appendTail")),
         "pure pairing tests": all(f'test "{t}' in pure for t in ("pairArgv", "validPin", "pairOutcome", "playNeedsPairing", "carryNeedsPairing")),

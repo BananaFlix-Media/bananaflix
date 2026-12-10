@@ -9,7 +9,7 @@ source-inspection feature suite.
 Run after building the headless binary::
 
     zig build -Dheadless=true
-    python3 tests/test_setup_token_live.py --binary zig-out/bin/opal
+    python3 tests/test_setup_token_live.py --binary zig-out/bin/bananaflix
 
 Use --port to select an unused isolated server port (default 41595). The
 harness seeds that port into its private profile before startup and rejects an
@@ -152,7 +152,7 @@ class IsolatedOpal:
         self.temp = tempfile.TemporaryDirectory(prefix="opal-setup-live-")
         self.root = Path(self.temp.name)
         self.config_root = self.root / "xdg-config"
-        self.setup_path = self.config_root / "opal" / "setup.token"
+        self.setup_path = self.config_root / "bananaflix" / "setup.token"
         self.log = tempfile.TemporaryFile(mode="w+b")
         self.process: subprocess.Popen[bytes] | None = None
         self.setup_token: str | None = None
@@ -176,9 +176,9 @@ class IsolatedOpal:
 
         # Every launch uses its own durable port configuration. Existing
         # fixture settings survive restart; a conflicting seed is a test bug.
-        profile = self.config_root / "opal"
+        profile = self.config_root / "bananaflix"
         profile.mkdir(parents=True, exist_ok=True)
-        with database(profile / "opal.db") as connection:
+        with database(profile / "bananaflix.db") as connection:
             connection.execute("CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY, value TEXT)")
             connection.execute("INSERT OR IGNORE INTO config(key,value) VALUES ('web_port',?)", (str(PORT),))
             actual_port = connection.execute("SELECT value FROM config WHERE key='web_port'").fetchone()[0]
@@ -221,7 +221,7 @@ class IsolatedOpal:
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
                 self.testcase.fail(
-                    f"headless Opal exited with {self.process.returncode}:\n{self.safe_log()}"
+                    f"headless BananaFlix exited with {self.process.returncode}:\n{self.safe_log()}"
                 )
             try:
                 health = request("GET", "/health", host=self.loopback_authority)
@@ -232,7 +232,7 @@ class IsolatedOpal:
             time.sleep(0.1)
         else:
             self.testcase.fail(
-                f"headless Opal did not become healthy ({last_error!r}):\n{self.safe_log()}"
+                f"headless BananaFlix did not become healthy ({last_error!r}):\n{self.safe_log()}"
             )
 
         if not require_setup:

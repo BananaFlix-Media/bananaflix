@@ -30,11 +30,11 @@ optdepends=(
     'streamlink: live stream resolution'
     'onnxruntime: OCR bubble detection'
 )
-source=("BananaFlixPlayer-$pkgver.tar.gz::https://github.com/salemnopturn/bananaflix/archive/refs/tags/v$pkgver.tar.gz")
+source=("bananaflix-$pkgver.tar.gz::https://github.com/salemnopturn/bananaflix/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP') # filled by updpkgsums at submission time
 
 build() {
-    cd "BananaFlixPlayer-$pkgver"
+    cd "bananaflix-$pkgver"
 
     # build.zig compiles libtorrent_wrapper.so itself (with its SONAME and full
     # RELRO). Do NOT pre-build it here: a hand-rolled g++ line without
@@ -48,7 +48,7 @@ build() {
 }
 
 package() {
-    cd "BananaFlixPlayer-$pkgver"
+    cd "bananaflix-$pkgver"
 
     install -Dm755 zig-out/bin/bananaflix          "$pkgdir/usr/bin/bananaflix"
     install -Dm755 zig-out/bin/bananaflix-mcp      "$pkgdir/usr/bin/bananaflix-mcp"

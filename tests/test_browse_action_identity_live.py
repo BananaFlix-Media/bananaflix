@@ -11,9 +11,9 @@ class BrowseActionIdentityTest(unittest.TestCase):
     def test_play_actions_require_available_content_identity(self):
         opal = live.IsolatedOpal(self)
         self.addCleanup(opal.stop)
-        config = opal.config_root / "opal"
+        config = opal.config_root / "bananaflix"
         config.mkdir(parents=True)
-        with sqlite3.connect(config / "opal.db") as db:
+        with sqlite3.connect(config / "bananaflix.db") as db:
             db.execute("CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL DEFAULT '')")
             db.executemany("INSERT INTO config VALUES(?,?)", [
                 ("web_port", str(live.PORT)), ("web_bind", "loopback"),

@@ -33,7 +33,7 @@ class FeatureHarnessTest(unittest.TestCase):
         with patch.dict(os.environ, {"OPAL_TEST_DB": "/tmp/fixture.db", "XDG_CONFIG_HOME": "/tmp/other"}):
             self.assertEqual(harness.database_path(), os.path.abspath("/tmp/fixture.db"))
         with patch.dict(os.environ, {"OPAL_TEST_DB": "", "XDG_CONFIG_HOME": "/tmp/fixture-config"}):
-            self.assertEqual(harness.database_path(), os.path.join("/tmp/fixture-config", "opal", "opal.db"))
+            self.assertEqual(harness.database_path(), os.path.join("/tmp/fixture-config", "bananaflix", "bananaflix.db"))
 
     def test_database_is_read_only_and_uri_path_is_escaped(self):
         with tempfile.TemporaryDirectory(prefix="opal-harness-") as root:
