@@ -949,6 +949,10 @@ pub fn appDeinit() void {
     if (comptime !@import("build_options").headless) @import("ui/ui_restore.zig").captureOnQuit();
     const workers = @import("core/workers.zig");
     workers.armShutdownDeadline(5_000);
+    // Persist the captured close session before draining workers. A blocked
+    // network/media worker may hit the 5s safety valve, and force-exit must not
+    // discard the session state the user expects to resume.
+    @import("core/config.zig").save();
     // A prepared player is not in state.app.players yet; dispose it explicitly
     // before draining workers so its libmpv core cannot outlive shared state.
     player.shutdownWarmPlayer(@import("core/alloc.zig").allocator);
