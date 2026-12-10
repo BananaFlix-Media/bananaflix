@@ -75,3 +75,41 @@ Earlier run `48479279238` (commit `f81450f8`) had the same 12 passing jobs;
 No GitHub Release or public tag was created. `publish`, `ios`, `android`, `aur`
 and `homebrew-tap` were intentionally skipped in artifact-only mode. The
 simultaneous launch criteria and signing dependencies remain open.
+
+## New official repository (2026-12-10)
+
+Official repository: `https://github.com/BananaFlix-Media/bananaflix`
+Commit at migration: `18554a43`; documentation commit: `03163e3a`; later
+documentation/workflow commit: `15495ab6`.
+
+### Linux ARM64 — run 48584347242
+
+- Workflow: `Linux ARM64`
+- Commit: `03163e3a`
+- Result: **success**
+- Artifacts (SHA-256):
+  - `bananaflix-0.10.0-linux-arm64.tar.gz` — `495fe08ff9db8bc163902a33b86cb432d606f389feaeb9bf3c3bb5f04f4c604d`
+  - `bananaflix_0.10.0_arm64.deb` — `201141ffe75a7ac71effadbfc0fc7e3603537fbd9c20c3f1550e34d3f327a63a`
+  - `bananaflix-0.10.0-1.aarch64.rpm` — `d950dc331d7d7864c352353347c20b0473d92baeb0b53ec52284924d4a64e36c`
+- Note: this run predates the ARM64 packaging fix that adds runtime resources and
+  the nfpm version export; the next ARM64 run supersedes it.
+
+### TV clients — run 48588538210
+
+- Workflow: `TV clients`
+- Commit: `1f7c2119`
+- Result: **success** (Tizen/webOS, Roku, tvOS jobs)
+- Artifacts:
+  - `BananaFlix-tizen-unsigned.wgt` — `6014d49100dbeabac98c7e2396b25139eb81088b9e2c8370d7c44fd869b283fb`
+  - `BananaFlix-webos-unsigned.ipk` — `79a68de840b7d99b06fb812e0aea2c8c60ca753c1b553637c717196570512b2c`
+  - `BananaFlix-roku-unsigned.zip` — `dc6ac80771e9aca9e55ef24bab6f84961bf6836a91990294899901736f7e730e`
+  - `BananaFlix-tvos-unsigned.zip` — `0499ccde0752c616510d763c1047d4d7fb5cb3f9c7814653d60a43562d4e297e`
+- Validation: zip contents and `Info.plist`; Tizen config; webOS `ar` members;
+  Roku manifest/XML. No store signing or device validation.
+
+### Windows ARM64 — run 48588615586
+
+- Build stage produced native ARM64 `bananaflix.exe` and `torrent_wrapper.dll`
+  (`file`: PE32+ ARM64).
+- Packaging failed only because `zip` was absent from the MSYS2 install list.
+  Workflow corrected to install `zip`; rerun required.

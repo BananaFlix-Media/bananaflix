@@ -66,3 +66,19 @@ c31e484ff52357f87d76da9c33fba58b7c7c92c97b44b5e1f8bfab6e70ef1d42  assets/brand/m
 
 Every unexecuted item is marked in `PLATFORM_MATRIX.md`; none is claimed as
 validated.
+
+## Latest local run after migration (2026-12-10)
+
+| Command | Result | Notes |
+| --- | --- | --- |
+| `zig build test --summary all` (private sysroot for SQLite headers) | **PASS** | 638/638 build steps, 108/108 tests |
+| `zig build test-agentic --summary all` | **PASS** | exit 0 |
+| `python3 tests/test_features.py` | **704 passed, 6 failed, 2 warnings, 38 skipped** | all 6 failures are missing local native dependencies: `libtorrent/version.hpp`, `sqlite3.h`, `xextproto.pc` |
+| OpenAPI regeneration | **PASS** | `x-bananaflix-tier`; 114 operations |
+| TV packages | **PASS** | run `48588538210`: Tizen `.wgt`, webOS `.ipk`, Roku zip, tvOS app zip |
+| Linux ARM64 | **PASS** | run `48584347242`; artifact contents/hashes inspected |
+
+The local host does not have full SDL/libtorrent/X11 development packages. CI
+runners provision them; local missing-dependency failures are not counted as
+source failures. Final CI/Android/iOS/experimental runs must be recorded by ID
+before this report is used as release evidence.

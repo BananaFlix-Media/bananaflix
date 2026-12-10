@@ -48,3 +48,13 @@ Initial migration commit: `18554a4362ae086d874d99e69acb29d2a9cc4818`.
 The official `main` and all 34 existing tags were pushed without force. The
 final follow-up commit is recorded by `git log`; workflow evidence is added to
 `docs/quality/CI_EVIDENCE.md` once the new-repository runs finish.
+
+## Availability note (observed during migration)
+
+The previous URL `https://github.com/salemnopturn/bananaflix` stopped resolving
+after the migration push (observed 2026-12-10). This session did not delete or
+rename it. A local Git bundle was created before the push at
+`/tmp/opencode/bananaflix-pre-migration.bundle`, and the new repository contains
+the complete commit graph and all 34 tags. The remote `previous-origin` is kept
+for provenance but may be unreachable. No GitHub Releases existed before the
+migration according to the pre-migration audit.

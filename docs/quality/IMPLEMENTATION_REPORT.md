@@ -79,3 +79,29 @@ contract tests pass. Full CI/platform validation is the next gate.
   manager remains the installation surface.
 - Light theme and physical TV navigation are not validated in this release.
 - The browser extension submodule remains upstream-branded.
+
+## Migration and documentation completion (2026-12-10)
+
+- Official repository moved to `https://github.com/BananaFlix-Media/bananaflix`
+  with full history (1,052 commits) and 34 tags; `previous-origin` retains the
+  historical URL and `upstream` remains OpalPlayer.
+- Browser extension converted from an upstream submodule to a vendored GPL-3.0
+  component and rebranded as BananaFlix Connect.
+- Institutional documentation added under `docs/`: index, getting started, user
+  guide, installation, platforms, API, SDK, plugins, sources, integrations,
+  development, security, privacy, licensing, distribution, releases and
+  troubleshooting.
+- Release matrix extended with Linux ARM64, Tizen, webOS, Roku, tvOS, Android TV,
+  Fire TV, macOS Intel and Windows ARM64 workflows.
+- Android TV and Fire TV packages are explicit copies of the leanback APK, not a
+  fabricated separate binary.
+- The release workflow now gates on Linux ARM64, TV clients and the experimental
+  desktop targets, and includes their artifacts/checksums.
+- Site deployment workflow added for GitHub Pages.
+
+## Still external
+
+Apple/Android/Tizen/webOS/Roku signing, store accounts, physical devices,
+repository secrets and the `release` environment remain owner-controlled. The
+release is not declared complete until those are configured and the final
+workflow matrix is green.

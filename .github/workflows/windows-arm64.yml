@@ -5,6 +5,7 @@ name: Windows ARM64
 # by the x86_64 job is not available for this target. The job is separate from
 # the release gate until it has a green run.
 on:
+  workflow_call:
   workflow_dispatch:
   workflow_call:
 
@@ -31,6 +32,7 @@ jobs:
           install: >-
             git
             unzip
+            zip
             mingw-w64-clang-aarch64-clang
             mingw-w64-clang-aarch64-gcc
             mingw-w64-clang-aarch64-SDL2

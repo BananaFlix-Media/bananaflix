@@ -21,7 +21,8 @@ git remote -v
 
 ## Upstream history
 
-- Commits at audit time: **1,028**.
+- Commits at audit time: **1,052** total, including **24** BananaFlix commits after
+the upstream baseline `a56c777f`.
 - Authors found:
 
 | Author identity | Commits | Classification |
@@ -54,11 +55,16 @@ evidence of a false human identity or a compromised repository.
 
 ## New BananaFlix commits
 
-- Git identity: `salemnopturn <258506052+salemnopturn@users.noreply.github.com>`.
+- Fork commits were originally created by
+  `salemnopturn <258506052+salemnopturn@users.noreply.github.com>`.
+- New migration commits use the authorized organization operator
+  `XjonathandebritoX <96991451+XjonathandebritoX@users.noreply.github.com>`.
+- No existing author or committer was rewritten.
 - No AI co-author trailers are added.
 - The fork preserves the upstream `main` history; subsequent commits are ordinary
   BananaFlix changes.
-- `origin` = `https://github.com/salemnopturn/bananaflix.git`;
+- `origin` = `https://github.com/BananaFlix-Media/bananaflix.git`;
+  `previous-origin` = historical URL (currently unavailable);
   `upstream` = `https://github.com/OpalPlayer/OpalPlayer`.
 
 ## Corrections
@@ -80,7 +86,9 @@ evidence of a false human identity or a compromised repository.
 
 ## Migration note (2026-12-10)
 
-This audit records the original personal-repository state. The official
-repository is now `https://github.com/BananaFlix-Media/bananaflix`; the old
-remote is retained as `previous-origin` and the old URL in this document is
-historical evidence, not the current destination.
+This audit records the original personal-repository state and the later
+migration. The official repository is now
+`https://github.com/BananaFlix-Media/bananaflix`; the old remote is retained as
+`previous-origin` but stopped resolving after the migration push. The new
+repository contains the full commit graph (1,052 commits) and all 34 tags. The
+old URL in this document is historical evidence, not the current destination.

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "bananaflix-media.github.io/bananaflix — the BananaFlix landing page (Astro 7 + React islands, static, deployed to Cloudflare Pages).",
+  "description": "bananaflix-media.github.io/bananaflix — the BananaFlix landing page (Astro 7 + React islands, static, deployed to GitHub Pages).",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

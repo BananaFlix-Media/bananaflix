@@ -16,10 +16,9 @@ name: Release
 #                      (binary tarball repackage); gated on
 #                      AUR_PUBLISH_ENABLED='true' + AUR_SSH_PRIVATE_KEY secret.
 #
-# Not covered: macos-x86_64 (GitHub retired the free Intel runner images —
-# macos-13 queues forever; Intel Mac users build from source, where build.zig
-# honors HOMEBREW_PREFIX=/usr/local), Linux arm64 (no runner deps verified).
-# Extend the matrix as those land.
+# Experimental extra targets: macos-x86_64 (macos-intel.yml) and
+# windows-arm64 (windows-arm64.yml). They are release gates only after a green
+# run and hardware/dependency validation; see docs/release/RELEASE_MATRIX.md.
 
 on:
   push:
@@ -831,6 +830,14 @@ jobs:
     needs: validate-release
     uses: ./.github/workflows/tv-clients.yml
 
+  windows-arm64:
+    needs: validate-release
+    uses: ./.github/workflows/windows-arm64.yml
+
+  macos-intel:
+    needs: validate-release
+    uses: ./.github/workflows/macos-intel.yml
+
   publish:
     # Human approval gate: configure the `release` Environment with a required
     # reviewer. Artifacts are built by the jobs above; this job only assembles
@@ -840,8 +847,8 @@ jobs:
     # the other downloads and their checksums from the existing release.
     if: >-
       ${{ !inputs.artifacts_only && !cancelled() && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
-          (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success' && needs.linux-arm64.result == 'success' && needs.tv-clients.result == 'success')) }}
-    needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension, linux-arm64, tv-clients]
+          (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success' && needs.linux-arm64.result == 'success' && needs.tv-clients.result == 'success' && needs.windows-arm64.result == 'success' && needs.macos-intel.result == 'success')) }}
+    needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension, linux-arm64, tv-clients, windows-arm64, macos-intel]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -926,6 +933,12 @@ jobs:
             artifacts/roku-sha256.txt
             artifacts/tvos-sha256.txt
             artifacts/linux-arm64-sha256.txt
+            artifacts/bananaflix-*-windows-arm64.zip
+            artifacts/BananaFlix-*-macos-x86_64.app.zip
+            artifacts/BananaFlix-*-macos-x86_64.dmg
+            artifacts/bananaflix-*-macos-x86_64.tar.gz
+            artifacts/bananaflix-*-windows-arm64.zip.sha256
+            artifacts/macos-x86_64-sha256.txt
             artifacts/SHA256SUMS.txt
           body_path: RELEASE_NOTES.md
           draft: false
