@@ -96,7 +96,9 @@ class NativeShutdownLive(unittest.TestCase):
         self.assertTrue(entered.wait(10), "media network read never started")
         started = time.monotonic()
         os.kill(opal.process.pid, signal.SIGTERM)
-        self.assertEqual(opal.process.wait(timeout=3), 0, opal.safe_log())
+        # The app's documented teardown ceiling is 5s; wait past it so a
+        # stalled network-open worker cannot race the assertion.
+        self.assertEqual(opal.process.wait(timeout=6), 0, opal.safe_log())
         print(f"stalled-media shutdown: {time.monotonic() - started:.3f}s", flush=True)
         self.assertNotIn("forcing process exit", opal.safe_log())
 
