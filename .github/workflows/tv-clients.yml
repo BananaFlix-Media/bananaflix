@@ -1,0 +1,119 @@
+name: TV clients
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "clients/**"
+      - ".github/workflows/tv-clients.yml"
+  push:
+    branches: [main]
+    paths:
+      - "clients/**"
+      - ".github/workflows/tv-clients.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  web-tv:
+    name: Tizen + webOS packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Tizen and webOS clients
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
+          ./clients/tizen/build.sh
+          ./clients/webos/build.sh
+      - name: Validate packages
+        run: |
+          python3 - <<'PY'
+          import json, zipfile, tarfile, io, subprocess
+          from pathlib import Path
+          root = Path('clients')
+          wgt = root / 'BananaFlix-tizen-unsigned.wgt'
+          ipk = root / 'BananaFlix-webos-unsigned.ipk'
+          assert wgt.is_file() and ipk.is_file()
+          with zipfile.ZipFile(wgt) as z:
+              names = set(z.namelist())
+              assert {'config.xml', 'index.html', 'icon.png'} <= names, names
+          ar = subprocess.check_output(['ar', 't', str(ipk)], text=True).split()
+          assert {'debian-binary', 'control.tar.gz', 'data.tar.gz'} <= set(ar), ar
+          print('Tizen .wgt and webOS .ipk validated')
+          PY
+          sha256sum clients/*.wgt clients/*.ipk > clients/tv-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-web
+          path: |
+            clients/BananaFlix-tizen-unsigned.wgt
+            clients/BananaFlix-webos-unsigned.ipk
+            clients/tv-sha256.txt
+          if-no-files-found: error
+
+  roku:
+    name: Roku package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Roku package
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
+          ./clients/roku/build.sh
+      - name: Validate Roku package
+        run: |
+          python3 - <<'PY'
+          import zipfile, xml.etree.ElementTree as ET
+          from pathlib import Path
+          p = Path('clients/BananaFlix-roku-unsigned.zip')
+          assert p.is_file()
+          with zipfile.ZipFile(p) as z:
+              names = set(z.namelist())
+              assert 'manifest' in names and 'source/main.brs' in names
+              for n in names:
+                  if n.endswith('.xml'):
+                      ET.fromstring(z.read(n))
+          print('Roku package and XML validated')
+          PY
+          sha256sum clients/BananaFlix-roku-unsigned.zip > clients/roku-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roku
+          path: |
+            clients/BananaFlix-roku-unsigned.zip
+            clients/roku-sha256.txt
+          if-no-files-found: error
+
+  tvos:
+    name: tvOS unsigned app
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned tvOS app
+        run: ./clients/tvos/build.sh
+      - name: Verify app bundle
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          p = Path('clients/BananaFlix-tvos-unsigned.zip')
+          assert p.is_file()
+          with zipfile.ZipFile(p) as z:
+              names = z.namelist()
+              assert any(n.endswith('BananaFlixTV.app/Info.plist') for n in names), names[:10]
+          print('tvOS app bundle validated')
+          PY
+          sha256sum clients/BananaFlix-tvos-unsigned.zip > clients/tvos-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tvos
+          path: |
+            clients/BananaFlix-tvos-unsigned.zip
+            clients/tvos-sha256.txt
+          if-no-files-found: error

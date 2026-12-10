@@ -18,8 +18,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to attach the APK to (for example v0.9.4)"
-        required: true
+        description: "Existing release tag to attach the APK to; leave empty to only build the artifact"
+        required: false
         type: string
       ref:
         description: "Commit or branch to build instead of the tag (for a build fix landed after tagging)"
@@ -107,14 +107,16 @@ jobs:
           VERSION=$(python3 -c 'import re; print(re.search(r"\.version\s*=\s*\"([^\"]+)\"", open("build.zig.zon").read())[1])')
           if [ -n "$BANANAFLIX_RELEASE_TAG" ]; then python3 scripts/check-release-version.py "$BANANAFLIX_RELEASE_TAG"; fi
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${NDK_VERSION}"
-          python3 -u scripts/android-build.py --apk "dist/BananaFlix-${VERSION}-android.apk"
-          cd dist && sha256sum BananaFlix-*-android.apk
+          python3 -u scripts/android-build.py --apk "dist/BananaFlix-${VERSION}-android.apk" --aab "dist/BananaFlix-${VERSION}-android.aab"
+          cd dist && sha256sum BananaFlix-*-android.apk BananaFlix-*-android.aab
       - name: Pack native prefix
         run: tar -C .zig-cache/android-native -czf android-native-prefix.tar.gz prefix
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: dist/BananaFlix-*-android.apk
+          path: |
+            dist/BananaFlix-*-android.apk
+            dist/BananaFlix-*-android.aab
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -126,9 +128,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-android.apk --clobber
+          gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-android.apk dist/BananaFlix-*-android.aab --clobber
           gh release download "$BANANAFLIX_RELEASE_TAG" -p SHA256SUMS.txt -D published
-          grep -v -- '-android\.apk' published/SHA256SUMS.txt > SHA256SUMS.txt || true
-          (cd dist && sha256sum BananaFlix-*-android.apk) >> SHA256SUMS.txt
+          grep -v -- '-android\.\(apk\|aab\)' published/SHA256SUMS.txt > SHA256SUMS.txt || true
+          (cd dist && sha256sum BananaFlix-*-android.apk BananaFlix-*-android.aab) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$BANANAFLIX_RELEASE_TAG" SHA256SUMS.txt --clobber

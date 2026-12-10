@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="org.bananaflix.tv"
+        version="0.10.0"
+        viewmodes="maximized">
+  <tizen:application id="org.bananaflix.tv.BananaFlix"
+                     package="org.bananaflix.tv"
+                     required_version="6.0"/>
+  <name>BananaFlix</name>
+  <description>Universal local-first media ecosystem for Samsung TV.</description>
+  <author href="https://github.com/salemnopturn/bananaflix">BananaFlix contributors</author>
+  <license href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-only</license>
+  <icon src="icon.png"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/network.internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:profile name="tv"/>
+  <tizen:setting screen-orientation="landscape"
+                 context-menu="disable"
+                 background-support="disable"
+                 encryption="disable"
+                 install-location="auto"
+                 hwkey-event="enable"/>
+</widget>

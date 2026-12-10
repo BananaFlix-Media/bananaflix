@@ -159,6 +159,7 @@ def main():
     ap.add_argument('--skip-zig', action='store_true')
     ap.add_argument('--stub-libs', action='store_true')
     ap.add_argument('--apk', help='copy the release APK here')
+    ap.add_argument('--aab', help='copy the release AAB here')
     ap.add_argument('--install', action='store_true')
     ap.add_argument('--launch', action='store_true')
     a = ap.parse_args()
@@ -195,7 +196,7 @@ def main():
     genv = dict(env, JAVA_HOME=jdk)
     sdk = os.environ.get('ANDROID_HOME') or str(ndk.parents[1])
     genv['ANDROID_HOME'] = sdk
-    run(['gradle', '-p', ROOT / 'mobile/android', 'assembleRelease', '-PsdlJavaDir=' + str(OUT / 'sdl-java')], env=genv)
+    run(['gradle', '-p', ROOT / 'mobile/android', 'assembleRelease', 'bundleRelease', '-PsdlJavaDir=' + str(OUT / 'sdl-java')], env=genv)
     apk = ROOT / 'mobile/android/app/build/outputs/apk/release/app-release.apk'
     if not apk.exists():
         raise SystemExit('APK not produced: ' + str(apk))
@@ -203,10 +204,18 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(apk, target)
     print('APK: ' + str(target), flush=True)
+    if a.aab:
+        aab = ROOT / 'mobile/android/app/build/outputs/bundle/release/app-release.aab'
+        if not aab.exists():
+            raise SystemExit('AAB not produced: ' + str(aab))
+        atarget = Path(a.aab)
+        atarget.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(aab, atarget)
+        print('AAB: ' + str(atarget), flush=True)
     if a.install or a.launch:
         run(['adb', 'install', '-r', target])
     if a.launch:
-        run(['adb', 'shell', 'am', 'start', '-n', 'com.salemnopturn.bananaflix/.BananaFlixActivity'])
+        run(['adb', 'shell', 'am', 'start', '-n', 'app.bananaflix/com.debpalash.opal.OpalActivity'])
 
 
 if __name__ == '__main__':

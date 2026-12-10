@@ -1,0 +1,8 @@
+title=BananaFlix
+major_version=0
+minor_version=10
+build_version=0
+version=0.10.0
+resolution=hd
+ui_resolutions=hd,fhd
+supports_input_launch=1

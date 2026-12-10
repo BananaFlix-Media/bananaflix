@@ -146,3 +146,12 @@ site/node_modules/
 # Linux compatibility build output
 compat-artifacts/
 nfpm
+
+# TV client build outputs
+clients/*.wgt
+clients/*.ipk
+clients/*.zip
+clients/*.txt
+clients/tvos/*.xcodeproj/
+clients/tvos/Info.plist
+clients/tvos/build/

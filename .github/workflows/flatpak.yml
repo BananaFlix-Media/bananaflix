@@ -1,0 +1,51 @@
+name: Flatpak
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  flatpak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+      - uses: ./.github/actions/zig-packages
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libsdl2-dev libwebp-dev libmpv-dev \
+            libsqlite3-dev libtorrent-rasterbar-dev libx11-dev libxext-dev \
+            libpulse-dev libgl-dev libegl-dev ffmpeg
+      - name: Build BananaFlix
+        run: zig build -Doptimize=ReleaseFast
+      - name: Install Flatpak tooling
+        run: |
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install -y --noninteractive flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Build Flatpak
+        run: |
+          VERSION=$(sed -n 's/.*\.version = "\([^"]*\)".*/\1/p' build.zig.zon | head -1)
+          flatpak-builder --force-clean --repo=flatpak-repo flatpak-build packaging/flatpak/org.bananaflix.BananaFlix.yml
+          flatpak build-bundle flatpak-repo "BananaFlix-${VERSION}-x86_64.flatpak" org.bananaflix.BananaFlix
+          sha256sum "BananaFlix-${VERSION}-x86_64.flatpak" > "BananaFlix-${VERSION}-x86_64.flatpak.sha256"
+      - name: Smoke-test the Flatpak
+        run: |
+          VERSION=$(sed -n 's/.*\.version = "\([^"]*\)".*/\1/p' build.zig.zon | head -1)
+          flatpak install -y --noninteractive --user "BananaFlix-${VERSION}-x86_64.flatpak"
+          timeout 5s flatpak run org.bananaflix.BananaFlix --version || test $? -eq 124
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-x86_64
+          path: |
+            BananaFlix-*-x86_64.flatpak
+            BananaFlix-*-x86_64.flatpak.sha256
+          if-no-files-found: error

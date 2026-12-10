@@ -19,8 +19,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to attach the IPA to (for example v0.9.4)"
-        required: true
+        description: "Existing release tag to attach the IPA to; leave empty to only build the artifact"
+        required: false
         type: string
       ref:
         description: "Commit or branch to build instead of the tag (for a build fix landed after tagging)"

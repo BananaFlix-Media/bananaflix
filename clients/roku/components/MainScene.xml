@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Group id="setupGroup">
+      <Poster id="logo" uri="pkg:/icon.png" width="220" height="220" translation="[120,80]" />
+      <Label id="brand" text="BananaFlix" translation="[380,110]" font="font:LargeBoldSystemFont" color="0xFFD60AFF" />
+      <Label id="tag" text="Watch. Listen. Read." translation="[380,170]" />
+      <Label id="help" text="Connect to your BananaFlix host. Enter the address and API token from Settings → Web UI." translation="[120,330]" width="1040" wrap="true" />
+      <Button id="setupBtn" text="Set up host" translation="[120,420]" />
+      <Label id="status" text="" translation="[120,500]" width="1040" color="0xFF708CFF" />
+    </Group>
+    <Group id="browseGroup" visible="false">
+      <Label id="title" text="BananaFlix" translation="[60,30]" font="font:LargeBoldSystemFont" color="0xFFD60AFF" />
+      <RowList id="rows" translation="[40,100]" itemComponentName="RowListItem" numRows="6" rowItemSize="[[260,390]]" rowItemSpacing="[[18,0]]" />
+      <Label id="hint" text="OK: play / search   Back: change host" translation="[60,640]" />
+    </Group>
+    <Video id="video" visible="false" />
+  </children>
+</component>

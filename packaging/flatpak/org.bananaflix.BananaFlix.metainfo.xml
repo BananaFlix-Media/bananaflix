@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.bananaflix.BananaFlix</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>BananaFlix</name>
+  <summary>Universal local-first media ecosystem</summary>
+  <description>
+    <p>BananaFlix brings films, series, anime, live TV, music, podcasts, audiobooks, books, manga and comics into one native application built on the OpalPlayer core.</p>
+    <p>It is local-first: no BananaFlix account, server or subscription is required for the core experience.</p>
+  </description>
+  <launchable type="desktop-id">org.bananaflix.BananaFlix.desktop</launchable>
+  <url type="homepage">https://github.com/salemnopturn/bananaflix</url>
+  <developer_name>BananaFlix contributors</developer_name>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.10.0" date="2026-12-10"/>
+  </releases>
+</component>

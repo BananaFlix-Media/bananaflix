@@ -1,0 +1,18 @@
+{
+  "id": "org.bananaflix.app",
+  "version": "0.10.0",
+  "vendor": "BananaFlix contributors",
+  "type": "web",
+  "main": "index.html",
+  "title": "BananaFlix",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#08060e",
+  "iconColor": "#ffd60a",
+  "splashBackground": "#08060e",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": true,
+  "supportTouchMode": "virtual",
+  "requiredPermissions": ["internet"]
+}
