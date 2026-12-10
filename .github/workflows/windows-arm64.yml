@@ -2,12 +2,11 @@ name: Windows ARM64
 
 # Native Windows on ARM build. MSYS2 CLANGARM64 supplies the aarch64 native
 # libraries; OCR is disabled because the pinned ONNX Runtime distribution used
-# by the x86_64 job is not available for this target. The job is separate from
-# the release gate until it has a green run.
+# by the x86_64 job is not available for this target. The job is a release gate
+# after a green run and device/dependency validation.
 on:
   workflow_call:
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
