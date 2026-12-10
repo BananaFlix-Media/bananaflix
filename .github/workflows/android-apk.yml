@@ -108,14 +108,19 @@ jobs:
           if [ -n "$BANANAFLIX_RELEASE_TAG" ]; then python3 scripts/check-release-version.py "$BANANAFLIX_RELEASE_TAG"; fi
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${NDK_VERSION}"
           python3 -u scripts/android-build.py --apk "dist/BananaFlix-${VERSION}-android.apk" --aab "dist/BananaFlix-${VERSION}-android.aab"
-          cd dist && sha256sum BananaFlix-*-android.apk BananaFlix-*-android.aab
+          # Android TV / Google TV / Fire TV use the same leanback-enabled APK.
+          # Keep explicit, checksummed copies so users and release automation can
+          # select the right package without guessing.
+          cp "dist/BananaFlix-${VERSION}-android.apk" "dist/BananaFlix-${VERSION}-android-tv.apk"
+          cp "dist/BananaFlix-${VERSION}-android.apk" "dist/BananaFlix-${VERSION}-firetv.apk"
+          cd dist && sha256sum BananaFlix-*-android*.apk BananaFlix-*-android.aab
       - name: Pack native prefix
         run: tar -C .zig-cache/android-native -czf android-native-prefix.tar.gz prefix
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
           path: |
-            dist/BananaFlix-*-android.apk
+            dist/BananaFlix-*-android*.apk
             dist/BananaFlix-*-android.aab
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -128,9 +133,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-android.apk dist/BananaFlix-*-android.aab --clobber
+          gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-android*.apk dist/BananaFlix-*-android.aab --clobber
           gh release download "$BANANAFLIX_RELEASE_TAG" -p SHA256SUMS.txt -D published
-          grep -v -- '-android\.\(apk\|aab\)' published/SHA256SUMS.txt > SHA256SUMS.txt || true
-          (cd dist && sha256sum BananaFlix-*-android.apk BananaFlix-*-android.aab) >> SHA256SUMS.txt
+          grep -v -- '-android.*\.\(apk\|aab\)' published/SHA256SUMS.txt > SHA256SUMS.txt || true
+          (cd dist && sha256sum BananaFlix-*-android*.apk BananaFlix-*-android.aab) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$BANANAFLIX_RELEASE_TAG" SHA256SUMS.txt --clobber

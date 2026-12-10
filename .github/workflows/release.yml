@@ -823,6 +823,14 @@ jobs:
       release: true
     secrets: inherit
 
+  linux-arm64:
+    needs: validate-release
+    uses: ./.github/workflows/linux-arm64.yml
+
+  tv-clients:
+    needs: validate-release
+    uses: ./.github/workflows/tv-clients.yml
+
   publish:
     # Human approval gate: configure the `release` Environment with a required
     # reviewer. Artifacts are built by the jobs above; this job only assembles
@@ -832,8 +840,8 @@ jobs:
     # the other downloads and their checksums from the existing release.
     if: >-
       ${{ !inputs.artifacts_only && !cancelled() && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
-          (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success')) }}
-    needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension]
+          (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success' && needs.linux-arm64.result == 'success' && needs.tv-clients.result == 'success')) }}
+    needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension, linux-arm64, tv-clients]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -907,6 +915,17 @@ jobs:
             artifacts/bananaflix-*-windows-x86_64.zip
             artifacts/BananaFlix-*-windows-x86_64.msi
             artifacts/bananaflix-connect-*.zip
+            artifacts/bananaflix-*-linux-arm64.tar.gz
+            artifacts/bananaflix_*_arm64.deb
+            artifacts/bananaflix-*-1.aarch64.rpm
+            artifacts/BananaFlix-*-tizen-unsigned.wgt
+            artifacts/BananaFlix-webos-unsigned.ipk
+            artifacts/BananaFlix-roku-unsigned.zip
+            artifacts/BananaFlix-tvos-unsigned.zip
+            artifacts/tv-sha256.txt
+            artifacts/roku-sha256.txt
+            artifacts/tvos-sha256.txt
+            artifacts/linux-arm64-sha256.txt
             artifacts/SHA256SUMS.txt
           body_path: RELEASE_NOTES.md
           draft: false

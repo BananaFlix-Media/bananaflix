@@ -10,10 +10,10 @@
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-FFD60A?style=flat-square)](LICENSE)
 [![Core: OpalPlayer](https://img.shields.io/badge/core-OpalPlayer%200.9.10-8B5CF6?style=flat-square)](https://github.com/OpalPlayer/OpalPlayer)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-00A8E8?style=flat-square)](#platforms)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20TV-00A8E8?style=flat-square)](#platforms)
 [![Status](https://img.shields.io/badge/status-pre--release-FF4D4D?style=flat-square)](docs/release/RELEASE_READINESS.md)
 
-[Vision](#vision) · [What works today](#what-works-today) · [Architecture](#architecture) · [Build](#build-from-source) · [SDK](#source-and-plugin-sdk) · [Docs](#documentation) · [Credits](#credits-and-license)
+[Vision](#vision) · [What works today](#what-works-today) · [Platforms](#platforms) · [Install](#install) · [Build](#build-from-source) · [API and SDK](#api-and-sdk) · [Docs](#documentation) · [Credits](#credits-and-license)
 
 </div>
 
@@ -25,8 +25,8 @@
 
 ## Vision
 
-BananaFlix is a **universal media ecosystem**, not a single-purpose video player. It brings
-four families of media into one coherent, local-first application:
+BananaFlix is a **universal media ecosystem**, not a single-purpose video player. It
+brings four families of media into one coherent, local-first application:
 
 | Family | Domains |
 | --- | --- |
@@ -79,15 +79,34 @@ means it was exercised on the target platform. Plans are never listed as shipped
 | **Python source/plugin SDK + `bfx` CLI** | **Implemented, tested** | `sdk/python/`, `tests/sdk/` |
 | **Registry schemas, index and publishing policy** | **Implemented** | `registry/` |
 | **Versioned `/api/v1` facade + OpenAPI** | **Implemented, smoke-tested** | `src/services/api_v1_pure.zig`, `api/openapi/v1.json` |
-| Desktop packages | **CI-prepared; local build environment incomplete** | `.github/workflows/` |
-| Android / iOS / TV clients | **Inherited preview code; not validated by this release** | `mobile/`, platform docs |
+| Desktop packages | **Built in CI; signing/notarization external** | `.github/workflows/` |
+| Android, iOS and TV clients | **Implemented; unsigned/preview packages; device validation external** | `mobile/`, `clients/` |
 
 > **Pre-release honesty.** This repository is the foundation release of a new
-> product. The inherited BananaFlix surface is broad, but BananaFlix has not yet
+> product. The inherited media surface is broad, but BananaFlix has not yet
 > validated every platform, signed every package, or completed an external
 > security review. Read
 > [docs/release/RELEASE_READINESS.md](docs/release/RELEASE_READINESS.md) before
 > installing or distributing a build.
+
+## Categories and features
+
+- **Universal search and catalog:** query every enabled source, rank results,
+  preserve source labels and open details without losing context.
+- **Playback:** libmpv video/audio, torrent streaming, subtitles, audio tracks,
+  casting, watch parties and resume state.
+- **Reading:** EPUB/PDF, manga, comics and webcomics with dedicated readers.
+- **Live TV:** IPTV playlists, EPG, recording hooks and source validation.
+- **Music and audio:** local libraries, radio, podcasts, audiobooks and queues.
+- **Libraries and servers:** Jellyfin, Plex, Audiobookshelf, Kavita, Komga and OPDS.
+- **Extensibility:** executable source/plugin protocol, Lua plugin path,
+  permission grants, signed registries and a Python SDK.
+- **Local AI:** optional on-device assistant, voice control, captions and
+  recommendations; no mandatory cloud dependency.
+- **Web companion:** LAN/loopback web UI, PWA install, browser extension and
+  device pairing.
+- **TV clients:** Tizen, webOS, Roku and tvOS shells around the TV-mode UI.
+- **Privacy:** no telemetry, no BananaFlix account and local SQLite state.
 
 ## Architecture
 
@@ -115,23 +134,55 @@ and [`docs/architecture/MODULE_ARCHITECTURE.md`](docs/architecture/MODULE_ARCHIT
 
 | Platform | Architectures | State |
 | --- | --- | --- |
-| Linux | x86_64 (ARM64 planned) | Build config + AppImage/DEB/RPM packaging; CI pending |
-| Windows | x86_64 | Packaging code inherited; CI pending |
-| macOS | Apple Silicon (Intel source build) | Bundle script inherited; signing/notarization pending |
-| Android (preview) | arm64-v8a, armeabi-v7a, x86_64 | Preview client inherited; not validated in this release. See [docs/android.md](docs/android.md). |
-| iOS / iPadOS (preview) | arm64 | Preview project inherited; signing required. See [docs/ios.md](docs/ios.md). |
-| Android TV / Fire TV | arm64 / armeabi-v7a | Preview; D-pad validation pending |
-| Tizen / webOS / tvOS / Roku | — | **Not implemented in this release** |
-| Raspberry Pi | arm64 | Source build path documented; not validated |
+| Linux | x86_64, arm64 | AppImage/DEB/RPM/tar; x86_64 and arm64 workflows |
+| Windows | x86_64; arm64 experimental | MSI/portable zip; ARM64 workflow experimental |
+| macOS | Apple Silicon; Intel workflow experimental | App zip/DMG; signing/notarization pending |
+| Android / tablets (preview) | arm64-v8a | APK/AAB; debug-signed unless keystore secrets exist |
+| Android TV / Google TV / Fire TV | arm64-v8a | Leanback-enabled APK; D-pad/device validation pending |
+| iOS / iPadOS | arm64 | Unsigned IPA; Apple signing required |
+| Samsung Tizen | web app package | `.wgt` built; Samsung certificate/store pending |
+| LG webOS | web app package | `.ipk` built; LG certificate/store pending |
+| Apple tvOS | arm64 | Unsigned app zip; Apple signing required |
+| Roku | SceneGraph channel | unsigned zip; Roku signing/device pending |
+| Raspberry Pi | arm64 (64-bit OS) | Linux ARM64 tarball/DEB/RPM path; hardware validation pending |
 
 The full evidence matrix is [`docs/quality/PLATFORM_MATRIX.md`](docs/quality/PLATFORM_MATRIX.md).
-No platform is called "supported" only because code exists.
+No platform is called "supported" only because code exists. Store publication is a
+separate step from a GitHub Release asset.
+
+## Install
+
+No stable public release is published yet. When a release exists, download the
+asset for your platform from
+[GitHub Releases](https://github.com/BananaFlix-Media/bananaflix/releases) and
+verify it against `SHA256SUMS.txt`.
+
+```sh
+# Linux: AppImage, DEB or RPM (x86_64/arm64)
+chmod +x BananaFlix-*.AppImage && ./BananaFlix-*.AppImage
+sudo apt install ./bananaflix_*_amd64.deb
+
+# macOS: app zip or DMG
+unzip BananaFlix-*-macos-*.app.zip
+open BananaFlix.app
+
+# Windows: MSI or portable zip
+# Android: sideload the APK; allow unknown sources for that installer only.
+# iOS: unsigned IPA requires your own sideloading/signing tool.
+# TV: see docs/platforms/ for each vendor's unsigned package procedure.
+```
+
+Platform guides: [Windows](docs/installation/windows/README.md) ·
+[Linux](docs/installation/linux/README.md) ·
+[macOS](docs/installation/macos/README.md) ·
+[Android](docs/installation/android/README.md) ·
+[iOS](docs/installation/ios/README.md) ·
+[TV](docs/installation/tv/README.md).
 
 ## Runtime floors
 
-The inherited core is tested against libmpv **0.34** or newer (the 0.38 client
-API adds the five-argument `loadfile` form), glibc 2.38 for standard Linux
-builds (the compatibility package targets glibc 2.31+), and
+The inherited core is tested against libmpv **0.34** or newer, glibc 2.38 for
+standard Linux builds (the compatibility package targets glibc 2.31+), and
 libtorrent-rasterbar **2.0.22** or newer. Older hosts should use the
 compatibility package or build from source.
 
@@ -156,13 +207,22 @@ Packaging scripts live in `packaging/`; release automation is in
 `.github/workflows/release.yml`. The Ubuntu CI image installs the full development
 set, which a minimal workstation may not have.
 
-## Source and plugin SDK
+## API and SDK
 
-BananaFlix extends its source/plugin system through a small, documented protocol:
-a directory with `manifest.json` plus `search`, `resolve` and optional `trending`
-executables that exchange JSON. The Python SDK validates manifests, computes
-deterministic digests, builds registry indexes and verifies Ed25519-signed
-envelopes.
+The local automation API is served on loopback with a bearer token stored at
+`<config>/api.token` (owner-readable). The stable versioned facade is `/api/v1`:
+
+```sh
+curl -H "Authorization: Bearer $(cat ~/.config/bananaflix/api.token)" \
+  http://127.0.0.1:41595/api/v1/meta
+```
+
+The OpenAPI contract is [`api/openapi/v1.json`](api/openapi/v1.json); versioning
+rules are in [`docs/api/API_VERSIONING.md`](docs/api/API_VERSIONING.md). API
+reference, authentication and error guides are in [`docs/api/`](docs/api/).
+
+The Python SDK validates manifests, computes deterministic digests, builds registry
+indexes and verifies Ed25519-signed envelopes:
 
 ```sh
 python3 -m pip install -e sdk/python
@@ -186,25 +246,16 @@ Set **Settings → Web UI → Network** to **LAN**, then scan the QR code shown 
 Settings → Web UI. It opens the web companion and carries a one-time setup code
 in the URL fragment. The code never appears in the server's request log.
 
-## API
-
-The local automation API is served on loopback with a bearer token stored at
-`<config>/api.token` (owner-readable). The stable versioned facade is `/api/v1`:
-
-```sh
-curl -H "Authorization: Bearer $(cat ~/.config/bananaflix/api.token)" \
-  http://127.0.0.1:41595/api/v1/meta
-```
-
-The OpenAPI contract is [`api/openapi/v1.json`](api/openapi/v1.json); versioning
-rules are in [`docs/api/API_VERSIONING.md`](docs/api/API_VERSIONING.md).
-
 ## Documentation
 
-- [Project charter](docs/PROJECT_CHARTER.md) · [Vision](docs/PRODUCT_VISION.md) · [Requirements](docs/REQUIREMENTS.md)
-- [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Architecture](docs/architecture/TECHNICAL_ARCHITECTURE.md) · [ADRs](docs/decisions/ADR/)
+Start at [docs/index.md](docs/index.md). Highlights:
+
+- [Getting started](docs/getting-started/README.md) · [User guide](docs/user-guide/README.md)
+- [Architecture](docs/architecture/TECHNICAL_ARCHITECTURE.md) · [ADRs](docs/decisions/ADR/)
+- [API](docs/api/README.md) · [SDK](docs/sdk/README.md) · [Plugins](docs/plugins/README.md)
 - [Security model](docs/security/SECURITY_MODEL.md) · [Threat model](docs/security/THREAT_MODEL.md) · [Privacy](docs/security/PRIVACY_POLICY.md)
 - [Licensing](docs/licensing/LICENSING_AND_ATTRIBUTION.md) · [Third-party audit](docs/licensing/THIRD_PARTY_AUDIT.md)
+- [Distribution](docs/distribution/README.md) · [Release matrix](docs/release/RELEASE_MATRIX.md)
 - [Testing](docs/quality/TESTING_STRATEGY.md) · [Platform matrix](docs/quality/PLATFORM_MATRIX.md) · [Release readiness](docs/release/RELEASE_READINESS.md)
 - [Contributing](CONTRIBUTING.md) · [Development](DEVELOPMENT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
 

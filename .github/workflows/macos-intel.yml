@@ -1,0 +1,59 @@
+name: macOS Intel
+
+# Intel macOS is a separate, best-effort runner because GitHub no longer
+# provides Intel images on every macOS version. The job builds the same app
+# bundle as the ARM64 release and verifies the Mach-O architecture before
+# uploading. It is intentionally not a release gate until the runner is
+# proven available on the organization account.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-x86_64:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+      - name: Install native dependencies
+        run: |
+          echo "HOMEBREW_PREFIX=$(brew --prefix)" >> "$GITHUB_ENV"
+          ./scripts/install-macos-deps.sh create-dmg
+          ./scripts/install-macos-ffmpeg.sh
+          ./scripts/install-macos-mpv.sh
+          rustup toolchain install stable --profile minimal
+      - name: Fetch Zig packages
+        run: scripts/zig-fetch-retry.sh
+      - name: Build app bundle
+        env:
+          BANANAFLIX_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+          BANANAFLIX_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
+        run: ./scripts/build-app.sh
+      - name: Verify Intel architecture
+        run: |
+          file dist/BananaFlix.app/Contents/MacOS/BananaFlix
+          lipo -info dist/BananaFlix.app/Contents/MacOS/BananaFlix | grep -q x86_64
+      - name: Package
+        run: |
+          VERSION=$(sed -n 's/.*\.version = "\([^"]*\)".*/\1/p' build.zig.zon | head -1)
+          ditto -c -k --keepParent dist/BananaFlix.app "BananaFlix-${VERSION}-macos-x86_64.app.zip"
+          tar -C zig-out/bin -czf "bananaflix-${VERSION}-macos-x86_64.tar.gz" bananaflix bananaflix-mcp
+          if ls dist/BananaFlix-*.dmg >/dev/null 2>&1; then
+            mv dist/BananaFlix-*.dmg "BananaFlix-${VERSION}-macos-x86_64.dmg"
+          fi
+          sha256sum BananaFlix-${VERSION}-macos-x86_64.app.zip bananaflix-${VERSION}-macos-x86_64.tar.gz > macos-x86_64-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-x86_64
+          path: |
+            BananaFlix-*-macos-x86_64.app.zip
+            BananaFlix-*-macos-x86_64.dmg
+            bananaflix-*-macos-x86_64.tar.gz
+            macos-x86_64-sha256.txt
+          if-no-files-found: error

@@ -101,13 +101,14 @@ def test_android_release_workflow():
         "android job waits for publish and ios": "needs: [publish, ios]" in release,
         "android job guards on publish success": "needs.publish.result == 'success'" in release,
         "APK built by the tested packager": "scripts/android-build.py --apk" in apk,
-        "checksum appended to the manifest": "SHA256SUMS.txt --clobber" in apk and "sha256sum BananaFlix-*-android.apk" in apk,
-        "stale android line dropped first": "grep -v -- '-android\\.\\(apk\\|aab\\)'" in apk,
+        "checksum appended to the manifest": "SHA256SUMS.txt --clobber" in apk and "sha256sum BananaFlix-*-android*.apk" in apk,
+        "stale android line dropped first": "grep -v -- '-android.*\\.\\(apk\\|aab\\)'" in apk,
         "tag must match the app version": "check-release-version.py" in apk,
         "PR builds never upload": "if: env.BANANAFLIX_RELEASE_TAG != ''" in apk,
         "NDK pinned": "27.1.12297006" in apk,
         "native prefix artifact": "android-native-prefix" in apk,
         "cache keyed on pins": "hashFiles('mobile/android/dependencies.json', 'scripts/android-deps.py'" in apk,
+        "TV and Fire TV compatible APKs emitted": "android-tv.apk" in apk and "firetv.apk" in apk,
     }
     bad = [k for k, ok in checks.items() if not ok]
     return _fail(bad, "APK built post-publish, attached, and checksummed")
@@ -191,12 +192,12 @@ def test_android_mpv_build_failfast():
 def test_android_docs():
     readme = _src("README.md")
     bad = []
-    if "Android (preview)" not in readme:
-        bad.append('README lacks "Android (preview)"')
+    if "Android / tablets (preview)" not in readme:
+        bad.append("README lacks the Android preview row")
     if "Android (planned)" in readme:
         bad.append("README still says planned")
-    if "docs/android.md" not in readme:
-        bad.append("README install row does not link docs/android.md")
+    if "docs/installation/android" not in readme:
+        bad.append("README does not link the Android installation guide")
     if not _exists("docs/android.md"):
         bad.append("docs/android.md missing")
     return _fail(bad, "README and docs/android.md present")

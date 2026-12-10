@@ -1,0 +1,75 @@
+name: Windows ARM64
+
+# Native Windows on ARM build. MSYS2 CLANGARM64 supplies the aarch64 native
+# libraries; OCR is disabled because the pinned ONNX Runtime distribution used
+# by the x86_64 job is not available for this target. The job is separate from
+# the release gate until it has a green run.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-arm64:
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Force LF checkout
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANGARM64
+          path-type: inherit
+          update: true
+          install: >-
+            git
+            unzip
+            mingw-w64-clang-aarch64-clang
+            mingw-w64-clang-aarch64-gcc
+            mingw-w64-clang-aarch64-SDL2
+            mingw-w64-clang-aarch64-libwebp
+            mingw-w64-clang-aarch64-ffmpeg
+            mingw-w64-clang-aarch64-libass
+            mingw-w64-clang-aarch64-sqlite3
+            mingw-w64-clang-aarch64-libtorrent-rasterbar
+            mingw-w64-clang-aarch64-mpv
+            mingw-w64-clang-aarch64-boost
+            mingw-w64-clang-aarch64-openssl
+            mingw-w64-clang-aarch64-pkgconf
+            mingw-w64-clang-aarch64-python
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+      - name: Build
+        run: |
+          export MINGW_PREFIX="$(cygpath -m /clangarm64)"
+          zig build -Doptimize=safe -Docr=false
+      - name: Verify ARM64 binary and package
+        run: |
+          export MINGW_PREFIX="$(cygpath -m /clangarm64)"
+          file zig-out/bin/bananaflix.exe
+          file zig-out/bin/torrent_wrapper.dll
+          VERSION=$(sed -n 's/.*\.version = "\([^"]*\)".*/\1/p' build.zig.zon | head -1)
+          STAGE="bananaflix-${VERSION}-windows-arm64"
+          mkdir -p "$STAGE"
+          cp zig-out/bin/bananaflix.exe zig-out/bin/torrent_wrapper.dll "$STAGE/"
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md "$STAGE/"
+          for dll in $(ldd zig-out/bin/bananaflix.exe zig-out/bin/torrent_wrapper.dll | awk '{print $3}' | grep -Ei '\.dll$' | sort -u); do
+            cp "$dll" "$STAGE/" || true
+          done
+          zip -r "${STAGE}.zip" "$STAGE"
+          sha256sum "${STAGE}.zip" > "${STAGE}.zip.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-arm64
+          path: |
+            bananaflix-*-windows-arm64.zip
+            bananaflix-*-windows-arm64.zip.sha256
+          if-no-files-found: error
