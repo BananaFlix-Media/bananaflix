@@ -1,9 +1,9 @@
-//! Start a coding agent in the user's terminal, inside an Opal workspace.
+//! Start a coding agent in the user's terminal, inside an BananaFlix workspace.
 //!
 //! The workspace (`<config>/agent-workspace`) is rewritten on every launch with
-//! the agent instructions, the Opal skill and an MCP config pointing at the
+//! the agent instructions, the BananaFlix skill and an MCP config pointing at the
 //! `opal-mcp` that sits next to this executable, so each agent starts already
-//! knowing Opal and holding its tools. The terminal is the user's own; an
+//! knowing BananaFlix and holding its tools. The terminal is the user's own; an
 //! embedded one is a later step.
 
 const std = @import("std");
@@ -129,7 +129,7 @@ pub const Workspace = struct {
 };
 
 /// Create or refresh the workspace and locate `opal-mcp`. Shared by the terminal
-/// launcher and the scheduled tasks, so both start an agent that knows Opal.
+/// launcher and the scheduled tasks, so both start an agent that knows BananaFlix.
 pub fn prepareWorkspace(out: *Workspace) Result {
     var exe_buf: [512]u8 = undefined;
     const exe_dir = io_g.selfExeDirPath(&exe_buf) catch return .workspace_failed;

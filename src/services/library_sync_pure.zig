@@ -1,5 +1,5 @@
 //! Pure wire format + merge rule for cross-device `library_items` sync
-//! (ROADMAP 6.3). Two Opal instances exchange rows over `/api/library/sync`;
+//! (ROADMAP 6.3). Two BananaFlix instances exchange rows over `/api/library/sync`;
 //! this module owns the JSON shape and the last-writer-wins decision so the
 //! shipped logic is the tested logic.
 //!

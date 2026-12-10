@@ -430,7 +430,7 @@ fn scanEpisodes(xml: []const u8, out: []Episode, offset: usize, wanted: ?[32]u8)
         var episode: Episode = .{};
         const e = &episode;
 
-        // Prefer declared audio; keep video-only podcasts playable in Opal.
+        // Prefer declared audio; keep video-only podcasts playable in BananaFlix.
         // Missing MIME remains a lower-priority compatibility fallback.
         var enclosure_pos: usize = 0;
         var selected_priority: u8 = 0;

@@ -35,7 +35,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-BIN="./zig-out/bin/opal"
+BIN="./zig-out/bin/bananaflix"
 WATCH_PATHS=(src tools build.${ZIG:-zig} build.zig.zon)
 PID=""
 BUILD_N=0

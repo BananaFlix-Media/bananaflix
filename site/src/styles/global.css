@@ -196,7 +196,7 @@ nav a[aria-current="page"] { color: #fff; text-decoration: underline; text-under
 .btn.primary:hover { filter: brightness(1.07); }
 
 /* ── Hero ──
-   A dark band in both colour schemes. The backdrop is a tray of cut opals on
+   A dark band in both colour schemes. The backdrop is a tray of cut bananaflixs on
    black velvet — the app's namesake, and a frame that is already most of the
    way to a hero: landscape, so it fills a wide band with only a mild vertical
    crop, and black at every edge, so it needs far less scrim than a daylight
@@ -216,7 +216,7 @@ header.hero {
      the edges — that is the zoom. The 70px is a straight offset: the image
      starts below the nav, which then has plain velvet under it. Only the
      backdrop moves; the nav and the copy stay where they are. */
-  background: #05050a url("/assets/opal.jpg") center 70px / cover no-repeat;
+  background: #05050a url("/assets/bananaflix.jpg") center 70px / cover no-repeat;
   /* Everything inside inherits the dark values, including the light-mode page:
      .tagline b, .pill b and .oneliner all read var(--fg) / var(--surface). */
   --fg: #f4f2ec;
@@ -344,7 +344,7 @@ section#features::after {
 section#features .wrap { position: relative; z-index: 2; }
 
 /* ── Download band ──
-   The page opens on a tray of opals and closes on a single one, lit. Same
+   The page opens on a tray of bananaflixs and closes on a single one, lit. Same
    treatment as the hero: a dark band that keeps its dark values on a light-mode
    page, and no edges — the scrim fades to the page background at the top and
    bottom, so the band arrives and leaves as a gradient rather than a rule.
@@ -358,7 +358,7 @@ section.cta {
   overflow: hidden;
   isolation: isolate;
   padding: 104px 0 min(48vh, 420px);
-  background: #05050a url("/assets/opal2.jpg") center bottom / cover no-repeat;
+  background: #05050a url("/assets/bananaflix2.jpg") center bottom / cover no-repeat;
   --fg: #f4f2ec;
   color: var(--fg);
   --muted: #b3b3c2;
@@ -489,7 +489,7 @@ td:first-child { color: var(--muted); width: 42%; }
 
 /* ── Comparison matrix ──
    Six products across, so it scrolls sideways on a phone rather than shrinking
-   to unreadable. Opal's column is tinted the whole way down — with this many
+   to unreadable. BananaFlix's column is tinted the whole way down — with this many
    columns you lose track of which one you are reading. */
 .matrix { min-width: 780px; font-size: 13.5px; }
 .matrix th, .matrix td { padding: 12px 14px; white-space: nowrap; }

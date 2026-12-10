@@ -114,8 +114,8 @@ export const PLATFORMS: Platform[] = [
     ],
     counts: /macos|\.dmg/,
     next: [
-      "Open the .dmg and drag Opal to Applications.",
-      "macOS may call it “damaged” — it is not notarized. Run `sudo xattr -cr /Applications/Opal.app` once, or use the install script, which skips that dialog.",
+      "Open the .dmg and drag BananaFlix to Applications.",
+      "macOS may call it “damaged” — it is not notarized. Run `sudo xattr -cr /Applications/BananaFlix.app` once, or use the install script, which skips that dialog.",
     ],
   },
   {
@@ -134,8 +134,8 @@ export const PLATFORMS: Platform[] = [
     ],
     counts: /linux|\.appimage|\.deb|\.rpm|\.pkg\.tar\.zst/,
     next: [
-      "Make it executable: `chmod +x Opal-*.AppImage`, then run it.",
-      "Wayland needs `SDL_VIDEODRIVER=wayland`; the .deb, .rpm and Arch .pkg.tar.zst are on the releases page, and Arch users can run `yay -S opal-media-player-bin`.",
+      "Make it executable: `chmod +x BananaFlix-*.AppImage`, then run it.",
+      "Wayland needs `SDL_VIDEODRIVER=wayland`; the .deb, .rpm and Arch .pkg.tar.zst are on the releases page, and Arch users can run `yay -S bananaflix-media-player-bin`.",
     ],
   },
   {
@@ -158,29 +158,29 @@ export const PLATFORMS: Platform[] = [
   {
     id: "chrome",
     icon: "🧩",
-    title: "Opal Connect",
+    title: "BananaFlix Connect",
     short: "Extension (Chrome · Edge)",
     meta: "Chrome · Edge",
     match: [["opal-connect", "chrome"]],
     files: [{ label: "chrome.zip", hint: "load unpacked", needles: ["opal-connect", "chrome"] }],
-    counts: /opal-connect.*chrome/,
+    counts: /bananaflix-connect.*chrome/,
     next: [
       "Unzip it, open `chrome://extensions`, turn on Developer mode, then “Load unpacked”.",
-      "Opal has to be running — the extension talks to it on port 41595.",
+      "BananaFlix has to be running — the extension talks to it on port 41595.",
     ],
   },
   {
     id: "firefox",
     icon: "🦊",
-    title: "Opal Connect",
+    title: "BananaFlix Connect",
     short: "Extension (Firefox)",
     meta: "Firefox",
     match: [["opal-connect", "firefox"]],
     files: [{ label: "firefox.zip", hint: "temporary add-on", needles: ["opal-connect", "firefox"] }],
-    counts: /opal-connect.*firefox/,
+    counts: /bananaflix-connect.*firefox/,
     next: [
       "Open `about:debugging` › This Firefox › Load Temporary Add-on, and pick the zip.",
-      "Opal has to be running — the extension talks to it on port 41595.",
+      "BananaFlix has to be running — the extension talks to it on port 41595.",
     ],
   },
 ];

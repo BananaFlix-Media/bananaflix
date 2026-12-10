@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Wrap the *debug* binary (zig-out/bin/opal) in a lightweight .app skeleton so
-# macOS gives the dev run a real bundle identity: "Opal" (uppercase) in the menu
+# Wrap the *debug* binary (zig-out/bin/bananaflix) in a lightweight .app skeleton so
+# macOS gives the dev run a real bundle identity: "BananaFlix" (uppercase) in the menu
 # bar, the logo in the Dock + native About panel, and the Credits.rtf About body.
 #
 # Why this exists: a bare Mach-O binary has no bundle, so macOS names the app
-# after the executable file ("opal", lowercase) and the "About" panel is the
+# after the executable file ("bananaflix", lowercase) and the "About" panel is the
 # empty generic one with a folder icon. SDL's macOS backend reads the name from
 # CFBundleName/CFBundleDisplayName (or the process name) — it never consults
 # SDL_HINT_APP_NAME — so only a real bundle fixes this.
@@ -15,16 +15,16 @@
 # .app. Resource symlinks also support Finder launches with CWD=/ while
 # keeping development edits to engines, scripts, and web assets live.
 #
-# Prints the path to launch on success (Contents/MacOS/Opal).
+# Prints the path to launch on success (Contents/MacOS/BananaFlix).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="$ROOT/zig-out/bin/opal"
-APP="$ROOT/dist/Opal-dev.app"
+BIN="$ROOT/zig-out/bin/bananaflix"
+APP="$ROOT/dist/BananaFlix-dev.app"
 MACOS="$APP/Contents/MacOS"
 RES="$APP/Contents/Resources"
 FRAMEWORKS="$APP/Contents/Frameworks"
-EXE="$MACOS/Opal"
+EXE="$MACOS/BananaFlix"
 
 [ -f "$BIN" ] || { echo "[dev-app] ERROR: $BIN missing (build first)" >&2; exit 1; }
 
@@ -37,15 +37,15 @@ if [ ! -f "$APP/Contents/Info.plist" ]; then
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleDisplayName</key><string>Opal</string>
-    <key>CFBundleName</key><string>Opal</string>
-    <key>CFBundleIdentifier</key><string>com.debpalash.opal.dev</string>
-    <key>CFBundleExecutable</key><string>Opal</string>
-    <key>CFBundleIconFile</key><string>opal</string>
+    <key>CFBundleDisplayName</key><string>BananaFlix</string>
+    <key>CFBundleName</key><string>BananaFlix</string>
+    <key>CFBundleIdentifier</key><string>com.salemnopturn.bananaflix.dev</string>
+    <key>CFBundleExecutable</key><string>BananaFlix</string>
+    <key>CFBundleIconFile</key><string>bananaflix</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>dev</string>
     <key>CFBundleVersion</key><string>dev</string>
-    <key>NSHumanReadableCopyright</key><string>© 2026 Palash Deb — GPL-3.0. Play everything.</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 BananaFlix contributors · OpalPlayer by Palash Deb · GPL-3.0.</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>CFBundleDocumentTypes</key>
@@ -103,17 +103,17 @@ PLIST
 fi
 
 # ── Icon (reuse the release bundle's icns if present, else generate) ──
-if [ ! -f "$RES/opal.icns" ]; then
-    if [ -f "$ROOT/dist/Opal.app/Contents/Resources/opal.icns" ]; then
-        cp "$ROOT/dist/Opal.app/Contents/Resources/opal.icns" "$RES/opal.icns"
-    elif [ -f "$ROOT/assets/opal_logo.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
-        SET="$RES/opal.iconset"; mkdir -p "$SET"
+if [ ! -f "$RES/bananaflix.icns" ]; then
+    if [ -f "$ROOT/dist/BananaFlix.app/Contents/Resources/bananaflix.icns" ]; then
+        cp "$ROOT/dist/BananaFlix.app/Contents/Resources/bananaflix.icns" "$RES/bananaflix.icns"
+    elif [ -f "$ROOT/assets/bananaflix_logo.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
+        SET="$RES/bananaflix.iconset"; mkdir -p "$SET"
         for S in 16 32 64 128 256 512; do
-            sips -s format png -z "$S" "$S" "$ROOT/assets/opal_logo.png" --out "$SET/icon_${S}x${S}.png" >/dev/null 2>&1 || true
+            sips -s format png -z "$S" "$S" "$ROOT/assets/bananaflix_logo.png" --out "$SET/icon_${S}x${S}.png" >/dev/null 2>&1 || true
             D=$((S * 2))
-            sips -s format png -z "$D" "$D" "$ROOT/assets/opal_logo.png" --out "$SET/icon_${S}x${S}@2x.png" >/dev/null 2>&1 || true
+            sips -s format png -z "$D" "$D" "$ROOT/assets/bananaflix_logo.png" --out "$SET/icon_${S}x${S}@2x.png" >/dev/null 2>&1 || true
         done
-        iconutil -c icns "$SET" -o "$RES/opal.icns" 2>/dev/null || true
+        iconutil -c icns "$SET" -o "$RES/bananaflix.icns" 2>/dev/null || true
         rm -rf "$SET"
     fi
 fi
@@ -131,8 +131,8 @@ for resource in plugins-manifest.json manga-sources-sfw.json; do
 done
 [ ! -d "$ROOT/assets/browser-integration" ] || ln -sfn "$ROOT/assets/browser-integration" "$RES/browser-integration"
 [ ! -f "$ROOT/zig-out/bin/zig-bypassdpi" ] || ln -sfn "$ROOT/zig-out/bin/zig-bypassdpi" "$RES/zig-bypassdpi"
-[ ! -f "$ROOT/zig-out/bin/opal-mcp" ] || ln -sfn "$ROOT/zig-out/bin/opal-mcp" "$MACOS/opal-mcp"
-[ ! -x "$ROOT/zig-out/bin/opal-source-helper" ] || ln -sfn "$ROOT/zig-out/bin/opal-source-helper" "$MACOS/opal-source-helper"
+[ ! -f "$ROOT/zig-out/bin/bananaflix-mcp" ] || ln -sfn "$ROOT/zig-out/bin/bananaflix-mcp" "$MACOS/bananaflix-mcp"
+[ ! -x "$ROOT/zig-out/bin/bananaflix-source-helper" ] || ln -sfn "$ROOT/zig-out/bin/bananaflix-source-helper" "$MACOS/bananaflix-source-helper"
 
 # Remove the previous executable first: older bundles hardlinked it to BIN.
 # Patching or signing a hardlink would also mutate Zig's original build output.

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Opal — official one-command installer / updater / version manager.
+# BananaFlix — official one-command installer / updater / version manager.
 #
-#   curl -fsSL https://raw.githubusercontent.com/OpalPlayer/OpalPlayer/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/salemnopturn/bananaflix/main/scripts/install.sh | sh
 #
 # Commands (pass after the script, or via `sh -s -- <cmd>` when piping):
 #   install        install the latest release (default)
@@ -10,21 +10,21 @@
 #   list-versions  show available release tags
 #
 # Options / env:
-#   OPAL_VERSION=v0.1.0   pin any released version (default: latest)
-#   OPAL_PREFIX=~/.local  Linux install prefix (default)
-#   OPAL_SYSTEM=1        use the distro package manager instead (needs root/sudo)
+#   BANANAFLIX_VERSION=v0.1.0   pin any released version (default: latest)
+#   BANANAFLIX_PREFIX=~/.local  Linux install prefix (default)
+#   BANANAFLIX_SYSTEM=1        use the distro package manager instead (needs root/sudo)
 #
 # Per-platform behavior:
-#   macOS (Apple silicon)  Opal.app → /Applications  (Homebrew tap once live:
-#                          brew install debpalash/tap/opal)
-#   Debian/Ubuntu          verified .deb extracted under $OPAL_PREFIX
-#   other Linux            AppImage → $OPAL_PREFIX/bin + desktop entry
+#   macOS (Apple silicon)  BananaFlix.app → /Applications  (Homebrew tap once live:
+#                          brew install salemnopturn/tap/bananaflix)
+#   Debian/Ubuntu          verified .deb extracted under $BANANAFLIX_PREFIX
+#   other Linux            AppImage → $BANANAFLIX_PREFIX/bin + desktop entry
 #                          (both paths require no root)
-#   Linux, OPAL_SYSTEM=1   native .deb/.rpm/Pacman package (root/sudo required)
+#   Linux, BANANAFLIX_SYSTEM=1   native .deb/.rpm/Pacman package (root/sudo required)
 #   Windows                not handled by this script (deliberately — a sh
 #                          installer is the wrong tool there). Download the
 #                          .msi installer or the portable .zip from
-#                          https://github.com/OpalPlayer/OpalPlayer/releases
+#                          https://github.com/salemnopturn/bananaflix/releases
 #
 # Standard Linux artifacts require glibc 2.38+. Releases from v0.8.8 include
 # a private-runtime .deb for Debian/Ubuntu hosts with glibc 2.31–2.37.
@@ -33,21 +33,21 @@
 # Every download is verified against the release's SHA256SUMS.txt.
 set -eu
 
-REPO="OpalPlayer/OpalPlayer"
+REPO="salemnopturn/bananaflix"
 API="https://api.github.com/repos/$REPO"
 DL="https://github.com/$REPO/releases/download"
-STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opal"
+STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/bananaflix"
 RECEIPT="$STATE_DIR/.install-method"
 
-say()  { printf '\033[35m◆ opal\033[0m %s\n' "$*"; }
-die()  { printf '\033[31m✗ opal\033[0m %s\n' "$*" >&2; exit 1; }
+say()  { printf '\033[35m◆ bananaflix\033[0m %s\n' "$*"; }
+die()  { printf '\033[31m✗ bananaflix\033[0m %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 need_curl() { have curl || die "curl is required"; }
 
 resolve_version() {
-    if [ -n "${OPAL_VERSION:-}" ]; then
-        VERSION="$OPAL_VERSION"
+    if [ -n "${BANANAFLIX_VERSION:-}" ]; then
+        VERSION="$BANANAFLIX_VERSION"
     else
         need_curl
         # Capture first, parse second — `curl | grep -m1` makes curl die on
@@ -97,32 +97,32 @@ install_macos() {
     # on most machines — while the self-contained .app sat one line below, unused.
     #
     # The .app vendors its own mpv/SDL/etc, so it needs no Homebrew, no toolchain
-    # and no compile. Homebrew is now opt-in for people who want the `opal` CLI on
+    # and no compile. Homebrew is now opt-in for people who want the `bananaflix` CLI on
     # PATH: OPAL_USE_BREW=1.
     if [ "${OPAL_USE_BREW:-0}" = "1" ]; then
         have brew || die "OPAL_USE_BREW=1 but brew is not installed"
         say "installing the CLI via Homebrew tap (OPAL_USE_BREW=1)"
-        brew install debpalash/tap/opal
+        brew install salemnopturn/tap/bananaflix
         receipt brew
-        say "done — run: opal"
+        say "done — run: bananaflix"
         return
     fi
 
-    fetch "Opal-$VER-macos-arm64.app.zip" "$TMP/opal.app.zip"
+    fetch "BananaFlix-$VER-macos-arm64.app.zip" "$TMP/bananaflix.app.zip"
     target="/Applications"
     [ -w "$target" ] || target="$HOME/Applications"
     mkdir -p "$target"
-    rm -rf "$target/Opal.app"
-    ditto -xk "$TMP/opal.app.zip" "$target/"
+    rm -rf "$target/BananaFlix.app"
+    ditto -xk "$TMP/bananaflix.app.zip" "$target/"
     # Belt & suspenders: strip any quarantine flag so Gatekeeper never shows
     # the "damaged" dialog (we're ad-hoc signed, not notarized). curl doesn't
     # set the flag, but a re-downloaded zip that passed through a browser or
     # shared folder might carry it. chmod first: bundles built before the
     # 444-dylib fix shipped read-only files that make xattr fail without it.
-    chmod -R u+w "$target/Opal.app" 2>/dev/null || true
-    xattr -cr "$target/Opal.app" 2>/dev/null || true
+    chmod -R u+w "$target/BananaFlix.app" 2>/dev/null || true
+    xattr -cr "$target/BananaFlix.app" 2>/dev/null || true
     receipt "app:$target"
-    say "installed → $target/Opal.app"
+    say "installed → $target/BananaFlix.app"
 }
 
 as_root() {
@@ -131,47 +131,47 @@ as_root() {
     elif have sudo; then
         sudo "$@"
     else
-        die "OPAL_SYSTEM=1 needs root or sudo; omit OPAL_SYSTEM for a user-local install"
+        die "BANANAFLIX_SYSTEM=1 needs root or sudo; omit BANANAFLIX_SYSTEM for a user-local install"
     fi
 }
 
 install_linux_system() {
     if have apt-get; then
-        fetch "$DEB_ASSET" "$TMP/opal.deb"
+        fetch "$DEB_ASSET" "$TMP/bananaflix.deb"
         say "installing system .deb"
-        as_root apt-get install -y "$TMP/opal.deb"
-        receipt deb; say "done — run: opal"; return
+        as_root apt-get install -y "$TMP/bananaflix.deb"
+        receipt deb; say "done — run: bananaflix"; return
     fi
     if have dnf; then
-        fetch "opal-$VER-1.x86_64.rpm" "$TMP/opal.rpm"
+        fetch "bananaflix-$VER-1.x86_64.rpm" "$TMP/bananaflix.rpm"
         say "installing system .rpm"
-        as_root dnf install -y "$TMP/opal.rpm"
-        receipt rpm; say "done — run: opal"; return
+        as_root dnf install -y "$TMP/bananaflix.rpm"
+        receipt rpm; say "done — run: bananaflix"; return
     fi
     if have zypper; then
-        fetch "opal-$VER-1.x86_64.rpm" "$TMP/opal.rpm"
+        fetch "bananaflix-$VER-1.x86_64.rpm" "$TMP/bananaflix.rpm"
         say "installing system .rpm"
-        as_root zypper --non-interactive install --allow-unsigned-rpm "$TMP/opal.rpm"
-        receipt rpm; say "done — run: opal"; return
+        as_root zypper --non-interactive install --allow-unsigned-rpm "$TMP/bananaflix.rpm"
+        receipt rpm; say "done — run: bananaflix"; return
     fi
     if have pacman; then
-        fetch "opal-$VER-1-x86_64.pkg.tar.zst" "$TMP/opal.pkg.tar.zst"
+        fetch "bananaflix-$VER-1-x86_64.pkg.tar.zst" "$TMP/bananaflix.pkg.tar.zst"
         say "installing system Pacman package"
-        as_root pacman -U --noconfirm "$TMP/opal.pkg.tar.zst"
-        receipt pacman; say "done — run: opal"; return
+        as_root pacman -U --noconfirm "$TMP/bananaflix.pkg.tar.zst"
+        receipt pacman; say "done — run: bananaflix"; return
     fi
     if have yay || have paru; then
         for helper in yay paru; do
-            if have "$helper" && "$helper" -Si opal-media-player-bin >/dev/null 2>&1; then
+            if have "$helper" && "$helper" -Si bananaflix-bin >/dev/null 2>&1; then
                 say "installing from the AUR via $helper"
-                "$helper" -S --noconfirm opal-media-player-bin
-                receipt aur; say "done — run: opal"; return
+                "$helper" -S --noconfirm bananaflix-bin
+                receipt aur; say "done — run: bananaflix"; return
             fi
         done
-        die "opal-media-player-bin is not reachable through yay or paru; omit OPAL_SYSTEM for a user-local install"
+        die "bananaflix-bin is not reachable through yay or paru; omit BANANAFLIX_SYSTEM for a user-local install"
     fi
 
-    die "no supported system package manager found; omit OPAL_SYSTEM for a user-local install"
+    die "no supported system package manager found; omit BANANAFLIX_SYSTEM for a user-local install"
 }
 
 write_linux_desktop() {
@@ -179,20 +179,20 @@ write_linux_desktop() {
     bindir="$prefix/bin"
     appdir="$prefix/share/applications"
     mkdir -p "$appdir"
-    cat > "$appdir/opal.desktop" <<EOF
+    cat > "$appdir/bananaflix.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Opal
+Name=BananaFlix
 GenericName=Media Suite
 Comment=Play everything — media player, universal search, torrent streaming, local AI
-TryExec=$bindir/opal
-Exec=$bindir/opal %U
-Icon=opal
+TryExec=$bindir/bananaflix
+Exec=$bindir/bananaflix %U
+Icon=bananaflix
 Terminal=false
 Categories=AudioVideo;Video;Player;
 MimeType=video/x-matroska;video/mp4;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/mp2t;video/ogg;video/x-flv;video/x-ms-wmv;video/x-ms-asf;video/3gpp;video/3gpp2;audio/mpeg;audio/flac;audio/mp4;audio/aac;audio/ogg;audio/opus;audio/x-wav;audio/x-matroska;audio/x-mpegurl;audio/x-ms-wma;audio/x-aiff;application/x-mpegURL;application/vnd.apple.mpegurl;application/x-bittorrent;audio/x-scpls;x-scheme-handler/magnet;
 StartupNotify=true
-StartupWMClass=opal
+StartupWMClass=bananaflix
 EOF
     have update-desktop-database && update-desktop-database "$appdir" >/dev/null 2>&1 || true
 }
@@ -201,34 +201,34 @@ install_linux_local_deb() {
     prefix="$1"
     root="$TMP/deb-root"
     bindir="$prefix/bin"
-    libdir="$prefix/lib/opal"
+    libdir="$prefix/lib/bananaflix"
     icondir="$prefix/share/icons/hicolor/scalable/apps"
 
-    fetch "$DEB_ASSET" "$TMP/opal.deb"
+    fetch "$DEB_ASSET" "$TMP/bananaflix.deb"
     mkdir -p "$root"
-    dpkg-deb -x "$TMP/opal.deb" "$root" || die "could not unpack the .deb for a user-local install"
-    [ -x "$root/usr/bin/opal" ] || die "the .deb does not contain usr/bin/opal"
-    [ -f "$root/usr/lib/opal/engines/nova2.py" ] || die "the .deb is missing Opal's runtime resources"
+    dpkg-deb -x "$TMP/bananaflix.deb" "$root" || die "could not unpack the .deb for a user-local install"
+    [ -x "$root/usr/bin/bananaflix" ] || die "the .deb does not contain usr/bin/bananaflix"
+    [ -f "$root/usr/lib/bananaflix/engines/nova2.py" ] || die "the .deb is missing BananaFlix's runtime resources"
 
     mkdir -p "$bindir" "$icondir"
     rm -rf "$libdir"
     mkdir -p "$libdir"
-    cp "$root/usr/bin/opal" "$libdir/opal"
-    cp -R "$root/usr/lib/opal/." "$libdir/"
-    chmod +x "$libdir/opal"
-    if [ -f "$root/usr/share/icons/hicolor/scalable/apps/opal.svg" ]; then
-        cp "$root/usr/share/icons/hicolor/scalable/apps/opal.svg" "$icondir/opal.svg"
+    cp "$root/usr/bin/bananaflix" "$libdir/bananaflix"
+    cp -R "$root/usr/lib/bananaflix/." "$libdir/"
+    chmod +x "$libdir/bananaflix"
+    if [ -f "$root/usr/share/icons/hicolor/scalable/apps/bananaflix.svg" ]; then
+        cp "$root/usr/share/icons/hicolor/scalable/apps/bananaflix.svg" "$icondir/bananaflix.svg"
     fi
 
     # Keep the command on PATH while the actual executable sits beside its
-    # private library and resource tree. That layout lets Opal find nova2 and
-    # the plugin manifests without relying on /usr/lib/opal or the caller's CWD.
-    cat > "$bindir/opal" <<'EOF'
+    # private library and resource tree. That layout lets BananaFlix find nova2 and
+    # the plugin manifests without relying on /usr/lib/bananaflix or the caller's CWD.
+    cat > "$bindir/bananaflix" <<'EOF'
 #!/bin/sh
 bindir=$(CDPATH= cd "$(dirname "$0")" && pwd)
-exec "$bindir/../lib/opal/opal" "$@"
+exec "$bindir/../lib/bananaflix/bananaflix" "$@"
 EOF
-    chmod +x "$bindir/opal"
+    chmod +x "$bindir/bananaflix"
     write_linux_desktop "$prefix"
 }
 
@@ -237,21 +237,21 @@ install_linux_local_appimage() {
     bindir="$prefix/bin"
     icondir="$prefix/share/icons/hicolor/scalable/apps"
     mkdir -p "$bindir" "$icondir"
-    fetch "Opal-$VER-x86_64.AppImage" "$bindir/opal"
-    chmod +x "$bindir/opal"
+    fetch "BananaFlix-$VER-x86_64.AppImage" "$bindir/bananaflix"
+    chmod +x "$bindir/bananaflix"
 
     # The release AppImage carries the same icon as the native packages.
     # Extraction does not require FUSE; failure is harmless and leaves the
     # desktop environment's generic application icon as a fallback.
-    if (cd "$TMP" && "$bindir/opal" --appimage-extract opal.svg >/dev/null 2>&1); then
-        cp "$TMP/squashfs-root/opal.svg" "$icondir/opal.svg"
+    if (cd "$TMP" && "$bindir/bananaflix" --appimage-extract bananaflix.svg >/dev/null 2>&1); then
+        cp "$TMP/squashfs-root/bananaflix.svg" "$icondir/bananaflix.svg"
     fi
     write_linux_desktop "$prefix"
 }
 
 install_linux_local() {
     # Default on every distribution: install only below the user prefix.
-    prefix="${OPAL_PREFIX:-$HOME/.local}"
+    prefix="${BANANAFLIX_PREFIX:-$HOME/.local}"
     if have dpkg-deb; then
         # Prefer extraction over the AppImage on Debian-family systems. The
         # native package includes the complete engines/scripts/web resource
@@ -264,15 +264,15 @@ install_linux_local() {
     receipt "local-prefix:$prefix"
     bindir="$prefix/bin"
     case ":$PATH:" in *":$bindir:"*) ;; *) say "note: add $bindir to your PATH" ;; esac
-    say "installed without sudo → $bindir/opal"
-    say "run now: $bindir/opal"
+    say "installed without sudo → $bindir/bananaflix"
+    say "run now: $bindir/bananaflix"
 }
 
 require_linux_glibc() {
     # Select by the actual host ABI and the release checksum manifest. Older
     # tags remain installable only on their supported runtime; never fall back
     # to the modern executable on an old host or change an existing install.
-    DEB_ASSET="opal_${VER}_amd64.deb"
+    DEB_ASSET="bananaflix_${VER}_amd64.deb"
     have getconf || die "cannot check the Linux runtime: getconf is required (glibc 2.38 or newer)"
     libc_info=$(getconf GNU_LIBC_VERSION 2>/dev/null) \
         || die "prebuilt Linux releases require glibc 2.38 or newer; could not detect glibc. See https://github.com/$REPO#building-from-source"
@@ -298,7 +298,7 @@ require_linux_glibc() {
     fi
     if [ "$libc_major" -eq 2 ] && [ "$libc_minor" -lt 38 ]; then
         have dpkg-deb || die "the compatibility package requires dpkg-deb (Debian/Ubuntu); detected glibc $libc_version"
-        DEB_ASSET="opal_${VER}_compat_amd64.deb"
+        DEB_ASSET="bananaflix_${VER}_compat_amd64.deb"
         need_curl
         if ! curl -fsSL -o "$TMP/compat-checksums" "$DL/$VERSION/SHA256SUMS.txt" \
             || ! awk -v asset="$DEB_ASSET" '$2 == asset { found=1 } END { exit !found }' "$TMP/compat-checksums"; then
@@ -315,10 +315,10 @@ install_linux() {
     [ "$arch" = "x86_64" ] || die "no prebuilt $arch Linux binaries yet — build from source: https://github.com/$REPO#get-it"
     require_linux_glibc
 
-    case "${OPAL_SYSTEM:-0}" in
+    case "${BANANAFLIX_SYSTEM:-0}" in
         0) install_linux_local ;;
         1) install_linux_system ;;
-        *) die "OPAL_SYSTEM must be 0 or 1" ;;
+        *) die "BANANAFLIX_SYSTEM must be 0 or 1" ;;
     esac
 }
 
@@ -341,35 +341,35 @@ do_install() {
 }
 
 do_uninstall() {
-    [ -f "$RECEIPT" ] || die "no install receipt at $RECEIPT — was Opal installed by this script?"
+    [ -f "$RECEIPT" ] || die "no install receipt at $RECEIPT — was BananaFlix installed by this script?"
     method=$(cut -d' ' -f1 "$RECEIPT")
     case "$method" in
-        brew)        brew uninstall opal ;;
-        deb)         sudo apt-get remove -y opal ;;
-        rpm)         { have dnf && sudo dnf remove -y opal; } || sudo zypper --non-interactive remove opal ;;
-        pacman)      as_root pacman -R --noconfirm opal ;;
-        aur)         sudo pacman -R --noconfirm opal-media-player-bin ;;
-        app:*)       rm -rf "${method#app:}/Opal.app" ;;
+        brew)        brew uninstall bananaflix ;;
+        deb)         sudo apt-get remove -y bananaflix ;;
+        rpm)         { have dnf && sudo dnf remove -y bananaflix; } || sudo zypper --non-interactive remove bananaflix ;;
+        pacman)      as_root pacman -R --noconfirm bananaflix ;;
+        aur)         sudo pacman -R --noconfirm bananaflix-bin ;;
+        app:*)       rm -rf "${method#app:}/BananaFlix.app" ;;
         local-prefix:*)
             prefix="${method#local-prefix:}"
-            rm -f "$prefix/bin/opal" \
-                  "$prefix/share/applications/opal.desktop" \
-                  "$prefix/share/icons/hicolor/scalable/apps/opal.svg"
-            rm -rf "$prefix/lib/opal"
+            rm -f "$prefix/bin/bananaflix" \
+                  "$prefix/share/applications/bananaflix.desktop" \
+                  "$prefix/share/icons/hicolor/scalable/apps/bananaflix.svg"
+            rm -rf "$prefix/lib/bananaflix"
             ;;
         # Backward compatibility with receipts written by v0.6.5 and older.
         appimage-prefix:*)
             prefix="${method#appimage-prefix:}"
-            rm -f "$prefix/bin/opal" \
-                  "$prefix/share/applications/opal.desktop" \
-                  "$prefix/share/icons/hicolor/scalable/apps/opal.svg"
+            rm -f "$prefix/bin/bananaflix" \
+                  "$prefix/share/applications/bananaflix.desktop" \
+                  "$prefix/share/icons/hicolor/scalable/apps/bananaflix.svg"
             ;;
-        appimage:*)  rm -f "${method#appimage:}/opal" \
-                           "${XDG_DATA_HOME:-$HOME/.local/share}/applications/opal.desktop" ;;
+        appimage:*)  rm -f "${method#appimage:}/bananaflix" \
+                           "${XDG_DATA_HOME:-$HOME/.local/share}/applications/bananaflix.desktop" ;;
         *) die "unknown install method: $method" ;;
     esac
     rm -f "$RECEIPT"
-    say "uninstalled. Config/history in ~/.config/opal is preserved — delete it yourself if you want a clean slate."
+    say "uninstalled. Config/history in ~/.config/bananaflix is preserved — delete it yourself if you want a clean slate."
 }
 
 do_list() {

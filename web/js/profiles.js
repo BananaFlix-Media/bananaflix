@@ -27,7 +27,7 @@ async function loadProfiles() {
     }
     $('profile-kid-form').hidden = !$('profile-kid-target').options.length;
     syncKidForm();
-    $('profile-status').textContent = 'Switching profiles restarts this Opal. Administrator access is required.';
+    $('profile-status').textContent = 'Switching profiles restarts this BananaFlix. Administrator access is required.';
   } catch (error) { $('profile-status').textContent = error.message; }
 }
 function syncKidForm() {
@@ -67,7 +67,7 @@ $('profile-form').onsubmit = async event => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.pin_of === 'owner' ? 'Enter the owner profile PIN.' : data.error || 'Could not switch profiles');
     $('profile-pin').value = '';
-    $('profile-status').textContent = data.restarting ? 'Opal is restarting. Refresh profiles when it reconnects.' : 'This profile is already active.';
+    $('profile-status').textContent = data.restarting ? 'BananaFlix is restarting. Refresh profiles when it reconnects.' : 'This profile is already active.';
   } catch (error) { $('profile-status').textContent = error.message; }
   finally { $('profile-switch').disabled = false; }
 };

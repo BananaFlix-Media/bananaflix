@@ -207,7 +207,7 @@ pub fn completeSeason(tmdb_id: i32, season: i32, tmdb_body: ?[]const u8, imdb: [
 }
 
 /// Worker threads. TMDB found no show for `query`: append TVDB matches that
-/// carry an identity Opal can open (a TMDB id, or an IMDb id for the keyless
+/// carry an identity BananaFlix can open (a TMDB id, or an IMDb id for the keyless
 /// Cinemeta path) as catalog rows. Returns how many were added.
 pub fn searchFallback(query: []const u8, out: *std.ArrayListUnmanaged(state.TmdbItem)) usize {
     if (!hasKey()) return 0;

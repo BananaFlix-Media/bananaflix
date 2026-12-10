@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove Opal build artifacts.
+# Remove BananaFlix build artifacts.
 #
 #   ./scripts/clean.sh             local build outputs (fast rebuild, deps kept)
 #   ./scripts/clean.sh --bundle    + the packaged .app bundles in dist/
@@ -46,9 +46,9 @@ drop .zig-cache
 drop zig-out
 
 if (( BUNDLES )); then
-    drop dist/Opal.app
-    drop dist/Opal-dev.app
-    drop dist/OpalMenubar.app
+    drop dist/BananaFlix.app
+    drop dist/BananaFlix-dev.app
+    drop dist/BananaFlixMenubar.app
     for dmg in dist/*.dmg; do
         [ -e "$dmg" ] || continue
         drop "$dmg"

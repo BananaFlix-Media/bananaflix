@@ -99,7 +99,7 @@ fn addToWanted() void {
         return;
     };
     switch (wanted.add(.{ .kind = parsed.kind, .title = parsed.title, .year = parsed.year, .season = parsed.season, .episode = parsed.episode })) {
-        .added => say("Added to Wanted. Opal will search and download it."),
+        .added => say("Added to Wanted. BananaFlix will search and download it."),
         .exists => say("Already on the Wanted list"),
         .invalid => |why| say(why),
         .full => say("The Wanted list is full"),
@@ -131,7 +131,7 @@ fn playCandidate(c: *const shared.UiCand, queue_only: bool) void {
         state.showToastTyped(switch (e) {
             error.stale, error.not_shared => "That page was replaced: share it again",
             error.missing => "That stream is not available",
-            error.busy => "Opal is busy opening other media, try again",
+            error.busy => "BananaFlix is busy opening other media, try again",
         }, .warning);
         return;
     };
@@ -266,9 +266,9 @@ fn renderBrowsers() void {
     const view = pairingNow();
     if (link_count == 0) {
         note(@src(), if (view.active)
-            "No browser paired yet. Install Opal Connect (extension/README.md), then enter this code on its setup page."
+            "No browser paired yet. Install BananaFlix Connect (extension/README.md), then enter this code on its setup page."
         else
-            "Connect your browser to send pages and streams to Opal.", theme.colors.text_secondary);
+            "Connect your browser to send pages and streams to BananaFlix.", theme.colors.text_secondary);
     }
     if (view.active) {
         if (!@import("builtin").is_test) {
@@ -316,7 +316,7 @@ fn renderSharedPage() void {
 
     if (!page.present) {
         surfaces.iconTile(@src(), icons.tvg.lucide.send, theme.colors.text_secondary, 32);
-        note(@src(), "Nothing shared. Use “Share this page with Opal” in your browser. Only pages you explicitly share are sent.", theme.colors.text_secondary);
+        note(@src(), "Nothing shared. Use “Share this page with BananaFlix” in your browser. Only pages you explicitly share are sent.", theme.colors.text_secondary);
         return;
     }
 

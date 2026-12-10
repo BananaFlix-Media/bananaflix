@@ -207,9 +207,9 @@ def test_linux_ships_resources():
     missing = [r for r in _RESOURCES if r not in yml]
     if missing:
         return "fail", "Linux .deb/.rpm ships no " + ", ".join(missing)
-    if "/usr/lib/opal/engines" not in yml:
-        return "fail", "engines/ must install where detectResourceRoot probes (/usr/lib/opal)"
-    return "pass", "nfpm ships the resource payload under /usr/lib/opal"
+    if "/usr/lib/bananaflix/engines" not in yml:
+        return "fail", "engines/ must install where detectResourceRoot probes (/usr/lib/bananaflix)"
+    return "pass", "nfpm ships the resource payload under /usr/lib/bananaflix"
 
 
 @test("packaging: macOS bundle ships the browser bridge", "Windows")
@@ -227,8 +227,8 @@ def test_resource_root_probes_prefix():
     if not m:
         return "fail", "main.zig has no fn detectResourceRoot()"
     body = m.group(1)
-    if "/usr/lib/opal/" not in body:
-        return "fail", "detectResourceRoot does not probe /usr/lib/opal (distro install)"
+    if "/usr/lib/bananaflix/" not in body:
+        return "fail", "detectResourceRoot does not probe /usr/lib/bananaflix (distro install)"
     return "pass", "detectResourceRoot falls back to the distro install prefix"
 
 

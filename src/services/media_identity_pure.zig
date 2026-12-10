@@ -12,7 +12,7 @@
 //!   and across absolute-vs-season episode numbering. It answers `.unknown`
 //!   rather than guess when the two sides share no evidence.
 //! - `Targets` + `actions` turn "where can this play" into explicit, ordered
-//!   actions with fixed labels ("Play here", "Play on Opal", "Queue", ...).
+//!   actions with fixed labels ("Play here", "Play on BananaFlix", "Queue", ...).
 //! - `Progress` carries resume position and watched state using the same
 //!   thresholds as server progress sync.
 //! - `writeJson` is the one wire shape; `Selection` tokens stop a late async
@@ -358,7 +358,7 @@ pub const Action = enum {
     pub fn label(self: Action) []const u8 {
         return switch (self) {
             .play_here => "Play here",
-            .play_on_opal => "Play on Opal",
+            .play_on_opal => "Play on BananaFlix",
             .queue => "Queue",
             .download => "Download",
             .details => "View details",
@@ -384,7 +384,7 @@ pub fn primaryFor(source: []const u8) Action {
 pub const MAX_ACTIONS = 4;
 
 /// Ordered, explicit actions. When the primary verb is playback, every real
-/// target gets its own labelled action — "Play here" and "Play on Opal" are
+/// target gets its own labelled action — "Play here" and "Play on BananaFlix" are
 /// never folded into one toggle-dependent button. Queue follows playback.
 pub fn actions(primary: Action, targets: Targets, out: *[MAX_ACTIONS]Action) []const Action {
     var n: usize = 0;
@@ -448,7 +448,7 @@ pub const Card = struct {
 ///  "season":1,"episode":1,"absolute":null,
 ///  "resume":0,"duration":0,"watched":false,
 ///  "targets":{"here":"none","opal":true,"queue":true,"download":false},
-///  "actions":[{"id":"play_on_opal","label":"Play on Opal"},{"id":"queue","label":"Queue"}]}
+///  "actions":[{"id":"play_on_opal","label":"Play on BananaFlix"},{"id":"queue","label":"Queue"}]}
 pub fn writeJson(w: *std.Io.Writer, card: Card) !void {
     const id = card.identity;
     try w.writeAll("{\"key\":\"");
@@ -660,12 +660,12 @@ test "fromCatalog: TMDB row with IMDb text, non-TMDB numeric ids ignored" {
     try testing.expect(!music.ids.any());
 }
 
-test "actions: explicit Play here / Play on Opal / Queue when targets coexist" {
+test "actions: explicit Play here / Play on BananaFlix / Queue when targets coexist" {
     var out: [MAX_ACTIONS]Action = undefined;
     const all = actions(.play_on_opal, .{ .here = .direct, .opal = true, .queue = true }, &out);
     try testing.expectEqualSlices(Action, &.{ .play_here, .play_on_opal, .queue }, all);
     try testing.expectEqualStrings("Play here", all[0].label());
-    try testing.expectEqualStrings("Play on Opal", all[1].label());
+    try testing.expectEqualStrings("Play on BananaFlix", all[1].label());
     try testing.expectEqualStrings("Queue", all[2].label());
     // A browser that cannot decode it gets no "Play here" at all.
     try testing.expectEqualSlices(Action, &.{.play_on_opal}, actions(.play_on_opal, .{ .here = .unsupported, .opal = true }, &out));
@@ -719,7 +719,7 @@ test "writeJson: canonical wire shape" {
         "{\"key\":\"series:imdb:tt0944947:s1e1\",\"kind\":\"episode\",\"ids\":{\"imdb\":\"tt0944947\",\"tmdb\":1399}," ++
             "\"season\":1,\"episode\":1,\"absolute\":null,\"resume\":120,\"duration\":3600,\"watched\":false," ++
             "\"targets\":{\"here\":\"none\",\"opal\":true,\"queue\":true,\"download\":false}," ++
-            "\"actions\":[{\"id\":\"play_on_opal\",\"label\":\"Play on Opal\"},{\"id\":\"queue\",\"label\":\"Queue\"}]}",
+            "\"actions\":[{\"id\":\"play_on_opal\",\"label\":\"Play on BananaFlix\"},{\"id\":\"queue\",\"label\":\"Queue\"}]}",
         buf[0..w.end],
     );
     const parsed = try std.json.parseFromSlice(std.json.Value, testing.allocator, buf[0..w.end], .{});

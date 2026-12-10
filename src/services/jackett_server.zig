@@ -79,7 +79,7 @@ fn accept(line: []const u8) void {
     put(&base, event.base);
     put(&key, event.apikey);
     ready = true;
-    put(&status, "Jackett is running inside Opal.");
+    put(&status, "Jackett is running inside BananaFlix.");
     mutex.unlock();
     state.wakeUi();
 }
@@ -93,7 +93,7 @@ fn worker() void {
         state.wakeUi();
     }
     const python = @import("../core/pybin.zig").python() orelse {
-        setStatus("Opal's Python runtime is unavailable.");
+        setStatus("BananaFlix's Python runtime is unavailable.");
         return;
     };
     var cfg: [512]u8 = undefined;

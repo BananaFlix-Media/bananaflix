@@ -30,7 +30,7 @@ pub fn parseKind(value: []const u8) ContentKind {
     return .other;
 }
 
-/// A denormalized cross-vertical library row (fixed buffers per Opal convention).
+/// A denormalized cross-vertical library row (fixed buffers per BananaFlix convention).
 pub const LibraryItem = struct {
     // A local shelf can retrieve an oversized key or link on click without
     // copying kilobytes of paths into every card on every frame.

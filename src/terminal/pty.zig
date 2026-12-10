@@ -247,7 +247,7 @@ fn spawnPosix(
     // handle EAGAIN themselves.
     const flags = c.fcntl(master, F_GETFL);
     if (flags >= 0) _ = c.fcntl(master, F_SETFL, flags | O_NONBLOCK);
-    // Opal's other children (scheduled agent runs, mpv, ...) must not inherit the
+    // BananaFlix's other children (scheduled agent runs, mpv, ...) must not inherit the
     // master: they could read the terminal or type into it.
     _ = c.fcntl(master, F_SETFD, FD_CLOEXEC);
     return .{ .master = master, .pid = pid };

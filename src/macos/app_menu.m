@@ -60,13 +60,13 @@ int opal_app_menu_poll(void) {
 
 // SDL/AppKit read this before creating the application menu for bare binaries.
 void opal_app_identity_init(void) {
-    [NSProcessInfo processInfo].processName = @"Opal";
+    [NSProcessInfo processInfo].processName = @"BananaFlix";
 }
 
-@interface OpalMenuTarget : NSObject
+@interface BananaFlixMenuTarget : NSObject
 @end
 
-@implementation OpalMenuTarget
+@implementation BananaFlixMenuTarget
 - (void)showAbout:(id)sender {
     (void)sender;
     opal_menu_push(OPAL_MENU_ABOUT);
@@ -85,15 +85,15 @@ void opal_app_identity_init(void) {
 - (void)playPause:(id)sender { (void)sender; opal_menu_push(OPAL_MENU_PLAY_PAUSE); }
 - (void)seekBack:(id)sender { (void)sender; opal_menu_push(OPAL_MENU_SEEK_BACK); }
 - (void)seekForward:(id)sender { (void)sender; opal_menu_push(OPAL_MENU_SEEK_FORWARD); }
-- (void)toggleOpalFullscreen:(id)sender { (void)sender; opal_menu_push(OPAL_MENU_FULLSCREEN); }
+- (void)toggleBananaFlixFullscreen:(id)sender { (void)sender; opal_menu_push(OPAL_MENU_FULLSCREEN); }
 - (void)openHelp:(id)sender {
     (void)sender;
-    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"https://github.com/OpalPlayer/OpalPlayer"]];
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"https://github.com/salemnopturn/bananaflix"]];
 }
 @end
 
-void opal_app_menu_test_new_tab(void) { [[OpalMenuTarget new] newBrowserTab:nil]; }
-void opal_app_menu_test_close(void) { [[OpalMenuTarget new] closeTabOrWindow:nil]; }
+void opal_app_menu_test_new_tab(void) { [[BananaFlixMenuTarget new] newBrowserTab:nil]; }
+void opal_app_menu_test_close(void) { [[BananaFlixMenuTarget new] closeTabOrWindow:nil]; }
 
 static NSMenuItem *opal_item(NSString *title, SEL action, NSString *key, id target) {
     NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title action:action keyEquivalent:key ?: @""];
@@ -115,12 +115,12 @@ void opal_app_menu_init(const unsigned char *logo, size_t logo_len) {
     @autoreleasepool {
         NSImage *icon = [[NSImage alloc] initWithData:[NSData dataWithBytes:logo length:logo_len]];
         if (icon) NSApp.applicationIconImage = icon;
-        static OpalMenuTarget *target;
-        target = [OpalMenuTarget new];
+        static BananaFlixMenuTarget *target;
+        target = [BananaFlixMenuTarget new];
         NSMenu *bar = [NSMenu new];
 
-        NSMenu *app = [[NSMenu alloc] initWithTitle:@"Opal"];
-        [app addItem:opal_item(@"About Opal", @selector(showAbout:), @"", target)];
+        NSMenu *app = [[NSMenu alloc] initWithTitle:@"BananaFlix"];
+        [app addItem:opal_item(@"About BananaFlix", @selector(showAbout:), @"", target)];
         [app addItem:[NSMenuItem separatorItem]];
         [app addItem:opal_item(@"Settings…", @selector(openSettings:), @",", target)];
         [app addItem:[NSMenuItem separatorItem]];
@@ -130,14 +130,14 @@ void opal_app_menu_init(const unsigned char *logo, size_t logo_len) {
         [app addItem:servicesItem];
         [NSApp setServicesMenu:services];
         [app addItem:[NSMenuItem separatorItem]];
-        [app addItem:opal_item(@"Hide Opal", @selector(hide:), @"h", nil)];
+        [app addItem:opal_item(@"Hide BananaFlix", @selector(hide:), @"h", nil)];
         NSMenuItem *hideOthers = opal_item(@"Hide Others", @selector(hideOtherApplications:), @"h", nil);
         hideOthers.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
         [app addItem:hideOthers];
         [app addItem:opal_item(@"Show All", @selector(unhideAllApplications:), @"", nil)];
         [app addItem:[NSMenuItem separatorItem]];
-        [app addItem:opal_item(@"Quit Opal", @selector(terminate:), @"q", nil)];
-        opal_add_menu(bar, @"Opal", app);
+        [app addItem:opal_item(@"Quit BananaFlix", @selector(terminate:), @"q", nil)];
+        opal_add_menu(bar, @"BananaFlix", app);
 
         NSMenu *file = [[NSMenu alloc] initWithTitle:@"File"];
         [file addItem:opal_item(@"Open…", @selector(openFile:), @"o", target)];
@@ -163,7 +163,7 @@ void opal_app_menu_init(const unsigned char *logo, size_t logo_len) {
         [view addItem:opal_item(@"Search", @selector(showSearch:), @"f", target)];
         [view addItem:opal_item(@"Browse", @selector(showBrowse:), @"2", target)];
         [view addItem:[NSMenuItem separatorItem]];
-        NSMenuItem *fullscreen = opal_item(@"Toggle Full Screen", @selector(toggleOpalFullscreen:), @"f", target);
+        NSMenuItem *fullscreen = opal_item(@"Toggle Full Screen", @selector(toggleBananaFlixFullscreen:), @"f", target);
         fullscreen.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagControl;
         [view addItem:fullscreen];
         opal_add_menu(bar, @"View", view);
@@ -183,7 +183,7 @@ void opal_app_menu_init(const unsigned char *logo, size_t logo_len) {
         [NSApp setWindowsMenu:window];
 
         NSMenu *help = [[NSMenu alloc] initWithTitle:@"Help"];
-        [help addItem:opal_item(@"Opal Help", @selector(openHelp:), @"?", target)];
+        [help addItem:opal_item(@"BananaFlix Help", @selector(openHelp:), @"?", target)];
         opal_add_menu(bar, @"Help", help);
         [NSApp setHelpMenu:help];
 
@@ -192,7 +192,7 @@ void opal_app_menu_init(const unsigned char *logo, size_t logo_len) {
 }
 
 /// Unified title bar (opt-in): content extends under a transparent title bar
-/// so Opal's own top bar shares the row with the window buttons. Returns the
+/// so BananaFlix's own top bar shares the row with the window buttons. Returns the
 /// width (pt) the bar must leave free on the left for the traffic lights, or 0
 /// when the window could not be reached (nothing changed).
 double opal_window_unify_titlebar(void *sdl_window) {

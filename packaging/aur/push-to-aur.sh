@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Publish/refresh the AUR packages (opal-media-player and its -bin variant).
+# Publish/refresh the AUR packages (bananaflix and its -bin variant).
 #
 # Two modes:
 #
 # 1) Local Arch box (interactive, for first-time bootstrap):
 #      ./push-to-aur.sh                # both packages
-#      ./push-to-aur.sh opal-media-player-bin  # just one
+#      ./push-to-aur.sh bananaflix-bin  # just one
 #    Requires: an AUR account with your SSH key registered, `pacman-contrib`
 #    (for updpkgsums), `pkgconf`. Run on an Arch host so `makepkg -f` proves
 #    the build actually works before pushing.
@@ -27,12 +27,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# `opal` belongs to the Open Phone Abstraction Library on AUR. Use a unique,
+# `bananaflix` belongs to the Open Phone Abstraction Library on AUR. Use a unique,
 # product-specific namespace rather than trying to overwrite that package.
 if [[ $# -gt 0 ]]; then
   PKGS=("$@")
 else
-  PKGS=(opal-media-player opal-media-player-bin)
+  PKGS=(bananaflix bananaflix-bin)
 fi
 
 release_tag=${AUR_RELEASE_TAG:-${GITHUB_REF_NAME:-}}
@@ -68,7 +68,7 @@ skip_makepkg=0
 
 for pkg in "${PKGS[@]}"; do
   case "$pkg" in
-    opal-media-player|opal-media-player-bin) ;;
+    bananaflix|bananaflix-bin) ;;
     *) echo "error: unknown AUR package '$pkg'." >&2; exit 2 ;;
   esac
   if [[ ! -f "$pkg/PKGBUILD" ]]; then
@@ -131,4 +131,4 @@ for pkg in "${PKGS[@]}"; do
   rm -rf "$workdir"
   echo "✓ $pkg pushed"
 done
-echo "Done. yay -S opal-media-player-bin (or opal-media-player) should now resolve."
+echo "Done. yay -S bananaflix-bin (or bananaflix) should now resolve."

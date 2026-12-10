@@ -1,10 +1,10 @@
 name: Release
 
 # Tag `vX.Y.Z` → build platform artifacts → publish a GitHub Release →
-# push `opal-media-player` + `opal-media-player-bin` PKGBUILDs to AUR.
+# push `bananaflix` + `bananaflix-bin` PKGBUILDs to AUR.
 #
 # Coverage today:
-#   • macos-arm64    — Opal.app bundle (zip) + bare binary tarball    [primary]
+#   • macos-arm64    — BananaFlix.app bundle (zip) + bare binary tarball    [primary]
 #   • linux-x86_64   — tarball + .deb + .rpm + Pacman + AppImage + .run
 #   • windows-x86_64 — portable .zip + .msi (MSYS2/MINGW64 build +   [ALPHA]
 #                      vendored MS onnxruntime; see the job for why)
@@ -12,7 +12,7 @@ name: Release
 #                      (ios-ipa.yml; never blocks the desktop release)
 #   • android        — debug-signed sideload APK, attached after publish [preview]
 #                      (android-apk.yml; never blocks the desktop release)
-#   • aur            — opal-media-player source + prebuilt -bin      [gated]
+#   • aur            — bananaflix source + prebuilt -bin      [gated]
 #                      (binary tarball repackage); gated on
 #                      AUR_PUBLISH_ENABLED='true' + AUR_SSH_PRIVATE_KEY secret.
 #
@@ -39,8 +39,8 @@ permissions:
   contents: write
 
 env:
-  OPAL_RELEASE_TAG: ${{ inputs.version || github.ref_name }}
-  OPAL_REFRESH_DESKTOP: ${{ inputs.refresh_desktop || false }}
+  BANANAFLIX_RELEASE_TAG: ${{ inputs.version || github.ref_name }}
+  BANANAFLIX_REFRESH_DESKTOP: ${{ inputs.refresh_desktop || false }}
 
 jobs:
   validate-release:
@@ -49,9 +49,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate release tag and app version
-        run: python3 scripts/check-release-version.py "$OPAL_RELEASE_TAG"
+        run: python3 scripts/check-release-version.py "$BANANAFLIX_RELEASE_TAG"
       - name: Require a fresh release visual
-        run: python3 scripts/release-media.py "$OPAL_RELEASE_TAG"
+        run: python3 scripts/release-media.py "$BANANAFLIX_RELEASE_TAG"
 
   macos-arm64:
     needs: validate-release
@@ -77,25 +77,25 @@ jobs:
         # work out of the box (build.zig reads these env vars). Absent secrets
         # resolve to "" — the build just falls back to bring-your-own-key.
         env:
-          OPAL_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
-          OPAL_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
+          BANANAFLIX_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+          BANANAFLIX_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
         run: ./scripts/build-app.sh
       - name: Package
         run: |
-          VERSION="${OPAL_RELEASE_TAG#v}"
-          ditto -c -k --keepParent dist/Opal.app "Opal-${VERSION}-macos-arm64.app.zip"
-          tar -C zig-out/bin -czf "opal-${VERSION}-macos-arm64.tar.gz" opal opal-mcp
-          # build-app.sh also emits dist/Opal-<ver>.dmg when create-dmg is present
-          if ls dist/Opal-*.dmg >/dev/null 2>&1; then
-            mv dist/Opal-*.dmg "Opal-${VERSION}-macos-arm64.dmg"
+          VERSION="${BANANAFLIX_RELEASE_TAG#v}"
+          ditto -c -k --keepParent dist/BananaFlix.app "BananaFlix-${VERSION}-macos-arm64.app.zip"
+          tar -C zig-out/bin -czf "bananaflix-${VERSION}-macos-arm64.tar.gz" bananaflix bananaflix-mcp
+          # build-app.sh also emits dist/BananaFlix-<ver>.dmg when create-dmg is present
+          if ls dist/BananaFlix-*.dmg >/dev/null 2>&1; then
+            mv dist/BananaFlix-*.dmg "BananaFlix-${VERSION}-macos-arm64.dmg"
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: macos-arm64
           path: |
-            Opal-*-macos-arm64.app.zip
-            Opal-*-macos-arm64.dmg
-            opal-*-macos-arm64.tar.gz
+            BananaFlix-*-macos-arm64.app.zip
+            BananaFlix-*-macos-arm64.dmg
+            bananaflix-*-macos-arm64.tar.gz
           if-no-files-found: error
 
   linux-x86_64:
@@ -131,8 +131,8 @@ jobs:
       - name: Build (ReleaseSafe)
         # Bake the default TMDB/OMDb keys into the release binary (see build.zig).
         env:
-          OPAL_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
-          OPAL_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
+          BANANAFLIX_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+          BANANAFLIX_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
         # -Dcpu is NOT optional for a release artifact. Without it, zig build
         # targets the NATIVE cpu, so the binary bakes in whatever ISA the
         # GitHub runner happened to have — and that pool is heterogeneous.
@@ -149,27 +149,27 @@ jobs:
         # v0.6.1 shipped an AVX-512 binary. Prove it from the artifact, not
         # from the command line. Verified to reject the real v0.6.1 binary
         # (305 symbols) and accept v0.6.0 (0).
-        run: python3 scripts/check-isa-baseline.py zig-out/bin/opal
+        run: python3 scripts/check-isa-baseline.py zig-out/bin/bananaflix
       - name: Package binary tarball
         run: |
-          VERSION="${OPAL_RELEASE_TAG#v}"
-          mkdir -p opal-${VERSION}-linux-x86_64
-          cp zig-out/bin/opal zig-out/bin/opal-mcp opal-${VERSION}-linux-x86_64/
-          cp libtorrent_wrapper.so opal-${VERSION}-linux-x86_64/ 2>/dev/null || true
-          cp LICENSE docs/NOTICE.md README.md opal-${VERSION}-linux-x86_64/
-          cp -R docs/licenses opal-${VERSION}-linux-x86_64/
-          mkdir -p opal-${VERSION}-linux-x86_64/scripts opal-${VERSION}-linux-x86_64/web
-          cp -r engines opal-${VERSION}-linux-x86_64/
-          cp scripts/camoufox_bridge.py opal-${VERSION}-linux-x86_64/scripts/
-          cp -R web/. opal-${VERSION}-linux-x86_64/web/
-          cp assets/logo.svg opal-${VERSION}-linux-x86_64/web/icon.svg
+          VERSION="${BANANAFLIX_RELEASE_TAG#v}"
+          mkdir -p bananaflix-${VERSION}-linux-x86_64
+          cp zig-out/bin/bananaflix zig-out/bin/bananaflix-mcp bananaflix-${VERSION}-linux-x86_64/
+          cp libtorrent_wrapper.so bananaflix-${VERSION}-linux-x86_64/ 2>/dev/null || true
+          cp LICENSE docs/NOTICE.md README.md bananaflix-${VERSION}-linux-x86_64/
+          cp -R docs/licenses bananaflix-${VERSION}-linux-x86_64/
+          mkdir -p bananaflix-${VERSION}-linux-x86_64/scripts bananaflix-${VERSION}-linux-x86_64/web
+          cp -r engines bananaflix-${VERSION}-linux-x86_64/
+          cp scripts/camoufox_bridge.py bananaflix-${VERSION}-linux-x86_64/scripts/
+          cp -R web/. bananaflix-${VERSION}-linux-x86_64/web/
+          cp assets/logo.svg bananaflix-${VERSION}-linux-x86_64/web/icon.svg
           cp data/plugins-manifest.json data/manga-sources-sfw.json \
-            opal-${VERSION}-linux-x86_64/
+            bananaflix-${VERSION}-linux-x86_64/
           # Desktop entry + icon ride along so downstream repackagers
-          # (AUR opal-media-player-bin, etc.) can install them from this artifact.
-          cp packaging/opal.desktop opal-${VERSION}-linux-x86_64/
-          cp assets/logo.svg opal-${VERSION}-linux-x86_64/opal.svg
-          tar czf "opal-${VERSION}-linux-x86_64.tar.gz" opal-${VERSION}-linux-x86_64
+          # (AUR bananaflix-bin, etc.) can install them from this artifact.
+          cp packaging/bananaflix.desktop bananaflix-${VERSION}-linux-x86_64/
+          cp assets/logo.svg bananaflix-${VERSION}-linux-x86_64/bananaflix.svg
+          tar czf "bananaflix-${VERSION}-linux-x86_64.tar.gz" bananaflix-${VERSION}-linux-x86_64
       - name: Package .deb + .rpm + Pacman (nfpm)
         run: |
           # nfpm has no apt package — pin a release binary from GitHub.
@@ -178,34 +178,34 @@ jobs:
             "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VER}/nfpm_${NFPM_VER}_Linux_x86_64.tar.gz"
           tar xzf nfpm.tgz nfpm
           # packaging/nfpm.yaml interpolates ${VERSION} from the environment.
-          export VERSION="${OPAL_RELEASE_TAG#v}"
-          ./nfpm package -f packaging/nfpm.yaml -p deb -t "opal_${VERSION}_amd64.deb"
-          ./nfpm package -f packaging/nfpm.yaml -p rpm -t "opal-${VERSION}-1.x86_64.rpm"
-          ./nfpm package -f packaging/nfpm.yaml -p archlinux -t "opal-${VERSION}-1-x86_64.pkg.tar.zst"
+          export VERSION="${BANANAFLIX_RELEASE_TAG#v}"
+          ./nfpm package -f packaging/nfpm.yaml -p deb -t "bananaflix_${VERSION}_amd64.deb"
+          ./nfpm package -f packaging/nfpm.yaml -p rpm -t "bananaflix-${VERSION}-1.x86_64.rpm"
+          ./nfpm package -f packaging/nfpm.yaml -p archlinux -t "bananaflix-${VERSION}-1-x86_64.pkg.tar.zst"
       - name: Package AppImage
         run: |
-          VERSION="${OPAL_RELEASE_TAG#v}"
+          VERSION="${BANANAFLIX_RELEASE_TAG#v}"
           # Keep the executable beside its private wrapper and runtime resources
           # so main.zig's executable-relative lookup works without /usr paths.
           # The resource tree is essential: torrent search shells out to nova2,
           # Plugins reads its manifest, and Web Remote serves web/index.html.
-          mkdir -p AppDir/usr/lib/opal/scripts AppDir/usr/lib/opal/web
-          cp libtorrent_wrapper.so AppDir/usr/lib/opal/
-          cp -r engines AppDir/usr/lib/opal/
-          cp scripts/camoufox_bridge.py AppDir/usr/lib/opal/scripts/
-          cp -R web/. AppDir/usr/lib/opal/web/
-          cp assets/logo.svg AppDir/usr/lib/opal/web/icon.svg
-          cp data/plugins-manifest.json data/manga-sources-sfw.json AppDir/usr/lib/opal/
-          cp -R docs/licenses AppDir/usr/lib/opal/
-          cp packaging/opal.desktop AppDir/opal.desktop
-          cp assets/logo.svg AppDir/opal.svg
+          mkdir -p AppDir/usr/lib/bananaflix/scripts AppDir/usr/lib/bananaflix/web
+          cp libtorrent_wrapper.so AppDir/usr/lib/bananaflix/
+          cp -r engines AppDir/usr/lib/bananaflix/
+          cp scripts/camoufox_bridge.py AppDir/usr/lib/bananaflix/scripts/
+          cp -R web/. AppDir/usr/lib/bananaflix/web/
+          cp assets/logo.svg AppDir/usr/lib/bananaflix/web/icon.svg
+          cp data/plugins-manifest.json data/manga-sources-sfw.json AppDir/usr/lib/bananaflix/
+          cp -R docs/licenses AppDir/usr/lib/bananaflix/
+          cp packaging/bananaflix.desktop AppDir/bananaflix.desktop
+          cp assets/logo.svg AppDir/bananaflix.svg
           cp assets/logo.svg AppDir/.DirIcon
           cp packaging/AppRun AppDir/AppRun
           chmod +x AppDir/AppRun
 
           # linuxdeploy scans every ELF already in the AppDir. Keep the main
           # executable out of that scan and deploy only the private torrent
-          # wrapper's runtime closure. Pulling in Opal's entire desktop and
+          # wrapper's runtime closure. Pulling in BananaFlix's entire desktop and
           # media graph makes the artifact larger and more prone to loader
           # conflicts without addressing the missing torrent SONAME.
           LINUXDEPLOY_VER=1-alpha-20251107-1
@@ -214,29 +214,29 @@ jobs:
           chmod +x linuxdeploy
           NO_STRIP=1 ./linuxdeploy --appimage-extract-and-run \
             --appdir AppDir \
-            --deploy-deps-only AppDir/usr/lib/opal/libtorrent_wrapper.so \
+            --deploy-deps-only AppDir/usr/lib/bananaflix/libtorrent_wrapper.so \
             --custom-apprun packaging/AppRun
 
           # linuxdeploy includes the runner's OpenSSL 3 libraries through the
           # torrent wrapper closure. A newer distro loads its own libcurl and
           # libngtcp2 against that older bundled libssl via AppRun's
           # LD_LIBRARY_PATH; Arch then fails on missing OPENSSL_3.2/3.5 symbols
-          # before Opal starts (#54). Use the host's matching OpenSSL pair for
+          # before BananaFlix starts (#54). Use the host's matching OpenSSL pair for
           # both bundled and host consumers instead. The supported glibc 2.38+
           # distributions supply libssl.so.3 and libcrypto.so.3.
           find AppDir/usr/lib \( -name 'libssl.so*' -o -name 'libcrypto.so*' \) -delete
           test -z "$(find AppDir/usr/lib \( -name 'libssl.so*' -o -name 'libcrypto.so*' \) -print -quit)"
 
 
-          # Add Opal after dependency deployment so linuxdeploy cannot rewrite
+          # Add BananaFlix after dependency deployment so linuxdeploy cannot rewrite
           # its runpath or recursively bundle the host's media stack.
-          cp zig-out/bin/opal AppDir/usr/lib/opal/
-          cp zig-out/bin/opal-mcp AppDir/usr/lib/opal/
+          cp zig-out/bin/bananaflix AppDir/usr/lib/bananaflix/
+          cp zig-out/bin/bananaflix-mcp AppDir/usr/lib/bananaflix/
 
           # Test the bundle itself. A launch on this runner is not enough
           # because apt installed the same library into the host filesystem.
           TORRENT_SONAME="$(python3 scripts/elf-needed.py \
-            AppDir/usr/lib/opal/libtorrent_wrapper.so | \
+            AppDir/usr/lib/bananaflix/libtorrent_wrapper.so | \
             awk '/^libtorrent-rasterbar\.so/{print; exit}')"
           test -n "$TORRENT_SONAME"
           find -L AppDir/usr/lib -name "$TORRENT_SONAME" -type f -print -quit | grep -q .
@@ -246,18 +246,18 @@ jobs:
           curl -fsSL -o appimagetool \
             "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
           chmod +x appimagetool
-          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "Opal-${VERSION}-x86_64.AppImage"
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "BananaFlix-${VERSION}-x86_64.AppImage"
       - name: Verify AppImage runtime
         run: |
-          VERSION="${OPAL_RELEASE_TAG#v}"
-          APPIMAGE="Opal-${VERSION}-x86_64.AppImage"
+          VERSION="${BANANAFLIX_RELEASE_TAG#v}"
+          APPIMAGE="BananaFlix-${VERSION}-x86_64.AppImage"
           chmod +x "$APPIMAGE"
           ./"$APPIMAGE" --appimage-extract >/dev/null
 
           # Recheck the packaged filesystem before launch. This prevents a
           # runner-installed libtorrent from turning a broken artifact green.
           TORRENT_SONAME="$(python3 scripts/elf-needed.py \
-            squashfs-root/usr/lib/opal/libtorrent_wrapper.so | \
+            squashfs-root/usr/lib/bananaflix/libtorrent_wrapper.so | \
             awk '/^libtorrent-rasterbar\.so/{print; exit}')"
           test -n "$TORRENT_SONAME"
           find -L squashfs-root/usr/lib -name "$TORRENT_SONAME" -type f -print -quit | grep -q .
@@ -265,7 +265,7 @@ jobs:
           # libssl/libcrypto sneaks back into the packed LD_LIBRARY_PATH.
           test -z "$(find squashfs-root/usr/lib \( -name 'libssl.so*' -o -name 'libcrypto.so*' \) -print -quit)"
 
-          SMOKE_ROOT="$RUNNER_TEMP/opal-appimage-smoke"
+          SMOKE_ROOT="$RUNNER_TEMP/bananaflix-appimage-smoke"
           install -d "$SMOKE_ROOT/home" "$SMOKE_ROOT/config" \
             "$SMOKE_ROOT/data" "$SMOKE_ROOT/cache"
           install -d -m 700 "$SMOKE_ROOT/runtime"
@@ -278,24 +278,24 @@ jobs:
             XDG_RUNTIME_DIR="$SMOKE_ROOT/runtime" \
             SDL_AUDIODRIVER=dummy \
             timeout --signal=TERM 5s xvfb-run -a squashfs-root/AppRun \
-            >"$SMOKE_ROOT/opal.log" 2>&1
+            >"$SMOKE_ROOT/bananaflix.log" 2>&1
           STATUS=$?
           set -e
           if [ "$STATUS" -ne 124 ]; then
-            cat "$SMOKE_ROOT/opal.log"
+            cat "$SMOKE_ROOT/bananaflix.log"
             echo "AppImage exited before the five-second smoke window (status $STATUS)" >&2
             exit 1
           fi
       - name: Package .run installer (makeself)
         run: |
-          VERSION="${OPAL_RELEASE_TAG#v}"
+          VERSION="${BANANAFLIX_RELEASE_TAG#v}"
           # Staging dir is the self-extracting payload; install.sh runs from
           # inside it after extraction and copies into /usr/local (needs sudo).
           mkdir -p staging
-          cp zig-out/bin/opal zig-out/bin/opal-mcp staging/
+          cp zig-out/bin/bananaflix zig-out/bin/bananaflix-mcp staging/
           cp libtorrent_wrapper.so staging/
-          cp packaging/opal.desktop staging/
-          cp assets/logo.svg staging/opal.svg
+          cp packaging/bananaflix.desktop staging/
+          cp assets/logo.svg staging/bananaflix.svg
           cp LICENSE staging/
           cp -R docs/licenses staging/
           cp -r engines staging/
@@ -308,27 +308,27 @@ jobs:
           #!/bin/sh
           set -e
           PREFIX="${PREFIX:-/usr/local}"
-          install -Dm755 opal                  "$PREFIX/bin/opal"
-          install -Dm755 opal-mcp              "$PREFIX/bin/opal-mcp"
-          install -Dm755 libtorrent_wrapper.so "$PREFIX/lib/opal/libtorrent_wrapper.so"
-          cp -R engines scripts web licenses "$PREFIX/lib/opal/"
-          install -m644 plugins-manifest.json manga-sources-sfw.json "$PREFIX/lib/opal/"
-          install -Dm644 opal.desktop          "$PREFIX/share/applications/opal.desktop"
-          install -Dm644 opal.svg              "$PREFIX/share/icons/hicolor/scalable/apps/opal.svg"
-          echo "Opal installed to $PREFIX/bin/opal"
+          install -Dm755 bananaflix                  "$PREFIX/bin/bananaflix"
+          install -Dm755 bananaflix-mcp              "$PREFIX/bin/bananaflix-mcp"
+          install -Dm755 libtorrent_wrapper.so "$PREFIX/lib/bananaflix/libtorrent_wrapper.so"
+          cp -R engines scripts web licenses "$PREFIX/lib/bananaflix/"
+          install -m644 plugins-manifest.json manga-sources-sfw.json "$PREFIX/lib/bananaflix/"
+          install -Dm644 bananaflix.desktop          "$PREFIX/share/applications/bananaflix.desktop"
+          install -Dm644 bananaflix.svg              "$PREFIX/share/icons/hicolor/scalable/apps/bananaflix.svg"
+          echo "BananaFlix installed to $PREFIX/bin/bananaflix"
           EOF
           chmod +x staging/install.sh
-          makeself staging/ "opal-${VERSION}-linux-x86_64.run" "Opal ${VERSION}" ./install.sh
+          makeself staging/ "bananaflix-${VERSION}-linux-x86_64.run" "BananaFlix ${VERSION}" ./install.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x86_64
           path: |
-            opal-*-linux-x86_64.tar.gz
-            opal_*_amd64.deb
-            opal-*.x86_64.rpm
-            opal-*-x86_64.pkg.tar.zst
-            Opal-*-x86_64.AppImage
-            opal-*-linux-x86_64.run
+            bananaflix-*-linux-x86_64.tar.gz
+            bananaflix_*_amd64.deb
+            bananaflix-*.x86_64.rpm
+            bananaflix-*-x86_64.pkg.tar.zst
+            BananaFlix-*-x86_64.AppImage
+            bananaflix-*-linux-x86_64.run
           if-no-files-found: error
 
   # ── WINDOWS ALPHA ────────────────────────────────────────────────────────
@@ -422,22 +422,22 @@ jobs:
       - name: Build (ReleaseSafe)
         # Bake the default TMDB/OMDb keys into the release binary (see build.zig).
         env:
-          OPAL_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
-          OPAL_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
+          BANANAFLIX_TMDB_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+          BANANAFLIX_OMDB_KEY: ${{ secrets.OMDB_API_KEY }}
         # Pinned ISA baseline — see the linux job for why a native-cpu
         # release build is a bug, not an optimisation.
         run: zig build -Doptimize=safe -Dcpu=x86_64_v2
 
       - name: Verify ISA baseline
         # Same gate as the linux job — MSYS2 ships objdump.
-        run: python3 scripts/check-isa-baseline.py zig-out/bin/opal.exe
+        run: python3 scripts/check-isa-baseline.py zig-out/bin/bananaflix.exe
 
       - name: Stage portable payload (exe + wrapper + DLL closure)
         run: |
-          VERSION="${OPAL_RELEASE_TAG#v}"
+          VERSION="${BANANAFLIX_RELEASE_TAG#v}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p staging
-          cp zig-out/bin/opal.exe zig-out/bin/opal-mcp.exe staging/
+          cp zig-out/bin/bananaflix.exe zig-out/bin/bananaflix-mcp.exe staging/
           # Browser setup must work on a clean Windows install, where neither
           # python nor python3 is present. Bundle checksum-pinned uv; it creates
           # an isolated venv and downloads its own managed Python on demand.
@@ -464,7 +464,7 @@ jobs:
           # The vendored onnxruntime.dll lives outside MINGW_PREFIX, so the
           # prefix filter below never harvests it — stage it explicitly. It IS
           # in the exe's import table (linked via onnxruntime.lib), so a copy
-          # next to opal.exe is mandatory. providers_shared rides along: ORT
+          # next to bananaflix.exe is mandatory. providers_shared rides along: ORT
           # dlopens it whenever an execution provider is requested.
           cp "${ONNXRUNTIME_DIR}/lib/onnxruntime.dll" staging/
           cp "${ONNXRUNTIME_DIR}/lib/onnxruntime_providers_shared.dll" staging/ 2>/dev/null || true
@@ -557,25 +557,25 @@ jobs:
             || { echo "::error::engines/nova2.py missing from staging"; exit 1; }
           cp LICENSE docs/NOTICE.md staging/
           cat > staging/README.txt <<EOF
-          Opal ${VERSION} — portable Windows build (x86_64) — ALPHA
+          BananaFlix ${VERSION} — portable Windows build (x86_64) — ALPHA
 
           Windows support is alpha: it is the newest port and is not yet at
           parity with macOS and Linux. Expect rough edges. Bug reports at
-          https://github.com/OpalPlayer/OpalPlayer/issues are what move it forward.
+          https://github.com/salemnopturn/bananaflix/issues are what move it forward.
 
-          Run opal.exe. Keep every DLL in this folder next to it — they are
+          Run bananaflix.exe. Keep every DLL in this folder next to it — they are
           the MSYS2/MINGW64 runtime (plus Microsoft's onnxruntime and the
           VC++ runtime it needs) that the binary was built against.
 
-          Prefer a normal installer? Grab Opal-${VERSION}-windows-x86_64.msi
+          Prefer a normal installer? Grab BananaFlix-${VERSION}-windows-x86_64.msi
           from the same release page (Start Menu shortcut included).
 
-          https://github.com/OpalPlayer/OpalPlayer
+          https://github.com/salemnopturn/bananaflix
           EOF
           echo "--- staged payload ---"
           ls -l staging/
 
-      - name: Smoke test — launch opal.exe outside MSYS2 (issue #3 gate)
+      - name: Smoke test — launch bananaflix.exe outside MSYS2 (issue #3 gate)
         shell: pwsh
         run: |
           # pwsh here has no /mingw64/bin on PATH — the same DLL-search world
@@ -593,7 +593,7 @@ jobs:
           $staging = Join-Path $PWD 'staging'
           # Working directory = staging so torrent_wrapper.dll & friends
           # resolve exactly as they do for a user double-clicking the exe.
-          $proc = Start-Process -FilePath (Join-Path $staging 'opal.exe') `
+          $proc = Start-Process -FilePath (Join-Path $staging 'bananaflix.exe') `
             -WorkingDirectory $staging -PassThru
           # Cache the handle now — without this, .ExitCode is $null after the
           # process dies (long-standing Start-Process -PassThru quirk).
@@ -602,10 +602,10 @@ jobs:
           $alive = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
           if (-not $alive -or $proc.HasExited) {
             $code = if ($proc.HasExited) { $proc.ExitCode } else { 'unknown' }
-            Write-Host "::error::opal.exe died within 10s (exit code: $code) — incomplete DLL closure or CRT mismatch"
+            Write-Host "::error::bananaflix.exe died within 10s (exit code: $code) — incomplete DLL closure or CRT mismatch"
             exit 1
           }
-          Write-Host "opal.exe still running after 10s — launch smoke test passed"
+          Write-Host "bananaflix.exe still running after 10s — launch smoke test passed"
           Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
           exit 0
 
@@ -621,7 +621,7 @@ jobs:
       # SAC validates EVERY module it loads, not just the launched exe: the
       # ~50 MSYS2 DLLs in the closure and the MSI itself all have to be signed
       # too, which is why this signs the whole staged payload rather than
-      # opal.exe alone. Signing must also land BEFORE the zip and before heat
+      # bananaflix.exe alone. Signing must also land BEFORE the zip and before heat
       # harvests staging/, so both artifacts carry signed payloads.
       #
       # Trusted Signing issues RSA certificates. Do not switch to ECC: the
@@ -687,7 +687,7 @@ jobs:
 
       - name: Package portable zip
         shell: pwsh
-        run: Compress-Archive -Path staging\* -DestinationPath "opal-${env:VERSION}-windows-x86_64.zip"
+        run: Compress-Archive -Path staging\* -DestinationPath "bananaflix-${env:VERSION}-windows-x86_64.zip"
 
       - name: Package MSI (WiX 3)
         shell: pwsh
@@ -699,11 +699,11 @@ jobs:
           # suffix (0.3.1-rc1 -> 0.3.1). The artifact filename keeps the full
           # tag version.
           $msiVersion = ($env:VERSION -split '-')[0]
-          $sameVersion = if ($env:OPAL_REFRESH_DESKTOP -eq 'true') { 'yes' } else { 'no' }
+          $sameVersion = if ($env:BANANAFLIX_REFRESH_DESKTOP -eq 'true') { 'yes' } else { 'no' }
           $upgradeSchedule = if ($sameVersion -eq 'yes') { 'afterInstallInitialize' } else { 'afterInstallValidate' }
           # heat harvests the exact staged dir the zip ships, into the
-          # ComponentGroup "OpalFiles" referenced by packaging/windows/opal.wxs.
-          & "$wix\heat.exe" dir staging -nologo -cg OpalFiles -dr INSTALLFOLDER `
+          # ComponentGroup "BananaFlixFiles" referenced by packaging/windows/bananaflix.wxs.
+          & "$wix\heat.exe" dir staging -nologo -cg BananaFlixFiles -dr INSTALLFOLDER `
               -srd -sfrag -scom -sreg -gg -var var.StagingDir -out harvest.wxs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Every -d must be quoted: PowerShell's native-arg passing splits
@@ -712,14 +712,14 @@ jobs:
           & "$wix\candle.exe" -nologo -arch x64 `
               "-dProductVersion=$msiVersion" "-dStagingDir=staging" `
               "-dAllowSameVersionUpgrades=$sameVersion" "-dUpgradeSchedule=$upgradeSchedule" `
-              "-dIconPath=packaging\windows\opal.ico" `
-              packaging\windows\opal.wxs harvest.wxs
+              "-dIconPath=packaging\windows\bananaflix.ico" `
+              packaging\windows\bananaflix.wxs harvest.wxs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # -sval skips ICE validation: heat-generated fragments trip advisory
           # ICEs and validation needs an interactive session on some runners;
           # the produced MSI is unaffected.
-          & "$wix\light.exe" -nologo -sval opal.wixobj harvest.wixobj `
-              -o "Opal-${env:VERSION}-windows-x86_64.msi"
+          & "$wix\light.exe" -nologo -sval bananaflix.wixobj harvest.wixobj `
+              -o "BananaFlix-${env:VERSION}-windows-x86_64.msi"
           exit $LASTEXITCODE
 
       # The installer is itself a module SAC evaluates, and it is the first
@@ -742,7 +742,7 @@ jobs:
         if: env.SIGNING_ENABLED == 'true'
         shell: pwsh
         run: |
-          $msi = Get-ChildItem "Opal-*-windows-x86_64.msi" | Select-Object -First 1
+          $msi = Get-ChildItem "BananaFlix-*-windows-x86_64.msi" | Select-Object -First 1
           $sig = Get-AuthenticodeSignature $msi.FullName
           if (-not $sig.SignerCertificate) {
             Write-Host "::error::$($msi.Name) is unsigned"
@@ -756,8 +756,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $name = "Opal-${env:VERSION}-windows-x86_64.msi"
-          gh release download $env:OPAL_RELEASE_TAG -R $env:GITHUB_REPOSITORY -p $name -p SHA256SUMS.txt -D previous
+          $name = "BananaFlix-${env:VERSION}-windows-x86_64.msi"
+          gh release download $env:BANANAFLIX_RELEASE_TAG -R $env:GITHUB_REPOSITORY -p $name -p SHA256SUMS.txt -D previous
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $previous = (Resolve-Path "previous\$name").Path
           $line = Get-Content previous\SHA256SUMS.txt | Where-Object { $_ -match " [*]?$([regex]::Escape($name))$" }
@@ -767,20 +767,20 @@ jobs:
             $result = Start-Process msiexec.exe -ArgumentList "/i `"$installer`" /qn /norestart" -PassThru -Wait
             if ($result.ExitCode -notin 0, 3010) { throw "MSI install returned $($result.ExitCode)" }
           }
-          $installed = "$env:ProgramFiles\Opal\opal.exe"
-          if ((Get-FileHash $installed).Hash -ne (Get-FileHash staging\opal.exe).Hash) { throw 'Installed executable differs from the refreshed payload' }
-          $products = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -eq 'Opal' })
-          if ($products.Count -ne 1 -or $products[0].DisplayVersion -ne $env:VERSION) { throw 'Expected one Opal installation at the refreshed version' }
+          $installed = "$env:ProgramFiles\BananaFlix\bananaflix.exe"
+          if ((Get-FileHash $installed).Hash -ne (Get-FileHash staging\bananaflix.exe).Hash) { throw 'Installed executable differs from the refreshed payload' }
+          $products = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -eq 'BananaFlix' })
+          if ($products.Count -ne 1 -or $products[0].DisplayVersion -ne $env:VERSION) { throw 'Expected one BananaFlix installation at the refreshed version' }
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x86_64
           path: |
-            opal-*-windows-x86_64.zip
-            Opal-*-windows-x86_64.msi
+            bananaflix-*-windows-x86_64.zip
+            BananaFlix-*-windows-x86_64.msi
           if-no-files-found: error
 
-  # ── Browser extension (Opal Connect) ────────────────────────────────────
+  # ── Browser extension (BananaFlix Connect) ────────────────────────────────────
   # Builds the Chrome + Firefox packages and ships them as release assets.
   extension:
     if: ${{ !inputs.refresh_desktop }}
@@ -794,7 +794,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build Opal Connect (Chrome + Firefox)
+      - name: Build BananaFlix Connect (Chrome + Firefox)
         working-directory: extension
         run: |
           npm ci --ignore-scripts
@@ -807,7 +807,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: extension
-          path: extension/out/opal-connect-*.zip
+          path: extension/out/bananaflix-connect-*.zip
           if-no-files-found: error
 
   linux-compat:
@@ -819,6 +819,10 @@ jobs:
     secrets: inherit
 
   publish:
+    # Human approval gate: configure the `release` Environment with a required
+    # reviewer. Artifacts are built by the jobs above; this job only assembles
+    # checksums and publishes after approval.
+    environment: release
     # Tag releases need every platform package. Desktop refreshes retain
     # the other downloads and their checksums from the existing release.
     if: >-
@@ -846,9 +850,9 @@ jobs:
         run: |
           cd artifacts
           sha256sum * > SHA256SUMS.txt
-          if [ "$OPAL_REFRESH_DESKTOP" = true ]; then
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$OPAL_RELEASE_TAG" > "$RUNNER_TEMP/opal-previous-release.json"
-            python3 - "$RUNNER_TEMP/opal-previous-release.json" <<'PY'
+          if [ "$BANANAFLIX_REFRESH_DESKTOP" = true ]; then
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$BANANAFLIX_RELEASE_TAG" > "$RUNNER_TEMP/bananaflix-previous-release.json"
+            python3 - "$RUNNER_TEMP/bananaflix-previous-release.json" <<'PY'
           import json
           import pathlib
           import re
@@ -875,29 +879,29 @@ jobs:
         # "Full Changelog: compare/v0.6.2...v0.6.3" and nothing else. Ours
         # pairs the hand-written CHANGELOG.md section with the real commit list.
         run: |
-          ./scripts/release-notes.sh "${OPAL_RELEASE_TAG}" > RELEASE_NOTES.md
-          if [ "$OPAL_REFRESH_DESKTOP" = true ]; then
+          ./scripts/release-notes.sh "${BANANAFLIX_RELEASE_TAG}" > RELEASE_NOTES.md
+          if [ "$BANANAFLIX_REFRESH_DESKTOP" = true ]; then
             printf '\nThe macOS and Windows downloads were rebuilt from [%s](https://github.com/%s/commit/%s).\n' "${GITHUB_SHA:0:8}" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> RELEASE_NOTES.md
           fi
           cat RELEASE_NOTES.md
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ env.OPAL_RELEASE_TAG }}
+          tag_name: ${{ env.BANANAFLIX_RELEASE_TAG }}
           overwrite_files: true
           files: |
-            artifacts/Opal-*-macos-arm64.app.zip
-            artifacts/Opal-*-macos-arm64.dmg
-            artifacts/opal-*-macos-arm64.tar.gz
-            artifacts/opal-*-linux-x86_64.tar.gz
-            artifacts/opal-*-linux-compat-sources.tar.gz
-            artifacts/opal_*_amd64.deb
-            artifacts/opal-*.x86_64.rpm
-            artifacts/opal-*-x86_64.pkg.tar.zst
-            artifacts/Opal-*-x86_64.AppImage
-            artifacts/opal-*-linux-x86_64.run
-            artifacts/opal-*-windows-x86_64.zip
-            artifacts/Opal-*-windows-x86_64.msi
-            artifacts/opal-connect-*.zip
+            artifacts/BananaFlix-*-macos-arm64.app.zip
+            artifacts/BananaFlix-*-macos-arm64.dmg
+            artifacts/bananaflix-*-macos-arm64.tar.gz
+            artifacts/bananaflix-*-linux-x86_64.tar.gz
+            artifacts/bananaflix-*-linux-compat-sources.tar.gz
+            artifacts/bananaflix_*_amd64.deb
+            artifacts/bananaflix-*.x86_64.rpm
+            artifacts/bananaflix-*-x86_64.pkg.tar.zst
+            artifacts/BananaFlix-*-x86_64.AppImage
+            artifacts/bananaflix-*-linux-x86_64.run
+            artifacts/bananaflix-*-windows-x86_64.zip
+            artifacts/BananaFlix-*-windows-x86_64.msi
+            artifacts/bananaflix-connect-*.zip
             artifacts/SHA256SUMS.txt
           body_path: RELEASE_NOTES.md
           draft: false
@@ -919,8 +923,8 @@ jobs:
     secrets: inherit
 
   # ── AUR publish ─────────────────────────────────────────────────────────
-  # Auto-updates the uniquely named `opal-media-player` source package and its
-  # `-bin` variant on every vX.Y.Z tag. `opal` itself is an unrelated VoIP
+  # Auto-updates the uniquely named `bananaflix` source package and its
+  # `-bin` variant on every vX.Y.Z tag. `bananaflix` itself is an unrelated VoIP
   # library on AUR. Skipped until the deploy key is configured.
   aur:
     needs: publish
@@ -951,12 +955,12 @@ jobs:
           useradd -m builder
           chown -R builder "$GITHUB_WORKSPACE"
       # AUR_SKIP_MAKEPKG=1: the release job publishes metadata, it does not
-      # need to compile Opal a fourth time — ci.yml's native Arch job is the
+      # need to compile BananaFlix a fourth time — ci.yml's native Arch job is the
       # build proof.
       - name: Push PKGBUILDs to AUR
         env:
           AUR_CI: "1"
-          AUR_RELEASE_TAG: ${{ env.OPAL_RELEASE_TAG }}
+          AUR_RELEASE_TAG: ${{ env.BANANAFLIX_RELEASE_TAG }}
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
           AUR_USERNAME: ${{ vars.AUR_USERNAME }}
           AUR_EMAIL: ${{ vars.AUR_EMAIL }}
@@ -982,8 +986,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "$OPAL_RELEASE_TAG" --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP"
-          python3 scripts/update-formula.py "$OPAL_RELEASE_TAG" "$RUNNER_TEMP/SHA256SUMS.txt"
+          gh release download "$BANANAFLIX_RELEASE_TAG" --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP"
+          python3 scripts/update-formula.py "$BANANAFLIX_RELEASE_TAG" "$RUNNER_TEMP/SHA256SUMS.txt"
       - name: Push the formula to the tap
         env:
           HOMEBREW_TAP_CI: "1"

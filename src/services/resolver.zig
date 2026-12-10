@@ -965,7 +965,7 @@ threadlocal var thread_sink: ?*Sink = null;
 
 /// Warm the search cache for `query` WITHOUT touching the live results.
 ///
-/// This is the whole point of the sink. Opal already caches search results
+/// This is the whole point of the sink. BananaFlix already caches search results
 /// (SWR: `populateFromCache` / `storeToCache`), but only as a side effect of the
 /// user searching — so the first search for the next episode of a show they are
 /// mid-way through is always cold. Warming it in the background makes that one

@@ -1,6 +1,6 @@
 //! Merge planner for tracked shows that exist twice in the library.
 //!
-//! A show tracked while Opal had no TMDB key is stored under the keyless
+//! A show tracked while BananaFlix had no TMDB key is stored under the keyless
 //! catalog's synthetic id (a hash of its IMDb id). Add a key later, track the
 //! same show again, and the library holds it under its real TMDB id too: two
 //! rows in Watching. Both rows remember the same IMDb id in `tv_external_ids`,

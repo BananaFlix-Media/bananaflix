@@ -1,11 +1,11 @@
 //! The Agents page: coding agents (Claude Code, Codex, Gemini CLI) or a plain
-//! shell running inside Opal, in a terminal drawn by libghostty-vt.
+//! shell running inside BananaFlix, in a terminal drawn by libghostty-vt.
 //!
 //! The terminal state lives in `terminal/session.zig`; this file starts
-//! sessions in the Opal workspace (already wired to the opal MCP server), draws
+//! sessions in the BananaFlix workspace (already wired to the opal MCP server), draws
 //! the cell grid with dvui, and turns key, text, mouse and clipboard events into
 //! bytes for the program. While the terminal has focus it owns the keyboard, so
-//! Opal's single-key shortcuts stay quiet; click outside it to get them back.
+//! BananaFlix's single-key shortcuts stay quiet; click outside it to get them back.
 
 const page_controls = @import("browse_filters.zig");
 const std = @import("std");
@@ -115,7 +115,7 @@ pub fn shutdown() void {
     term_id = null;
 }
 
-/// True while the active terminal has keyboard focus. Opal's global shortcuts
+/// True while the active terminal has keyboard focus. BananaFlix's global shortcuts
 /// must leave keys alone then, or Ctrl+W (delete word) would close the window.
 pub fn capturesKeyboard() bool {
     const id = term_id orelse return false;
@@ -463,11 +463,11 @@ fn renderEmpty() void {
         .gravity_x = 0.5,
         .margin = .{ .x = 0, .y = 0, .w = 0, .h = 6 },
     });
-    _ = dvui.label(@src(), "Opens in Opal's workspace with the opal tools already connected.", .{}, .{
+    _ = dvui.label(@src(), "Opens in BananaFlix's workspace with the opal tools already connected.", .{}, .{
         .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
         .gravity_x = 0.5,
     });
-    _ = dvui.label(@src(), "While a terminal has focus it gets every key. Press Ctrl+Shift+Esc to give the keyboard back to Opal.", .{}, .{
+    _ = dvui.label(@src(), "While a terminal has focus it gets every key. Press Ctrl+Shift+Esc to give the keyboard back to BananaFlix.", .{}, .{
         .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
         .gravity_x = 0.5,
         .margin = .{ .x = 0, .y = 6, .w = 0, .h = 16 },
@@ -906,7 +906,7 @@ fn handleEvents(s: *Session, wd: *dvui.WidgetData, content: dvui.Rect.Physical, 
                     e.handle(@src(), wd);
                     continue;
                 }
-                // The way out: gives the keyboard back to Opal's shortcuts.
+                // The way out: gives the keyboard back to BananaFlix's shortcuts.
                 if (keymap.isReleaseChord(name, m)) {
                     e.handle(@src(), wd);
                     dvui.focusWidget(null, null, null);

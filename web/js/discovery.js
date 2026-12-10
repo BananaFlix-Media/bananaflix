@@ -74,7 +74,7 @@ let tvOffset = 0, tvTotal = 0, tvQuery = '', tvView = 'channels';
 let tvGeneration = 0, tvLoading = false;
 function loadTv(){ loadTvGuide(); loadTvRecordings(); if (!$('tv-results').children.length) runTv(true); }
 
-// ── Recordings (#240) ── scheduled on the Opal host, which runs ffmpeg and
+// ── Recordings (#240) ── scheduled on the BananaFlix host, which runs ffmpeg and
 // saves to its Recordings folder. Listing is open; scheduling, cancelling and
 // removing are host-admin routes (a plain session gets 403).
 const TV_REC_LABEL = {scheduled:'Scheduled', recording:'Recording', done:'Recorded', failed:'Failed', cancelled:'Cancelled'};
@@ -100,7 +100,7 @@ async function loadTvRecordings(){
   box.querySelectorAll('[data-tv-rec-act]').forEach(button => {
     button.onclick = async () => {
       try { await apiFormMutation('/livetv/recordings/' + button.dataset.tvRecAct, {id:button.dataset.id}); }
-      catch (e) { toast(e?.status === 403 ? 'Only the Opal host admin can change recordings' : 'Could not update the recording'); }
+      catch (e) { toast(e?.status === 403 ? 'Only the BananaFlix host admin can change recordings' : 'Could not update the recording'); }
       loadTvRecordings();
     };
   });
@@ -134,7 +134,7 @@ function openTvRecordForm(row, channel){
         duration:String(o.duration || Number(length.value)), repeat:repeat.value});
       form.remove(); toast('Recording scheduled'); loadTvRecordings();
     } catch (e) {
-      toast(e?.status === 403 ? 'Only the Opal host admin can schedule recordings' : (e?.message || 'Could not schedule the recording'));
+      toast(e?.status === 403 ? 'Only the BananaFlix host admin can schedule recordings' : (e?.message || 'Could not schedule the recording'));
     }
   };
   row.appendChild(form);
@@ -639,7 +639,7 @@ function renderJfItems(items){
     ? '<div class="grid">' + items.map((it, itemIndex) => {
         const meta = [it.type, it.year || '', it.runtime ? fmt(it.runtime) : ''].filter(Boolean).join(' · ');
         const progress = it.runtime > 0 && it.progress > 0 ? Math.min(100, Math.round(it.progress / it.runtime * 100)) : 0;
-        return `<div class="card${it.image ? '' : ' poster-missing'}" role="button" tabindex="0" aria-label="${it.folder ? 'Open' : 'Play on Opal'} ${esc(it.name)}" data-id="${esc(it.id)}" data-folder="${it.folder}" data-type="${esc(it.type || '')}">
+        return `<div class="card${it.image ? '' : ' poster-missing'}" role="button" tabindex="0" aria-label="${it.folder ? 'Open' : 'Play on BananaFlix'} ${esc(it.name)}" data-id="${esc(it.id)}" data-folder="${it.folder}" data-type="${esc(it.type || '')}">
           ${it.image ? `<img loading="lazy" src="${BASE}/api/jellyfin/poster?id=${encodeURIComponent(it.id)}">` : ''}
           <div class="jf-card-actions">
             <button data-jf-details="${itemIndex}" aria-label="View details" title="View details">i</button>
@@ -820,7 +820,7 @@ function renderRssItems(items, fetching){
         ${it.size ? `<span>${fmtSize(it.size)}</span>` : ''}
         <span class="actions"><button class="rss-details" data-details="${i}">Details</button>
         <button class="queue-btn" data-rss-queue="${i}">Queue</button>
-        <button class="play" data-url="${encodeURIComponent(it.magnet || '')}" data-title="${esc(it.title || '')}">Open on Opal</button></span>
+        <button class="play" data-url="${encodeURIComponent(it.magnet || '')}" data-title="${esc(it.title || '')}">Open on BananaFlix</button></span>
       </div>
     </div>`).join('') || (fetching ? '<div class="empty"><span class="spin"></span></div>' : '<div class="empty">No items — refresh a feed</div>');
   if (html === lastHtml.rssItems) return;

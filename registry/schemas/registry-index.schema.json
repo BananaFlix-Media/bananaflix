@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bananaflix.app/schemas/registry-index-v1.json",
+  "title": "BananaFlix registry index",
+  "description": "Curated list of signed source repositories. An index entry is a suggestion, never an automatic install or trust grant.",
+  "type": "object",
+  "required": ["version", "repositories"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "repositories": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "url", "publicKey"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+          "publicKey": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "version": { "type": "string" },
+          "description": { "type": "string", "maxLength": 512 },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "categories": { "type": "array", "items": { "type": "string" } },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "license": { "type": "string" },
+          "repository": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  }
+}

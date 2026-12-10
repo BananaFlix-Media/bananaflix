@@ -91,15 +91,15 @@ static size_t copy(NSString *text, char *out, size_t cap) {
     if (n < data.length) while (n && (p[n] & 0xc0) == 0x80) --n;
     if (n) memcpy(out, p, n); out[n] = 0; return n;
 }
-@interface OpalExtensionHost : NSObject <WKWebExtensionControllerDelegate, WKWebExtensionWindow, WKWebExtensionTab, WKNavigationDelegate>
+@interface BananaFlixExtensionHost : NSObject <WKWebExtensionControllerDelegate, WKWebExtensionWindow, WKWebExtensionTab, WKNavigationDelegate>
 @end
-static OpalExtensionHost *host;
-@interface OpalBrowserTab : NSObject <WKWebExtensionTab>
+static BananaFlixExtensionHost *host;
+@interface BananaFlixBrowserTab : NSObject <WKWebExtensionTab>
 @property(nonatomic, weak) WKWebView *web;
 @end
-static NSMutableArray<OpalBrowserTab *> *browser_tabs;
-static OpalBrowserTab *current_tab;
-@implementation OpalBrowserTab
+static NSMutableArray<BananaFlixBrowserTab *> *browser_tabs;
+static BananaFlixBrowserTab *current_tab;
+@implementation BananaFlixBrowserTab
 - (id<WKWebExtensionWindow>)windowForWebExtensionContext:(WKWebExtensionContext *)context { return host; }
 - (NSUInteger)indexInWindowForWebExtensionContext:(WKWebExtensionContext *)context { return [browser_tabs indexOfObject:self]; }
 - (WKWebView *)webViewForWebExtensionContext:(WKWebExtensionContext *)context { return self.web; }
@@ -114,7 +114,7 @@ static OpalBrowserTab *current_tab;
 - (void)reloadFromOrigin:(BOOL)origin forWebExtensionContext:(WKWebExtensionContext *)context completionHandler:(void (^)(NSError *))done { origin ? [self.web reloadFromOrigin] : [self.web reload]; done(nil); }
 - (void)loadURL:(NSURL *)url forWebExtensionContext:(WKWebExtensionContext *)context completionHandler:(void (^)(NSError *))done {
     if ([url.scheme isEqual:@"http"] || [url.scheme isEqual:@"https"] || [url.absoluteString isEqual:@"about:blank"]) { [self.web loadRequest:[NSURLRequest requestWithURL:url]]; done(nil); }
-    else done([NSError errorWithDomain:@"OpalBrowser" code:1 userInfo:nil]);
+    else done([NSError errorWithDomain:@"BananaFlixBrowser" code:1 userInfo:nil]);
 }
 @end
 static void show_popup(WKWebView *web, NSString *title) {
@@ -124,12 +124,12 @@ static void show_popup(WKWebView *web, NSString *title) {
     popup.releasedWhenClosed = NO; popup.title = title ?: @"Extension";
     popup.contentView = web; [popup center]; if (!test_hide_popup) [popup makeKeyAndOrderFront:nil];
 }
-@implementation OpalExtensionHost
+@implementation BananaFlixExtensionHost
 - (void)webExtensionController:(WKWebExtensionController *)controller didUpdateAction:(WKWebExtensionAction *)action forExtensionContext:(WKWebExtensionContext *)context {
     ++icon_revision; signal_ui();
 }
 - (void)webExtensionController:(WKWebExtensionController *)controller sendMessage:(id)message toApplicationWithIdentifier:(NSString *)applicationIdentifier forExtensionContext:(WKWebExtensionContext *)context replyHandler:(void (^)(id, NSError *))reply {
-    if (!opal_browser_integration_message(context, message, page, reply)) reply(nil, [NSError errorWithDomain:@"OpalBrowser" code:4 userInfo:nil]);
+    if (!opal_browser_integration_message(context, message, page, reply)) reply(nil, [NSError errorWithDomain:@"BananaFlixBrowser" code:4 userInfo:nil]);
 }
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
     if (webView != ready_probe) return;
@@ -160,7 +160,7 @@ static void show_popup(WKWebView *web, NSString *title) {
 - (void)reloadFromOrigin:(BOOL)origin forWebExtensionContext:(WKWebExtensionContext *)context completionHandler:(void (^)(NSError *))done { origin ? [page reloadFromOrigin] : [page reload]; done(nil); }
 - (void)loadURL:(NSURL *)url forWebExtensionContext:(WKWebExtensionContext *)context completionHandler:(void (^)(NSError *))done {
     if ([url.scheme isEqual:@"http"] || [url.scheme isEqual:@"https"]) { [page loadRequest:[NSURLRequest requestWithURL:url]]; done(nil); }
-    else done([NSError errorWithDomain:@"OpalBrowser" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Only web URLs are supported"}]);
+    else done([NSError errorWithDomain:@"BananaFlixBrowser" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Only web URLs are supported"}]);
 }
 - (void)webExtensionController:(WKWebExtensionController *)c openOptionsPageForExtensionContext:(WKWebExtensionContext *)context completionHandler:(void (^)(NSError *))done {
     if (!context.optionsPageURL) { done(nil); return; }
@@ -170,7 +170,7 @@ static void show_popup(WKWebView *web, NSString *title) {
 }
 - (void)webExtensionController:(WKWebExtensionController *)c presentPopupForAction:(WKWebExtensionAction *)action forExtensionContext:(WKWebExtensionContext *)context completionHandler:(void (^)(NSError *))done {
     if (!page.window) {
-        done([NSError errorWithDomain:@"OpalBrowser" code:2 userInfo:@{NSLocalizedDescriptionKey:@"Open the browser page to use extension controls."}]);
+        done([NSError errorWithDomain:@"BananaFlixBrowser" code:2 userInfo:@{NSLocalizedDescriptionKey:@"Open the browser page to use extension controls."}]);
         return;
     }
     if (presented_action == action && action_popover.shown) {
@@ -180,7 +180,7 @@ static void show_popup(WKWebView *web, NSString *title) {
     [action_popover close];
     if (presented_action != action) [presented_action closePopup];
     action_popover = action.popupPopover; presented_action = action;
-    if (!action_popover) { done([NSError errorWithDomain:@"OpalBrowser" code:3 userInfo:nil]); return; }
+    if (!action_popover) { done([NSError errorWithDomain:@"BananaFlixBrowser" code:3 userInfo:nil]); return; }
     action_popover.behavior = NSPopoverBehaviorTransient;
     action_popover.contentViewController.view.appearance = page.appearance;
     if (!test_hide_popup) {
@@ -277,22 +277,22 @@ void opal_extensions_prepare(WKWebViewConfiguration *config, int is_private, voi
         WKWebExtensionControllerConfiguration *cfg = incognito ? WKWebExtensionControllerConfiguration.nonPersistentConfiguration : [WKWebExtensionControllerConfiguration configurationWithIdentifier:[[NSUUID alloc] initWithUUIDString:@"B0AC309D-8B3E-41D3-A449-29C7E7C00A16"]];
         cfg.defaultWebsiteDataStore = config.websiteDataStore;
         controller = [[WKWebExtensionController alloc] initWithConfiguration:cfg];
-        host = [OpalExtensionHost new]; controller.delegate = host; config.webExtensionController = controller;
+        host = [BananaFlixExtensionHost new]; controller.delegate = host; config.webExtensionController = controller;
         opal_browser_integration_install(controller, incognito, wake);
         contexts = [NSMutableDictionary new]; statuses = [NSMutableDictionary new]; names = [NSMutableDictionary new]; messages = [NSMutableDictionary new];
     }
 }
-static OpalBrowserTab *tab_for(WKWebView *web) {
-    for (OpalBrowserTab *tab in browser_tabs) if (tab.web == web) return tab;
+static BananaFlixBrowserTab *tab_for(WKWebView *web) {
+    for (BananaFlixBrowserTab *tab in browser_tabs) if (tab.web == web) return tab;
     return nil;
 }
 void opal_extensions_bind(WKWebView *web) {
     BOOL first = browser_tabs == nil;
     if (first) browser_tabs = [NSMutableArray new];
-    OpalBrowserTab *tab = tab_for(web);
+    BananaFlixBrowserTab *tab = tab_for(web);
     BOOL opened = tab == nil;
-    if (!tab) { tab = [OpalBrowserTab new]; tab.web = web; [browser_tabs addObject:tab]; }
-    OpalBrowserTab *previous = current_tab;
+    if (!tab) { tab = [BananaFlixBrowserTab new]; tab.web = web; [browser_tabs addObject:tab]; }
+    BananaFlixBrowserTab *previous = current_tab;
     if (page != web) { ++icon_revision; [action_popover close]; [presented_action closePopup]; action_popover = nil; presented_action = nil; }
     page = web; current_tab = tab; apply_settings(NO);
     if (@available(macOS 15.4, *)) {
@@ -306,12 +306,12 @@ void opal_extensions_bind(WKWebView *web) {
 }
 void opal_extensions_navigation(WKWebView *web) {
     if (@available(macOS 15.4, *)) {
-        OpalBrowserTab *tab = tab_for(web);
+        BananaFlixBrowserTab *tab = tab_for(web);
         if (tab) [controller didChangeTabProperties:WKWebExtensionTabChangedPropertiesURL | WKWebExtensionTabChangedPropertiesTitle | WKWebExtensionTabChangedPropertiesLoading forTab:tab];
     }
 }
 void opal_extensions_forget(WKWebView *web) {
-    OpalBrowserTab *tab = tab_for(web);
+    BananaFlixBrowserTab *tab = tab_for(web);
     if (!tab) return;
     if (@available(macOS 15.4, *)) [controller didCloseTab:tab windowIsClosing:NO];
     [browser_tabs removeObject:tab];

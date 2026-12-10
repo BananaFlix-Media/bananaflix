@@ -129,7 +129,7 @@ pub fn drain() void {
             q.rememberHttpIdentity(url, ref_buf[0..ref_len], origin_buf[0..origin_len], ua_buf[0..ua_len]);
             q.addToQueue(url, title, "browser");
             logs.pushLog("info", "queue", "Queued from paired browser", false);
-            state.showToast("Queued in Opal");
+            state.showToast("Queued in BananaFlix");
             continue;
         }
         if (std.mem.eql(u8, kind, "livetv")) {
@@ -156,7 +156,7 @@ pub fn drain() void {
             }
             @import("browser.zig").loadContentDirectMetaHeaders(url, art_buf[0..art_len], title_buf[0..title_len], "", ua_buf[0..ua_len], headers[0..header_count]);
             logs.pushLog("info", "open", "Playing stream from paired browser", false);
-            state.showToast("Playing in Opal");
+            state.showToast("Playing in BananaFlix");
             first = false;
             continue;
         }
@@ -168,17 +168,17 @@ pub fn drain() void {
         }
         first = false;
         if (std.mem.eql(u8, kind, "queue")) {
-            // "Queue in Opal" — add to the watch queue instead of playing.
+            // "Queue in BananaFlix" — add to the watch queue instead of playing.
             const title = if (title_len > 0) title_buf[0..title_len] else url;
             @import("queue.zig").addToQueue(url, title, "extension");
             logs.pushLog("info", "queue", "Queued from browser extension", false);
-            state.showToast("Queued in Opal");
+            state.showToast("Queued in BananaFlix");
         } else if (title_len > 0 or art_len > 0 or sub_len > 0) {
             // Rich-metadata send: show a proper now-playing card.
             const browser = @import("browser.zig");
             browser.loadContentDirectMeta(url, art_buf[0..art_len], title_buf[0..title_len], sub_buf[0..sub_len]);
             logs.pushLog("info", "open", "Opened from browser extension", false);
-            state.showToast("Playing in Opal");
+            state.showToast("Playing in BananaFlix");
         } else {
             const browser = @import("browser.zig");
             browser.loadContent(url);

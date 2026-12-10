@@ -3,9 +3,9 @@
 #import <AVFoundation/AVFoundation.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreGraphics/CoreGraphics.h>
-@interface OpalDesktopWindow : NSWindow
+@interface BananaFlixDesktopWindow : NSWindow
 @end
-@implementation OpalDesktopWindow
+@implementation BananaFlixDesktopWindow
 - (BOOL)canBecomeKeyWindow { return NO; }
 - (BOOL)canBecomeMainWindow { return NO; }
 @end
@@ -30,7 +30,7 @@ static void position_surfaces(void) {
     for (NSWindow *window in windows) { [window orderOut:nil]; [window close]; }
     windows = [NSMutableArray new]; players = [NSMutableArray new]; loopers = [NSMutableArray new];
     for (NSScreen *screen in NSScreen.screens) {
-        OpalDesktopWindow *window = [[OpalDesktopWindow alloc] initWithContentRect:screen.frame styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO screen:screen];
+        BananaFlixDesktopWindow *window = [[BananaFlixDesktopWindow alloc] initWithContentRect:screen.frame styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO screen:screen];
         [window setFrame:screen.frame display:NO];
         window.releasedWhenClosed = NO;
         window.level = CGWindowLevelForKey(kCGDesktopWindowLevelKey) + 1;

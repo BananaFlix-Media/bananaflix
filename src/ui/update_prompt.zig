@@ -51,7 +51,7 @@ pub fn renderSnapshot(value: updater.Snapshot) Action {
     var version: [128]u8 = undefined;
     if (value.has_update) {
         var version_row = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal });
-        c.bodyText(@src(), std.fmt.bufPrint(&version, "Opal v{s}  ·  Current v{s}", .{ value.latestTag(), updater.APP_VERSION }) catch "Opal update", theme.colors.text_secondary);
+        c.bodyText(@src(), std.fmt.bufPrint(&version, "BananaFlix v{s}  ·  Current v{s}", .{ value.latestTag(), updater.APP_VERSION }) catch "BananaFlix update", theme.colors.text_secondary);
         _ = dvui.spacer(@src(), .{ .expand = .horizontal });
         if (c.iconButton(@src(), icons.@"book-open", "What's new", false)) result = .notes;
         version_row.deinit();
@@ -60,7 +60,7 @@ pub fn renderSnapshot(value: updater.Snapshot) Action {
         var label: [64]u8 = undefined;
         const fraction: f32 = if (value.selection.size > 0) @as(f32, @floatFromInt(value.downloaded)) / @as(f32, @floatFromInt(value.selection.size)) else 0;
         c.ProgressBar(@src(), fraction, if (value.selection.size > 0) (std.fmt.bufPrint(&label, "{d:.0}% downloaded", .{std.math.clamp(fraction, 0, 1) * 100}) catch "Downloading…") else "Downloading…", 79101);
-        c.bodyText(@src(), "You can keep using Opal.", theme.colors.text_secondary);
+        c.bodyText(@src(), "You can keep using BananaFlix.", theme.colors.text_secondary);
         c.pollRefresh(100_000);
     } else if (value.is_ready) {
         c.bodyText(@src(), if (value.selection.mode == .bundle) "Restart to install and reopen the new app." else "Your update is ready to install.", theme.colors.text_secondary);

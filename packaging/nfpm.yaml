@@ -3,50 +3,50 @@
 # repo root after `zig build` so the src paths below resolve.
 # ${VERSION} is interpolated by nfpm from the environment (exported by the
 # workflow as the tag minus its leading "v").
-name: opal
+name: bananaflix
 arch: amd64
 platform: linux
 version: "${VERSION}"
-maintainer: "Palash <via github.com/debpalash>"
-homepage: "https://github.com/OpalPlayer/OpalPlayer"
+maintainer: "BananaFlix contributors"
+homepage: "https://github.com/salemnopturn/bananaflix"
 license: "GPL-3.0-only"
-description: "Play everything — media player, universal search, torrent streaming, local AI."
+description: "BananaFlix — universal, local-first media ecosystem: films, series, anime, live TV, music, podcasts, books, manga and comics."
 
 contents:
-  - src: zig-out/bin/opal
-    dst: /usr/bin/opal
-  # MCP server for coding agents; Opal finds it next to its own binary.
-  - src: zig-out/bin/opal-mcp
-    dst: /usr/bin/opal-mcp
+  - src: zig-out/bin/bananaflix
+    dst: /usr/bin/bananaflix
+  # MCP server for coding agents; BananaFlix finds it next to its own binary.
+  - src: zig-out/bin/bananaflix-mcp
+    dst: /usr/bin/bananaflix-mcp
   # C++ ABI isolation wrapper for libtorrent — built beside the binary by
   # build.zig; shipped in a private libdir so it never shadows system libs.
   - src: libtorrent_wrapper.so
-    dst: /usr/lib/opal/libtorrent_wrapper.so
+    dst: /usr/lib/bananaflix/libtorrent_wrapper.so
   # Runtime resource payload. The binary alone is not a working install: torrent
   # search shells out to `python3 engines/nova2.py`, the browser scraper needs
   # camoufox_bridge.py, the Plugins tab reads plugins-manifest.json and Web
   # Remote serves web/index.html. main.zig's detectResourceRoot probes
-  # /usr/lib/opal for engines/nova2.py and roots everything there.
+  # /usr/lib/bananaflix for engines/nova2.py and roots everything there.
   - src: engines
-    dst: /usr/lib/opal/engines
+    dst: /usr/lib/bananaflix/engines
   - src: scripts/camoufox_bridge.py
-    dst: /usr/lib/opal/scripts/camoufox_bridge.py
+    dst: /usr/lib/bananaflix/scripts/camoufox_bridge.py
   - src: web
-    dst: /usr/lib/opal/web
+    dst: /usr/lib/bananaflix/web
   - src: assets/logo.svg
-    dst: /usr/lib/opal/web/icon.svg
+    dst: /usr/lib/bananaflix/web/icon.svg
   - src: data/plugins-manifest.json
-    dst: /usr/lib/opal/plugins-manifest.json
+    dst: /usr/lib/bananaflix/plugins-manifest.json
   - src: data/manga-sources-sfw.json
-    dst: /usr/lib/opal/manga-sources-sfw.json
-  - src: packaging/opal.desktop
-    dst: /usr/share/applications/opal.desktop
+    dst: /usr/lib/bananaflix/manga-sources-sfw.json
+  - src: packaging/bananaflix.desktop
+    dst: /usr/share/applications/bananaflix.desktop
   - src: assets/logo.svg
-    dst: /usr/share/icons/hicolor/scalable/apps/opal.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/bananaflix.svg
   - src: docs/licenses/libwebp.txt
-    dst: /usr/share/doc/opal/libwebp.txt
+    dst: /usr/share/doc/bananaflix/libwebp.txt
   - src: LICENSE
-    dst: /usr/share/doc/opal/LICENSE
+    dst: /usr/share/doc/bananaflix/LICENSE
 
 # Runtime deps use Debian/Ubuntu package names, so scope them to the deb
 # target only — Fedora/openSUSE name these differently, and an rpm carrying

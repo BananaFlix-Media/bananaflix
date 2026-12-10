@@ -1,7 +1,7 @@
 # README artwork
 
 `layout.html` defines the README's matte mineral palette, typography, and frames.
-It uses the Opal logo, real screenshots, and original recordings. The texture is
+It uses the BananaFlix logo, real screenshots, and original recordings. The texture is
 an embedded SVG grain filter; exports need no generated background or network.
 
 ## Fresh native previews
@@ -31,18 +31,18 @@ which remain available for existing links.
 Install ego-browser, FFmpeg, and ImageMagick, then use your checkout's absolute path:
 
 ```sh
-ego-browser nodejs -e 'await import("file:///path/to/Opal/scripts/readme-art/render.mjs")'
+ego-browser nodejs -e 'await import("file:///path/to/BananaFlix/scripts/readme-art/render.mjs")'
 ```
 
 To refresh selected views:
 
 ```sh
-ego-browser nodejs -e 'globalThis.opalReadmeOptions = { views: ["hero", "hero-mobile"] }; await import("file:///path/to/Opal/scripts/readme-art/render.mjs")'
+ego-browser nodejs -e 'globalThis.bananaflixReadmeOptions = { views: ["hero", "hero-mobile"] }; await import("file:///path/to/BananaFlix/scripts/readme-art/render.mjs")'
 ```
 
 Available views: `hero`, `hero-mobile`, `search`, `player`, `connect`, `browse`,
 `torrent`, `ai`. When integrating into a browser task, pass its TaskSpace as
-`opalReadmeOptions.task`; the caller finishes that space after review.
+`bananaflixReadmeOptions.task`; the caller finishes that space after review.
 
 The renderer captures HTML, exports WebP stills, and composites the original MP4
 recordings into their exact screen slots. Sources in `assets/screenshots/` and

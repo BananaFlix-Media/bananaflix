@@ -1,6 +1,6 @@
 //! Live captions — the chunk pipeline (ffmpeg → 16 kHz WAV → whisper-cli →
 //! cues on the media timeline). No app-state, mpv or UI dependencies, so the
-//! same code runs inside Opal's worker and in the `zig build babel-live` probe.
+//! same code runs inside BananaFlix's worker and in the `zig build babel-live` probe.
 //! Also owns whisper.cpp discovery, shared with auto_subs.zig.
 const std = @import("std");
 const builtin = @import("builtin");

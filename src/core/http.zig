@@ -7,7 +7,7 @@ const sync = @import("sync.zig");
 const workers = @import("workers.zig");
 
 // ══════════════════════════════════════════════════════════
-// Opal v3 — Native HTTP Client (no curl)
+// BananaFlix v3 — Native HTTP Client (no curl)
 //
 // Replaces curl child process with std.http.Client.
 // Benefits:

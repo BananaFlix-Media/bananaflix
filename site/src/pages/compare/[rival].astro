@@ -17,7 +17,7 @@ const others = RIVALS.filter((candidate) => candidate.slug !== rival.slug);
   title={page.title}
   description={page.description}
   eyebrow={rival.name}
-  heading={`Opal vs ${rival.name}`}
+  heading={`BananaFlix vs ${rival.name}`}
   lead={rival.lead}
   parent={{ href: "/compare/", label: "Compare" }}
   jsonLd={breadcrumbSchema(rival.name, page.path, { name: "Compare", path: "/compare/" })}
@@ -28,13 +28,13 @@ const others = RIVALS.filter((candidate) => candidate.slug !== rival.slug);
       <h2>The short version</h2>
       <div class="tablewrap duel">
         <table class="matrix">
-          <thead><tr><th>Capability</th><th class="me">Opal</th><th>{rival.name}</th></tr></thead>
+          <thead><tr><th>Capability</th><th class="me">BananaFlix</th><th>{rival.name}</th></tr></thead>
           <tbody>
             {
-              rival.rows.map(([capability, opal, theirs]) => (
+              rival.rows.map(([capability, bananaflix, theirs]) => (
                 <tr>
                   <td>{capability}</td>
-                  <td class={`me ${opal === "—" ? "no" : ""}`}>{opal}</td>
+                  <td class={`me ${bananaflix === "—" ? "no" : ""}`}>{bananaflix}</td>
                   <td class={theirs === "—" ? "no" : ""}>{theirs}</td>
                 </tr>
               ))
@@ -52,8 +52,8 @@ const others = RIVALS.filter((candidate) => candidate.slug !== rival.slug);
       <h2>Pick by how you actually watch</h2>
       <div class="choose">
         <article class="card">
-          <h3>Choose Opal if…</h3>
-          <ul class="check-list">{rival.chooseOpal.map((reason) => <li>{reason}</li>)}</ul>
+          <h3>Choose BananaFlix if…</h3>
+          <ul class="check-list">{rival.chooseBananaFlix.map((reason) => <li>{reason}</li>)}</ul>
         </article>
         <article class="card">
           <h3>Choose {rival.name} if…</h3>
@@ -67,12 +67,12 @@ const others = RIVALS.filter((candidate) => candidate.slug !== rival.slug);
   <section class="page-section">
     <div class="wrap">
       <p class="eyebrow">More comparisons</p>
-      <h2>Opal against the rest</h2>
+      <h2>BananaFlix against the rest</h2>
       <div class="grid page-links versus">
         {
           others.map((other) => (
             <a class="card" href={`/compare/${other.slug}/`}>
-              <h3>Opal vs {other.name}</h3>
+              <h3>BananaFlix vs {other.name}</h3>
               <p>{other.lead}</p>
               <span class="text-link">Read the comparison →</span>
             </a>
@@ -85,8 +85,8 @@ const others = RIVALS.filter((candidate) => candidate.slug !== rival.slug);
   <section class="page-cta">
     <div class="wrap">
       <h2>The cheapest way to decide is to run both</h2>
-      <p class="sub">Opal is GPL-3.0, needs no account, and installs in about a minute.</p>
-      <a class="btn primary" href="/download/">Download Opal</a>
+      <p class="sub">BananaFlix is GPL-3.0, needs no account, and installs in about a minute.</p>
+      <a class="btn primary" href="/download/">Download BananaFlix</a>
       <a class="btn" href="/compare/">Full comparison matrix</a>
     </div>
   </section>

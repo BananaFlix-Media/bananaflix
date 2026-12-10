@@ -48,7 +48,7 @@ function openSourceDetails(source, item, trigger){
       const route = isJfAudio(item.type) ? '/jellyfin/play_audio?id=' : '/jellyfin/play?id=';
       await api(route + encodeURIComponent(item.id)); closeSourceDetails();
     };
-    actions.append(detailAction(item.folder ? 'Open' : (item.progress && !item.played ? 'Resume on Opal' : 'Play on Opal'), play, true));
+    actions.append(detailAction(item.folder ? 'Open' : (item.progress && !item.played ? 'Resume on BananaFlix' : 'Play on BananaFlix'), play, true));
     if (!item.folder) {
       actions.append(detailAction(item.favorite ? 'Remove favorite' : 'Favorite', async () => {
         await apiMutation('/jellyfin/action?id=' + encodeURIComponent(item.id) + '&action=favorite&enabled=' + !item.favorite);
@@ -60,7 +60,7 @@ function openSourceDetails(source, item, trigger){
       }));
     }
   } else if (source === 'Plex') {
-    actions.append(detailAction(item.folder ? 'Open' : (item.progress && !item.played ? 'Resume on Opal' : 'Play on Opal'), async () => {
+    actions.append(detailAction(item.folder ? 'Open' : (item.progress && !item.played ? 'Resume on BananaFlix' : 'Play on BananaFlix'), async () => {
       await apiMutation('/plex/' + (item.folder ? 'open_item' : 'play') + '?id=' + encodeURIComponent(item.id));
       closeSourceDetails(); pollPlex();
     }, true));
@@ -87,7 +87,7 @@ function openSourceDetails(source, item, trigger){
       actions.append(rating);
     }
   } else if (source === 'Audiobookshelf') {
-    actions.append(detailAction('Play on Opal', async () => {
+    actions.append(detailAction('Play on BananaFlix', async () => {
       await apiMutation('/abs/play?idx=' + encodeURIComponent(item.index)); closeSourceDetails(); pollAbs();
     }, true));
   } else if (source === 'OPDS') {
@@ -161,7 +161,7 @@ function openSourceDetails(source, item, trigger){
       }));
     }
   } else if (source === 'RSS') {
-    actions.append(detailAction('Play on Opal', async () => {
+    actions.append(detailAction('Play on BananaFlix', async () => {
       await apiMutation('/load?url=' + encodeURIComponent(item.url)); closeSourceDetails();
     }, true));
     if (item.url) actions.append(detailAction('Queue', async () => {

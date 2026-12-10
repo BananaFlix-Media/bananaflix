@@ -1,6 +1,6 @@
-//! Embedded Suwayomi-Server lifecycle — Opal owns the whole server so the user
+//! Embedded Suwayomi-Server lifecycle — BananaFlix owns the whole server so the user
 //! never runs it separately: download the runnable jar once, launch it headless,
-//! stop it, and auto-point Opal's Suwayomi source at it. The extension INDEX,
+//! stop it, and auto-point BananaFlix's Suwayomi source at it. The extension INDEX,
 //! install and content browse then all happen in-app (Comics → Extensions).
 //!
 //! The server is a Java jar (needs a JRE). It's launched headless with the flags
@@ -169,7 +169,7 @@ fn pingPort() bool {
     return r.status == 200;
 }
 
-/// Point Opal's Suwayomi source at the embedded server (keep any picked source id).
+/// Point BananaFlix's Suwayomi source at the embedded server (keep any picked source id).
 fn setBaseUrl() void {
     var body: [256]u8 = undefined;
     const src = source_config.get("suwayomi", "source") orelse "";
@@ -197,7 +197,7 @@ fn worker() void {
         // (macOS often has a JDK already).
         setStatus(.no_java, switch (@import("builtin").os.tag) {
             .macos => "Java not found — install a JRE: brew install openjdk",
-            .windows => "Java not found — install a JRE (e.g. winget install Microsoft.OpenJDK.21), then reopen Opal so it picks up PATH",
+            .windows => "Java not found — install a JRE (e.g. winget install Microsoft.OpenJDK.21), then reopen BananaFlix so it picks up PATH",
             else => "Java not found — install a JRE (e.g. apt install default-jre, or pacman -S jre-openjdk)",
         });
         return;
@@ -278,7 +278,7 @@ fn worker() void {
 /// Matched by command line, not image name: the process is `java`, and killing
 /// every JVM on the machine would be hostile. io.killByCommandLine handles the
 /// Windows side — `pkill` does not exist there, so this used to be a silent
-/// no-op and left a 166 MB server running after Opal quit.
+/// no-op and left a 166 MB server running after BananaFlix quit.
 pub fn stopEmbedded() void {
     if (launched_by_opal.swap(false, .acq_rel)) {
         io.killByCommandLine(PKILL_PAT, false);

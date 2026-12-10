@@ -5,7 +5,7 @@ const db = @import("db.zig");
 const su_pure = @import("storage_usage_pure.zig");
 
 // ══════════════════════════════════════════════════════════
-// Opal v2 — Poster Daemon
+// BananaFlix v2 — Poster Daemon
 //
 // Single shared poster fetching engine used by all content
 // providers (TMDB, Anime, Jellyfin, YouTube, Plugins).

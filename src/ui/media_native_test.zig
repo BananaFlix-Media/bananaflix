@@ -227,8 +227,8 @@ fn setup() !void {
         field(&p.source_url, &p.source_url_len, magnet);
         const titlebar = @import("titlebar.zig");
         var title: [300]u8 = undefined;
-        try std.testing.expectEqualStrings("The Man With The Bag - Opal", titlebar.windowTitle(&title, p, false));
-        try std.testing.expectEqualStrings("Opal", titlebar.windowTitle(&title, p, true));
+        try std.testing.expectEqualStrings("The Man With The Bag - BananaFlix", titlebar.windowTitle(&title, p, false));
+        try std.testing.expectEqualStrings("BananaFlix", titlebar.windowTitle(&title, p, true));
     }
     if (mode == .podcast_missing) {
         p.playback_origin = .podcast;
@@ -242,7 +242,7 @@ fn setup() !void {
         p.cached_vid_no = false;
         const Ch = @import("../services/iptv_pure.zig").IptvChannel;
         var channels: [3]Ch = @splat(.{});
-        for (&channels, [_][]const u8{ "Opal News HD", "Harbour Weather", "Night Owl Cinema" }, 0..) |*ch, name, i| {
+        for (&channels, [_][]const u8{ "BananaFlix News HD", "Harbour Weather", "Night Owl Cinema" }, 0..) |*ch, name, i| {
             field(&ch.name, &ch.name_len, name);
             var url: [64]u8 = undefined;
             field(&ch.url, &ch.url_len, std.fmt.bufPrint(&url, "https://tv.example/{d}.m3u8", .{i}) catch unreachable);

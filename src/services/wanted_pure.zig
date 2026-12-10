@@ -1,7 +1,7 @@
 //! Decision logic for the Wanted list: what to search for, which release names
 //! count as the thing wanted, which candidate to download, and when to retry.
 //!
-//! The Wanted list is Opal's CouchPotato-style automation: a title (a movie, or
+//! The Wanted list is BananaFlix's CouchPotato-style automation: a title (a movie, or
 //! one episode) is added by the user or by an agent, and the app keeps looking
 //! until it finds a release that fits the quality profile, then downloads it.
 //! Everything here is pure (std only) so the policy is unit-tested and the

@@ -9,7 +9,7 @@ pub fn shouldNotify(enabled: bool, current: ?[]const u8, width: i64, height: i64
     return std.mem.eql(u8, value, "no");
 }
 
-/// mpv `hwdec` value. Android always decodes in software. Opal renders through
+/// mpv `hwdec` value. Android always decodes in software. BananaFlix renders through
 /// libmpv's render API, which has no surface, so direct `mediacodec` (auto's
 /// pick) cannot output frames, and `mediacodec-copy` can block forever inside
 /// MediaCodec.dequeueOutputBuffer on mpv's core thread. The UI thread then

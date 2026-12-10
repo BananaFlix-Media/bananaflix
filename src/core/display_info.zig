@@ -21,14 +21,14 @@ const is_linux = builtin.os.tag == .linux;
 
 const DRM_ROOT = "/sys/class/drm";
 
-/// The single runtime seam for Opal's automatic scale. Keeping the platform
+/// The single runtime seam for BananaFlix's automatic scale. Keeping the platform
 /// probe here means startup and Settings cannot drift into different defaults.
 /// Manual scales never call this function; ui_scale_auto remains their gate.
 pub fn defaultScale(natural_scale: f32) f32 {
     return scale_pure.deviceScale(natural_scale, probe() orelse .{});
 }
 
-/// Best-effort panel geometry for the display Opal is most likely on, or null
+/// Best-effort panel geometry for the display BananaFlix is most likely on, or null
 /// when nothing can be determined (non-Linux, no sysfs, headless, odd driver).
 /// Never returns an error: a missing display probe degrades to the neutral
 /// 1.0× baseline rather than failing startup.

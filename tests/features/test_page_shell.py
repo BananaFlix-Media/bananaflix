@@ -402,21 +402,21 @@ def test_comics_mangadex_source():
     return "fail", "mangadex wiring incomplete: " + ", ".join(missing)
 
 
-@test("Brand Is Opal", "Page Shell")
+@test("Brand Is BananaFlix", "Page Shell")
 def test_brand_is_opal():
-    # User-facing brand unified to "Opal — Play everything". Guard the display
-    # surfaces against regressing to the old "ZigZag Media Console" wording.
+    # User-facing brand unified to "BananaFlix — Watch. Listen. Read." Guard the
+    # display surfaces against regressing to inherited names.
     main = _src("src/main.zig")
     web = _web_app()
     tools = _src("src/services/ai_tools.zig")
     checks = {
-        "window title": 'title = "Opal' in main and "ZigZag Media Console" not in main,
-        "web title/brand": "Opal — Play everything" in web and "ZigZag — Remote" not in web,
-        "assistant identity": "You are Opal" in tools and "You are ZigZag AI" not in tools,
+        "window title": 'title = "BananaFlix' in main and "ZigZag Media Console" not in main,
+        "web title/brand": "BananaFlix — Watch. Listen. Read." in web and "ZigZag — Remote" not in web,
+        "assistant identity": "You are BananaFlix" in tools and "You are ZigZag AI" not in tools,
     }
     missing = [k for k, v in checks.items() if not v]
     if not missing:
-        return "pass", "display brand = Opal / Play everything"
+        return "pass", "display brand = BananaFlix / Watch. Listen. Read."
     return "fail", f"brand regressed: {missing}"
 
 

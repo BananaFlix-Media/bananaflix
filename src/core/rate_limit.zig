@@ -4,7 +4,7 @@ const io_g = @import("io_global.zig");
 const pure = @import("rate_limit_pure.zig");
 
 // ══════════════════════════════════════════════════════════
-// Opal v2 — Shared scraper rate limiter
+// BananaFlix v2 — Shared scraper rate limiter
 //
 // Multiple search/resolver backends would otherwise hammer the
 // same indexers from one IP and get rate-limited or banned.

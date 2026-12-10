@@ -33,14 +33,14 @@ $('open-media-form').addEventListener('submit', e => {
   e.preventDefault();
   const url = $('open-url').value.trim(), title = $('open-title').value.trim();
   if (!url) { $('open-hint').textContent = 'Paste a URL or magnet first.'; return; }
-  $('open-hint').textContent = PLAY_HERE ? 'Opening…' : 'Sending to Opal…';
+  $('open-hint').textContent = PLAY_HERE ? 'Opening…' : 'Sending to BananaFlix…';
   playMediaUrl(url, title, $('open-play'));
 });
 $('open-queue').onclick = async () => {
   const url = $('open-url').value.trim(), title = $('open-title').value.trim();
   if (!url) { $('open-hint').textContent = 'Paste a URL or magnet first.'; return; }
   await queueMedia(url, title, $('open-queue'));
-  $('open-hint').textContent = 'Added to the Opal queue.';
+  $('open-hint').textContent = 'Added to the BananaFlix queue.';
 };
 
 $('search-cancel').onclick = async () => {
@@ -59,7 +59,7 @@ $('search-cancel').onclick = async () => {
     try {
       const snapshot = await api('/unified_search');
       if (stoppedRun !== unifiedSearchRun) return;
-      if (snapshot.generation !== ((generation + 1) >>> 0)) throw new Error('Search changed in another Opal view. Search again to refresh.');
+      if (snapshot.generation !== ((generation + 1) >>> 0)) throw new Error('Search changed in another BananaFlix view. Search again to refresh.');
       renderUnifiedResults(snapshot);
       $('search-hint').textContent += ' Search stopped; loaded titles remain available.';
     } catch (error) {
@@ -170,10 +170,10 @@ async function runSearch(){
   $('search-cancel').hidden = true;
   renderSearchDetail(null);
   if (/^(https?:\/\/|magnet:\?)/i.test(q)) {
-    $('search-hint').textContent = 'Opening in Opal…';
+    $('search-hint').textContent = 'Opening in BananaFlix…';
     try {
       await remoteOpenUrl(q);
-      if (request === unifiedSearchRun) $('search-hint').textContent = 'Opened in Opal.';
+      if (request === unifiedSearchRun) $('search-hint').textContent = 'Opened in BananaFlix.';
     } catch (error) {
       if (request === unifiedSearchRun) $('search-hint').textContent = error?.message || 'Could not open this link.';
     }
@@ -198,7 +198,7 @@ async function runSearch(){
       if (request !== unifiedSearchRun) return;
       if (d.generation !== initial.generation) {
         clearInterval(searchWatch);
-        $('search-hint').textContent = 'Search changed in another Opal view. Search again to refresh.';
+        $('search-hint').textContent = 'Search changed in another BananaFlix view. Search again to refresh.';
         return;
       }
       renderUnifiedResults(d);
@@ -502,7 +502,7 @@ async function runUnifiedAction(r, generation, action, button, source = 0){
   try {
     await apiMutation('/unified_search/' + action + '?generation=' + generation + '&key=' + encodeURIComponent(r.key) + (source > 0 ? '&source=' + source : ''));
     button.textContent = action === 'queue' ? 'Queued' : 'Sent';
-    toast(action === 'queue' ? 'Added to queue' : 'Opening in Opal');
+    toast(action === 'queue' ? 'Added to queue' : 'Opening in BananaFlix');
   } catch (error) {
     button.disabled = false;
     button.textContent = action === 'queue' ? 'Retry queue' : source > 0 ? restoreLabel : unifiedActionLabel(r);
@@ -537,7 +537,7 @@ function renderTorrentResults(rs){
         ${fmtSize(r.size) ? `<span>${esc(fmtSize(r.size))}</span>` : ''}
         <span class="src">${esc(r.source || '')}</span>
         <span class="actions"><button class="queue-btn" data-i="${i}">Queue</button>
-          <button class="play" data-i="${i}">Open on Opal</button></span>
+          <button class="play" data-i="${i}">Open on BananaFlix</button></span>
       </div>
     </div>`).join('') || '<div class="empty">No results yet</div>';
   if (html === lastHtml.results) return;

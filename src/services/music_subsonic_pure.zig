@@ -10,13 +10,13 @@
 //!
 //! Auth (subsonic.org): pick a random ≥6-char `salt`; `token = md5(password ++
 //! salt)` as lowercase hex. Every request carries
-//!   u=<user>&t=<token>&s=<salt>&v=1.16.1&c=Opal&f=json
+//!   u=<user>&t=<token>&s=<salt>&v=1.16.1&c=BananaFlix&f=json
 //! The password/token is NEVER logged and must be excluded from cache keys.
 
 const std = @import("std");
 
 pub const API_VERSION = "1.16.1";
-pub const CLIENT = "Opal";
+pub const CLIENT = "BananaFlix";
 
 /// `subsonic:` pseudo-URL scheme — a track card stores `subsonic:<songId>`; the
 /// player resolves it to a `stream` URL. (Kept parallel to the other engines'
@@ -357,7 +357,7 @@ pub const Song = struct {
 };
 
 /// Fixed-buffer track record (shared with state.zig; no dvui/atomics so
-/// std.mem.zeroes works). Matches Opal's `[N]u8`+len state convention. Shared by
+/// std.mem.zeroes works). Matches BananaFlix's `[N]u8`+len state convention. Shared by
 /// BOTH music sources: Subsonic fills `id` (+ `cover` = coverArt id, resolved
 /// with creds at render), JioSaavn fills `play_url` (perma_url for mpv/yt-dlp) +
 /// `cover` (a full image URL). The active source (state.app.music.source) picks
@@ -430,27 +430,27 @@ test "buildAuthQuery encodes the user, carries version/client/json" {
     authToken("sesame", "c19b2d", &tok);
     var q: [256]u8 = undefined;
     const authq = buildAuthQuery("joe user", &tok, "c19b2d", &q);
-    try std.testing.expectEqualStrings("u=joe%20user&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=Opal&f=json", authq);
+    try std.testing.expectEqualStrings("u=joe%20user&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=BananaFlix&f=json", authq);
 }
 
 test "URL builders produce the Subsonic REST paths (trimming a trailing slash)" {
     var b: [512]u8 = undefined;
-    const authq = "u=joe&t=abc&s=def&v=1.16.1&c=Opal&f=json";
+    const authq = "u=joe&t=abc&s=def&v=1.16.1&c=BananaFlix&f=json";
     try std.testing.expectEqualStrings(
-        "http://nas:4040/rest/ping?u=joe&t=abc&s=def&v=1.16.1&c=Opal&f=json",
+        "http://nas:4040/rest/ping?u=joe&t=abc&s=def&v=1.16.1&c=BananaFlix&f=json",
         buildPingUrl(&b, "http://nas:4040/", authq).?,
     );
     try std.testing.expectEqualStrings(
-        "http://nas:4040/rest/search3?query=daft%20punk&songCount=50&songOffset=0&artistCount=0&albumCount=0&u=joe&t=abc&s=def&v=1.16.1&c=Opal&f=json",
+        "http://nas:4040/rest/search3?query=daft%20punk&songCount=50&songOffset=0&artistCount=0&albumCount=0&u=joe&t=abc&s=def&v=1.16.1&c=BananaFlix&f=json",
         buildSearchUrl(&b, "http://nas:4040", authq, "daft punk", 50).?,
     );
     try std.testing.expect(std.mem.indexOf(u8, buildSearchPageUrl(&b, "http://nas:4040", authq, "x", 40, 80).?, "songOffset=80") != null);
     try std.testing.expectEqualStrings(
-        "http://nas:4040/rest/stream?id=300&format=raw&u=joe&t=abc&s=def&v=1.16.1&c=Opal&f=json",
+        "http://nas:4040/rest/stream?id=300&format=raw&u=joe&t=abc&s=def&v=1.16.1&c=BananaFlix&f=json",
         buildStreamUrl(&b, "http://nas:4040", authq, "300").?,
     );
     try std.testing.expectEqualStrings(
-        "http://nas:4040/rest/getCoverArt?id=al-5&size=300&u=joe&t=abc&s=def&v=1.16.1&c=Opal&f=json",
+        "http://nas:4040/rest/getCoverArt?id=al-5&size=300&u=joe&t=abc&s=def&v=1.16.1&c=BananaFlix&f=json",
         buildCoverUrl(&b, "http://nas:4040", authq, "al-5", 300).?,
     );
     try std.testing.expect(buildPingUrl(&b, "ftp://x", authq) == null);

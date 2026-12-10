@@ -14,35 +14,35 @@ import xml.etree.ElementTree as ET
 from elf import has_dynamic_segment
 
 assert subprocess.check_output(['getconf', 'GNU_LIBC_VERSION'], text=True).strip() == 'glibc ' + os.environ.get('EXPECTED_GLIBC', '2.31')
-for binary in Path('/usr/lib/opal').iterdir():
+for binary in Path('/usr/lib/bananaflix').iterdir():
     if binary.is_file() and binary.read_bytes()[:4] == b'\x7fELF' and has_dynamic_segment(binary):
         linked = subprocess.run(['ldd', str(binary)], text=True, capture_output=True)
         assert linked.returncode == 0 and 'not found' not in linked.stdout, (binary, linked.stdout, linked.stderr)
 # Import the actual packaged search engines on the distribution's Python
 # (3.8 on Focal), then exercise the app's offline thread-pool seam.
-engines = subprocess.check_output(['python3', '/usr/lib/opal/engines/nova2.py', '--capabilities', '--names'], text=True)
+engines = subprocess.check_output(['python3', '/usr/lib/bananaflix/engines/nova2.py', '--capabilities', '--names'], text=True)
 assert 'nekobt' in engines and 'shanaproject' in engines, 'packaged torrent engines failed to import'
-capabilities = ET.fromstring(subprocess.check_output(['python3', '/usr/lib/opal/engines/nova2.py', '--capabilities'], text=True))
+capabilities = ET.fromstring(subprocess.check_output(['python3', '/usr/lib/bananaflix/engines/nova2.py', '--capabilities'], text=True))
 assert {item.tag for item in capabilities} == set(engines.strip().split(',')), 'packaged XML engine metadata incomplete'
 assert 'anime' in capabilities.find('tokyotoshokan/categories').text.split(), 'Tokyo anime category missing'
-pool = subprocess.check_output(['python3', '/usr/lib/opal/engines/nova2.py', '--timeout=2', '--pool-selftest'], text=True)
+pool = subprocess.check_output(['python3', '/usr/lib/bananaflix/engines/nova2.py', '--timeout=2', '--pool-selftest'], text=True)
 assert 'NOVA2_APP_POOL_OK' in pool, 'packaged torrent dispatcher failed'
-subprocess.run(['python3', '/usr/lib/opal/scripts/camoufox_bridge.py', '--selftest'], check=True)
+subprocess.run(['python3', '/usr/lib/bananaflix/scripts/camoufox_bridge.py', '--selftest'], check=True)
 # The software build must retain AV1 decoding as well as native H.264/HEVC.
-decoders = subprocess.check_output(['/usr/lib/opal/ffmpeg', '-hide_banner', '-decoders'], text=True)
+decoders = subprocess.check_output(['/usr/lib/bananaflix/ffmpeg', '-hide_banner', '-decoders'], text=True)
 assert 'libdav1d' in decoders, 'AV1 software decoder missing'
 # Exercise a decoder in the privately shipped FFmpeg, with a real output file.
-subprocess.run(['/usr/lib/opal/ffmpeg', '-hide_banner', '-loglevel', 'error',
+subprocess.run(['/usr/lib/bananaflix/ffmpeg', '-hide_banner', '-loglevel', 'error',
                 '-f', 'lavfi', '-i', 'testsrc=size=96x96:rate=10', '-t', '30',
                 '-c:v', 'mpeg4', '-y', '/tmp/sample.mp4'], check=True)
-subprocess.run(['/usr/lib/opal/ffmpeg', '-hide_banner', '-loglevel', 'error',
+subprocess.run(['/usr/lib/bananaflix/ffmpeg', '-hide_banner', '-loglevel', 'error',
                 '-i', '/tmp/sample.mp4', '-frames:v', '1', '-f', 'null', '-'], check=True)
 
 
 def launch(command, config):
     config.mkdir(parents=True)
-    (config / 'opal').mkdir()
-    (config / 'opal/config.tsv').write_text('web_remote=1\n')
+    (config / 'bananaflix').mkdir()
+    (config / 'bananaflix/config.tsv').write_text('web_remote=1\n')
     env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(config / 'cache'),
                SDL_VIDEODRIVER='x11', LIBGL_ALWAYS_SOFTWARE='1')
     log = config / 'launch.log'
@@ -65,14 +65,14 @@ def launch(command, config):
             else:
                 raise AssertionError('GUI did not initialize API: ' + log.read_text())
             client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-            setup = (config / 'opal/setup.token').read_text().strip()
+            setup = (config / 'bananaflix/setup.token').read_text().strip()
             payload = urllib.parse.urlencode({'username': 'compat-test', 'password': 'package-test-password'}).encode()
             request = urllib.request.Request('http://127.0.0.1:41595/api/auth/register', data=payload,
-                headers={'X-Opal-Setup-Token': setup, 'Origin': 'http://127.0.0.1:41595',
+                headers={'X-BananaFlix-Setup-Token': setup, 'Origin': 'http://127.0.0.1:41595',
                          'Content-Type': 'application/x-www-form-urlencoded'})
             with client.open(request, timeout=10) as response:
                 assert json.load(response) == {'ok': True}, 'account creation failed'
-            assert not (config / 'opal/setup.token').exists(), 'setup capability was not consumed'
+            assert not (config / 'bananaflix/setup.token').exists(), 'setup capability was not consumed'
             # The authenticated status must report the actual packaged player
             # opening the video, rather than only a responsive HTTP listener.
             for _ in range(20):
@@ -99,14 +99,14 @@ def launch(command, config):
     print(f'PASS: {command}: GUI + account + protected API + video + resources')
 
 
-launch('/usr/bin/opal', Path('/tmp/system-config'))
+launch('/usr/bin/bananaflix', Path('/tmp/system-config'))
 # Fake only the network download, preserving real dpkg-deb, checksum validation,
 # runtime detection, extraction and installed launchers from scripts/install.sh.
 version = os.environ['VERSION']
-asset = f'opal_{version}_compat_amd64.deb'
+asset = f'bananaflix_{version}_compat_amd64.deb'
 fixture = Path('/tmp/release-fixture')
 fixture.mkdir()
-(fixture / 'SHA256SUMS.txt').write_text(hashlib.sha256(Path('/tmp/opal.deb').read_bytes()).hexdigest() + '  ' + asset + '\n')
+(fixture / 'SHA256SUMS.txt').write_text(hashlib.sha256(Path('/tmp/bananaflix.deb').read_bytes()).hexdigest() + '  ' + asset + '\n')
 (fixture / 'curl').write_text('''#!/bin/sh
 out=''; url=''
 while [ "$#" -gt 0 ]; do
@@ -115,13 +115,13 @@ while [ "$#" -gt 0 ]; do
 done
 case "$url" in
     */SHA256SUMS.txt) cp /tmp/release-fixture/SHA256SUMS.txt "$out" ;;
-    */''' + asset + ''') cp /tmp/opal.deb "$out" ;;
+    */''' + asset + ''') cp /tmp/bananaflix.deb "$out" ;;
     *) echo "unexpected release asset: $url" >&2; exit 1 ;;
 esac
 ''')
 (fixture / 'curl').chmod(0o755)
-env = dict(os.environ, PATH=str(fixture) + ':' + os.environ['PATH'], OPAL_PREFIX='/tmp/local-opal',
-           OPAL_VERSION='v' + version, OPAL_SYSTEM='0', XDG_CONFIG_HOME='/tmp/installer-config')
+env = dict(os.environ, PATH=str(fixture) + ':' + os.environ['PATH'], BANANAFLIX_PREFIX='/tmp/local-bananaflix',
+           BANANAFLIX_VERSION='v' + version, BANANAFLIX_SYSTEM='0', XDG_CONFIG_HOME='/tmp/installer-config')
 subprocess.run(['sh', '/tmp/install.sh'], env=env, check=True)
-launch('/tmp/local-opal/bin/opal', Path('/tmp/local-config'))
+launch('/tmp/local-bananaflix/bin/bananaflix', Path('/tmp/local-config'))
 print('PASS: Ubuntu 20.04 compatible package, media decoder, system + user-local installs')

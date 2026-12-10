@@ -134,9 +134,9 @@ fn checkWorker(manual: bool) void {
     var options = release_opts;
     options.headers = release_opts.headers ++ &[_]fetch.Header{
         .{ .name = "Accept", .value = "application/vnd.github+json" },
-        .{ .name = "User-Agent", .value = "Opal-Updater" },
+        .{ .name = "User-Agent", .value = "BananaFlix-Updater" },
     };
-    const payload = fetch.fetch("https://api.github.com/repos/OpalPlayer/OpalPlayer/releases/latest", body, options) orelse {
+    const payload = fetch.fetch("https://api.github.com/repos/salemnopturn/bananaflix/releases/latest", body, options) orelse {
         fail("Could not check for updates. Try again when connected.", manual);
         return;
     };
@@ -209,7 +209,7 @@ fn downloadWorker(release: Snapshot) void {
     const token = std.fmt.bytesToHex(nonce, .lower);
     var tmp: [512]u8 = undefined;
     var path: [1024:0]u8 = @splat(0);
-    const file = std.fmt.bufPrint(&path, "{s}/Opal-update-{s}-{s}", .{ io.tmpDir(&tmp), token, release.selection.asset.text() }) catch {
+    const file = std.fmt.bufPrint(&path, "{s}/BananaFlix-update-{s}-{s}", .{ io.tmpDir(&tmp), token, release.selection.asset.text() }) catch {
         fail("Update download path is too long", true);
         return;
     };
@@ -313,7 +313,7 @@ pub fn restartRequested() bool {
 pub fn openRelease() void {
     const value = snapshot();
     var url: [256]u8 = undefined;
-    const link = std.fmt.bufPrint(&url, "https://github.com/OpalPlayer/OpalPlayer/releases/tag/v{s}", .{value.latestTag()}) catch return;
+    const link = std.fmt.bufPrint(&url, "https://github.com/salemnopturn/bananaflix/releases/tag/v{s}", .{value.latestTag()}) catch return;
     const c = @import("../core/c.zig");
     var z: [257:0]u8 = @splat(0);
     @memcpy(z[0..link.len], link);

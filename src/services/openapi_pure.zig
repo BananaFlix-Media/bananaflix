@@ -126,11 +126,11 @@ pub fn write(allocator: std.mem.Allocator, w: *std.Io.Writer) !void {
     try s.objectField("info");
     try s.beginObject();
     try s.objectField("title");
-    try s.write("Opal local API (agent surface)");
+    try s.write("BananaFlix local API (agent surface)");
     try s.objectField("version");
     try s.write("1");
     try s.objectField("description");
-    try s.write("The operations Opal exposes to coding agents. Generated from the operation registry; each operation is also an MCP tool in opal-mcp. Every route is under /api on the loopback port and needs the bearer token in <config>/opal/api.token.");
+    try s.write("The operations BananaFlix exposes to coding agents. Generated from the operation registry; each operation is also an MCP tool in opal-mcp. Every route is under /api on the loopback port and needs the bearer token in <config>/opal/api.token.");
     try s.endObject();
     try s.objectField("servers");
     try s.beginArray();

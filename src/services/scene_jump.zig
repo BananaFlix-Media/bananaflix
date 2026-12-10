@@ -148,7 +148,7 @@ fn worker(text: []const u8, assistant_idx: usize) void {
             const t = recall.target(0, o.cand.moment_id) orelse return reply(assistant_idx, pure.msg_none);
             if (recall.play(&t)) {
                 reply(assistant_idx, o.msg);
-            } else reply(assistant_idx, "That scene is in an item Opal has to open from its own page first.");
+            } else reply(assistant_idx, "That scene is in an item BananaFlix has to open from its own page first.");
         },
     }
     var log_buf: [96]u8 = undefined;

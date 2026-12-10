@@ -4,7 +4,7 @@
 //! zig-out/bin/zig-bypassdpi and bundled into Contents/Resources/ by
 //! build-app.sh) as a managed loopback SOCKS5 + HTTP-CONNECT proxy that
 //! fragments the TLS ClientHello to defeat SNI-based DPI blocking. When enabled,
-//! Opal's fetches route through 127.0.0.1:<PORT> so an ISP that blocks a source
+//! BananaFlix's fetches route through 127.0.0.1:<PORT> so an ISP that blocks a source
 //! by its SNI can't see the hostname.
 //!
 //! The binary is located the same way plugin_repo.zig finds plugins-manifest.json:

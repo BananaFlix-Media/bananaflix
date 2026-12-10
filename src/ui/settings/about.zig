@@ -65,9 +65,9 @@ pub fn renderAboutTab() void {
             });
             defer brand.deinit();
 
-            // The Opal gem (assets/logo.svg → embedded PNG), not a stock glyph.
+            // The official BananaFlix icon (assets/brand/ícone.png → 64px PNG), not a stock glyph.
             _ = dvui.image(@src(), .{
-                .source = .{ .imageFile = .{ .bytes = @embedFile("../opal_logo_64.png"), .name = "opal-about" } },
+                .source = .{ .imageFile = .{ .bytes = @embedFile("../bananaflix_logo_64.png"), .name = "bananaflix-about" } },
             }, .{
                 .min_size_content = .{ .w = 28, .h = 28 },
                 .max_size_content = .{ .w = 28, .h = 28 },
@@ -77,13 +77,13 @@ pub fn renderAboutTab() void {
             // Wordmark — display font (22).
             var wmf = dvui.themeGet().font_body;
             wmf.size = theme.font_size.display;
-            _ = dvui.label(@src(), "Opal", .{}, .{
+            _ = dvui.label(@src(), "BananaFlix", .{}, .{
                 .color_text = @import("../color_compat.zig").wrap(theme.colors.text_primary),
                 .font = wmf,
                 .gravity_y = 0.5,
             });
             // Tagline.
-            _ = dvui.label(@src(), "Play everything", .{}, .{
+            _ = dvui.label(@src(), "Watch. Listen. Read.", .{}, .{
                 .color_text = @import("../color_compat.zig").wrap(theme.colors.text_secondary),
                 .gravity_y = 0.5,
                 .margin = .{ .x = theme.spacing.sm, .y = 0, .w = 0, .h = 0 },
@@ -91,12 +91,12 @@ pub fn renderAboutTab() void {
         }
 
         // Positioning line + the short pitch (mirrors the README hero).
-        _ = dvui.label(@src(), "The evolved media player for the next decades of entertainment.", .{}, .{
+        _ = dvui.label(@src(), "The universal, local-first media ecosystem.", .{}, .{
             .id_extra = 2505,
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_primary),
             .margin = .{ .x = 0, .y = 0, .w = 0, .h = theme.spacing.xxs },
         });
-        _ = dvui.label(@src(), "Local-first, an mpv heart, and an AI that never leaves your machine.\nNo accounts · no telemetry · no cloud — your history is a SQLite file you own.", .{}, .{
+        _ = dvui.label(@src(), "Films, series, anime, live TV, music, podcasts, audiobooks, books, manga and comics — in one native app, built on the OpalPlayer core.\nNo BananaFlix account · no telemetry · your history stays in a SQLite file you own.", .{}, .{
             .id_extra = 2506,
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_secondary),
             .margin = .{ .x = 0, .y = 0, .w = 0, .h = theme.spacing.sm },
@@ -149,14 +149,14 @@ pub fn renderAboutTab() void {
         }
 
         // Credits line — who built it, under what terms.
-        _ = dvui.label(@src(), "Crafted by Palash Deb (@debpalash) · free and open source, GPL-3.0", .{}, .{
+        _ = dvui.label(@src(), "BananaFlix contributors · free and open source, GPL-3.0-only · built on OpalPlayer by Palash Deb (@debpalash) and contributors", .{}, .{
             .id_extra = 2530,
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
             .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = 0 },
         });
 
-        // Real links — GitHub, license, and the donate pair. Each opens in
-        // the system browser (the old pills here were dead decorations).
+        // Real links — project, license, upstream core and docs. Each opens in
+        // the system browser.
         components.divider();
         {
             var links = dvui.flexbox(@src(), .{ .justify_content = .start }, .{
@@ -164,14 +164,13 @@ pub fn renderAboutTab() void {
                 .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = 0 },
             });
             defer links.deinit();
-            aboutLink(2540, brands.icon(.github), "GitHub", "https://github.com/OpalPlayer/OpalPlayer", theme.colors.text_secondary);
+            aboutLink(2540, brands.icon(.github), "GitHub", "https://github.com/salemnopturn/bananaflix", theme.colors.text_secondary);
             aboutLink(2541, icons.tvg.lucide.scale, "License (GPL-3.0)", "https://www.gnu.org/licenses/gpl-3.0.html", theme.colors.text_secondary);
-            aboutLink(2542, icons.tvg.lucide.heart, "Donate · PayPal", "https://paypal.me/palashCoder", theme.colors.danger);
-            aboutLink(2543, icons.tvg.lucide.coffee, "Buy me a Ko-fi", "https://ko-fi.com/debpalash", theme.colors.warning);
+            aboutLink(2544, icons.tvg.lucide.globe, "OpalPlayer core", "https://github.com/OpalPlayer/OpalPlayer", theme.colors.text_secondary);
+            aboutLink(2549, icons.tvg.lucide.book, "Documentation", "https://github.com/salemnopturn/bananaflix/tree/main/docs", theme.colors.text_secondary);
         }
-        // Sponsors keep Opal free — no telemetry to monetize, no accounts to
-        // upsell. Donations above are the whole business model.
-        _ = dvui.label(@src(), "Sponsors keep Opal independent — every Ko-fi and PayPal donation funds development directly.", .{}, .{
+        // No telemetry, no accounts, no cloud dependency in the default path.
+        _ = dvui.label(@src(), "The icon and mascot are official BananaFlix assets. The playback core, catalogue and source adapters come from OpalPlayer under GPL-3.0.", .{}, .{
             .id_extra = 2545,
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
             .margin = .{ .x = 0, .y = theme.spacing.xxs, .w = 0, .h = 0 },
@@ -194,7 +193,7 @@ pub fn renderAboutTab() void {
         if (auto_check_before != state.app.auto_check_updates) state.markConfigDirty();
         if (update.has_update) {
             components.divider();
-            _ = dvui.label(@src(), "Opal v{s} is available", .{update.latestTag()}, .{ .color_text = .{ .color = theme.colors.text_primary } }); // the button below carries the accent
+            _ = dvui.label(@src(), "BananaFlix v{s} is available", .{update.latestTag()}, .{ .color_text = .{ .color = theme.colors.text_primary } }); // the button below carries the accent
             if (components.actionButton(@src(), if (update.is_ready) "Update ready" else if (update.is_downloading) "Show download" else "View update", .primary, 2522)) updater.show();
         } else if (update.last_check_ts > 0 and !update.is_checking and update.last_error_len == 0) {
             components.bodyText(@src(), "Up to date", theme.colors.success);

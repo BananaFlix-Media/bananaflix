@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bananaflix.app/schemas/signed-envelope-v1.json",
+  "title": "BananaFlix signed envelope",
+  "description": "Ed25519 signature over the exact UTF-8 bytes in `manifest`. Same wire format as the core add-on repository verifier.",
+  "type": "object",
+  "required": ["manifest", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "manifest": { "type": "string", "maxLength": 262144 },
+    "signature": { "type": "string", "pattern": "^[0-9a-f]{128}$" }
+  }
+}

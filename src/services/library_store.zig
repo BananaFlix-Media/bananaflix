@@ -194,7 +194,7 @@ pub fn setFavorite(kind: []const u8, item_id: []const u8, fav: bool, title: []co
 }
 
 /// Read one source-owned favorite flag by stable identity. Source adapters use
-/// this while rebuilding their transient browse rows so an Opal-local favorite
+/// this while rebuilding their transient browse rows so an BananaFlix-local favorite
 /// survives reconnects and pagination even when the upstream server has no
 /// equivalent mutation (Plex is the important case).
 pub fn isFavorite(kind: []const u8, item_id: []const u8) bool {

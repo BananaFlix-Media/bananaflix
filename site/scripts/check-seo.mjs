@@ -80,7 +80,7 @@ for (const route of builtRoutes) {
   if (!expected.includes(route) && !noindex) errors.push(`${route}: utility page must be noindex`);
   if (expected.includes(route) && noindex) errors.push(`${route}: sitemap page is noindex`);
   if (expected.includes(route)) {
-    const expectedCanonical = `https://opal.palash.dev${route}`;
+    const expectedCanonical = `https://salemnopturn.github.io/bananaflix${route}`;
     if (canonical !== expectedCanonical) errors.push(`${route}: canonical is ${canonical ?? "missing"}, expected ${expectedCanonical}`);
     for (const [value, seen, label] of [[title, seenTitles, "title"], [description, seenDescriptions, "description"], [canonical, seenCanonicals, "canonical"]]) {
       if (!value) continue;
@@ -101,7 +101,7 @@ for (const route of builtRoutes) {
 
   for (const [, href] of matches(html, /<a\b[^>]*\bhref="(\/[^"]*)"/gi)) {
     if (href.startsWith("//")) continue;
-    const target = new URL(href, "https://opal.palash.dev");
+    const target = new URL(href, "https://salemnopturn.github.io/bananaflix");
     const targetRoute = target.pathname.endsWith("/") || /\.[a-z0-9]+$/i.test(target.pathname) ? target.pathname : `${target.pathname}/`;
     if (!/\.[a-z0-9]+$/i.test(targetRoute) && !existsSync(routeFile(targetRoute))) errors.push(`${route}: broken internal link ${href}`);
     if (target.pathname === route.replace(/index\.html$/, "") && target.hash) {

@@ -451,7 +451,7 @@ $('webui-off').onclick = async () => {
 async function loadAbout() {
   let d;
   try { d = await api('/about'); } catch (e) { $('about-hint').textContent = 'Unavailable'; return; }
-  let t = 'Opal v' + (d.version || '?');
+  let t = 'BananaFlix v' + (d.version || '?');
   if (d.checking) t += ' — checking…';
   else if (d.has_update && d.latest) t += ' — v' + d.latest + ' available (update from the desktop app)';
   else if (d.latest) t += ' — up to date';
@@ -646,7 +646,7 @@ $('local-root-add').onclick = async () => {
 };
 $('local-roots').addEventListener('click', async event => {
   const button = event.target.closest('[data-root-remove]'); if (!button) return;
-  if (!confirm('Remove this folder from Opal’s index? Files stay on disk.')) return;
+  if (!confirm('Remove this folder from BananaFlix’s index? Files stay on disk.')) return;
   try { await apiFormMutation('/local-library/action', {action:'remove-root', id:button.dataset.rootRemove}); await loadLocalLibrary(); }
   catch (error) { toast(error.message || 'Could not remove folder'); }
 });

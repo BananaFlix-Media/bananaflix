@@ -1,7 +1,7 @@
 //! Pure rules for "download for offline" (mobile first, works on desktop too):
 //! the queue state machine, the storage quota, HTTP Range resume and size
 //! verification, and the watch-progress merge used to sync back to the paired
-//! Opal server. offline.zig (client) and offline_server.zig (server endpoint)
+//! BananaFlix server. offline.zig (client) and offline_server.zig (server endpoint)
 //! route every decision through here, so the tested logic is the shipped logic.
 //!
 //! Progress merge: every item carries a monotonic per-item `version` (a

@@ -1,8 +1,8 @@
-//! `opal-mcp`: a Model Context Protocol server (stdio) for a running Opal.
+//! `opal-mcp`: a Model Context Protocol server (stdio) for a running BananaFlix.
 //!
 //! Coding agents (Claude Code, Codex, Gemini CLI, ...) launch this binary and
 //! talk newline-delimited JSON-RPC over stdin/stdout. Every call is validated
-//! and policed by `services/ops_pure.zig`, then forwarded to the Opal HTTP API
+//! and policed by `services/ops_pure.zig`, then forwarded to the BananaFlix HTTP API
 //! on loopback with the machine bearer token. It deliberately links nothing but
 //! std: no GUI, no libmpv, no libtorrent — it can never become a second player.
 //!
@@ -13,7 +13,8 @@
 //! TIER is one of read, playback, write, spend (default), destructive. Naming
 //! `destructive` still requires each call to pass `confirm: true`. `--deny-prefix`
 //! hides every tool whose name starts with NAME and refuses calls to it.
-//! Environment: OPAL_API_TOKEN, OPAL_API_TOKEN_FILE, OPAL_PORT, OPAL_MCP_AUDIT=0.
+//! Environment: BANANAFLIX_API_TOKEN, BANANAFLIX_API_TOKEN_FILE,
+//! BANANAFLIX_PORT (OPAL_PORT and OPAL_API_TOKEN_FILE are migration aliases).
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -46,7 +47,7 @@ const Bridge = struct {
             // The API reads its arguments from the query string; a bodiless POST
             // still needs an explicit empty payload so a length is sent.
             .payload = if (method == .POST) "" else null,
-            // Opal's API server answers one request per connection; pooling would
+            // BananaFlix's API server answers one request per connection; pooling would
             // reuse a socket it has already closed and fail every second call.
             .keep_alive = false,
             .headers = .{ .authorization = .{ .override = self.auth } },
@@ -131,7 +132,7 @@ pub fn main(init: std.process.Init) !void {
             const v = args.next() orelse fail("--port needs a number", .{});
             port = std.fmt.parseInt(u16, v, 10) catch fail("bad port '{s}'", .{v});
         } else if (std.mem.eql(u8, arg, "--openapi")) {
-            // Print the OpenAPI document for the agent API. Needs no running Opal.
+            // Print the OpenAPI document for the agent API. Needs no running BananaFlix.
             var out: std.Io.Writer.Allocating = .init(gpa);
             defer out.deinit();
             @import("services/openapi_pure.zig").write(gpa, &out.writer) catch |err| fail("could not build the OpenAPI document: {s}", .{@errorName(err)});
@@ -145,14 +146,14 @@ pub fn main(init: std.process.Init) !void {
             return;
         } else if (std.mem.eql(u8, arg, "--help") or std.mem.eql(u8, arg, "-h")) {
             std.debug.print(
-                "opal-mcp {s}: MCP server for a running Opal\n\n" ++
+                "opal-mcp {s}: MCP server for a running BananaFlix\n\n" ++
                     "  --allow TIER   highest tier to run: read, playback, write, spend (default), destructive\n" ++
                     "  --read-only    same as --allow read\n" ++
                     "  --preset NAME   show only a named subset of tools (ask, tasks, digest): far fewer tokens per agent run\n" ++
                     "  --deny-prefix NAME  hide and refuse every tool whose name starts with NAME (e.g. agent_task); may repeat\n" ++
-                    "  --port N       Opal API port (default 41595, or OPAL_PORT)\n" ++
+                    "  --port N       BananaFlix API port (default 41595, or OPAL_PORT)\n" ++
                     "  --openapi      print the OpenAPI description of the agent API and exit\n\n" ++
-                    "Token: OPAL_API_TOKEN, else OPAL_API_TOKEN_FILE, else <config>/opal/api.token.\n" ++
+                    "Token: BANANAFLIX_API_TOKEN, else BANANAFLIX_API_TOKEN_FILE, else <config>/opal/api.token.\n" ++
                     "Audit log: <config>/opal/mcp-audit.jsonl (disable with OPAL_MCP_AUDIT=0).\n",
                 .{version},
             );
@@ -162,19 +163,19 @@ pub fn main(init: std.process.Init) !void {
 
     policy.deny_prefixes = extra_prefixes[0..extra_count];
 
-    const cfg = configDir(gpa, env) catch fail("cannot locate the config directory; set OPAL_API_TOKEN", .{});
+    const cfg = configDir(gpa, env) catch fail("cannot locate the config directory; set BANANAFLIX_API_TOKEN", .{});
     defer gpa.free(cfg);
 
-    // The token is looked up on every start, not cached across restarts: Opal
+    // The token is looked up on every start, not cached across restarts: BananaFlix
     // can rotate it, and a stale credential must fail loudly, not silently.
     var token_owned: ?[]u8 = null;
     defer if (token_owned) |t| gpa.free(t);
     const token: []const u8 = blk: {
-        if (env.get("OPAL_API_TOKEN")) |t| break :blk std.mem.trim(u8, t, " \t\r\n");
-        const path = if (env.get("OPAL_API_TOKEN_FILE")) |f| try gpa.dupe(u8, f) else try std.fmt.allocPrint(gpa, "{s}/api.token", .{cfg});
+        if (env.get("BANANAFLIX_API_TOKEN") orelse env.get("OPAL_API_TOKEN")) |t| break :blk std.mem.trim(u8, t, " \t\r\n");
+        const path = if (env.get("BANANAFLIX_API_TOKEN_FILE") orelse env.get("OPAL_API_TOKEN_FILE")) |f| try gpa.dupe(u8, f) else try std.fmt.allocPrint(gpa, "{s}/api.token", .{cfg});
         defer gpa.free(path);
         const raw = std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .limited(256)) catch
-            fail("cannot read the API token at {s}. Start Opal once so it creates it, or set OPAL_API_TOKEN.", .{path});
+            fail("cannot read the API token at {s}. Start BananaFlix once so it creates it, or set BANANAFLIX_API_TOKEN.", .{path});
         token_owned = raw;
         break :blk std.mem.trim(u8, raw, " \t\r\n");
     };

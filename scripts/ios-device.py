@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build/install Opal on a physical iOS device or an explicitly selected Simulator."""
+"""Build/install BananaFlix on a physical iOS device or an explicitly selected Simulator."""
 import argparse
 import datetime
 import fnmatch
@@ -16,8 +16,8 @@ import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = 'com.debpalash.opal.ios'
-OUTPUT = ROOT / '.zig-cache/ios-xcode/Build/Products/Release-iphoneos/Opal.app'
+BUNDLE = 'com.salemnopturn.bananaflix.ios'
+OUTPUT = ROOT / '.zig-cache/ios-xcode/Build/Products/Release-iphoneos/BananaFlix.app'
 
 
 def simulator_device(requested=None):
@@ -45,7 +45,7 @@ def playback_smoke(command, stop_command, timeout=30):
     A hung main thread cannot fire its timer. Bound that case from the host
     and always stop the test app so a failed test cannot leave it spinning.
     """
-    with tempfile.TemporaryDirectory(prefix='opal-ios-smoke-') as temp, open(Path(temp) / 'console', 'w') as output, open(Path(temp) / 'console', errors='replace') as reader:
+    with tempfile.TemporaryDirectory(prefix='bananaflix-ios-smoke-') as temp, open(Path(temp) / 'console', 'w') as output, open(Path(temp) / 'console', errors='replace') as reader:
         process = subprocess.Popen([str(x) for x in command], cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
         transcript = ''
         try:
@@ -117,7 +117,7 @@ def zig_library():
 
 
 def physical_device(requested=None):
-    with tempfile.TemporaryDirectory(prefix='opal-ios-device-') as temp:
+    with tempfile.TemporaryDirectory(prefix='bananaflix-ios-device-') as temp:
         path = Path(temp) / 'devices.json'
         run(['xcrun', 'devicectl', 'list', 'devices', '--json-output', path], stdout=subprocess.DEVNULL)
         devices = json.loads(path.read_text()).get('result', {}).get('devices', [])
@@ -132,11 +132,11 @@ def physical_device(requested=None):
 
 
 def stop_physical_app(device):
-    with tempfile.TemporaryDirectory(prefix='opal-ios-processes-') as temp:
+    with tempfile.TemporaryDirectory(prefix='bananaflix-ios-processes-') as temp:
         path = Path(temp) / 'processes.json'
         run(['xcrun', 'devicectl', 'device', 'info', 'processes', '--device', device, '--json-output', path], capture_output=True, timeout=10)
         for process in json.loads(path.read_text()).get('result', {}).get('runningProcesses', []):
-            if process.get('executable', '').endswith('/Opal.app/Opal'):
+            if process.get('executable', '').endswith('/BananaFlix.app/BananaFlix'):
                 run(['xcrun', 'devicectl', 'device', 'process', 'terminate', '--device', device, '--pid', str(process['processIdentifier']), '--kill'], capture_output=True, timeout=10)
 
 
@@ -173,16 +173,16 @@ def signing_profile(udid):
             matched = matching_profile(profile, udid, identities)
             if matched:
                 return path, matched[0], matched[1]
-    raise RuntimeError('No valid development signing profile covers Opal and this device. Configure development signing in Xcode.')
+    raise RuntimeError('No valid development signing profile covers BananaFlix and this device. Configure development signing in Xcode.')
 
 
 def assets():
     directory = ROOT / 'zig-out/ios-assets'
     icon = directory / 'Assets.xcassets/AppIcon.appiconset'
     icon.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / 'assets/opal_logo.png', icon / 'Opal.png')
-    (icon / 'Contents.json').write_text(json.dumps({'images': [{'filename': 'Opal.png', 'idiom': 'universal', 'platform': 'ios', 'size': '1024x1024'}], 'info': {'author': 'xcode', 'version': 1}}))
-    shutil.copy2(ROOT / 'assets/opal_logo.png', directory / 'OpalBrand.png')
+    shutil.copy2(ROOT / 'assets/brand/generated/icon-1024.png', icon / 'BananaFlix.png')
+    (icon / 'Contents.json').write_text(json.dumps({'images': [{'filename': 'BananaFlix.png', 'idiom': 'universal', 'platform': 'ios', 'size': '1024x1024'}], 'info': {'author': 'xcode', 'version': 1}}))
+    shutil.copy2(ROOT / 'assets/brand/generated/icon-1024.png', directory / 'BananaFlixBrand.png')
     # Source catalog: the connector endpoints Install/starter-pack writes
     # (plugin_repo.readLocalManifest reads <resource root>/plugins-manifest.json).
     shutil.copy2(ROOT / 'data/plugins-manifest.json', directory / 'plugins-manifest.json')
@@ -193,7 +193,7 @@ def assets():
             break
     else:
         raise RuntimeError('No PEM CA bundle found on the build host (/etc/ssl/cert.pem).')
-    preview = directory / 'OpalPreview.mp4'
+    preview = directory / 'BananaFlixPreview.mp4'
     if not preview.exists():
         run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0x0b1510:s=640x360:r=24:d=12',
              '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100:duration=12', '-vf', 'drawbox=x=260:y=120:w=120:h=120:color=0x6bce9d:t=fill',
@@ -266,7 +266,7 @@ def build(simulator=False):
     run(['zig', 'build', '--build-file', 'build-ios.zig', 'lib', '--release=fast', '-Dsimulator=' + str(simulator).lower(), '-Dsdk-root=' + sdk, '--prefix', output], env={**os.environ, 'ZIG_LIB_DIR': str(zig_library())})
     assets()
     run(['xcodegen', 'generate', '--spec', 'mobile/ios/project.yml'])
-    command = ['xcodebuild', '-project', 'mobile/ios/Opal.xcodeproj', '-scheme', 'Opal', '-configuration', 'Release', '-sdk', sdk_name,
+    command = ['xcodebuild', '-project', 'mobile/ios/BananaFlix.xcodeproj', '-scheme', 'BananaFlix', '-configuration', 'Release', '-sdk', sdk_name,
                '-destination', 'generic/platform=iOS Simulator' if simulator else 'generic/platform=iOS',
                '-derivedDataPath', '.zig-cache/ios-simulator-xcode' if simulator else '.zig-cache/ios-xcode', 'CODE_SIGNING_ALLOWED=NO', *version_settings(app_version())]
     if simulator:
@@ -310,7 +310,7 @@ def main():
             run(['xcrun', 'simctl', 'boot', identifier])
             run(['xcrun', 'simctl', 'bootstatus', identifier, '-b'])
         if args.install:
-            run(['xcrun', 'simctl', 'install', identifier, ROOT / '.zig-cache/ios-simulator-xcode/Build/Products/Release-iphonesimulator/Opal.app'])
+            run(['xcrun', 'simctl', 'install', identifier, ROOT / '.zig-cache/ios-simulator-xcode/Build/Products/Release-iphonesimulator/BananaFlix.app'])
         if args.launch or args.smoke:
             command = ['xcrun', 'simctl', 'launch', '--terminate-running-process']
             if args.smoke: command += ['--console']

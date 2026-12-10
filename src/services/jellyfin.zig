@@ -387,7 +387,7 @@ pub fn authenticate() void {
 
             var auth_hdr: [256]u8 = undefined;
             const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
-            const auth_val = std.fmt.bufPrint(&auth_hdr, "Authorization: MediaBrowser Client=\"Opal\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\"", .{ device_id, @import("../core/app_meta.zig").version }) catch return;
+            const auth_val = std.fmt.bufPrint(&auth_hdr, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\"", .{ device_id, @import("../core/app_meta.zig").version }) catch return;
 
             var resp_buf: [16384]u8 = undefined;
             var response_status: ?std.http.Status = null;
@@ -769,7 +769,7 @@ fn parseItemsResponse(body: []const u8, append: bool) usize {
 // ══════════════════════════════════════════════════════════
 
 const transcode_profile =
-    \\{"EnableDirectPlay":false,"EnableDirectStream":false,"EnableTranscoding":true,"AllowVideoStreamCopy":true,"AllowAudioStreamCopy":true,"DeviceProfile":{"Name":"Opal compatibility","MaxStreamingBitrate":120000000,"TranscodingProfiles":[{"Container":"ts","Type":"Video","VideoCodec":"h264","AudioCodec":"aac","Protocol":"hls","Context":"Streaming","MaxAudioChannels":"8","MinSegments":1,"BreakOnNonKeyFrames":true}]}}
+    \\{"EnableDirectPlay":false,"EnableDirectStream":false,"EnableTranscoding":true,"AllowVideoStreamCopy":true,"AllowAudioStreamCopy":true,"DeviceProfile":{"Name":"BananaFlix compatibility","MaxStreamingBitrate":120000000,"TranscodingProfiles":[{"Container":"ts","Type":"Video","VideoCodec":"h264","AudioCodec":"aac","Protocol":"hls","Context":"Streaming","MaxAudioChannels":"8","MinSegments":1,"BreakOnNonKeyFrames":true}]}}
 ;
 
 /// Begin a server-generated HLS fallback after both immediate direct-play URLs
@@ -816,7 +816,7 @@ pub fn requestTranscodeRecovery(identity: []const u8, player_idx: usize) bool {
                     user_id[0..user_id_len],
                 }) catch break :request_block;
                 const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
-                const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"Opal\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{
+                const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{
                     device_id,
                     @import("../core/app_meta.zig").version,
                     connection.token[0..connection.token_len],
@@ -1243,7 +1243,7 @@ fn jfGet(url: []const u8) ?[]u8 {
 
     var auth_buf: [600]u8 = undefined;
     const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
-    const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"Opal\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{ device_id, @import("../core/app_meta.zig").version, token }) catch return null;
+    const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{ device_id, @import("../core/app_meta.zig").version, token }) catch return null;
 
     const resp_buf = alloc.alloc(u8, 256 * 1024) catch return null;
     defer alloc.free(resp_buf);
@@ -1413,7 +1413,7 @@ fn runUserDataMutation(request: UserDataMutation) void {
     };
     var auth_buf: [600]u8 = undefined;
     const device_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
-    const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"Opal\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{
+    const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{
         device_id, @import("../core/app_meta.zig").version, connection.token[0..connection.token_len],
     }) catch {
         rollbackUserDataMutation(request);

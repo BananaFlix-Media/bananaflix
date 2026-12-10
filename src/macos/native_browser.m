@@ -39,12 +39,12 @@ static size_t copy_text(NSString *s, char *out, size_t cap) {
     out[n] = 0;
     return n;
 }
-@interface OpalWebView : WKWebView
+@interface BananaFlixWebView : WKWebView
 @property(nonatomic) BOOL presentationThemeSet;
 @property(nonatomic) BOOL presentationDark;
 @property(nonatomic) unsigned presentationRGB;
 @end
-@implementation OpalWebView
+@implementation BananaFlixWebView
 - (BOOL)performKeyEquivalent:(NSEvent *)event {
     if ((event.modifierFlags & NSEventModifierFlagCommand) != 0) {
         NSString *key = event.charactersIgnoringModifiers.lowercaseString;
@@ -60,26 +60,26 @@ static size_t copy_text(NSString *s, char *out, size_t cap) {
     return [super performKeyEquivalent:event];
 }
 @end
-@interface OpalBrowserDelegate : NSObject <WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate>
+@interface BananaFlixBrowserDelegate : NSObject <WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate>
 @end
-static OpalWebView *view;
+static BananaFlixWebView *view;
 int opal_browser_is_start_page(void) { return !view || !view.URL || [view.URL.absoluteString isEqual:@"about:blank"]; }
-static NSMutableDictionary<NSNumber *, OpalWebView *> *tab_views;
+static NSMutableDictionary<NSNumber *, BananaFlixWebView *> *tab_views;
 static unsigned active_tab_id = 1;
 static NSString *new_tab_url;
-@interface OpalBrowserClipView : NSView
+@interface BananaFlixBrowserClipView : NSView
 @property NSRect excludedRect;
 @property NSRect maskBounds;
 @end
-@implementation OpalBrowserClipView
+@implementation BananaFlixBrowserClipView
 - (NSView *)hitTest:(NSPoint)point {
     if (!NSIsEmptyRect(self.excludedRect) && NSPointInRect([self convertPoint:point fromView:self.superview],self.excludedRect)) return nil;
     return [super hitTest:point];
 }
 @end
-static OpalBrowserClipView *clip_host;
+static BananaFlixBrowserClipView *clip_host;
 static double cover_right;
-static OpalBrowserDelegate *delegate;
+static BananaFlixBrowserDelegate *delegate;
 static NSMutableSet<WKDownload *> *downloads;
 static SDL_EventFilter previous_event_filter;
 static void *previous_event_userdata;
@@ -108,7 +108,7 @@ static void remove_keyboard_filter(void) {
     if (current == browser_keyboard_filter) SDL_SetEventFilter(previous_event_filter, previous_event_userdata);
     keyboard_filter_installed = NO;
 }
-@implementation OpalBrowserDelegate
+@implementation BananaFlixBrowserDelegate
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context { ++tabs_revision; opal_extensions_navigation(object); changed(object == view ? 129 : 128); }
 - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)action windowFeatures:(WKWindowFeatures *)features {
     if (!action.targetFrame) { new_tab_url = action.request.URL.absoluteString; changed(64); }
@@ -162,14 +162,14 @@ static void remove_keyboard_filter(void) {
 - (void)webView:(WKWebView *)webView didFailNavigation:(WKNavigation *)navigation withError:(NSError *)error { [self webView:webView didFailProvisionalNavigation:navigation withError:error]; }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView { strcpy(last_error, "Page stopped responding. Reload to try again."); changed(1); }
 @end
-static void dispose_tab(OpalWebView *tab) {
+static void dispose_tab(BananaFlixWebView *tab) {
     [tab stopLoading];
     for (NSString *key in @[@"URL", @"title", @"loading"]) [tab removeObserver:delegate forKeyPath:key];
     tab.navigationDelegate = nil; tab.UIDelegate = nil;
     [tab removeFromSuperview];
 }
-static OpalWebView *create_tab(WKWebViewConfiguration *config, unsigned identity) {
-    OpalWebView *tab = [[OpalWebView alloc] initWithFrame:view ? view.frame : NSZeroRect configuration:config];
+static BananaFlixWebView *create_tab(WKWebViewConfiguration *config, unsigned identity) {
+    BananaFlixWebView *tab = [[BananaFlixWebView alloc] initWithFrame:view ? view.frame : NSZeroRect configuration:config];
     tab.navigationDelegate = delegate; tab.UIDelegate = delegate;
     tab.allowsBackForwardNavigationGestures = YES; tab.hidden = YES;
     for (NSString *key in @[@"URL", @"title", @"loading"]) [tab addObserver:delegate forKeyPath:key options:0 context:NULL];
@@ -182,7 +182,7 @@ static OpalWebView *create_tab(WKWebViewConfiguration *config, unsigned identity
 int opal_browser_tab_select(unsigned identity) {
     if (!view || identity == 0) return 0;
     if (active_tab_id == identity) return 1;
-    OpalWebView *next = tab_views[@(identity)];
+    BananaFlixWebView *next = tab_views[@(identity)];
     if (!next) {
         if (tab_views.count >= 32) return 0;
         next = create_tab([view.configuration copy], identity);
@@ -194,7 +194,7 @@ int opal_browser_tab_select(unsigned identity) {
     opal_extensions_bind(view); changed(129); return 1;
 }
 void opal_browser_tab_close(unsigned identity) {
-    OpalWebView *tab = tab_views[@(identity)];
+    BananaFlixWebView *tab = tab_views[@(identity)];
     if (!tab) return;
     if (tab == view) {
         if (tab_views.count == 1) return;
@@ -208,7 +208,7 @@ void opal_browser_tab_navigate(unsigned identity, const char *url) {
 }
 int opal_browser_tab_info(unsigned identity, char *url, size_t url_cap, char *title, size_t title_cap, int *loading) {
     ++metadata_reads;
-    OpalWebView *tab = tab_views[@(identity)]; if (!tab) return 0;
+    BananaFlixWebView *tab = tab_views[@(identity)]; if (!tab) return 0;
     copy_text(tab.URL.absoluteString ?: @"about:blank", url, url_cap); copy_text(tab.title ?: @"New tab", title, title_cap); *loading = tab.loading; return 1;
 }
 int opal_browser_tab_requested(char *url, size_t cap) {
@@ -222,7 +222,7 @@ void opal_browser_close(void) {
     opal_extensions_close();
     for (WKDownload *download in [downloads copy]) { download.delegate = nil; [download cancel:nil]; }
     downloads = nil;
-    for (OpalWebView *tab in tab_views.allValues) dispose_tab(tab);
+    for (BananaFlixWebView *tab in tab_views.allValues) dispose_tab(tab);
     [clip_host removeFromSuperview]; clip_host = nil; cover_right = 0;
     tab_views = nil; active_tab_id = 1; new_tab_url = nil;
     ++tabs_revision;
@@ -243,15 +243,15 @@ int opal_browser_attach(void *sdl_window, int incognito, void (*wake)(void)) {
         WKWebViewConfiguration *config = [WKWebViewConfiguration new];
         config.websiteDataStore = incognito ? WKWebsiteDataStore.nonPersistentDataStore : WKWebsiteDataStore.defaultDataStore;
         NSInteger os = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion;
-        config.applicationNameForUserAgent = [NSString stringWithFormat:@"Version/%ld.0 Safari/605.1.15 Opal", (long)(os >= 26 ? os : os + 3)];
+        config.applicationNameForUserAgent = [NSString stringWithFormat:@"Version/%ld.0 Safari/605.1.15 BananaFlix", (long)(os >= 26 ? os : os + 3)];
         opal_extensions_prepare(config, incognito, wake);
         tab_views = [NSMutableDictionary new]; active_tab_id = 1;
-        delegate = [OpalBrowserDelegate new];
+        delegate = [BananaFlixBrowserDelegate new];
         view = create_tab(config, active_tab_id);
         opal_extensions_bind(view);
     }
     if (!clip_host) {
-        clip_host = [[OpalBrowserClipView alloc] initWithFrame:NSZeroRect];
+        clip_host = [[BananaFlixBrowserClipView alloc] initWithFrame:NSZeroRect];
         clip_host.wantsLayer = YES; clip_host.layer.masksToBounds = YES;
         [clip_host addSubview:view];
     }

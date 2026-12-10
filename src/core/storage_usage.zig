@@ -3,7 +3,7 @@
 //! Why this exists: the page used to report ONE number — the content cache —
 //! while a real install sat at 1.3 GB (715 MB of ML models, a 248 MB python
 //! venv, a 166 MB Suwayomi jar, a 113 MB library DB). A user asking "what is
-//! Opal doing with my disk?" had no way to find out and no way to reclaim it.
+//! BananaFlix doing with my disk?" had no way to find out and no way to reclaim it.
 //!
 //! It also used to walk the cache directory synchronously **inside the render
 //! path**, on every frame. That is a filesystem walk per frame; this module
@@ -55,7 +55,7 @@ pub var scanning = std.atomic.Value(bool).init(false);
 pub var scanned_once = std.atomic.Value(bool).init(false);
 
 /// Recursive size of a directory tree, in bytes. Symlinks are NOT followed
-/// (no_follow on the stat) so a link into the media library cannot make Opal
+/// (no_follow on the stat) so a link into the media library cannot make BananaFlix
 /// appear to occupy the whole disk, and a link loop cannot hang the worker.
 /// `depth` is capped as a second guard.
 fn dirSize(path: []const u8, depth: u8) u64 {

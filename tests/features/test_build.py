@@ -5,8 +5,8 @@ from .harness import *  # noqa: F401,F403
 import os, sys, re, subprocess, sqlite3, socket, time, json, shutil  # noqa: F401
 
 def _built_binary():
-    # zig names the exe `opal` on POSIX and `opal.exe` on Windows.
-    for name in ("zig-out/bin/opal", "zig-out/bin/opal.exe"):
+    # zig names the exe `bananaflix` on POSIX and `bananaflix.exe` on Windows.
+    for name in ("zig-out/bin/bananaflix", "zig-out/bin/bananaflix.exe"):
         p = os.path.join(PROJECT_DIR, name)
         if os.path.exists(p):
             return p
@@ -195,8 +195,8 @@ def test_copyright_attribution():
     surfaces = {
         "scripts/build-app.sh": "NSHumanReadableCopyright",
         "scripts/dev-app.sh": "NSHumanReadableCopyright",
-        "packaging/windows/opal.wxs": "Manufacturer",
-        "src/ui/settings.zig": "Settings › About",
+        "packaging/windows/bananaflix.wxs": "Manufacturer",
+        "src/ui/settings/about.zig": "Settings › About",
     }
     missing = []
     stale = []
@@ -607,24 +607,24 @@ def test_linux_installer_rootless_default():
         "rootless installer exists": "install_linux_local()" in sh,
         "default selects rootless installer": "0) install_linux_local" in sh,
         "system install is explicit opt-in": "1) install_linux_system" in sh,
-        "system option is documented": "OPAL_SYSTEM=1" in sh,
-        "local install uses user prefix": '${OPAL_PREFIX:-$HOME/.local}' in sh,
-        "Debian package is unpacked without apt": 'dpkg-deb -x "$TMP/opal.deb"' in sh,
-        "torrent resources required": 'usr/lib/opal/engines/nova2.py' in sh,
+        "system option is documented": "BANANAFLIX_SYSTEM=1" in sh,
+        "local install uses user prefix": '${BANANAFLIX_PREFIX:-$HOME/.local}' in sh,
+        "Debian package is unpacked without apt": 'dpkg-deb -x "$TMP/bananaflix.deb"' in sh,
+        "torrent resources required": 'usr/lib/bananaflix/engines/nova2.py' in sh,
         "local receipt remembers whole prefix": 'receipt "local-prefix:$prefix"' in sh,
-        "desktop launcher uses absolute executable": "TryExec=$bindir/opal" in sh,
-        "future AppImage carries torrent engines": "cp -r engines AppDir/usr/lib/opal/" in release,
+        "desktop launcher uses absolute executable": "TryExec=$bindir/bananaflix" in sh,
+        "future AppImage carries torrent engines": "cp -r engines AppDir/usr/lib/bananaflix/" in release,
         "AppImage executes beside its resources":
-            'exec "$HERE/usr/lib/opal/opal"' in _src("packaging/AppRun"),
+            'exec "$HERE/usr/lib/bananaflix/bananaflix"' in _src("packaging/AppRun"),
         "AppImage loader searches deployed libraries":
-            '$HERE/usr/lib/opal:$HERE/usr/lib' in _src("packaging/AppRun"),
+            '$HERE/usr/lib/bananaflix:$HERE/usr/lib' in _src("packaging/AppRun"),
         "AppImage limits dependency deployment to the wrapper":
             release.count("--deploy-deps-only") == 1
-            and "--deploy-deps-only AppDir/usr/lib/opal/libtorrent_wrapper.so" in release,
+            and "--deploy-deps-only AppDir/usr/lib/bananaflix/libtorrent_wrapper.so" in release,
         "AppImage stages the executable after dependency deployment":
-            release.count("cp zig-out/bin/opal AppDir/usr/lib/opal/") == 1
-            and release.index("--deploy-deps-only AppDir/usr/lib/opal/libtorrent_wrapper.so")
-            < release.index("cp zig-out/bin/opal AppDir/usr/lib/opal/"),
+            release.count("cp zig-out/bin/bananaflix AppDir/usr/lib/bananaflix/") == 1
+            and release.index("--deploy-deps-only AppDir/usr/lib/bananaflix/libtorrent_wrapper.so")
+            < release.index("cp zig-out/bin/bananaflix AppDir/usr/lib/bananaflix/"),
         "AppImage deployment skips fragile bundled strip":
             "NO_STRIP=1 ./linuxdeploy --appimage-extract-and-run" in release,
         "AppImage requires its exact torrent SONAME":
@@ -685,7 +685,7 @@ mkdir -p "$dest/usr/bin" "$dest/usr/lib/opal/engines" \
          "$dest/usr/share/icons/hicolor/scalable/apps"
 printf '#!/bin/sh\nexit 0\n' > "$dest/usr/bin/opal"
 chmod +x "$dest/usr/bin/opal"
-printf '# nova2 fixture\n' > "$dest/usr/lib/opal/engines/nova2.py"
+printf '# nova2 fixture\n' > "$dest/usr/lib/bananaflix/engines/nova2.py"
 printf 'fixture\n' > "$dest/usr/lib/opal/plugins-manifest.json"
 printf '<svg/>\n' > "$dest/usr/share/icons/hicolor/scalable/apps/opal.svg"
 ''')
@@ -750,7 +750,7 @@ def test_file_associations_single_instance():
             and "<string>Default</string>" in s,
         "packaging/opal.desktop": lambda s: "MimeType=" in s
             and ("%U" in s or "%f" in s),
-        "packaging/windows/opal.wxs": lambda s: "Opal.MediaFile" in s
+        "packaging/windows/bananaflix.wxs": lambda s: "BananaFlix.MediaFile" in s
             and "RegisteredApplications" in s
             and "shell\\open\\command" in s,
         "src/main.zig": lambda s: "forwardToRunningInstance" in s,
@@ -809,8 +809,8 @@ def test_release_isa_baseline():
     checks = {
         "x86 builds pin v2": rel.count("-Dcpu=x86_64_v2") >= 2,
         "macos pins a floor": "apple_m1" in app,
-        "gate wired for linux": "check-isa-baseline.py zig-out/bin/opal" in rel,
-        "gate wired for windows": "check-isa-baseline.py zig-out/bin/opal.exe" in rel,
+        "gate wired for linux": "check-isa-baseline.py zig-out/bin/bananaflix" in rel,
+        "gate wired for windows": "check-isa-baseline.py zig-out/bin/bananaflix.exe" in rel,
         # The gate must fail closed — an unreadable binary or a stub
         # disassembly must not silently pass.
         "fails without objdump": "no objdump on PATH" in gate,
@@ -876,16 +876,16 @@ def test_version_reaches_host_api_and_user_agents():
             and '@import("../core/app_meta.zig").version' in remote
             and '@import("build_options").app_version' in host
             and r'\"version\":\"{s}\"' in host,
-        "release user agent is derived": '"Opal/" ++ version' in meta,
+        "release user agent is derived": '"BananaFlix/" ++ version' in meta,
         "legacy host literal removed": '"0.1.2"' not in remote,
-        "legacy user agents removed": "Opal/1.0" not in all_zig,
-        "no release-looking Opal user agent literals": not re.search(r'Opal/\d+\.\d+\.\d+', all_zig),
+        "legacy user agents removed": "BananaFlix/1.0" not in all_zig,
+        "no release-looking Opal user agent literals": not re.search(r'BananaFlix/\d+\.\d+\.\d+', all_zig),
         "development representation documented": "do not add an implicit `-dev` suffix" in contributing,
     }
     missing = [k for k, v in checks.items() if not v]
     if missing:
         return "fail", "canonical version does not reach every release identity: " + ", ".join(missing)
-    return "pass", "/api/host and Opal user agents derive from build.zig.zon"
+    return "pass", "/api/host and BananaFlix user agents derive from build.zig.zon"
 
 
 @test("Every release ships highlights and a commit list", "Packaging")
@@ -922,7 +922,7 @@ def test_release_notes():
         "publish checks out full history": "fetch-depth: 0" in wf,
         "failed platform releases can be rebuilt safely":
             "workflow_dispatch:" in wf
-            and "tag_name: ${{ env.OPAL_RELEASE_TAG }}" in wf
+            and "tag_name: ${{ env.BANANAFLIX_RELEASE_TAG }}" in wf
             and "overwrite_files: true" in wf,
         "generator emits both halves": "## Highlights" in sh and "## Changes" in sh,
     }
@@ -1171,7 +1171,7 @@ def test_site_hero_backdrop():
     nav = _src("site/src/components/SiteNav.astro")
     css = _src("site/src/styles/global.css")
 
-    photo = os.path.join(PROJECT_DIR, "site/public/assets/opal.jpg")
+    photo = os.path.join(PROJECT_DIR, "site/public/assets/bananaflix.jpg")
     # Every url() in the stylesheet has to resolve to a file that is actually
     # here — a dangling reference is invisible until someone loads the page.
     refs = re.findall(r'url\("(/assets/[^"]+)"\)', css)
@@ -1187,18 +1187,18 @@ def test_site_hero_backdrop():
         "the backdrop photo exists": os.path.exists(photo),
         "no dangling asset reference": not dangling,
         "every backdrop is under 800KB": not heavy,
-        "the CSS points at the photo": "/assets/opal.jpg" in css,
+        "the CSS points at the photo": "/assets/bananaflix.jpg" in css,
         # Two more photographic bands, both carrying dark tokens on a
         # light-mode page and both fading to var(--bg) instead of ending on an
         # edge.
         "the download band has its backdrop":
-            "/assets/opal2.jpg" in css and 'section class="cta" id="download"' in page,
+            "/assets/bananaflix2.jpg" in css and 'section class="cta" id="download"' in page,
         "the support band has its backdrop":
             "/assets/donate.jpg" in css and 'section class="support"' in page,
         # A CSS background is discovered late; the preload has to name the same
         # file, or it is a second download instead of a head start.
         "the photo is preloaded":
-            'rel="preload" as="image" href="/assets/opal.jpg"' in page,
+            'rel="preload" as="image" href="/assets/bananaflix.jpg"' in page,
         "the page mounts the scrim": '<div class="veil"></div>' in page,
         # Type sits on a photograph; the scrim is what keeps it legible.
         "the copy has a floor under it": ".hero .veil" in css,
@@ -1399,7 +1399,7 @@ def test_site_compare_and_seo():
         "the structured data parses": ld_ok,
         "it describes the app on the page": "SoftwareApplication" in types,
         "and does not invent a rating": "aggregateRating" not in page,
-        "robots points at the sitemap": "Sitemap: https://opal.palash.dev/sitemap.xml" in robots,
+        "robots points at the sitemap": "Sitemap: https://salemnopturn.github.io/bananaflix/sitemap.xml" in robots,
         "robots keeps the flow page out": "Disallow: /thanks" in robots,
         "the sitemap lists every canonical page":
             "SITE_PAGES.map" in sitemap and "SITE_PAGES" in site_meta
@@ -1572,7 +1572,7 @@ def test_release_version_match():
     ]:
         if module.check(tag, version) != expected:
             return "fail", "tag/app version check failed"
-    if 'scripts/check-release-version.py "$OPAL_RELEASE_TAG"' not in _src(".github/workflows/release.yml"):
+    if 'scripts/check-release-version.py "$BANANAFLIX_RELEASE_TAG"' not in _src(".github/workflows/release.yml"):
         return "fail", "release workflow bypasses version verification"
     return "pass", "publication refuses version mismatches and invalid tags"
 
@@ -1654,7 +1654,7 @@ def test_release_ios_ipa():
         # REGRESSION: v0.9.4's hand-uploaded IPA was missing from SHA256SUMS.txt.
         "IPA checksum appended to the manifest": "SHA256SUMS.txt --clobber" in ipa and "shasum -a 256 Opal-*-ios.ipa" in ipa,
         "tag must match the app version": "check-release-version.py" in ipa,
-        "PR builds never upload": "if: env.OPAL_RELEASE_TAG != ''" in ipa,
+        "PR builds never upload": "if: env.BANANAFLIX_RELEASE_TAG != ''" in ipa,
     }
     bad = [k for k, ok in checks.items() if not ok]
     return ("fail", "; ".join(bad)) if bad else ("pass", "IPA built post-publish, attached, and checksummed")

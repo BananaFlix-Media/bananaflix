@@ -214,7 +214,7 @@ pub fn discoverExisting() bool {
     // Check if binary already exists. Existing is NOT the same as working: a
     // download interrupted partway leaves a truncated file, and on Windows a
     // freshly downloaded .exe can carry a mark-of-the-web that Defender blocks.
-    // Both look identical to cwdAccess. That is how issue #23 presented — Opal
+    // Both look identical to cwdAccess. That is how issue #23 presented — BananaFlix
     // logged "yt-dlp binary found" while mpv's ytdl_hook reported "youtube-dl
     // failed: not found or not enough permissions" on the very same path, and
     // the user had to install yt-dlp by hand to get YouTube working.

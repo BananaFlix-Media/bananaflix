@@ -66,7 +66,7 @@ pub const Request = struct {
     audio_file: []const u8 = "",
     /// Display title for transport controls when `url` is an opaque proxy URL.
     media_title: []const u8 = "",
-    /// This request is served by Opal's bounded torrent loopback proxy.
+    /// This request is served by BananaFlix's bounded torrent loopback proxy.
     loopback_stream: bool = false,
 };
 
@@ -216,7 +216,7 @@ pub const FileOptions = struct {
 
 /// Per-file mpv options for untrusted (torrent) content. A fake release can
 /// ship a playlist/EDL/reference file or a URL mpv would hand to yt-dlp;
-/// these keep mpv to demuxing the one file Opal chose. `access-references`
+/// these keep mpv to demuxing the one file BananaFlix chose. `access-references`
 /// covers playlists, ordered chapters, mov references and archive opening.
 pub const untrusted_file_options = [_][2][:0]const u8{
     .{ "ytdl", "no" },
@@ -265,7 +265,7 @@ pub fn isAllowedRemoteLoadUrl(url: []const u8) bool {
 }
 
 /// Begin ordinary local and network playback as soon as the demuxer has a
-/// frame. The initial cache gate remains only for Opal's torrent proxy: that
+/// frame. The initial cache gate remains only for BananaFlix's torrent proxy: that
 /// endpoint can block while pieces arrive and needs the protected runway.
 /// mpv's normal cache-pause still handles a later network underrun.
 pub fn cachePauseInitial(url: []const u8, loopback_stream: bool) [:0]const u8 {
@@ -302,7 +302,7 @@ test "local media bypasses initial cache gate" {
     try std.testing.expectEqualStrings("yes", cachePauseInitial("http://127.0.0.1/torrent", true));
 }
 
-/// Initial context policy: park on EOF but leave repeat/advance to Opal's
+/// Initial context policy: park on EOF but leave repeat/advance to BananaFlix's
 /// playlist and provider owners. An implicit infinite loop would hide EOF.
 pub fn configureInitialPlayback(sink: anytype) void {
     sink.setOption("keep-open", "always");

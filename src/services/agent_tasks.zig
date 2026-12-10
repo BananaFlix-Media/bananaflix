@@ -3,7 +3,7 @@
 //! Running an agent spends the user's own subscription or API credit, so nothing
 //! runs until the user flips the master switch (Settings → Agent Access), and
 //! every task has a daily run cap, a per-run timeout and (Claude Code) a hard
-//! dollar budget. The agent gets Opal's tools through the same `opal-mcp` and
+//! dollar budget. The agent gets BananaFlix's tools through the same `opal-mcp` and
 //! policy as an interactive one, so a scheduled run cannot do more than a chat.
 //!
 //! `tick()` is called from the shared frame/headless loops, is self-throttled,

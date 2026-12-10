@@ -198,7 +198,7 @@ pub fn cardIndex(count: usize, elapsed_ms: i64, manual: usize) usize {
 /// The line under the title: "Movie · 2024 · 78%", skipping whatever is
 /// missing so a source with no year or rating does not render stray separators.
 ///
-/// The score is a PERCENTAGE, matching how every other Opal surface prints a
+/// The score is a PERCENTAGE, matching how every other BananaFlix surface prints a
 /// TMDB rating (grid cards, Home rails) — one convention, not two. Ratings of 0
 /// mean "not rated / no votes yet" in TMDB's payload rather than a zero score,
 /// so they are omitted instead of printed as "0%".

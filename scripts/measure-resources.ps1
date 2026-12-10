@@ -1,5 +1,5 @@
 param(
-    [string]$Binary = "$env:LOCALAPPDATA\Opal\opal.exe",
+    [string]$Binary = "$env:LOCALAPPDATA\BananaFlix\bananaflix.exe",
     [string]$Media = '',
     [ValidateRange(1, 120)][int]$SampleSeconds = 8,
     [ValidateRange(64, 4096)][int]$WorkingSetBudgetMb = 700,
@@ -16,21 +16,21 @@ $mediaTarget = if ([string]::IsNullOrWhiteSpace($Media)) {
     (Resolve-Path -LiteralPath $Media).Path
 }
 
-if (-not ('OpalResourceNative' -as [type])) {
+if (-not ('BananaFlixResourceNative' -as [type])) {
     Add-Type @'
 using System;
 using System.Runtime.InteropServices;
-public static class OpalResourceNative {
+public static class BananaFlixResourceNative {
     [DllImport("user32.dll")]
     public static extern bool IsWindowVisible(IntPtr hwnd);
 }
 '@
 }
 
-$running = @(Get-Process -Name opal -ErrorAction SilentlyContinue | Where-Object {
+$running = @(Get-Process -Name bananaflix -ErrorAction SilentlyContinue | Where-Object {
     try { [string]::Equals($_.Path, $resolvedBinary, [StringComparison]::OrdinalIgnoreCase) } catch { $false }
 })
-if ($running.Count -ne 0) { throw 'Close the installed Opal before measuring resources.' }
+if ($running.Count -ne 0) { throw 'Close the installed BananaFlix before measuring resources.' }
 
 function Get-DescendantIds([int]$RootId) {
     $rows = @(Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId)
@@ -59,13 +59,13 @@ try {
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     while ([DateTime]::UtcNow -lt $deadline) {
         $process.Refresh()
-        if ($process.HasExited) { throw 'Opal exited before the resource sample.' }
+        if ($process.HasExited) { throw 'BananaFlix exited before the resource sample.' }
         if ($process.MainWindowHandle -ne [IntPtr]::Zero -and
-            [OpalResourceNative]::IsWindowVisible($process.MainWindowHandle) -and
+            [BananaFlixResourceNative]::IsWindowVisible($process.MainWindowHandle) -and
             $process.Responding) { break }
         Start-Sleep -Milliseconds 20
     }
-    if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Opal did not expose a window.' }
+    if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw 'BananaFlix did not expose a window.' }
 
     $peakWorkingSet = 0L
     $peakPrivate = 0L
@@ -74,7 +74,7 @@ try {
     $sampleDeadline = [DateTime]::UtcNow.AddSeconds($SampleSeconds)
     while ([DateTime]::UtcNow -lt $sampleDeadline) {
         $process.Refresh()
-        if ($process.HasExited) { throw 'Opal exited during the resource sample.' }
+        if ($process.HasExited) { throw 'BananaFlix exited during the resource sample.' }
         $peakWorkingSet = [Math]::Max($peakWorkingSet, $process.WorkingSet64)
         $peakPrivate = [Math]::Max($peakPrivate, $process.PrivateMemorySize64)
         $peakHandles = [Math]::Max($peakHandles, $process.HandleCount)
@@ -85,7 +85,7 @@ try {
     }
 
     [void]$process.CloseMainWindow()
-    if (-not $process.WaitForExit(5000)) { throw 'Opal did not close within five seconds.' }
+    if (-not $process.WaitForExit(5000)) { throw 'BananaFlix did not close within five seconds.' }
     Start-Sleep -Milliseconds 300
     $orphans = @($observedChildren | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
     $workingSetMb = [Math]::Round($peakWorkingSet / 1MB, 1)

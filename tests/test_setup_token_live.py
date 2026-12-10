@@ -42,7 +42,7 @@ import urllib.parse
 
 
 DEFAULT_PORT = 41595
-SETUP_HEADER = "X-Opal-Setup-Token"
+SETUP_HEADER = "X-BananaFlix-Setup-Token"
 TOKEN_RE = re.compile(r"\A[0-9a-f]{64}\Z")
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BINARY: Path | None = None

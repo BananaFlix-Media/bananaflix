@@ -1,9 +1,9 @@
 //! Music discovery — ALL pure logic (no I/O, no dvui, no globals).
 //!
 //! Pipeline modelled on DiscoveryLastFM's *logic*, retargeted at ListenBrainz +
-//! MusicBrainz (no API key, CC0 data — Opal never bakes in credentials):
+//! MusicBrainz (no API key, CC0 data — BananaFlix never bakes in credentials):
 //!
-//!   seed artists (what Opal already saw you play)
+//!   seed artists (what BananaFlix already saw you play)
 //!     → MusicBrainz artist search        → artist MBID
 //!     → ListenBrainz labs similar-artists → ranked similar artists
 //!     → MusicBrainz release-group browse  → STUDIO albums only
@@ -31,8 +31,8 @@ const std = @import("std");
 
 /// MusicBrainz *requires* a descriptive, contactable User-Agent; a generic
 /// browser UA is explicitly against their rules and gets you blocked.
-pub const USER_AGENT = "Opal/" ++ @import("build_options").app_version ++
-    " (+https://github.com/OpalPlayer/OpalPlayer)";
+pub const USER_AGENT = "BananaFlix/" ++ @import("build_options").app_version ++
+    " (+https://github.com/salemnopturn/bananaflix)";
 
 /// MusicBrainz enforces ~1 request/second per client. ListenBrainz labs is more
 /// forgiving but we stay polite.
@@ -49,7 +49,7 @@ pub const MAX_ALBUMS: usize = 60;
 pub const ALBUMS_PER_ARTIST: usize = 3;
 
 // ══════════════════════════════════════════════════════════
-// Records (fixed-size buffers, Opal's state convention)
+// Records (fixed-size buffers, BananaFlix's state convention)
 // ══════════════════════════════════════════════════════════
 
 pub const Seed = struct {
@@ -154,7 +154,7 @@ fn sameName(a: []const u8, b: []const u8) bool {
 // Seeds
 // ══════════════════════════════════════════════════════════
 
-/// Build the seed list from artist names Opal already observed (most recent
+/// Build the seed list from artist names BananaFlix already observed (most recent
 /// first). Dedupes on the normalised name, drops empties, caps at `out.len`.
 /// An empty input yields ZERO seeds — discovery must degrade to nothing rather
 /// than invent a taste profile.
@@ -183,7 +183,7 @@ pub fn collectSeeds(names: []const []const u8, out: []Seed) usize {
 // ══════════════════════════════════════════════════════════
 
 /// Percent-encode to the RFC 3986 unreserved set. Covers, at minimum, space,
-/// `&`, `=`, `#`, `?`, `%` and `+` as Opal's URL rule requires.
+/// `&`, `=`, `#`, `?`, `%` and `+` as BananaFlix's URL rule requires.
 pub fn percentEncode(in: []const u8, out: []u8) []const u8 {
     const hex = "0123456789ABCDEF";
     var n: usize = 0;
@@ -955,7 +955,7 @@ test "sortAlbums sinks undated records instead of floating them" {
 }
 
 test "user agent is descriptive and contactable (MusicBrainz requirement)" {
-    try std.testing.expect(std.mem.startsWith(u8, USER_AGENT, "Opal/"));
+    try std.testing.expect(std.mem.startsWith(u8, USER_AGENT, "BananaFlix/"));
     try std.testing.expect(std.mem.indexOf(u8, USER_AGENT, "github.com") != null);
     // Never a browser UA — MusicBrainz blocks those.
     try std.testing.expect(std.mem.indexOf(u8, USER_AGENT, "Mozilla") == null);

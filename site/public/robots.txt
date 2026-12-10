@@ -3,4 +3,4 @@ Allow: /
 Disallow: /thanks
 Disallow: /thanks/
 
-Sitemap: https://opal.palash.dev/sitemap.xml
+Sitemap: https://salemnopturn.github.io/bananaflix/sitemap.xml

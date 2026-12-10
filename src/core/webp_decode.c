@@ -1,4 +1,4 @@
-/* Opal shared raster boundary. Original project code, GPL-3.0.
+/* BananaFlix shared raster boundary. Original project code, GPL-3.0.
  * libwebp decoder API is BSD-licensed; no upstream implementation copied.
  */
 #include <webp/decode.h>

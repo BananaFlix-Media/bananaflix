@@ -149,7 +149,7 @@ fn renderControls() void {
     components.toggleRow(
         @src(),
         "Background operator",
-        "Quietly hands problems Opal cannot solve alone (other titles for something you want, a source whose address moved) to your coding agent and uses the answer. It runs on your own agent credit, within the daily limit below. It starts off.",
+        "Quietly hands problems BananaFlix cannot solve alone (other titles for something you want, a source whose address moved) to your coding agent and uses the answer. It runs on your own agent credit, within the daily limit below. It starts off.",
         &state.app.operator_enabled,
     );
     if (state.app.operator_enabled != before) {
@@ -219,7 +219,7 @@ fn renderEmpty() void {
         .margin = .{ .x = 0, .y = 2, .w = 0, .h = 6 },
     });
     const status: []const u8 = if (state.app.operator_enabled)
-        "The operator is on. It only acts when Opal runs into a problem it cannot solve itself."
+        "The operator is on. It only acts when BananaFlix runs into a problem it cannot solve itself."
     else
         "The operator is off by default. Nothing is sent to an agent until you switch it on above.";
     _ = dvui.label(@src(), "{s}", .{status}, .{

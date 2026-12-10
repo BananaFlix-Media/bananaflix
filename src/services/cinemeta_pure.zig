@@ -1,4 +1,4 @@
-//! Pure helpers for Opal's zero-key Cinemeta movie/series catalog fallback.
+//! Pure helpers for BananaFlix's zero-key Cinemeta movie/series catalog fallback.
 
 const std = @import("std");
 

@@ -13,7 +13,7 @@
 //!   POST /api/browser/play     host only: ?page=&id=&action=play|queue, a candidate of the shared page by id
 //!   POST /api/browser/fetch    host only: ?url= fetched through the user's browser with their cookies, for an
 //!                              origin the user allowed in the extension; blocks until answered (403 if not allowed)
-//!   GET  /api/browser/jobs     browser only: long poll (?wait=seconds) for a page Opal wants fetched
+//!   GET  /api/browser/jobs     browser only: long poll (?wait=seconds) for a page BananaFlix wants fetched
 //!   POST /api/browser/jobs/<id> browser only: the answer, metadata in the query and the page text as the raw body
 //!
 //! Who may call what is decided in access_pure.zig (`browser_routes` for the
@@ -97,10 +97,10 @@ pub fn handlePair(
             wire.sendJson(stream, json);
         },
         .wrong_code => err(stream, "403 Forbidden", "wrong code"),
-        .burned => err(stream, "403 Forbidden", "too many wrong codes: start pairing again in Opal"),
-        .expired => err(stream, "403 Forbidden", "the code expired: start pairing again in Opal"),
-        .no_code => err(stream, "403 Forbidden", "pairing is not started: choose Pair in Opal's Settings"),
-        .full => err(stream, "409 Conflict", "too many paired browsers: revoke one in Opal first"),
+        .burned => err(stream, "403 Forbidden", "too many wrong codes: start pairing again in BananaFlix"),
+        .expired => err(stream, "403 Forbidden", "the code expired: start pairing again in BananaFlix"),
+        .no_code => err(stream, "403 Forbidden", "pairing is not started: choose Pair in BananaFlix's Settings"),
+        .full => err(stream, "409 Conflict", "too many paired browsers: revoke one in BananaFlix first"),
         .unavailable => err(stream, "503 Service Unavailable", "database not ready"),
     }
 }
@@ -243,7 +243,7 @@ fn fetchRoute(stream: std.Io.net.Stream, query: []const u8, body: []const u8) vo
             wire.sendJson(stream, out.written());
         },
         .failed => |code| err(stream, code.httpStatus(), code.message()),
-        .no_browser => err(stream, "503 Service Unavailable", "no paired browser is connected: open the browser with Opal Connect paired"),
+        .no_browser => err(stream, "503 Service Unavailable", "no paired browser is connected: open the browser with BananaFlix Connect paired"),
         .busy => err(stream, "429 Too Many Requests", "too many fetches are waiting, try again shortly"),
         .bad_request => err(stream, "400 Bad Request", "this request cannot be fetched"),
         .cancelled => err(stream, "503 Service Unavailable", "cancelled"),
@@ -323,7 +323,7 @@ fn sharePage(stream: std.Io.net.Stream, body: []const u8, presented: []const u8)
 /// kept: the answer says so and the extension stops reporting.
 fn tabsReport(stream: std.Io.net.Stream, body: []const u8) void {
     tabs_store.report(body) catch |e| switch (e) {
-        error.SwitchOff => return err(stream, "403 Forbidden", "tab sharing is off in Opal (Settings > Agent Access > Share tab list with agents)"),
+        error.SwitchOff => return err(stream, "403 Forbidden", "tab sharing is off in BananaFlix (Settings > Agent Access > Share tab list with agents)"),
         error.BadJson => return err(stream, "400 Bad Request", tabs_pure.parseErrorMessage(error.BadJson)),
         error.TooManyTabs => return err(stream, "400 Bad Request", tabs_pure.parseErrorMessage(error.TooManyTabs)),
         error.Empty => return err(stream, "400 Bad Request", tabs_pure.parseErrorMessage(error.Empty)),
@@ -365,10 +365,10 @@ fn playCandidate(stream: std.Io.net.Stream, query: []const u8, body: []const u8)
     const action = wire.formParam(body, query, "action", &ab) orelse "play";
     const queue_only = if (std.mem.eql(u8, action, "queue")) true else if (std.mem.eql(u8, action, "play")) false else return err(stream, "400 Bad Request", "action must be play or queue");
     const played = shared_page.playForAgent(page_id, id, queue_only) catch |e| switch (e) {
-        error.not_shared => return err(stream, "403 Forbidden", "no page is shared with agents (the user decides in the Opal Connect panel and Settings > Agent Access)"),
+        error.not_shared => return err(stream, "403 Forbidden", "no page is shared with agents (the user decides in the BananaFlix Connect panel and Settings > Agent Access)"),
         error.stale => return err(stream, "409 Conflict", "the shared page changed: read browser_media_candidates again"),
         error.missing => return err(stream, "404 Not Found", "no such candidate on the shared page"),
-        error.busy => return err(stream, "503 Service Unavailable", "Opal is busy opening other media, try again"),
+        error.busy => return err(stream, "503 Service Unavailable", "BananaFlix is busy opening other media, try again"),
     };
     var out: [192]u8 = undefined;
     const json = std.fmt.bufPrint(&out, "{{\"ok\":true,\"action\":\"{s}\",\"kind\":\"{s}\",\"referer_sent\":{s}}}", .{
@@ -454,7 +454,7 @@ fn media(stream: std.Io.net.Stream, body: []const u8) void {
         return err(stream, "400 Bad Request", "this URL is too long to queue (2047 bytes); play it instead");
 
     if (!forwarded_open.pushBrowser(queue_only, pick.url, m.title, m.art, referer, origin, pick.ua))
-        return err(stream, "503 Service Unavailable", "Opal is busy opening other media, try again");
+        return err(stream, "503 Service Unavailable", "BananaFlix is busy opening other media, try again");
 
     // A queued stream keeps the Referer, Origin and User-Agent it was found with
     // (queue.rememberHttpIdentity, keyed by URL) and plays with them later.

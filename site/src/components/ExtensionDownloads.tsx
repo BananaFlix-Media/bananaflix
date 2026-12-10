@@ -12,7 +12,7 @@ import {
 } from "../lib/releases";
 
 /**
- * The two Opal Connect zips, next to what they are.
+ * The two BananaFlix Connect zips, next to what they are.
  *
  * They used to sit in the download section between the desktop builds, which
  * put the decision "do I want the browser extension?" a long way from the

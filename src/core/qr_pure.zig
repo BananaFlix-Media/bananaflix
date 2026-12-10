@@ -5,7 +5,7 @@
 //! WHY THIS EXISTS
 //! ---------------
 //! Settings › Web UI shows the LAN address and one-time setup code so a phone
-//! can reach Opal (issue #46). Typing `http://192.168.1.42:41595/#setup=<64
+//! can reach BananaFlix (issue #46). Typing `http://192.168.1.42:41595/#setup=<64
 //! hex>` on a phone keyboard is the opposite of "one scan", and the desktop
 //! has no browser to lean on — the QR has to be drawn by the app itself. A
 //! LAN URL with the setup fragment is ~100 bytes → version 6-M (41×41).

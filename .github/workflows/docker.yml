@@ -1,4 +1,4 @@
-# Build the headless-server image and publish it to GHCR (ghcr.io/opalplayer/opal).
+# Build the headless-server image and publish it to GHCR (ghcr.io/bananaflixplayer/bananaflix).
 #
 # The Dockerfile compiles the whole Zig app + native deps INSIDE the image on a
 # Linux runner (it is not buildable on the macOS dev host), so CI is the real
@@ -33,8 +33,8 @@ permissions:
   packages: write
 
 env:
-  # Registry names must be lowercase; the owner login (OpalPlayer) is not.
-  IMAGE: ghcr.io/opalplayer/opal
+  # Registry names must be lowercase; the owner login (BananaFlixPlayer) is not.
+  IMAGE: ghcr.io/bananaflixplayer/bananaflix
 
 jobs:
   build:
@@ -75,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           bad="$(grep -nE '^[[:space:]]*FROM[[:space:]]' Dockerfile | grep -v '@sha256:[0-9a-f]\{64\}' || true)"
-          bad="$bad$(grep -nE '^[[:space:]]*image:[[:space:]]' deploy/*.yml | grep -v 'opal:headless' | grep -v '@sha256:[0-9a-f]\{64\}' || true)"
+          bad="$bad$(grep -nE '^[[:space:]]*image:[[:space:]]' deploy/*.yml | grep -v 'bananaflix:headless' | grep -v '@sha256:[0-9a-f]\{64\}' || true)"
           if [ -n "$bad" ]; then echo "FAIL: unpinned images:"; echo "$bad"; exit 1; fi
 
       - name: Log in to GHCR
@@ -99,12 +99,12 @@ jobs:
           file: ./Dockerfile
           platforms: ${{ matrix.platform }}
           load: true
-          tags: opal:ci
+          tags: bananaflix:ci
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
 
       - name: Smoke test the container (/health, account auth, web UI)
-        run: ./scripts/docker-smoke.sh opal:ci "${{ matrix.arch }}"
+        run: ./scripts/docker-smoke.sh bananaflix:ci "${{ matrix.arch }}"
 
       # Push WITHOUT a tag and record the digest. Tagging happens once, in the
       # merge job — two jobs pushing the same tag would race and the second

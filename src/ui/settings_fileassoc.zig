@@ -362,7 +362,7 @@ fn ensureDesktopFileBlocking() void {
         "audio/x-mpegurl;application/x-mpegurl;audio/mpegurl;application/vnd.apple.mpegurl;audio/x-scpls;" ++
         "application/x-cbz;application/x-cbr;application/x-cb7;application/x-cbt;application/vnd.comicbook+zip;application/vnd.comicbook-rar;";
     var cb: [2560]u8 = undefined;
-    const ct = std.fmt.bufPrint(&cb, "[Desktop Entry]\nName=Opal\nComment=Opal — Play everything\nExec=\"{s}\" %U\nIcon=opal\nTerminal=false\nType=Application\nCategories=AudioVideo;Video;Audio;Player;\nMimeType={s}\nStartupNotify=true\n", .{ exec.buffered(), ml }) catch return;
+    const ct = std.fmt.bufPrint(&cb, "[Desktop Entry]\nName=BananaFlix\nComment=BananaFlix — Play everything\nExec=\"{s}\" %U\nIcon=opal\nTerminal=false\nType=Application\nCategories=AudioVideo;Video;Audio;Player;\nMimeType={s}\nStartupNotify=true\n", .{ exec.buffered(), ml }) catch return;
     @import("../core/io_global.zig").cwdWriteFile(.{ .sub_path = fp, .data = ct }) catch {};
 }
 
@@ -396,9 +396,9 @@ pub fn render() void {
     // whitespace, not a colored bordered panel).
     {
         const desc = if (is_macos)
-            "Make Opal the default app for these file types."
+            "Make BananaFlix the default app for these file types."
         else
-            "Make Opal the default app (via xdg-mime).";
+            "Make BananaFlix the default app (via xdg-mime).";
         _ = dvui.label(@src(), desc, .{}, .{
             .color_text = @import("color_compat.zig").wrap(theme.colors.text_tertiary),
             .margin = .{ .x = theme.spacing.md, .y = 0, .w = theme.spacing.md, .h = theme.spacing.md },

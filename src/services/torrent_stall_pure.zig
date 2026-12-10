@@ -1,7 +1,7 @@
 //! Pure stall-detection / reannounce policy.
 //!
 //! A stalled DOWNLOAD is an inconvenience; a stalled STREAM is a frozen film.
-//! libtorrent has had `force_reannounce()` forever and Opal called it never —
+//! libtorrent has had `force_reannounce()` forever and BananaFlix called it never —
 //! so a torrent whose tracker announce landed badly (or whose peers all left)
 //! sat at 0 B/s until the user gave up, with nothing on screen explaining why.
 //!

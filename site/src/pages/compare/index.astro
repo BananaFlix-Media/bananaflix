@@ -23,8 +23,8 @@ const matrix = [
   title={page.title}
   description={page.description}
   eyebrow="Compare"
-  heading="Opal, next to the apps you already run"
-  lead="Where Opal overlaps with Jellyfin, Plex, Stremio, Kodi and qBittorrent — and where one player for every source changes the workflow."
+  heading="BananaFlix, next to the apps you already run"
+  lead="Where BananaFlix overlaps with Jellyfin, Plex, Stremio, Kodi and qBittorrent — and where one player for every source changes the workflow."
   jsonLd={breadcrumbSchema("Compare", page.path)}
 >
   <section class="page-section">
@@ -34,7 +34,7 @@ const matrix = [
       <p class="sub">“Add-ons” means a third-party extension provides it, not the app itself.</p>
       <div class="tablewrap">
         <table class="matrix">
-          <thead><tr><th>Capability</th><th class="me">Opal</th>{rivals.map((rival) => <th>{rival}</th>)}</tr></thead>
+          <thead><tr><th>Capability</th><th class="me">BananaFlix</th>{rivals.map((rival) => <th>{rival}</th>)}</tr></thead>
           <tbody>{matrix.map(([capability, ...cells]) => <tr><td>{capability}</td>{cells.map((cell, index) => <td class={`${index === 0 ? "me " : ""}${cell === "—" ? "no" : ""}`}>{cell}</td>)}</tr>)}</tbody>
         </table>
       </div>
@@ -51,7 +51,7 @@ const matrix = [
         {
           RIVALS.map((rival) => (
             <a class="card" href={`/compare/${rival.slug}/`}>
-              <h3>Opal vs {rival.name}</h3>
+              <h3>BananaFlix vs {rival.name}</h3>
               <p>{rival.lead}</p>
               <span class="text-link">Read the comparison →</span>
             </a>
@@ -61,5 +61,5 @@ const matrix = [
     </div>
   </section>
 
-  <section class="page-cta"><div class="wrap"><h2>See the complete feature set</h2><p class="sub">How search, sources, playback and local data fit together.</p><a class="btn primary" href="/features/">Explore features</a><a class="btn" href="/download/">Download Opal</a></div></section>
+  <section class="page-cta"><div class="wrap"><h2>See the complete feature set</h2><p class="sub">How search, sources, playback and local data fit together.</p><a class="btn primary" href="/features/">Explore features</a><a class="btn" href="/download/">Download BananaFlix</a></div></section>
 </PageLayout>

@@ -153,7 +153,7 @@ test "cmd metacharacters, quotes and line breaks are refused" {
     for ([_][]const u8{ "a&b", "a|b", "a<b", "a>b", "a^b", "50%", "!x!", "say \"hi\"", "a\nb", "a\rb", "a\x00b", "a\x1bb" }) |bad| {
         try std.testing.expect(unsafeForCmd(bad));
     }
-    for ([_][]const u8{ "-p", "--max-budget-usd", "0.50", "C:\\Program Files (x86)\\Opal\\opal-mcp.exe", "mcp_servers.opal.command='C:\\x y\\opal-mcp.exe'", "mcp_servers.opal.args=['--deny-prefix','agent_task']", "read-only", "-" }) |ok| {
+    for ([_][]const u8{ "-p", "--max-budget-usd", "0.50", "C:\\Program Files (x86)\\BananaFlix\\opal-mcp.exe", "mcp_servers.opal.command='C:\\x y\\opal-mcp.exe'", "mcp_servers.opal.args=['--deny-prefix','agent_task']", "read-only", "-" }) |ok| {
         try std.testing.expect(!unsafeForCmd(ok));
     }
 }
@@ -170,9 +170,9 @@ test "a native program gets the plain argv, prompt included" {
 test "a codex shim gets the prompt on stdin and a dash" {
     var plan: Plan = .{};
     const prompt = "Check the queue & do \"x\"\n%COMSPEC%";
-    const argv = [_][]const u8{ "codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.opal.command='C:\\Program Files\\Opal\\opal-mcp.exe'", prompt };
+    const argv = [_][]const u8{ "codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.opal.command='C:\\Program Files\\BananaFlix\\opal-mcp.exe'", prompt };
     try std.testing.expect(windowsPlan(&plan, "C:\\Users\\u\\AppData\\Roaming\\npm\\codex.cmd", &argv) == null);
-    try expectArgv(&plan, &.{ "C:\\Users\\u\\AppData\\Roaming\\npm\\codex.cmd", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.opal.command='C:\\Program Files\\Opal\\opal-mcp.exe'", "-" });
+    try expectArgv(&plan, &.{ "C:\\Users\\u\\AppData\\Roaming\\npm\\codex.cmd", "exec", "--skip-git-repo-check", "-s", "read-only", "-c", "mcp_servers.opal.command='C:\\Program Files\\BananaFlix\\opal-mcp.exe'", "-" });
     try std.testing.expectEqualStrings(prompt, plan.stdin.?);
     // Nothing the prompt held is left on the command line.
     for (plan.argv()) |a| try std.testing.expect(std.mem.indexOf(u8, a, "COMSPEC") == null);

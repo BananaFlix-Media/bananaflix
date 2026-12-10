@@ -92,7 +92,7 @@ int torrent_ensure_streaming_buffer(TorrentSession session, int torrent_id, int 
 void torrent_seek_prioritize(TorrentSession session, int torrent_id, int file_idx, double percent_pos);
 // Reprioritize directly from an HTTP byte-range request. This catches seeks
 // initiated by mpv, keyboard shortcuts, chapters and remote clients, not only
-// drags on Opal's native seekbar.
+// drags on BananaFlix's native seekbar.
 void torrent_set_seek_hint(TorrentSession session, int torrent_id, int file_idx, long long byte_offset);
 // Seek-aware deadlines. The window/pin/stale-set maths lives in
 // player/torrent_deadline_pure.zig; these only expose geometry and execute it.

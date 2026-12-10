@@ -270,7 +270,7 @@ def test_extension_setup_flow():
         "signs in for a token": "/api/auth/login" in bg,
         "can create the first account": "/api/auth/register" in bg,
         "first account needs out-of-band setup capability": (
-            "X-Opal-Setup-Token" in bg and "setupToken?: string" in shared
+            "X-BananaFlix-Setup-Token" in bg and "setupToken?: string" in shared
             and 'id="setup-code"' in opts_html and "/^[0-9a-f]{64}$/" in opts_ts
         ),
         # Credentials in a URL land in logs and history; the server reads them

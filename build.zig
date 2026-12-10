@@ -9,7 +9,7 @@ pub fn build(b: *std.Build) void {
     if (comptime version.major == 0 and version.minor == 17) {
         buildSupported(b);
     } else {
-        @compileError("Opal requires Zig 0.17.x; found " ++ @import("builtin").zig_version_string ++
+        @compileError("BananaFlix requires Zig 0.17.x; found " ++ @import("builtin").zig_version_string ++
             ". Use `mise install && mise exec -- zig build run` or select a Zig 0.17 compiler in PATH.");
     }
 }
@@ -59,12 +59,12 @@ fn buildSupported(b: *std.Build) void {
     // latest GitHub tag (issue #21).
     build_options.addOption([]const u8, "app_version", zonVersion(b));
 
-    build_options.addOption([]const u8, "tmdb_default_token", embeddedKey(b, &.{ "OPAL_TMDB_TOKEN", "TMDB_API_TOKEN" }));
-    build_options.addOption([]const u8, "omdb_default_key", embeddedKey(b, &.{ "OPAL_OMDB_KEY", "OMDB_API_KEY" }));
+    build_options.addOption([]const u8, "tmdb_default_token", embeddedKey(b, &.{ "BANANAFLIX_TMDB_TOKEN", "OPAL_TMDB_TOKEN", "TMDB_API_TOKEN" }));
+    build_options.addOption([]const u8, "omdb_default_key", embeddedKey(b, &.{ "BANANAFLIX_OMDB_KEY", "OPAL_OMDB_KEY", "OMDB_API_KEY" }));
     const build_options_module = build_options.createModule();
 
     const exe = addBoundExecutable(b, .{
-        .name = "opal",
+        .name = "bananaflix",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main.zig"),
             .target = target,
@@ -128,10 +128,10 @@ fn buildSupported(b: *std.Build) void {
     // stretched from a virtualized low resolution (the "looks low-res / blurry"
     // report). Also flips on longPathAware. No-op on macOS/Linux.
     if (target.result.os.tag == .windows) {
-        exe.win32_manifest = b.path("packaging/windows/opal.manifest");
+        exe.win32_manifest = b.path("packaging/windows/bananaflix.manifest");
         // Embed the app icon (resource ID 1) so Explorer, the taskbar and
-        // Alt-Tab show the Opal gem instead of the generic default exe icon.
-        exe.root_module.addWin32ResourceFile(.{ .file = b.path("packaging/windows/opal.rc") });
+        // Alt-Tab show the BananaFlix icon instead of the generic default exe icon.
+        exe.root_module.addWin32ResourceFile(.{ .file = b.path("packaging/windows/bananaflix.rc") });
         // GUI subsystem for the desktop build so launching the app does NOT pop
         // a console window alongside it. The headless server build keeps the
         // console subsystem (it's a CLI that logs to stdout). Child processes
@@ -152,7 +152,7 @@ fn buildSupported(b: *std.Build) void {
     const dvui_dep = b.dependency("dvui", .{
         .target = target,
         .optimize = dvui_optimize,
-        // Opal uses SDL2. The default builds every backend and fetches unused
+        // BananaFlix uses SDL2. The default builds every backend and fetches unused
         // SDL3/Codeberg packages even for headless and system-SDL2 builds.
         .backend = .sdl2,
     });
@@ -454,7 +454,7 @@ fn buildSupported(b: *std.Build) void {
     // CI runs this binary directly (no --listen): the runner then prints
     // "N/M test name..." per test, so a hung fixture names itself in the log
     // instead of only tripping the step timeout.
-    const install_native_suite = b.addInstallArtifact(native_suite, .{ .dest_dir = .{ .override = .bin }, .dest_sub_path = "opal-native-ui-tests" });
+    const install_native_suite = b.addInstallArtifact(native_suite, .{ .dest_dir = .{ .override = .bin }, .dest_sub_path = "bananaflix-native-ui-tests" });
     b.step("build-native-ui", "Build the native fixture suite binary without running it").dependOn(&install_native_suite.step);
     const torrent_handoff_tests = addBoundTest(b, .{ .root_module = exe.root_module, .filters = &.{"Native torrent handoff"} });
     const run_torrent_handoff_tests = b.addRunArtifact(torrent_handoff_tests);
@@ -565,7 +565,7 @@ fn buildSupported(b: *std.Build) void {
     exe.root_module.addCSourceFile(.{ .file = b.path("src/core/webp_decode.c"), .flags = &.{"-O2"} });
     // Distros often ship no libwebp.a. An explicit -Dwebp-prefix or
     // $OPAL_WEBP_PREFIX wins. Otherwise auto-detect the first prefix that
-    // really holds lib/libwebp.a: ~/.local/opal-webp, then Homebrew
+    // really holds lib/libwebp.a: ~/.local/bananaflix-webp, then Homebrew
     // ($HOMEBREW_PREFIX, /opt/homebrew, /usr/local). Never add a missing
     // prefix: addSearchPrefix on an absent dir fails the build with
     // "unable to open prefix directory".
@@ -695,10 +695,10 @@ fn buildSupported(b: *std.Build) void {
     }
     // Packaged-install layouts (deb/rpm/.run/tarball): let the installed
     // binary find libtorrent_wrapper.so relative to itself — next to the
-    // binary (tarball) or in ../lib/opal (/usr/bin + /usr/lib/opal).
+    // binary (tarball) or in ../lib/bananaflix (/usr/bin + /usr/lib/bananaflix).
     if (target.result.os.tag != .macos and !is_windows) {
         exe.root_module.addRPathSpecial("$ORIGIN");
-        exe.root_module.addRPathSpecial("$ORIGIN/../lib/opal");
+        exe.root_module.addRPathSpecial("$ORIGIN/../lib/bananaflix");
     }
     // For .app bundles: let the binary find libtorrent_wrapper.so in
     // Contents/Frameworks/ when launched via Finder/NSWorkspace (CWD=/).
@@ -760,7 +760,7 @@ fn buildSupported(b: *std.Build) void {
     // is std-only on purpose (no GUI, no libmpv/libtorrent), so it starts
     // instantly and cannot become a second player. See docs/agent-native.md.
     const mcp_exe = addBoundExecutable(b, .{
-        .name = "opal-mcp",
+        .name = "bananaflix-mcp",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/mcp_main.zig"),
             .target = target,
@@ -769,12 +769,12 @@ fn buildSupported(b: *std.Build) void {
     });
     const install_mcp = b.addInstallArtifact(mcp_exe, .{});
     b.getInstallStep().dependOn(&install_mcp.step);
-    b.step("opal-mcp", "Build only the opal-mcp bridge (no GUI dependencies)").dependOn(&install_mcp.step);
+    b.step("bananaflix-mcp", "Build only the bananaflix-mcp bridge (no GUI dependencies)").dependOn(&install_mcp.step);
 
     // Test tool: drives the native casting client (cast_net.zig) against
     // loopback fake receivers only (tests/features/test_cast_native.py).
     const cast_probe = addBoundExecutable(b, .{
-        .name = "opal-cast-probe",
+        .name = "bananaflix-cast-probe",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/cast_probe_main.zig"),
             .target = target,
@@ -786,7 +786,7 @@ fn buildSupported(b: *std.Build) void {
     // Test tool: feeds a transcript through the assistant's scene-jump path
     // (tests/features/test_scene_jump.py).
     const scene_probe = addBoundExecutable(b, .{
-        .name = "opal-scene-jump-probe",
+        .name = "bananaflix-scene-jump-probe",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/scene_jump_probe_main.zig"),
             .target = target,
@@ -1056,7 +1056,7 @@ fn buildSupported(b: *std.Build) void {
     test_ask_pure.use_llvm = true;
     const run_test_ask = b.addRunArtifact(test_ask_pure);
     test_step.dependOn(&run_test_ask.step);
-    b.step("test-ask", "Test Ask Opal (policy, argv, prompt, answer and action validation)").dependOn(&run_test_ask.step);
+    b.step("test-ask", "Test Ask BananaFlix (policy, argv, prompt, answer and action validation)").dependOn(&run_test_ask.step);
 
     const test_agent_tasks_pure = addBoundTest(b, .{
         .root_module = b.createModule(.{
@@ -3716,7 +3716,7 @@ fn addGhosttyVt(b: *std.Build, module: *std.Build.Module, target: std.Build.Reso
     });
     const vt = dep.artifact("ghostty-vt-static");
     // The terminal's Wuffs import otherwise emits weak calloc/free stubs for
-    // no-libc builds. In a libc-linked Opal executable those stubs can satisfy
+    // no-libc builds. In a libc-linked BananaFlix executable those stubs can satisfy
     // libwebp's allocation calls and make every WebP cover decode fail.
     vt.root_module.link_libc = true;
     module.linkLibrary(vt);

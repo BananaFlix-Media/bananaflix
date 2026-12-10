@@ -7,7 +7,7 @@ name: Android APK
 #   • workflow_dispatch re-attaches the APK to an existing release tag.
 #     Optional `ref` builds a later commit when the tagged source cannot build.
 #   • pull requests touching the Android build only build it (no upload).
-# Without OPAL_ANDROID_KEYSTORE secrets the APK is debug-signed.
+# Without BANANAFLIX_ANDROID_KEYSTORE secrets the APK is debug-signed.
 
 on:
   workflow_call:
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      OPAL_RELEASE_TAG: ${{ inputs.tag }}
+      BANANAFLIX_RELEASE_TAG: ${{ inputs.tag }}
       NDK_VERSION: 27.1.12297006
     steps:
       - uses: actions/checkout@v4
@@ -89,32 +89,32 @@ jobs:
         # Stable key so updates install over older APKs; without the secrets the
         # APK is debug-signed (uninstall before upgrading).
         env:
-          KS_B64: ${{ secrets.OPAL_ANDROID_KEYSTORE_B64 }}
-          KS_PASSWORD: ${{ secrets.OPAL_ANDROID_KEYSTORE_PASSWORD }}
-          KS_ALIAS: ${{ secrets.OPAL_ANDROID_KEY_ALIAS }}
+          KS_B64: ${{ secrets.BANANAFLIX_ANDROID_KEYSTORE_B64 }}
+          KS_PASSWORD: ${{ secrets.BANANAFLIX_ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.BANANAFLIX_ANDROID_KEY_ALIAS }}
         run: |
           if [ -z "$KS_B64" ]; then echo "No signing secrets: debug-signed APK"; exit 0; fi
-          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/opal-release.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/bananaflix-release.jks"
           {
-            echo "OPAL_ANDROID_KEYSTORE=$RUNNER_TEMP/opal-release.jks"
-            echo "OPAL_ANDROID_KEYSTORE_PASSWORD=$KS_PASSWORD"
-            echo "OPAL_ANDROID_KEY_ALIAS=${KS_ALIAS:-opal}"
+            echo "BANANAFLIX_ANDROID_KEYSTORE=$RUNNER_TEMP/bananaflix-release.jks"
+            echo "BANANAFLIX_ANDROID_KEYSTORE_PASSWORD=$KS_PASSWORD"
+            echo "BANANAFLIX_ANDROID_KEY_ALIAS=${KS_ALIAS:-bananaflix}"
           } >> "$GITHUB_ENV"
       - name: Fetch Zig packages (retries codeberg)
         run: scripts/zig-fetch-retry.sh --build-file build-android.zig
       - name: Build APK
         run: |
           VERSION=$(python3 -c 'import re; print(re.search(r"\.version\s*=\s*\"([^\"]+)\"", open("build.zig.zon").read())[1])')
-          if [ -n "$OPAL_RELEASE_TAG" ]; then python3 scripts/check-release-version.py "$OPAL_RELEASE_TAG"; fi
+          if [ -n "$BANANAFLIX_RELEASE_TAG" ]; then python3 scripts/check-release-version.py "$BANANAFLIX_RELEASE_TAG"; fi
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${NDK_VERSION}"
-          python3 -u scripts/android-build.py --apk "dist/Opal-${VERSION}-android.apk"
-          cd dist && sha256sum Opal-*-android.apk
+          python3 -u scripts/android-build.py --apk "dist/BananaFlix-${VERSION}-android.apk"
+          cd dist && sha256sum BananaFlix-*-android.apk
       - name: Pack native prefix
         run: tar -C .zig-cache/android-native -czf android-native-prefix.tar.gz prefix
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: dist/Opal-*-android.apk
+          path: dist/BananaFlix-*-android.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -122,13 +122,13 @@ jobs:
           path: android-native-prefix.tar.gz
           if-no-files-found: error
       - name: Attach to the release and its checksum manifest
-        if: env.OPAL_RELEASE_TAG != ''
+        if: env.BANANAFLIX_RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$OPAL_RELEASE_TAG" dist/Opal-*-android.apk --clobber
-          gh release download "$OPAL_RELEASE_TAG" -p SHA256SUMS.txt -D published
+          gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-android.apk --clobber
+          gh release download "$BANANAFLIX_RELEASE_TAG" -p SHA256SUMS.txt -D published
           grep -v -- '-android\.apk' published/SHA256SUMS.txt > SHA256SUMS.txt || true
-          (cd dist && sha256sum Opal-*-android.apk) >> SHA256SUMS.txt
+          (cd dist && sha256sum BananaFlix-*-android.apk) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release upload "$OPAL_RELEASE_TAG" SHA256SUMS.txt --clobber
+          gh release upload "$BANANAFLIX_RELEASE_TAG" SHA256SUMS.txt --clobber

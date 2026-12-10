@@ -31,10 +31,10 @@ pub fn clampVideoFilter(v: i32) i32 {
 
 // ── Picture presets ──────────────────────────────────────────────────────────
 //
-// One switch that sets the four video-equalizer properties Opal already drives
+// One switch that sets the four video-equalizer properties BananaFlix already drives
 // (brightness / contrast / saturation / gamma), plus an HDR-aware `auto` mode.
 //
-// What this is NOT: HDR passthrough. Opal renders through `vo=libmpv` with
+// What this is NOT: HDR passthrough. BananaFlix renders through `vo=libmpv` with
 // MPV_RENDER_API_TYPE_SW — mpv rasterises to a CPU buffer that SDL blits — so
 // there is no swapchain to hand HDR metadata to and `target-colorspace-hint`
 // has nothing to act on. The display will not switch to HDR mode. What CAN be
@@ -121,7 +121,7 @@ pub const grade_allowed_filters = [_][]const u8{"lutyuv"};
 /// expression is single-quoted so its commas do not split the filter graph.
 /// y is omitted when B=0,C=1,G=1; u/v when S=1. Fixed 3 decimals.
 ///
-/// Why a filter: Opal renders with MPV_RENDER_API_TYPE_SW, where mpv's
+/// Why a filter: BananaFlix renders with MPV_RENDER_API_TYPE_SW, where mpv's
 /// brightness/contrast/saturation/gamma properties have no visible effect
 /// (the SW renderer never applies the video equalizer). A `vf` runs on the
 /// decoded frames regardless of the render API. Why lutyuv and not `eq`:

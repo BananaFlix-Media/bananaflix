@@ -198,7 +198,7 @@ $('np-retry').onclick = async () => {
 // Cast is already a complete remote API; the web page previously left it to
 // the browser extension, so phone users could not choose a living-room screen.
 let castWatch = null, castPolls = 0;
-// AirPlay pairing: /cast/pair/start runs atvremote on the Opal machine, the
+// AirPlay pairing: /cast/pair/start runs atvremote on the BananaFlix machine, the
 // TV shows a PIN, /cast/pair/pin sends it. Progress is d.pairing.
 let castPairShown = false;
 const castPairActive = p => ['starting', 'awaiting_pin', 'verifying'].includes(p.phase);
@@ -274,7 +274,7 @@ async function loadCastDevices(){
     // The server times a pairing out, so polling while it runs always ends.
     if (castPairActive(pairing)) castWatch = setTimeout(loadCastDevices, 1000);
     else if (d.scanning && castPolls++ < 20) castWatch = setTimeout(loadCastDevices, 900);
-  } catch { $('cast-hint').textContent = 'Could not scan the network from the Opal machine.'; }
+  } catch { $('cast-hint').textContent = 'Could not scan the network from the BananaFlix machine.'; }
 }
 $('b-cast').onclick = () => {
   const open = $('cast-panel').hidden;
@@ -490,7 +490,7 @@ if ($('np-choose-source')) $('np-choose-source').onclick = async () => {
     if (typeof renderSearchFilterChips === 'function') renderSearchFilterChips();
     openPage('search');
     runSearch();
-    toast('Choose another source in Opal. Your playback position is kept.');
+    toast('Choose another source in BananaFlix. Your playback position is kept.');
   } catch (error) { toast(error?.message || 'Could not open sources'); }
   finally { button.disabled = false; }
 };

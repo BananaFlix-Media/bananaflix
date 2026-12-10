@@ -1,4 +1,4 @@
-# Opal — headless server image
+# BananaFlix — headless server image
 #
 # IMPORTANT: This Dockerfile is NOT verifiable on the macOS dev host. `docker
 # build` on a real Linux/x86_64 host is the actual gate. Package names for
@@ -83,10 +83,10 @@ RUN set -eux; \
     zig build -Dheadless=true -Doptimize=safe -Dcpu="$cpu"
 
 # Artifacts to copy out of the builder into the runtime stage:
-#   - the opal binary              (zig-out/bin/opal)
+#   - the bananaflix binary              (zig-out/bin/bananaflix)
 #   - libtorrent_wrapper.so        (built by build.zig from src/torrent_wrapper.cpp)
 #   - any ort/ shared lib          (PP-OCR ONNX pipeline, if produced as a .so)
-#   - web/                         (modular web UI served by opal at :41595/)
+#   - web/                         (modular web UI served by bananaflix at :41595/)
 #   - ONNX / whisper model assets  (model files the runtime loads)
 # Exact output paths depend on build.zig install steps; verify on a real build.
 
@@ -112,34 +112,35 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy build artifacts. The app resolves web/, engines/ and the
 # plugin manifest relative to its working directory in dev layout, so keep
-# that layout under /opt/opal and run from there.
-COPY --from=builder /src/zig-out/bin/opal /usr/local/bin/opal
+# that layout under /opt/bananaflix and run from there.
+COPY --from=builder /src/zig-out/bin/bananaflix /usr/local/bin/bananaflix
 COPY --from=builder /src/libtorrent_wrapper.so /usr/local/lib/
-COPY --from=builder /src/docs/licenses /opt/opal/licenses
-COPY --from=builder /src/web /opt/opal/web
-COPY --from=builder /src/data/plugins-manifest.json /opt/opal/plugins-manifest.json
+COPY --from=builder /src/docs/licenses /opt/bananaflix/licenses
+COPY --from=builder /src/web /opt/bananaflix/web
+COPY --from=builder /src/data/plugins-manifest.json /opt/bananaflix/plugins-manifest.json
 # browser.zig resolves camoufox_bridge.py from the resource root; without it
 # every scraper-backed source logs "camoufox_bridge.py not found" and is dead.
-COPY --from=builder /src/scripts/camoufox_bridge.py /opt/opal/scripts/camoufox_bridge.py
-COPY --from=builder /src/engines /opt/opal/engines
+COPY --from=builder /src/scripts/camoufox_bridge.py /opt/bananaflix/scripts/camoufox_bridge.py
+COPY --from=builder /src/engines /opt/bananaflix/engines
 RUN ldconfig
 
 # Mountable data dirs.
 RUN mkdir -p /config /cache /media
 
-# XDG dirs map config to /config/opal, cache to /cache/opal. Downloads, the
+# XDG dirs map config to /config/bananaflix, cache to /cache/bananaflix. Downloads, the
 # /stream root and the default local library are the /media mount: without
-# OPAL_DOWNLOAD_DIR they fell back to $HOME/Downloads/opal, i.e. onto the
+# BANANAFLIX_DOWNLOAD_DIR they fell back to $HOME/Downloads/bananaflix, i.e. onto the
 # /config volume, and /media was never read.
 ENV XDG_CONFIG_HOME=/config \
     XDG_CACHE_HOME=/cache \
     HOME=/config \
+    BANANAFLIX_DOWNLOAD_DIR=/media \
     OPAL_DOWNLOAD_DIR=/media \
     OPAL_HEADLESS=1 \
     OPAL_WEB_BIND=lan
 
-# One port: web UI + JSON API, served by opal itself. First-admin creation also
-# requires the one-time, owner-only /config/opal/setup.token credential. The
+# One port: web UI + JSON API, served by bananaflix itself. First-admin creation also
+# requires the one-time, owner-only /config/bananaflix/setup.token credential. The
 # startup log announces that mounted path but never prints the credential.
 EXPOSE 41595
 
@@ -149,11 +150,11 @@ EXPOSE 41595
 # pod fail to schedule. 10001 is high enough to avoid colliding with distro
 # system accounts. Numeric ids also make bind-mount ownership predictable —
 # `chown -R 10001:10001 ./data` on the host is unambiguous.
-RUN groupadd -g 10001 opal \
-    && useradd -r -u 10001 -g 10001 -m -d /config opal \
-    && chown -R 10001:10001 /config /cache /media /opt/opal
+RUN groupadd -g 10001 bananaflix \
+    && useradd -r -u 10001 -g 10001 -m -d /config bananaflix \
+    && chown -R 10001:10001 /config /cache /media /opt/bananaflix
 USER 10001:10001
-WORKDIR /opt/opal
+WORKDIR /opt/bananaflix
 
 # HEALTHCHECK hits /health — an unauthenticated liveness probe that returns
 # {"ok":true} (see remote.zig handleRequest, served before the Bearer-auth
@@ -161,4 +162,4 @@ WORKDIR /opt/opal
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS -o /dev/null http://localhost:41595/health
 
-ENTRYPOINT ["/usr/local/bin/opal"]
+ENTRYPOINT ["/usr/local/bin/bananaflix"]

@@ -1,7 +1,7 @@
 //! Download safety policy — pure, tested. Decides which torrents are malware by
 //! their FILE LIST (not the listing name), keeps a persistent info-hash
 //! blocklist so a fake caught once stays blocked when another source offers
-//! it, and formats the OS "downloaded from the internet" marks Opal writes on
+//! it, and formats the OS "downloaded from the internet" marks BananaFlix writes on
 //! finished files (macOS quarantine xattr, Windows Mark-of-the-Web).
 //!
 //! Basis: Sonarr/Radarr TorrentClientBase.ValidateFileNames (block + blocklist
@@ -119,7 +119,7 @@ pub const Blocklist = struct {
 
     /// Serialize oldest-first into `out`; null when `out` is too small.
     pub fn format(self: *const Blocklist, out: []u8) ?[]const u8 {
-        const header = "# Opal: torrents blocked as malware (info-hash per line)\n";
+        const header = "# BananaFlix: torrents blocked as malware (info-hash per line)\n";
         if (out.len < header.len + self.count * 41) return null;
         @memcpy(out[0..header.len], header);
         var n: usize = header.len;
@@ -138,7 +138,7 @@ pub const Blocklist = struct {
 /// download that Gatekeeper must check before it can be launched.
 pub fn quarantineValue(buf: []u8, now_s: i64) ?[]const u8 {
     const secs: u64 = if (now_s > 0) @intCast(now_s) else 0;
-    return std.fmt.bufPrint(buf, "0081;{x:0>8};Opal;", .{secs}) catch null;
+    return std.fmt.bufPrint(buf, "0081;{x:0>8};BananaFlix;", .{secs}) catch null;
 }
 
 /// Windows Mark-of-the-Web written to `<file>:Zone.Identifier` (Internet zone).
@@ -203,8 +203,8 @@ test "blocklist normalizes, dedupes, round-trips and evicts the oldest" {
 
 test "quarantine and Mark-of-the-Web values" {
     var buf: [64]u8 = undefined;
-    try std.testing.expectEqualStrings("0081;6739a000;Opal;", quarantineValue(&buf, 0x6739a000).?);
-    try std.testing.expectEqualStrings("0081;00000000;Opal;", quarantineValue(&buf, -5).?);
+    try std.testing.expectEqualStrings("0081;6739a000;BananaFlix;", quarantineValue(&buf, 0x6739a000).?);
+    try std.testing.expectEqualStrings("0081;00000000;BananaFlix;", quarantineValue(&buf, -5).?);
     try std.testing.expect(std.mem.indexOf(u8, zone_identifier, "ZoneId=3") != null);
 }
 

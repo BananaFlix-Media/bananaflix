@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="bananaflix">
 <head>
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<title>Opal — Play everything</title>
+<title>BananaFlix — Watch. Listen. Read.</title>
 <link rel="stylesheet" href="/styles/app.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
 
 <div id="pair-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-describedby="auth-sub">
   <div class="logo" style="width:52px;height:52px;border-radius:14px"></div>
-  <h1 id="auth-title">Welcome to Opal</h1>
+  <h1 id="auth-title">Welcome to BananaFlix</h1>
   <p id="auth-sub">Create your account to get started.</p>
   <!-- A real <form>: browsers refuse to offer password-manager save/fill for a
        password field outside one, and warn about it in the console. -->
@@ -33,11 +33,11 @@
 </div>
 
 <header>
-  <div class="logo" aria-hidden="true"></div><h1>Opal</h1><div class="dot" id="conn-dot" aria-hidden="true"></div>
+  <div class="logo" aria-hidden="true"></div><h1>BananaFlix</h1><div class="dot" id="conn-dot" aria-hidden="true"></div>
   <div id="network-status" role="status" aria-live="polite"></div>
   <div id="dest-row" class="destination-switch" role="group" aria-label="Default playback destination">
     <button class="dest-btn" id="dest-here" type="button" aria-pressed="false">Play here</button>
-    <button class="dest-btn" id="dest-opal" type="button" aria-pressed="true">Play on Opal</button>
+    <button class="dest-btn" id="dest-opal" type="button" aria-pressed="true">Play on BananaFlix</button>
   </div>
 </header>
 
@@ -504,11 +504,11 @@
       <div id="recall-status" class="hint" role="status" aria-live="polite"></div><div id="recall-results"></div>
       <details class="acc-group"><summary>Continue on another screen</summary>
         <div class="search-row"><label for="continuum-quality">Quality</label><select id="continuum-quality"><option value="original">Original</option><option value="720p">720p</option><option value="1080p">1080p</option></select><button id="continuum-play" type="button">Watch current item here</button></div>
-        <div class="search-row"><input id="continuum-peer" type="url" aria-label="Other Opal address" placeholder="Other Opal address"><input id="continuum-token" type="password" aria-label="Other Opal access token" placeholder="Access token" autocomplete="off"></div>
-        <div class="quick"><button id="continuum-send" type="button">Send to other Opal</button><button id="continuum-bring" type="button">Bring to this Opal</button></div><div id="continuum-status" class="hint" role="status" aria-live="polite"></div>
+        <div class="search-row"><input id="continuum-peer" type="url" aria-label="Other BananaFlix address" placeholder="Other BananaFlix address"><input id="continuum-token" type="password" aria-label="Other BananaFlix access token" placeholder="Access token" autocomplete="off"></div>
+        <div class="quick"><button id="continuum-send" type="button">Send to other BananaFlix</button><button id="continuum-bring" type="button">Bring to this BananaFlix</button></div><div id="continuum-status" class="hint" role="status" aria-live="polite"></div>
       </details>
       <details class="acc-group"><summary>Household clips</summary>
-        <p class="hint">Share up to two minutes from a local file playing on Opal. Clips are visible to the household outside kid mode.</p>
+        <p class="hint">Share up to two minutes from a local file playing on BananaFlix. Clips are visible to the household outside kid mode.</p>
         <form id="moment-form" class="search-row"><input id="moment-title" required maxlength="160" aria-label="Clip title" placeholder="Clip title"><input id="moment-start" type="number" min="0" step="0.1" required aria-label="Start time in seconds" placeholder="Start seconds"><input id="moment-end" type="number" min="0" step="0.1" required aria-label="End time in seconds" placeholder="End seconds"><button id="moment-create">Share clip</button></form>
         <button id="moment-refresh" type="button">Refresh clips</button><div id="moment-status" class="hint" role="status" aria-live="polite"></div><div id="moment-list"></div>
       </details>
@@ -592,7 +592,7 @@
     <button id="signout" class="quick-btn">Sign out</button>
     <div class="sect">Web app</div>
     <div id="pwa-hint" class="hint">Checking install support…</div>
-    <button id="pwa-install" class="quick-btn" hidden>Install Opal</button>
+    <button id="pwa-install" class="quick-btn" hidden>Install BananaFlix</button>
 
     <div class="sect">Plugins</div>
     <div class="hint" id="plug-hint" role="status" aria-live="polite">Loading…</div>
@@ -731,7 +731,7 @@
 
     <div class="acc-group" id="acc-users-group" hidden>
       <div class="acc-title">Accounts</div>
-      <div class="hint" id="acc-users-hint">Add separate accounts for people who use this Opal server.</div>
+      <div class="hint" id="acc-users-hint">Add separate accounts for people who use this BananaFlix server.</div>
       <form id="acc-user-form" class="acc-user-form" autocomplete="off">
         <input id="acc-user-name" placeholder="Username" minlength="3" maxlength="32" autocapitalize="off" autocomplete="off">
         <input id="acc-user-password" type="password" placeholder="Password (8+ characters)" minlength="8" maxlength="200" autocomplete="new-password">
@@ -763,7 +763,7 @@
 </main>
 
 <nav id="app-nav" aria-label="Main navigation">
-  <div class="nav-brand"><div class="logo" aria-hidden="true"></div><span>Opal</span></div>
+  <div class="nav-brand"><div class="logo" aria-hidden="true"></div><span>BananaFlix</span></div>
   <div class="nav-section nav-primary">
     <div class="nav-label" data-i18n="nav_discover">Discover</div>
     <button type="button" data-page="home" class="on"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="nav_home">Home</span></button>
@@ -780,9 +780,9 @@
 
   <nav id="nav-more-panel" aria-label="All media sections" aria-hidden="true" inert>
     <div class="nav-panel-surface">
-    <div class="nav-sheet-head"><h2 data-i18n="nav_all_of_opal">All of Opal</h2><button type="button" id="nav-close" aria-label="Close navigation" data-i18n-label="nav_close">×</button></div>
+    <div class="nav-sheet-head"><h2 data-i18n="nav_all_of_opal">All of BananaFlix</h2><button type="button" id="nav-close" aria-label="Close navigation" data-i18n-label="nav_close">×</button></div>
     <div class="nav-section">
-      <div class="nav-label" data-i18n="nav_my_opal">My Opal</div>
+      <div class="nav-label" data-i18n="nav_my_opal">My BananaFlix</div>
       <button type="button" data-page="watch"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v9l6 3"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="nav_watching">Watching</span></button>
       <button type="button" data-page="act"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg><span data-i18n="nav_activity">Activity</span></button>
       <button type="button" data-page="ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-4.2-7.6L21 4l-1 4.2A8.9 8.9 0 0 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg><span data-i18n="nav_ask">Ask</span></button>

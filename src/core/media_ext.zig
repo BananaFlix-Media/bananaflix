@@ -1,5 +1,5 @@
 //! File-extension classification — pure, tested. Governs which files inside a
-//! torrent Opal will auto-select and play, and flags executables/archives that
+//! torrent BananaFlix will auto-select and play, and flags executables/archives that
 //! must NEVER be auto-opened (a mislabeled or malicious torrent can ship a big
 //! `.exe`/`.rar` as its largest file; auto-selecting it fed mpv garbage
 //! ("Failed to recognize file format") and, worse, would auto-open a possible

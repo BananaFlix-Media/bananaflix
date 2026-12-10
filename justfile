@@ -1,4 +1,4 @@
-# Opal — dev shortcuts
+# BananaFlix — dev shortcuts
 #   just <task>   (run `just` alone for list)
 # Requires: `brew install just`
 
@@ -68,7 +68,7 @@ debug-build:
 
 # Tail last build log
 log:
-    tail -f /tmp/opal-build.log
+    tail -f /tmp/bananaflix-build.log
 
 # Git pre-commit hook install
 hooks:
@@ -76,30 +76,30 @@ hooks:
     chmod +x .git/hooks/pre-commit
     @echo "pre-commit installed — will run 'zig build' before each commit"
 
-# Build Opal.app macOS bundle (ReleaseFast + Info.plist + dylibs).
+# Build BananaFlix.app macOS bundle (ReleaseFast + Info.plist + dylibs).
 # Optional: export CODESIGN_IDENTITY="Developer ID Application: Your Name" before running to sign.
 # Optional: `brew install create-dmg` to get a distributable .dmg.
 app:
     ./scripts/build-app.sh
-    @echo "Bundle ready → dist/Opal.app"
+    @echo "Bundle ready → dist/BananaFlix.app"
 
 # Build .app + open it
 app-run: app
-    open dist/Opal.app
+    open dist/BananaFlix.app
 
 # Build the ReleaseFast bundle, install to /Applications, launch (flags: --skip-build --no-launch --dest DIR)
 install *ARGS:
     ./scripts/install-app.sh {{ARGS}}
 
-# Build OpalMenubar.app standalone (Swift helper, LSUIElement).
+# Build BananaFlixMenubar.app standalone (Swift helper, LSUIElement).
 menubar:
     ./scripts/build-menubar.sh
-    @echo "Helper ready → dist/OpalMenubar.app"
+    @echo "Helper ready → dist/BananaFlixMenubar.app"
 
 # Build menubar helper + open it (runs detached, shows in macOS menu bar).
 menubar-run: menubar
-    open dist/OpalMenubar.app
+    open dist/BananaFlixMenubar.app
 
-# Full bundle: menubar helper + Opal.app with helper embedded as LoginItem.
+# Full bundle: menubar helper + BananaFlix.app with helper embedded as LoginItem.
 app-full: menubar app
-    @echo "Full bundle ready → dist/Opal.app (menubar embedded)"
+    @echo "Full bundle ready → dist/BananaFlix.app (menubar embedded)"

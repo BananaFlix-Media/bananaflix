@@ -176,7 +176,7 @@ def test_music_discovery():
         "no api key": "api_key" not in p.lower() and "apikey" not in p.lower(),
 
         # ── Politeness: contactable UA + shared rate limiter + 429 backoff ──
-        "descriptive user agent": "pub const USER_AGENT" in p and 'USER_AGENT = "Opal/' in p and "github.com" in p,
+        "descriptive user agent": "pub const USER_AGENT" in p and 'USER_AGENT = "BananaFlix/' in p and "github.com" in p,
         "ua actually sent": ".user_agent = pure.USER_AGENT" in s,
         "rate limiter used": "rate_limit.acquire(" in s and '"musicbrainz"' in s,
         "backoff on failure": "pure.backoffMs(" in s,

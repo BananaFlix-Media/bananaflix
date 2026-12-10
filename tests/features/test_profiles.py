@@ -81,7 +81,7 @@ def test_profiles_isolation():
     core_init = _between(main, "pub fn coreInit", "\n}\n")
     checks = {
         "db path follows the profile dir": "profile_dir_buf[0..profile_dir_len]" in _between(paths, "pub fn zigzagDbFile", "\n}\n"),
-        "default profile keeps today's path": "pub fn householdDbFile(" in paths and "opal/opal.db" in _between(paths, "pub fn householdDbFile", "\n}\n"),
+        "default profile keeps today's path": "pub fn householdDbFile(" in paths and "bananaflix/bananaflix.db" in _between(paths, "pub fn householdDbFile", "\n}\n"),
         "profile resolved before the db worker": "profiles.zig\").initActive()" in core_init
             and core_init.index("initActive()") < core_init.index("database.init()"),
         "accounts + paired browsers stay household-wide": 'household_db.zig")' in auth and 'household_db.zig")' in link,

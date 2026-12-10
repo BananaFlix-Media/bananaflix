@@ -5,7 +5,7 @@
 ## Set up
 
 1. Turn on **Web Remote** in Opal (Settings) and set the bind mode to **loopback** so the API is not exposed to your network. Opal creates `~/.config/opal/api.token` the first time it runs. Headless servers: `OPAL_HEADLESS=1 opal`.
-2. Build or install: `zig build` produces `zig-out/bin/opal-mcp` next to `opal`.
+2. Build or install: `zig build` produces `zig-out/bin/bananaflix-mcp` next to `bananaflix`.
 3. Register it with your agent.
 
 Claude Code:

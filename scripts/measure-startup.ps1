@@ -1,5 +1,5 @@
 param(
-    [string]$Binary = "$env:LOCALAPPDATA\Opal\opal.exe",
+    [string]$Binary = "$env:LOCALAPPDATA\BananaFlix\bananaflix.exe",
     [ValidateRange(1, 20)][int]$Runs = 5,
     [ValidateRange(1, 30)][int]$TimeoutSeconds = 10,
     [ValidateRange(50, 10000)][int]$StartupBudgetMs = 350,
@@ -12,7 +12,7 @@ $resolvedBinary = (Resolve-Path -LiteralPath $Binary).Path
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
-public static class OpalStartupNative {
+public static class BananaFlixStartupNative {
     [DllImport("user32.dll")]
     public static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")]
@@ -26,11 +26,11 @@ public static class OpalStartupNative {
 }
 '@
 
-$sameBinary = @(Get-Process -Name opal -ErrorAction SilentlyContinue | Where-Object {
+$sameBinary = @(Get-Process -Name bananaflix -ErrorAction SilentlyContinue | Where-Object {
     try { [string]::Equals($_.Path, $resolvedBinary, [StringComparison]::OrdinalIgnoreCase) } catch { $false }
 })
 if ($sameBinary.Count -ne 0) {
-    throw "Close the installed Opal before measuring startup."
+    throw "Close the installed BananaFlix before measuring startup."
 }
 
 $samples = [System.Collections.Generic.List[double]]::new()
@@ -48,10 +48,10 @@ for ($run = 1; $run -le $Runs; $run++) {
 
     while ([DateTime]::UtcNow -lt $deadline) {
         $process.Refresh()
-        if ($process.HasExited) { throw "Opal exited during startup run $run." }
+        if ($process.HasExited) { throw "BananaFlix exited during startup run $run." }
         $handle = $process.MainWindowHandle
         if ($handle -ne [IntPtr]::Zero -and
-            [OpalStartupNative]::IsWindowVisible($handle) -and
+            [BananaFlixStartupNative]::IsWindowVisible($handle) -and
             $process.Responding) {
             $visibleMs = $watch.Elapsed.TotalMilliseconds
             break
@@ -61,21 +61,21 @@ for ($run = 1; $run -le $Runs; $run++) {
 
     if ($null -eq $visibleMs) {
         if (-not $process.HasExited) { $process.Kill() }
-        throw "Opal did not expose a responsive painted window within $TimeoutSeconds seconds."
+        throw "BananaFlix did not expose a responsive painted window within $TimeoutSeconds seconds."
     }
     $samples.Add($visibleMs)
 
     # Aero Snap needs both the native sizing/caption styles and a real caption
     # hit-test. This checks the installed window contract without moving it.
     $requiredStyle = 0x00CF0000L # CAPTION|THICKFRAME|MINBOX|MAXBOX|SYSMENU
-    $style = [OpalStartupNative]::GetWindowLongPtr($handle, -16).ToInt64()
-    $rect = [OpalStartupNative+RECT]::new()
+    $style = [BananaFlixStartupNative]::GetWindowLongPtr($handle, -16).ToInt64()
+    $rect = [BananaFlixStartupNative+RECT]::new()
     $captionHit = $false
-    if ([OpalStartupNative]::GetWindowRect($handle, [ref]$rect)) {
+    if ([BananaFlixStartupNative]::GetWindowRect($handle, [ref]$rect)) {
         $x = $rect.Left + [int](($rect.Right - $rect.Left) / 2)
         $y = $rect.Top + 15
         $packed = (($y -band 0xFFFF) -shl 16) -bor ($x -band 0xFFFF)
-        $hit = [OpalStartupNative]::SendMessageW($handle, 0x0084, [IntPtr]::Zero, [IntPtr]$packed).ToInt64()
+        $hit = [BananaFlixStartupNative]::SendMessageW($handle, 0x0084, [IntPtr]::Zero, [IntPtr]$packed).ToInt64()
         $captionHit = $hit -eq 2 # HTCAPTION
     }
     if (($style -band $requiredStyle) -ne $requiredStyle -or -not $captionHit) {

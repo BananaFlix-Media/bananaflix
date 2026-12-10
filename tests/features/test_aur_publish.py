@@ -28,7 +28,7 @@ def test_aur_pkg_list_regression():
     code = [ln for ln in sh.splitlines() if not ln.lstrip().startswith("#")]
     if any('PKGS=("${@:-' in ln for ln in code):
         return "fail", 'PKGS=("${@:-…}") collapses the default list into one element'
-    if "PKGS=(opal-media-player opal-media-player-bin)" not in sh or 'PKGS=("$@")' not in sh:
+    if "PKGS=(bananaflix bananaflix-bin)" not in sh or 'PKGS=("$@")' not in sh:
         return "fail", "expected an explicit $#-guarded default package list"
 
     # Prove it, don't just grep for it: run the same shell snippet.
@@ -42,7 +42,7 @@ def test_aur_pkg_list_regression():
         return "skip", "package-list source guard passes; no POSIX shell for expansion probe"
     out = subprocess.run([shell, "-c", snippet, "_"], capture_output=True, text=True)
     got = out.stdout.split()
-    if got != ["opal-media-player", "opal-media-player-bin"]:
+    if got != ["bananaflix", "bananaflix-bin"]:
         return "fail", f"default package list expands to {got!r}, want the two Opal media packages"
     return "pass", "default expands to the two uniquely named Opal media packages"
 
@@ -101,8 +101,8 @@ def test_aur_packages_runtime_contract():
     # 3. Torrent search shells out to python3 engines/nova2.py, yet python was
     #    only an optdepend.
     import re, shutil, subprocess
-    src_pkg = _read("packaging/aur/opal-media-player/PKGBUILD")
-    bin_pkg = _read("packaging/aur/opal-media-player-bin/PKGBUILD")
+    src_pkg = _read("packaging/aur/bananaflix/PKGBUILD")
+    bin_pkg = _read("packaging/aur/bananaflix-bin/PKGBUILD")
     bld = _read("build.zig")
     sh = _read("packaging/aur/push-to-aur.sh")
     nfpm = _read("packaging/nfpm.yaml")
@@ -134,7 +134,7 @@ def test_aur_packages_runtime_contract():
     bash = shutil.which("bash")
     if bash is None:
         return "skip", "source contract passes; no bash to evaluate PKGBUILD arrays"
-    for rel in ("packaging/aur/opal-media-player/PKGBUILD", "packaging/aur/opal-media-player-bin/PKGBUILD"):
+    for rel in ("packaging/aur/bananaflix/PKGBUILD", "packaging/aur/bananaflix-bin/PKGBUILD"):
         out = subprocess.run([bash, "-c", 'source "$1"; printf "%s\\n" "${depends[@]}"', "_",
                               _os.path.join(PROJECT_DIR, rel)], capture_output=True, text=True)
         if out.returncode != 0 or "python" not in out.stdout.split():
@@ -151,11 +151,11 @@ def test_homebrew_tap_release():
     uf = _iu.module_from_spec(spec)
     spec.loader.exec_module(uf)
     digest = "ab" * 32
-    sums = f"{'cd' * 32}  Opal-1.2.3-macos-arm64.dmg\n{digest}  Opal-1.2.3-macos-arm64.app.zip\n"
-    formula = _src("Formula/opal.rb")
+    sums = f"{'cd' * 32}  BananaFlix-1.2.3-macos-arm64.dmg\n{digest}  BananaFlix-1.2.3-macos-arm64.app.zip\n"
+    formula = _src("Formula/bananaflix.rb")
     out = uf.update(formula, "v1.2.3", sums)
     rejected = []
-    for tag, text in (("v1.2.4", sums), ("v1.2.3-beta", sums), ("v1.2.3", "zz  Opal-1.2.3-macos-arm64.app.zip\n")):
+    for tag, text in (("v1.2.4", sums), ("v1.2.3-beta", sums), ("v1.2.3", "zz  BananaFlix-1.2.3-macos-arm64.app.zip\n")):
         try:
             uf.update(formula, tag, text)
         except ValueError:
@@ -164,7 +164,7 @@ def test_homebrew_tap_release():
     job = rel[rel.find("\n  homebrew-tap:"):]
     tap = _src("packaging/homebrew-tap/push-tap.sh")
     checks = {
-        "url points at the release zip": 'url "https://github.com/OpalPlayer/OpalPlayer/releases/download/v1.2.3/Opal-1.2.3-macos-arm64.app.zip"' in out,
+        "url points at the release zip": 'url "https://github.com/salemnopturn/bananaflix/releases/download/v1.2.3/BananaFlix-1.2.3-macos-arm64.app.zip"' in out,
         "sha256 from SHA256SUMS": f'sha256 "{digest}"' in out,
         "unlisted, prerelease and malformed checksums rejected": len(rejected) == 3,
         "release job runs after publish": "needs: publish" in job and "update-formula.py" in job and "push-tap.sh" in job,

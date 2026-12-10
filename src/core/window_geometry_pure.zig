@@ -2,7 +2,7 @@
 //!
 //! dvui restores whatever state the window quit in, so quitting while the
 //! window (or a video) was fullscreen made every later launch jump into a new
-//! macOS fullscreen Space. Opal keeps the saved size/position and maximized
+//! macOS fullscreen Space. BananaFlix keeps the saved size/position and maximized
 //! state, but always opens windowed; fullscreen is only ever a user action.
 const std = @import("std");
 

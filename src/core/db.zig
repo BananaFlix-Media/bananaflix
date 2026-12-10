@@ -45,7 +45,7 @@ pub fn init() void {
     // concurrently. Plain sqlite3_open() inherits the library's compile-time
     // default (multi-thread on macOS's libsqlite3), where two threads on one
     // connection corrupt its internals → segfault in sqlite3Prepare. That's
-    // the "Opal quit unexpectedly" crash on file-open launch, where the
+    // the "BananaFlix quit unexpectedly" crash on file-open launch, where the
     // worker's createTables races the first home.render query (2026-07-03).
     const open_flags = c.SQLITE_OPEN_READWRITE | c.SQLITE_OPEN_CREATE | c.SQLITE_OPEN_FULLMUTEX;
     if (c.sqlite3_open_v2(cpath.ptr, &db_handle, open_flags, null) != c.SQLITE_OK) {
@@ -78,7 +78,7 @@ pub fn init() void {
 
     // The DB contains service tokens, server passwords, history, and AI memory.
     // Restrict the database and SQLite sidecars even when an existing umask or
-    // older Opal version created them too broadly.
+    // older BananaFlix version created them too broadly.
     const secrets = @import("secret_file.zig");
     secrets.restrictExisting(db_path);
     var sidecar_buf: [540]u8 = undefined;

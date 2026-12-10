@@ -10,7 +10,7 @@
 //!  3. Finished files get the OS "downloaded from the internet" mark: macOS
 //!     `com.apple.quarantine`, Windows `:Zone.Identifier` (as qBittorrent and
 //!     Transmission do), so Gatekeeper/SmartScreen still check anything the
-//!     user later opens outside Opal.
+//!     user later opens outside BananaFlix.
 //!
 //! Policy lives in core/download_safety_pure.zig.
 

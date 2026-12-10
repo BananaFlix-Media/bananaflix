@@ -1,4 +1,4 @@
-//! Paired browsers (Opal Connect): the one-time pairing code and the stored
+//! Paired browsers (BananaFlix Connect): the one-time pairing code and the stored
 //! per-browser tokens. The rules live in browser_link_pure.zig; this file adds
 //! the clock, the entropy source, a mutex and SQLite.
 //!

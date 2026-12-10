@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop every Opal process a dev run can leave behind.
+# Stop every BananaFlix process a dev run can leave behind.
 #
 #   ./scripts/stop-dev.sh            graceful quit, then SIGTERM, then SIGKILL
 #   ./scripts/stop-dev.sh --force    skip the graceful quit (no session save)
@@ -23,21 +23,21 @@ done
 
 # Ask the installed app to quit through AppKit so config/session save on the
 # normal teardown path. Only the release bundle answers to this name.
-if (( ! FORCE )) && pgrep -f "/Applications/Opal.app/Contents/MacOS/Opal" >/dev/null; then
-    echo "[stop] asking /Applications/Opal.app to quit…"
-    osascript -e 'quit app "Opal"' >/dev/null 2>&1 || true
+if (( ! FORCE )) && pgrep -f "/Applications/BananaFlix.app/Contents/MacOS/BananaFlix" >/dev/null; then
+    echo "[stop] asking /Applications/BananaFlix.app to quit…"
+    osascript -e 'quit app "BananaFlix"' >/dev/null 2>&1 || true
     for _ in $(seq 1 30); do
-        pgrep -f "/Applications/Opal.app/Contents/MacOS/Opal" >/dev/null || break
+        pgrep -f "/Applications/BananaFlix.app/Contents/MacOS/BananaFlix" >/dev/null || break
         sleep 0.2
     done
 fi
 
 # App binaries: installed bundle, release bundle, dev skeleton, bare build.
 PATTERNS=(
-    "/Applications/Opal.app/Contents/MacOS/Opal"
-    "dist/Opal.app/Contents/MacOS/Opal"
-    "dist/Opal-dev.app/Contents/MacOS/Opal"
-    "zig-out/bin/opal"
+    "/Applications/BananaFlix.app/Contents/MacOS/BananaFlix"
+    "dist/BananaFlix.app/Contents/MacOS/BananaFlix"
+    "dist/BananaFlix-dev.app/Contents/MacOS/BananaFlix"
+    "zig-out/bin/bananaflix"
 )
 # Sidecars spawned by the app / dev loop.
 PATTERNS+=(
@@ -45,9 +45,9 @@ PATTERNS+=(
     # Anchored on the flag so a stray editor open on the sibling zig-bypassdpi
     # checkout is not matched by the bare project name.
     "zig-bypassdpi .*--listen( |$)"
-    "opal-voice-server"
-    "opal-tts-server"
-    "opal-stt-server"
+    "bananaflix-voice-server"
+    "bananaflix-tts-server"
+    "bananaflix-stt-server"
     "Suwayomi-Server-"
     "engines/nova2.py"
 )
@@ -81,7 +81,7 @@ if alive; then
 fi
 
 if alive; then
-    echo "[stop] some processes survived — check: pgrep -fl 'opal|zig-bypassdpi'" >&2
+    echo "[stop] some processes survived — check: pgrep -fl 'bananaflix|zig-bypassdpi'" >&2
     exit 1
 fi
-echo "[stop] all Opal processes stopped"
+echo "[stop] all BananaFlix processes stopped"

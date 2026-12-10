@@ -26,13 +26,13 @@ void opal_security_stats(int private, unsigned long long *bytes, unsigned long l
 }
 void opal_security_reset_stats(int private) { memset(counters[private != 0], 0, sizeof(counters[0])); if (wake_ui) wake_ui(); }
 static unsigned mask(void) { return ([policy[@"block_ads"] boolValue] ? 1 : 0) | ([policy[@"block_trackers"] boolValue] ? 2 : 0); }
-@interface OpalPrivacyMeasurements : NSObject <WKScriptMessageHandler, WKHTTPCookieStoreObserver>
+@interface BananaFlixPrivacyMeasurements : NSObject <WKScriptMessageHandler, WKHTTPCookieStoreObserver>
 @property BOOL private;
 @property(nonatomic, weak) WKHTTPCookieStore *store;
 @property NSMutableSet<NSString *> *deleting;
 @end
-static NSMapTable<WKHTTPCookieStore *, OpalPrivacyMeasurements *> *cookie_stores;
-@implementation OpalPrivacyMeasurements
+static NSMapTable<WKHTTPCookieStore *, BananaFlixPrivacyMeasurements *> *cookie_stores;
+@implementation BananaFlixPrivacyMeasurements
 - (void)userContentController:(WKUserContentController *)content didReceiveScriptMessage:(WKScriptMessage *)message {
     if (![message.body isKindOfClass:NSDictionary.class] || ![@[@"http", @"https"] containsObject:message.frameInfo.request.URL.scheme.lowercaseString]) return;
     NSDictionary *d = message.body;
@@ -48,7 +48,7 @@ static NSMapTable<WKHTTPCookieStore *, OpalPrivacyMeasurements *> *cookie_stores
     // page sets through document.cookie, so tracking cookies set by script
     // survived. Each page measurement also sweeps that page's cookie store.
     WKHTTPCookieStore *store = message.webView.configuration.websiteDataStore.httpCookieStore;
-    OpalPrivacyMeasurements *observer = store && cookie_stores ? [cookie_stores objectForKey:store] : nil;
+    BananaFlixPrivacyMeasurements *observer = store && cookie_stores ? [cookie_stores objectForKey:store] : nil;
     if (observer) [observer cookiesDidChangeInCookieStore:store];
     if (wake_ui) wake_ui();
 }
@@ -100,7 +100,7 @@ void opal_security_install(WKWebViewConfiguration *config, BOOL private) {
     apply_rules(content, mask()); prepare_rules(mask());
     WKContentWorld *world = WKContentWorld.defaultClientWorld;
     [content removeScriptMessageHandlerForName:@"opalPrivacy" contentWorld:world];
-    OpalPrivacyMeasurements *bridge = [OpalPrivacyMeasurements new]; bridge.private = private;
+    BananaFlixPrivacyMeasurements *bridge = [BananaFlixPrivacyMeasurements new]; bridge.private = private;
     [content addScriptMessageHandler:bridge contentWorld:world name:@"opalPrivacy"];
     // Only the public protection switches/domains enter the page's world.
     NSDictionary *script_policy = @{@"block_ads":@([policy[@"block_ads"] boolValue]), @"block_trackers":@([policy[@"block_trackers"] boolValue]), @"ad_domains":ad_domains, @"tracker_domains":tracker_domains};
@@ -113,9 +113,9 @@ void opal_security_install(WKWebViewConfiguration *config, BOOL private) {
     }
     if (!cookie_stores) cookie_stores = [NSMapTable weakToStrongObjectsMapTable];
     WKHTTPCookieStore *store = config.websiteDataStore.httpCookieStore;
-    OpalPrivacyMeasurements *observer = [cookie_stores objectForKey:store];
+    BananaFlixPrivacyMeasurements *observer = [cookie_stores objectForKey:store];
     if (!observer) {
-        observer = [OpalPrivacyMeasurements new]; observer.private = private; observer.store = store; observer.deleting = [NSMutableSet new];
+        observer = [BananaFlixPrivacyMeasurements new]; observer.private = private; observer.store = store; observer.deleting = [NSMutableSet new];
         [cookie_stores setObject:observer forKey:store]; [store addObserver:observer];
     }
     [observer cookiesDidChangeInCookieStore:store];

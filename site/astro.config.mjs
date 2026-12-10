@@ -7,7 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 // everything ships as HTML and only the islands carry JavaScript. Cloudflare
 // Pages serves `dist/` directly — no adapter, no server, nothing to keep alive.
 export default defineConfig({
-  site: "https://opal.palash.dev",
+  site: "https://salemnopturn.github.io/bananaflix",
   output: "static",
   integrations: [react()],
   // Tailwind is here for registry components (react-bits / shadcn), which are

@@ -36,7 +36,7 @@ pub fn newer(current: []const u8, tag: []const u8) bool {
 }
 fn validURL(tag: []const u8, name: []const u8, url: []const u8) bool {
     var expected: [1400]u8 = undefined;
-    const exact = std.fmt.bufPrint(&expected, "https://github.com/OpalPlayer/OpalPlayer/releases/download/{s}/{s}", .{ tag, name }) catch return false;
+    const exact = std.fmt.bufPrint(&expected, "https://github.com/salemnopturn/bananaflix/releases/download/{s}/{s}", .{ tag, name }) catch return false;
     return std.mem.eql(u8, url, exact);
 }
 fn sha256Hex(digest: []const u8) ?[]const u8 {
@@ -55,9 +55,9 @@ pub fn select(allocator: std.mem.Allocator, payload: []const u8, current: []cons
     out.version.set(v);
     var name: [160]u8 = undefined;
     const wanted = switch (platform) {
-        .mac_arm64 => std.fmt.bufPrint(&name, "Opal-{s}-macos-arm64.{s}", .{ v, if (bundle_install) "app.zip" else "dmg" }),
-        .mac_intel => std.fmt.bufPrint(&name, "Opal-{s}-macos-x86_64.{s}", .{ v, if (bundle_install) "app.zip" else "dmg" }),
-        .windows => std.fmt.bufPrint(&name, "Opal-{s}-windows-x86_64.msi", .{v}),
+        .mac_arm64 => std.fmt.bufPrint(&name, "BananaFlix-{s}-macos-arm64.{s}", .{ v, if (bundle_install) "app.zip" else "dmg" }),
+        .mac_intel => std.fmt.bufPrint(&name, "BananaFlix-{s}-macos-x86_64.{s}", .{ v, if (bundle_install) "app.zip" else "dmg" }),
+        .windows => std.fmt.bufPrint(&name, "BananaFlix-{s}-windows-x86_64.msi", .{v}),
         .linux => std.fmt.bufPrint(&name, "", .{}),
     } catch return false;
     for (r.assets) |asset| {
@@ -93,7 +93,7 @@ test "update version comparison rejects old malformed and prerelease versions" {
 }
 test "exact native archive and checksum belong to the same stable release" {
     const json =
-        \\{"tag_name":"v0.9.3","assets":[{"name":"Opal-0.9.3-macos-arm64.app.zip","browser_download_url":"https://github.com/OpalPlayer/OpalPlayer/releases/download/v0.9.3/Opal-0.9.3-macos-arm64.app.zip","size":123},{"name":"SHA256SUMS.txt","browser_download_url":"https://github.com/OpalPlayer/OpalPlayer/releases/download/v0.9.3/SHA256SUMS.txt"}]}
+        \\{"tag_name":"v0.9.3","assets":[{"name":"BananaFlix-0.9.3-macos-arm64.app.zip","browser_download_url":"https://github.com/salemnopturn/bananaflix/releases/download/v0.9.3/BananaFlix-0.9.3-macos-arm64.app.zip","size":123},{"name":"SHA256SUMS.txt","browser_download_url":"https://github.com/salemnopturn/bananaflix/releases/download/v0.9.3/SHA256SUMS.txt"}]}
     ;
     var s: Selection = undefined;
     try std.testing.expect(select(std.testing.allocator, json, "0.9.2", .mac_arm64, true, &s));
@@ -112,11 +112,11 @@ test "exact native archive and checksum belong to the same stable release" {
 }
 test "update selection refuses foreign hosts wrong architecture and unverified assets" {
     const payloads = [_][]const u8{
-        \\{"tag_name":"v0.9.3","assets":[{"name":"Opal-0.9.3-macos-arm64.app.zip","browser_download_url":"https://evil.example/Opal-0.9.3-macos-arm64.app.zip"},{"name":"SHA256SUMS.txt","browser_download_url":"https://github.com/OpalPlayer/OpalPlayer/releases/download/v0.9.3/SHA256SUMS.txt"}]}
+        \\{"tag_name":"v0.9.3","assets":[{"name":"BananaFlix-0.9.3-macos-arm64.app.zip","browser_download_url":"https://evil.example/BananaFlix-0.9.3-macos-arm64.app.zip"},{"name":"SHA256SUMS.txt","browser_download_url":"https://github.com/salemnopturn/bananaflix/releases/download/v0.9.3/SHA256SUMS.txt"}]}
         ,
-        \\{"tag_name":"v0.9.3","assets":[{"name":"Opal-0.9.3-macos-x86_64.app.zip","browser_download_url":"https://github.com/OpalPlayer/OpalPlayer/releases/download/v0.9.3/Opal-0.9.3-macos-x86_64.app.zip"}]}
+        \\{"tag_name":"v0.9.3","assets":[{"name":"BananaFlix-0.9.3-macos-x86_64.app.zip","browser_download_url":"https://github.com/salemnopturn/bananaflix/releases/download/v0.9.3/BananaFlix-0.9.3-macos-x86_64.app.zip"}]}
         ,
-        \\{"tag_name":"v0.9.3","assets":[{"name":"Opal-0.9.3-macos-arm64.app.zip","browser_download_url":"https://github.com/OpalPlayer/OpalPlayer/releases/download/v0.9.3/Opal-0.9.3-macos-arm64.app.zip"}]}
+        \\{"tag_name":"v0.9.3","assets":[{"name":"BananaFlix-0.9.3-macos-arm64.app.zip","browser_download_url":"https://github.com/salemnopturn/bananaflix/releases/download/v0.9.3/BananaFlix-0.9.3-macos-arm64.app.zip"}]}
         ,
     };
     for (payloads) |payload| {
@@ -130,7 +130,7 @@ test "update selection refuses foreign hosts wrong architecture and unverified a
 
 test "GitHub asset digest supports update while the checksum manifest is unavailable" {
     const payload =
-        \\{"tag_name":"v0.9.9","assets":[{"name":"Opal-0.9.9-windows-x86_64.msi","browser_download_url":"https://github.com/OpalPlayer/OpalPlayer/releases/download/v0.9.9/Opal-0.9.9-windows-x86_64.msi","size":91140574,"digest":"sha256:c39d50cb825de38813b76a25682d8cad51f011e6e04a3bee2b4a3642c6218959"}]}
+        \\{"tag_name":"v0.9.9","assets":[{"name":"BananaFlix-0.9.9-windows-x86_64.msi","browser_download_url":"https://github.com/salemnopturn/bananaflix/releases/download/v0.9.9/BananaFlix-0.9.9-windows-x86_64.msi","size":91140574,"digest":"sha256:c39d50cb825de38813b76a25682d8cad51f011e6e04a3bee2b4a3642c6218959"}]}
     ;
     var selected: Selection = undefined;
     try std.testing.expect(select(std.testing.allocator, payload, "0.9.8", .windows, false, &selected));

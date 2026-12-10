@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Opal · Product artwork</title>
+<title>BananaFlix · Product artwork</title>
 <style>
   :root {
     color-scheme: dark;
@@ -50,22 +50,22 @@
 </style>
 <main class="stage">
   <div class="backdrop"></div>
-  <div class="brand"><img src="../../assets/logo.svg" alt="">Opal</div>
+  <div class="brand"><img src="../../assets/logo.svg" alt="">BananaFlix</div>
   <div class="eyebrow"></div>
   <div class="copy"><h1></h1><p class="description"></p></div>
   <div class="window"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span id="window-title"></span></div><img class="screen" alt=""></div>
 </main>
 <script>
-const hero = { kind: "hero", tag: "macOS · Linux · Windows alpha", title: "Your media, in one place.", description: "Movies, live TV, YouTube, torrents, manga.<br>Jellyfin & Plex. Optional AI that runs locally.", image: "home.jpg", window: "Opal — Movies & TV" };
+const hero = { kind: "hero", tag: "macOS · Linux · Windows alpha", title: "Your media, in one place.", description: "Movies, live TV, YouTube, torrents, manga.<br>Jellyfin & Plex. Optional AI that runs locally.", image: "home.jpg", window: "BananaFlix — Movies & TV" };
 const views = {
   hero,
   "hero-mobile": { ...hero, title: "Your media,<br>in one place.", compact: true },
-  search: { image: "search.jpg", window: "Opal — Search" },
-  player: { image: "player.jpg", window: "Opal — Now playing" },
-  connect: { image: "extension-sidebar.png", window: "Opal Connect" },
-  browse: { kind: "motion", window: "Opal — Browse" },
-  torrent: { kind: "motion", window: "Opal — Torrent streaming" },
-  ai: { kind: "motion", window: "Opal — Local AI" },
+  search: { image: "search.jpg", window: "BananaFlix — Search" },
+  player: { image: "player.jpg", window: "BananaFlix — Now playing" },
+  connect: { image: "extension-sidebar.png", window: "BananaFlix Connect" },
+  browse: { kind: "motion", window: "BananaFlix — Browse" },
+  torrent: { kind: "motion", window: "BananaFlix — Torrent streaming" },
+  ai: { kind: "motion", window: "BananaFlix — Local AI" },
 };
 const name = new URLSearchParams(location.search).get("view") || "hero";
 const view = views[name];

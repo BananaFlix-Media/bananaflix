@@ -17,7 +17,7 @@ pub const media_renderer = "urn:schemas-upnp-org:device:MediaRenderer:1";
 // ── SSDP ───────────────────────────────────────────────────────────────────
 
 pub fn buildMsearch(buf: []u8, host: []const u8, port: u16, st: []const u8, mx: u8) ?[]const u8 {
-    return std.fmt.bufPrint(buf, "M-SEARCH * HTTP/1.1\r\nHOST: {s}:{d}\r\nMAN: \"ssdp:discover\"\r\nMX: {d}\r\nST: {s}\r\nUSER-AGENT: Opal/1 UPnP/1.1 Opal/1\r\n\r\n", .{ host, port, mx, st }) catch null;
+    return std.fmt.bufPrint(buf, "M-SEARCH * HTTP/1.1\r\nHOST: {s}:{d}\r\nMAN: \"ssdp:discover\"\r\nMX: {d}\r\nST: {s}\r\nUSER-AGENT: BananaFlix/1 UPnP/1.1 BananaFlix/1\r\n\r\n", .{ host, port, mx, st }) catch null;
 }
 
 /// Value of header `name` (case-insensitive) in an HTTP-style head.
@@ -235,7 +235,7 @@ pub fn soapActionHeader(buf: []u8, action: []const u8) ?[]const u8 {
 pub fn didlLite(buf: []u8, title: []const u8, url: []const u8, mime: []const u8) ?[]const u8 {
     var w = std.Io.Writer.fixed(buf);
     w.writeAll("<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\"><dc:title>") catch return null;
-    writeXmlEscaped(&w, if (title.len > 0) title else "Opal") catch return null;
+    writeXmlEscaped(&w, if (title.len > 0) title else "BananaFlix") catch return null;
     w.print("</dc:title><upnp:class>{s}</upnp:class><res protocolInfo=\"http-get:*:", .{if (std.mem.startsWith(u8, mime, "audio/")) "object.item.audioItem.musicTrack" else "object.item.videoItem"}) catch return null;
     writeXmlEscaped(&w, mime) catch return null;
     w.writeAll(":*\">") catch return null;
@@ -305,7 +305,7 @@ pub fn loadPlan(start_secs: f64) []const LoadStep {
 // ── HTTP/1.1 framing ───────────────────────────────────────────────────────
 
 pub fn buildRequest(buf: []u8, method: []const u8, u: HttpUrl, extra_headers: []const u8, body: []const u8) ?[]const u8 {
-    return std.fmt.bufPrint(buf, "{s} {s} HTTP/1.1\r\nHost: {s}:{d}\r\nUser-Agent: Opal/1 UPnP/1.1\r\nConnection: close\r\n{s}Content-Length: {d}\r\n\r\n{s}", .{ method, u.path, u.host, u.port, extra_headers, body.len, body }) catch null;
+    return std.fmt.bufPrint(buf, "{s} {s} HTTP/1.1\r\nHost: {s}:{d}\r\nUser-Agent: BananaFlix/1 UPnP/1.1\r\nConnection: close\r\n{s}Content-Length: {d}\r\n\r\n{s}", .{ method, u.path, u.host, u.port, extra_headers, body.len, body }) catch null;
 }
 
 pub const Response = struct { status: u16, body: []const u8 };

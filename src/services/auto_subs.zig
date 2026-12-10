@@ -316,7 +316,7 @@ fn worker(args: *WorkerArgs) void {
     const final_srt = @import("opal-fmt").bufPrintZ(&final_srt_buf, "{s}.auto.srt", .{args.path[0..dot]}) catch srt_path;
     const io = @import("../core/io_global.zig");
     io.renameAbsolute(srt_path, final_srt) catch {
-        // Read-only media location: retain the generated subtitle in Opal's
+        // Read-only media location: retain the generated subtitle in BananaFlix's
         // private cache, not the shared temp directory that is about to be
         // removed. mpv loads asynchronously, so deleting its only path here
         // would race the sub-add command.

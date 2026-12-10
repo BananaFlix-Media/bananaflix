@@ -5,7 +5,7 @@
 const std = @import("std");
 const page = @import("browser_page_pure.zig");
 
-/// A paired browser that has not talked to Opal for this long is "away", and
+/// A paired browser that has not talked to BananaFlix for this long is "away", and
 /// after a day the hub just says how long ago.
 pub fn seenText(buf: []u8, now: i64, last_seen: i64) []const u8 {
     const ago = @max(now - last_seen, 0);

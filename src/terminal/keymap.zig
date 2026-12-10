@@ -160,7 +160,7 @@ pub fn plan(entry: ?*const Entry, m: Mods) Plan {
     return .wait_for_text;
 }
 
-/// The one chord that always hands the keyboard back to Opal: while the
+/// The one chord that always hands the keyboard back to BananaFlix: while the
 /// terminal has focus every other key (Tab, Escape, Ctrl+Q) belongs to the
 /// program in it.
 pub fn isReleaseChord(name: []const u8, m: Mods) bool {

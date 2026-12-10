@@ -1,4 +1,4 @@
-// Run with ego-browser nodejs -e 'await import("file:///path/to/Opal/scripts/readme-art/render.mjs")'
+// Run with ego-browser nodejs -e 'await import("file:///path/to/BananaFlix/scripts/readme-art/render.mjs")'
 // Requires ego-browser, FFmpeg, and ImageMagick. Original captures stay untouched.
 const fs = await import("node:fs/promises");
 const path = await import("node:path");
@@ -7,16 +7,16 @@ const { execFileSync } = await import("node:child_process");
 const { fileURLToPath } = await import("node:url");
 const root = fileURLToPath(new URL("../../", import.meta.url));
 await fs.access(path.join(root, "scripts/readme-art/layout.html"));
-const work = await fs.mkdtemp(path.join(os.tmpdir(), "opal-readme-"));
+const work = await fs.mkdtemp(path.join(os.tmpdir(), "bananaflix-readme-"));
 const output = path.join(root, "assets/readme");
 const availableViews = ["hero", "hero-mobile", "search", "player", "connect", "browse", "torrent", "ai"];
-const options = globalThis.opalReadmeOptions ?? {};
+const options = globalThis.bananaflixReadmeOptions ?? {};
 const views = options.views ?? availableViews;
 if (views.some(view => !availableViews.includes(view))) {
   throw new Error("Unknown view; choose from: " + availableViews.join(", "));
 }
 await fs.mkdir(output, { recursive: true });
-const task = options.task ?? await taskSpace("Opal README artwork");
+const task = options.task ?? await taskSpace("BananaFlix README artwork");
 console.log({ taskSpaceId: task.spaceId, work });
 const page = task.page("p1");
 for (const view of views) {

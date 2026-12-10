@@ -866,7 +866,7 @@ fn renderRow(r: *const tp.Row, i: usize, row_index: usize) bool {
         }
     }
 
-    // Remove from Opal. NEVER deletes disk bytes (that lives in the expanded
+    // Remove from BananaFlix. NEVER deletes disk bytes (that lives in the expanded
     // panel behind its own confirm).
     if (components.confirmDangerButton(@src(), "Remove", rid)) {
         removeRow(r);
@@ -959,7 +959,7 @@ pub fn removeTorrentById(id: c_int) bool {
 }
 
 /// Delete a live torrent without creating a new download-history entry.
-/// Unlike Remove from Opal, the player's Delete action also deletes its file.
+/// Unlike Remove from BananaFlix, the player's Delete action also deletes its file.
 pub fn deleteTorrentById(id: c_int) bool {
     if (!liveTorrent(state.torrentSession(), id)) return false;
     dropLiveTorrent(id);

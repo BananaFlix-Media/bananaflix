@@ -1,6 +1,6 @@
 //! Pure tracker-list logic — parsing, validation, dedupe, cap, serialization.
 //!
-//! Opal streams magnets, so time-to-first-piece IS the product. A magnet with
+//! BananaFlix streams magnets, so time-to-first-piece IS the product. A magnet with
 //! only its own (often dead) tracker list has to wait on DHT bootstrap before a
 //! single peer shows up. Injecting a large, CURRENT public tracker list at
 //! add-time is the cheapest fix there is — but the list has to come from the
@@ -16,9 +16,9 @@
 //! A single parser handles both by treating any run of blank lines as nothing
 //! more than a separator; there is no "record" concept to get wrong.
 //!
-//! LICENCE: the upstream lists are GPL-2.0 (Opal is GPL-3.0). They are fetched
+//! LICENCE: the upstream lists are GPL-2.0 (BananaFlix is GPL-3.0). They are fetched
 //! at RUNTIME and never vendored into this repo — see trackers.zig. The
-//! FALLBACK list below is Opal's own long-standing baked-in set, not a copy of
+//! FALLBACK list below is BananaFlix's own long-standing baked-in set, not a copy of
 //! anyone's file.
 
 const std = @import("std");
@@ -43,7 +43,7 @@ pub const TTL_SECS: i64 = 24 * 60 * 60;
 /// `magnet`, a stray markdown link) is dropped.
 const VALID_SCHEMES = [_][]const u8{ "udp", "http", "https", "wss" };
 
-/// Opal's own baked-in set — the OFFLINE FALLBACK, so a cold start with no
+/// BananaFlix's own baked-in set — the OFFLINE FALLBACK, so a cold start with no
 /// cache and no network still gets more than the magnet's own trackers.
 /// This is the list that used to be duplicated verbatim in two places inside
 /// torrent_wrapper.cpp.
@@ -212,7 +212,7 @@ pub fn parseInto(text: []const u8, list: *List) usize {
     return added;
 }
 
-/// Append Opal's baked-in offline set (deduped against what is already there).
+/// Append BananaFlix's baked-in offline set (deduped against what is already there).
 /// Returns how many were added.
 pub fn appendFallback(list: *List) usize {
     var added: usize = 0;

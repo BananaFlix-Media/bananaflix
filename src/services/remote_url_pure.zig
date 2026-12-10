@@ -4,12 +4,12 @@
 
 const std = @import("std");
 
-/// Loopback URL for opening Opal's own web UI on *this* machine.
+/// Loopback URL for opening BananaFlix's own web UI on *this* machine.
 ///
 /// Deliberately 127.0.0.1 and not the LAN IP: the server binds 0.0.0.0, but the
 /// browser we launch is local, and loopback works even when the machine has no
 /// LAN address (offline, VPN-only, ethernet unplugged). The LAN IP is only ever
-/// shown as a hint for reaching Opal from a phone.
+/// shown as a hint for reaching BananaFlix from a phone.
 ///
 /// Returns null if `buf` is too small.
 pub fn webUiUrl(port: u16, buf: []u8) ?[]const u8 {

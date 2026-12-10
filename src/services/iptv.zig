@@ -1005,7 +1005,7 @@ fn sweepProbes() void {
 }
 
 /// A theme-matched dropdown. dvui.dropdown's popup renders on a WHITE default
-/// menu (Opal menus are dark), so this mirrors the footer language dropup: a
+/// menu (BananaFlix menus are dark), so this mirrors the footer language dropup: a
 /// submenu-menuItem trigger + a floatingMenu with explicit dark colors. Returns
 /// the picked index when a choice is made, else null. `id` disambiguates the
 /// widgets (this helper's @src() is shared across its call sites).

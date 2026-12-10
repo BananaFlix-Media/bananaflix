@@ -2,7 +2,7 @@
 //! (docs/browser-integration.md, section 14).
 //!
 //! Two consents have to be present before any of this exists: the user's switch
-//! in Opal (Settings > Agent Access > Share tab list with agents; no route or
+//! in BananaFlix (Settings > Agent Access > Share tab list with agents; no route or
 //! tool can flip it) and the user's own opt-in in the extension (the optional
 //! `tabs` permission, asked at the moment they turn it on there). The server
 //! side of the first is enforced here and in `browser_tabs.zig`: with the switch
@@ -137,7 +137,7 @@ pub const NOTICE =
 
 const EMPTY_HINT =
     "No tab list is shared with agents. The user turns it on with Settings > Agent Access > Share tab list with agents " ++
-    "and, in Opal Connect, by allowing tab titles in the side panel.";
+    "and, in BananaFlix Connect, by allowing tab titles in the side panel.";
 
 pub fn writeEmpty(w: *std.Io.Writer, switch_on: bool) !void {
     var s = std.json.Stringify{ .writer = w };

@@ -6,7 +6,7 @@ const std = @import("std");
 // Decides whether a plain HTTP response is a Cloudflare / DDoS-Guard / JS-
 // challenge / captcha interstitial (i.e. we were BLOCKED and got a challenge
 // page instead of the content). When true, scrape_fetch.zig transparently
-// re-fetches the same URL through Opal's anti-detect browser, which passes the
+// re-fetches the same URL through BananaFlix's anti-detect browser, which passes the
 // challenge.
 //
 // Design goal: NO FALSE POSITIVES. A normal page that merely mentions the word

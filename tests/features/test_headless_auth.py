@@ -99,7 +99,7 @@ def test_container_first_admin_credential():
     checks = {
         "persistent config volume": '-v "$config_volume:/config"' in smoke,
         "owner-only mounted credential": (
-            "/config/opal/setup.token" in smoke
+            "/config/bananaflix/setup.token" in smoke
             and "setup_mode" in smoke and '"$setup_mode" != 600' in smoke
             and "setup_owner" in smoke and '"$setup_owner" != 10001' in smoke
         ),
@@ -113,7 +113,7 @@ def test_container_first_admin_credential():
             and "rejected registration consumed" in smoke
         ),
         "credential sent in dedicated header": (
-            "X-Opal-Setup-Token" in smoke and '"@$smoke_dir/setup-header"' in smoke
+            "X-BananaFlix-Setup-Token" in smoke and '"@$smoke_dir/setup-header"' in smoke
         ),
         "one-time file removed": 'test -e "$setup_path"' in smoke
             and "still exists after successful registration" in smoke,
@@ -125,7 +125,7 @@ def test_container_first_admin_credential():
             and 'grep -Fq "$setup_token"' in smoke
             and "credential leaked to container logs" in smoke
         ),
-        "image documents mounted path": "/config/opal/setup.token" in dockerfile,
+        "image documents mounted path": "/config/bananaflix/setup.token" in dockerfile,
         "headless stdout announces path only": (
             "first-admin setup credential:" in remote
             and "owner-only; value not logged" in remote
@@ -133,10 +133,10 @@ def test_container_first_admin_credential():
         ),
         "basic deployment is host-loopback only": "127.0.0.1:41595:41595" in compose,
         "compose explains non-root config ownership": (
-            "10001:10001" in compose and "/config/opal/setup.token" in compose
+            "10001:10001" in compose and "/config/bananaflix/setup.token" in compose
         ),
         "operator bootstrap documented": (
-            "X-Opal-Setup-Token" in deploy_doc
+            "X-BananaFlix-Setup-Token" in deploy_doc
             and "deleted immediately" in deploy_doc
             and "cross-authority browser Origin" in deploy_doc
             and "Startup logs announce this" in deploy_doc and "path only" in deploy_doc
@@ -163,7 +163,7 @@ def test_auth_web_ui():
             and "/api/auth/" in ui,
         "one-time setup capability": (
             "#setup=" in ui and "history.replaceState" in ui
-            and "X-Opal-Setup-Token" in ui and "/^[0-9a-f]{64}$/" in ui
+            and "X-BananaFlix-Setup-Token" in ui and "/^[0-9a-f]{64}$/" in ui
         ),
         "logout revokes session": "/api/auth/logout" in ui and "function unpair(" in ui,
         "sign-out button": 'id="signout"' in ui and "$('signout').onclick" in ui,
@@ -204,7 +204,7 @@ def test_deploy_profiles():
         "opal shares TLS proxy loopback": "network_mode: service:caddy" in tls
             and 'OPAL_HTTPS_PROXY: "1"' in tls and 'OPAL_HTTPS_PROXY: "1"' in ts,
         "docs cover access": "docker-compose.tls.yml" in doc and "docker-compose.tailscale.yml" in doc
-            and "First-admin bootstrap" in doc and "X-Opal-Setup-Token" in doc,
+            and "First-admin bootstrap" in doc and "X-BananaFlix-Setup-Token" in doc,
         "proxy profiles require local bootstrap": (
             "local first-admin bootstrap with docker-compose.yml" in tls
             and "local first-admin bootstrap with docker-compose.yml" in ts

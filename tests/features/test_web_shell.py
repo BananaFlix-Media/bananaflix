@@ -110,7 +110,7 @@ def test_adaptive_web_shell():
         "phone More sheet": 'id="nav-more"' in ui and 'id="nav-more-panel"' in ui
             and 'id="nav-close"' in ui and "function openMore()" in ui,
         "grouped capability families": all(
-            label in ui for label in ("My Opal", "Video", "Audio", "Reading", "Servers &amp; System")
+            label in ui for label in ("My BananaFlix", "Video", "Audio", "Reading", "Servers &amp; System")
         ),
         "wide sidebar breakpoint": "@media (min-width:900px)" in ui
             and "width:var(--nav-w)" in ui and "border-right:1px solid var(--border)" in ui,
@@ -506,7 +506,7 @@ def test_web_pwa_contract():
             and "url.pathname.startsWith('/api/')" in worker
             and all(path in worker for path in ("'/events'", "'/stream'", "'/transcode'", "'/poster'", "'/vtt'")),
         "offline fallback": "request.mode === 'navigate'" in worker
-            and "Opal is offline" in worker and "caches.match('/index.html')" in worker,
+            and "BananaFlix is offline" in worker and "caches.match('/index.html')" in worker,
         "online assets refresh before cache fallback": "fetch(request).then(async response" in worker
             and ".catch(() => caches.match(request))" in worker,
         "reconnect state": 'id="network-status"' in ui and "setNetworkState('reconnecting')" in ui

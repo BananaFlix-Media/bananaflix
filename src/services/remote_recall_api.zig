@@ -124,7 +124,7 @@ fn playRoute(stream: std.Io.net.Stream, query: []const u8, body: []const u8) voi
         return;
     };
     if (!recall.play(&t)) {
-        wire.sendJsonStatus(stream, "409 Conflict", "{\"error\":\"open this item in Opal\"}");
+        wire.sendJsonStatus(stream, "409 Conflict", "{\"error\":\"open this item in BananaFlix\"}");
         return;
     }
     var buf: [96]u8 = undefined;

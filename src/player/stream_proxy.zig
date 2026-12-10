@@ -7,7 +7,7 @@ const io_g = @import("../core/io_global.zig");
 const range_parser = @import("stream_proxy_range_pure.zig");
 
 // ══════════════════════════════════════════════════════════
-// Opal v2 — Multi-tenant Torrent HTTP Streaming Proxy
+// BananaFlix v2 — Multi-tenant Torrent HTTP Streaming Proxy
 //
 // Each torrent stream gets its own listener on a private port
 // plus a per-stream random token in the URL path. This unlocks

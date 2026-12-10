@@ -118,12 +118,12 @@ fn frame(window: *dvui.Window, index: usize, show: bool) !void {
     @import("native_browser.zig").endFrame();
     _ = try window.end(.{});
 }
-test "Native embedded browser keyboard types each character once and returns focus to Opal" {
+test "Native embedded browser keyboard types each character once and returns focus to BananaFlix" {
     const browser = @import("../services/browser.zig");
     const c = @import("../core/c.zig").sdl;
     browser.resetTabsForTest();
     defer browser.resetTabsForTest();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-keyboard-regression", .persist_window_geometry = false, .size = .{ .w = 800, .h = 500 }, .vsync = false, .title = "Opal keyboard regression", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-keyboard-regression", .persist_window_geometry = false, .size = .{ .w = 800, .h = 500 }, .vsync = false, .title = "BananaFlix keyboard regression", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -179,7 +179,7 @@ test "Native embedded browser opens directly with sharing above the page in a mo
     defer hub.setRenderFixtureForTest(null);
     browser.resetTabsForTest();
     defer browser.resetTabsForTest();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-browser-workspace-modal", .persist_window_geometry = false, .size = .{ .w = 1000, .h = 780 }, .vsync = false, .title = "Opal browser workspace regression", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-browser-workspace-modal", .persist_window_geometry = false, .size = .{ .w = 1000, .h = 780 }, .vsync = false, .title = "BananaFlix browser workspace regression", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -225,7 +225,7 @@ test "Native embedded browser security measures owned traffic and removes tracki
     defer state.app.incognito_mode = old_private;
     browser.resetTabsForTest();
     defer browser.resetTabsForTest();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-shield-regression", .persist_window_geometry = false, .size = .{ .w = 800, .h = 600 }, .vsync = false, .title = "Opal privacy regression", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-shield-regression", .persist_window_geometry = false, .size = .{ .w = 800, .h = 600 }, .vsync = false, .title = "BananaFlix privacy regression", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -353,7 +353,7 @@ test "Native embedded browser keyboard command tab shortcuts are owned by the ma
         state.app.router = old_router;
         state.app.browse_source = old_source;
     }
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-menu-keyboard-regression", .persist_window_geometry = false, .size = .{ .w = 800, .h = 500 }, .vsync = false, .title = "Opal native menu routing", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-menu-keyboard-regression", .persist_window_geometry = false, .size = .{ .w = 800, .h = 500 }, .vsync = false, .title = "BananaFlix native menu routing", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -375,7 +375,7 @@ test "Native embedded browser keyboard command tab shortcuts are owned by the ma
         _ = try window.end(.{});
     }
     // The native action runs before the mirrored key reaches global input.
-    // Closing the last tab creates another new tab and leaves Opal running.
+    // Closing the last tab creates another new tab and leaves BananaFlix running.
     for (0..2) |i| {
         opal_app_menu_test_close();
         @import("../macos/app_menu.zig").frameTick();
@@ -399,7 +399,7 @@ test "Native embedded browser keyboard command tab shortcuts are owned by the ma
     _ = try window.end(.{});
 }
 test "Native embedded browser renders HTML and extracts actual DOM text" {
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-browser-fixture", .persist_window_geometry = false, .size = .{ .w = 800, .h = 600 }, .vsync = false, .title = "Opal isolated WebKit fixture", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-browser-fixture", .persist_window_geometry = false, .size = .{ .w = 800, .h = 600 }, .vsync = false, .title = "BananaFlix isolated WebKit fixture", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -410,12 +410,12 @@ test "Native embedded browser renders HTML and extracts actual DOM text" {
     defer state.app.incognito_mode = old_private;
     theme.markUiThread();
     for (0..8) |i| try frame(&window, i, true);
-    // Blank tabs use Opal's native dashboard, with the WebKit child hidden.
+    // Blank tabs use BananaFlix's native dashboard, with the WebKit child hidden.
     try std.testing.expectEqual(@as(c_int, 0), opal_browser_test_visible());
     try std.testing.expect(@import("browser_start.zig").rendered_for_test);
     try std.testing.expectEqual(@as(c_int, 1), native.api.opal_browser_test_attached());
     const Fixture = struct {
-        const html = "<html><head><title>Opal embedded fixture</title></head><body><input value='Native typing'><button onclick=\"document.body.dataset.clicked='yes'\">Click</button><p>Native WebKit page</p><script>document.querySelector('button').click();document.title += document.body.dataset.clicked === 'yes' ? ' interactive' : ' broken';</script></body></html>";
+        const html = "<html><head><title>BananaFlix embedded fixture</title></head><body><input value='Native typing'><button onclick=\"document.body.dataset.clicked='yes'\">Click</button><p>Native WebKit page</p><script>document.querySelector('button').click();document.title += document.body.dataset.clicked === 'yes' ? ' interactive' : ' broken';</script></body></html>";
         fn serve(listener: *std.Io.net.Server) void {
             const stream = listener.accept(io.io()) catch return;
             defer stream.close(io.io());
@@ -451,7 +451,7 @@ test "Native embedded browser renders HTML and extracts actual DOM text" {
     for (0..1000) |_| {
         native.api.opal_browser_test_pump();
         _ = native.api.opal_browser_poll(&url, url.len, &title, title.len, &err, err.len, &loading, &found);
-        if (std.mem.eql(u8, std.mem.sliceTo(&title, 0), "Opal embedded fixture interactive") and loading == 0) {
+        if (std.mem.eql(u8, std.mem.sliceTo(&title, 0), "BananaFlix embedded fixture interactive") and loading == 0) {
             loaded = true;
             break;
         }
@@ -535,7 +535,7 @@ test "Native embedded browser recent cards stay in one scrollable row" {
     }
     theme.markUiThread();
     for ([_]u32{ 375, 800, 1280 }) |width| {
-        var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-recent-cards-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = 240 }, .vsync = false, .title = "Opal recent cards fixture", .hidden = true });
+        var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-recent-cards-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = 240 }, .vsync = false, .title = "BananaFlix recent cards fixture", .hidden = true });
         defer backend.deinit();
         var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
         defer window.deinit();
@@ -610,7 +610,7 @@ test "Native embedded browser aligns address controls above tabs and hover leave
         browser.resetTabsForTest();
         const width = size.width;
         state.app.ui_scale = size.scale;
-        var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-browser-layout-fixture", .persist_window_geometry = false, .size = .{ .w = width, .h = 720 }, .vsync = false, .title = "Opal compact browser fixture", .hidden = true });
+        var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-browser-layout-fixture", .persist_window_geometry = false, .size = .{ .w = width, .h = 720 }, .vsync = false, .title = "BananaFlix compact browser fixture", .hidden = true });
         defer backend.deinit();
         var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
         defer window.deinit();
@@ -717,7 +717,7 @@ test "Native embedded browser performance avoids unchanged layout metadata and p
     const browser = @import("../services/browser.zig");
     browser.resetTabsForTest();
     defer browser.resetTabsForTest();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-browser-performance", .persist_window_geometry = false, .size = .{ .w = 1100, .h = 720 }, .vsync = false, .title = "Opal browser performance", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-browser-performance", .persist_window_geometry = false, .size = .{ .w = 1100, .h = 720 }, .vsync = false, .title = "BananaFlix browser performance", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -748,7 +748,7 @@ test "Native embedded browser performance twenty heavy documents survive seeded 
     const browser = @import("../services/browser.zig");
     browser.resetTabsForTest();
     defer browser.resetTabsForTest();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-browser-twenty-tabs", .persist_window_geometry = false, .size = .{ .w = 1280, .h = 800 }, .vsync = false, .title = "Opal twenty-tab benchmark", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-browser-twenty-tabs", .persist_window_geometry = false, .size = .{ .w = 1280, .h = 800 }, .vsync = false, .title = "BananaFlix twenty-tab benchmark", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -797,7 +797,7 @@ test "Native embedded browser performance tab switching never writes visits or l
     const browser = @import("../services/browser.zig");
     browser.resetTabsForTest();
     defer browser.resetTabsForTest();
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-browser-switch-regression", .persist_window_geometry = false, .size = .{ .w = 1100, .h = 720 }, .vsync = false, .title = "Opal tab switch regression", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-browser-switch-regression", .persist_window_geometry = false, .size = .{ .w = 1100, .h = 720 }, .vsync = false, .title = "BananaFlix tab switch regression", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -842,7 +842,7 @@ test "Native embedded browser performance tab switching never writes visits or l
     try std.testing.expectApproxEqAbs(@as(f32, 1.5), browser.zoomForTest(), 0.001);
 }
 test "Native embedded browser tabs retain documents independent history and extension identity" {
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-live-tabs-fixture", .persist_window_geometry = false, .size = .{ .w = 800, .h = 600 }, .vsync = false, .title = "Opal isolated live tabs", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-live-tabs-fixture", .persist_window_geometry = false, .size = .{ .w = 800, .h = 600 }, .vsync = false, .title = "BananaFlix isolated live tabs", .hidden = true });
     defer backend.deinit();
     var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
     defer window.deinit();
@@ -893,7 +893,7 @@ test "Native embedded browser companion wallpaper is below icons and never takes
     workers.init();
     defer workers.finishShutdown();
     defer workers.beginShutdownAndDrain(0);
-    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-wallpaper-fixture", .persist_window_geometry = false, .size = .{ .w = 320, .h = 200 }, .vsync = false, .title = "Opal isolated wallpaper fixture", .hidden = true });
+    var backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-wallpaper-fixture", .persist_window_geometry = false, .size = .{ .w = 320, .h = 200 }, .vsync = false, .title = "BananaFlix isolated wallpaper fixture", .hidden = true });
     defer backend.deinit();
     var temp: [1024]u8 = undefined;
     var path_buf: [1400]u8 = undefined;

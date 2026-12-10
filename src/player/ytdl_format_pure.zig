@@ -21,7 +21,7 @@
 //! -----------------------------
 //! For an HDR upload YouTube serves BOTH an HDR rendition (vp9.2 / 10-bit
 //! av01, `dynamic_range=HDR10|HLG`) and an SDR one (8-bit vp9, `SDR`), and
-//! yt-dlp's default ranking picks the HDR stream as "best". Opal renders
+//! yt-dlp's default ranking picks the HDR stream as "best". BananaFlix renders
 //! through `vo=libmpv` in software into an 8-bit RGBA buffer, so the display
 //! never sees HDR metadata: the HDR stream only looks flat and grey (which the
 //! `hdr` picture preset then has to grade back), and every frame costs a

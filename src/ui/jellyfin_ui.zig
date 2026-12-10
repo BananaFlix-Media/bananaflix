@@ -87,7 +87,7 @@ fn renderLoginForm(in_title_dialog: bool) void {
     defer setup.deinit();
     if (in_title_dialog) {
         _ = dvui.label(@src(), "Connect Jellyfin / Emby", .{}, .{ .font = dvui.themeGet().font_heading });
-    } else components.pageHeading(@src(), "Connect Jellyfin / Emby", "Bring your server's movies, shows, and music into Opal. Enter your server address and sign in below.");
+    } else components.pageHeading(@src(), "Connect Jellyfin / Emby", "Bring your server's movies, shows, and music into BananaFlix. Enter your server address and sign in below.");
     components.bodyText(@src(), "For Emby, include /emby in the server address if your server requires it.", theme.colors.text_secondary);
 
     // Form

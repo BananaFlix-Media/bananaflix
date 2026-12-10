@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""BananaFlix example source: resolve <id> [episode] -> JSON object."""
+import json
+import sys
+
+STREAMS = {
+    "big-buck-bunny": {
+        "url": "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4",
+        "quality": "320p",
+        "language": "en",
+        "headers": {},
+    }
+}
+
+
+def main() -> None:
+    item = sys.argv[1] if len(sys.argv) > 1 else ""
+    payload = STREAMS.get(item)
+    if payload is None:
+        print(f"unknown item: {item}", file=sys.stderr)
+        raise SystemExit(2)
+    json.dump(payload, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

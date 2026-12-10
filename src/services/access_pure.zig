@@ -18,7 +18,7 @@ pub const Principal = enum {
     machine,
     admin_session,
     session,
-    /// A paired browser (Opal Connect). It holds a token that can do almost
+    /// A paired browser (BananaFlix Connect). It holds a token that can do almost
     /// nothing: see `browser_routes`. Unlike the others it is allowlisted, not
     /// denylisted, so a route added later is closed to it until someone lists it.
     browser,
@@ -90,7 +90,7 @@ pub fn lanPlainHttpWarning(mode: BindMode, https_proxy: bool) ?[]const u8 {
     return "Web UI is listening on the local network over plain HTTP. The session cookie can be read on the network.";
 }
 
-/// Ports Opal will bind. Below 1024 needs root on POSIX and would fail at
+/// Ports BananaFlix will bind. Below 1024 needs root on POSIX and would fail at
 /// listen() with no useful feedback, so it's rejected up front.
 pub fn validPort(p: u32) bool {
     return p >= 1024 and p <= 65535;
@@ -332,9 +332,9 @@ pub fn routeCapability(path: []const u8, method: []const u8, action: []const u8)
 ///   /browser/me       who am I (label), a token check that moves nothing
 ///   /browser/media    hand a detected stream to the player or the queue
 ///   /browser/page     share the page the user is on (the user pressed the button)
-///   /browser/tabs     report the open tabs (refused unless the user's switch in Opal is on)
+///   /browser/tabs     report the open tabs (refused unless the user's switch in BananaFlix is on)
 ///   /browser/revoke   unpair this browser (itself only; the handler ignores any id)
-///   GET  /browser/jobs        long-poll for a page Opal wants fetched (see `browserRouteAllowed`)
+///   GET  /browser/jobs        long-poll for a page BananaFlix wants fetched (see `browserRouteAllowed`)
 ///   POST /browser/jobs/<id>   answer that job (digits only; the job must be this browser's)
 /// `/browser/pair` is unauthenticated and never reaches this check.
 pub const browser_routes = [_]struct { path: []const u8, method: []const u8 }{

@@ -12,7 +12,7 @@ const rf = @import("reliable_fetch.zig");
 // ══════════════════════════════════════════════════════════
 
 const API_BASE = "https://api.opensubtitles.com/api/v1";
-const USER_AGENT = "Opal v1.0";
+const USER_AGENT = "BananaFlix v1.0";
 
 // ── Result storage ──
 pub const SubResult = struct {

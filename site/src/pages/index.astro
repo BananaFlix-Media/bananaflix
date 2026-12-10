@@ -61,12 +61,12 @@ const matrix = [
 // has no visible counterpart.
 const jsonld = {
   "@type": "SoftwareApplication",
-  name: "Opal",
+  name: "BananaFlix",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "macOS, Linux, Windows",
   description: page.description,
-  url: "https://opal.palash.dev/",
-  downloadUrl: "https://opal.palash.dev/download/",
+  url: "https://salemnopturn.github.io/bananaflix/",
+  downloadUrl: "https://salemnopturn.github.io/bananaflix/download/",
   softwareVersion: latestVersion,
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   isAccessibleForFree: true,
@@ -84,7 +84,7 @@ const jsonld = {
     <link rel="preconnect" href="https://api.github.com" crossorigin />
     <!-- The hero backdrop is a CSS background, so the browser only finds it
          after the stylesheet parses. Preloading pulls that forward. -->
-    <link rel="preload" as="image" href="/assets/opal.jpg" />
+    <link rel="preload" as="image" href="/assets/bananaflix.jpg" />
 
   </head>
 
@@ -96,7 +96,7 @@ const jsonld = {
       <SiteNav current="/" />
 
       <div class="wrap">
-        <img class="mark" src="/assets/logo.svg" alt="Opal logo" width="96" height="96" />
+        <img class="mark" src="/assets/logo.svg" alt="BananaFlix logo" width="96" height="96" />
         <ReleaseBadge client:idle />
         <h1>Play everything.<br />From one app.</h1>
         <p class="tagline">
@@ -111,7 +111,7 @@ const jsonld = {
         <div class="shot">
           <img
             src="/assets/home.jpg"
-            alt="Opal's Browse view: a wall of trending movie posters with source tabs, search and genre filters"
+            alt="BananaFlix's Browse view: a wall of trending movie posters with source tabs, search and genre filters"
             width="2400"
             height="1324"
             fetchpriority="high"
@@ -135,7 +135,7 @@ const jsonld = {
             ))
           }
         </div>
-        <p class="section-link"><a href="/features/">Explore every Opal feature →</a></p>
+        <p class="section-link"><a href="/features/">Explore every BananaFlix feature →</a></p>
       </div>
     </section>
 
@@ -166,7 +166,7 @@ const jsonld = {
           <div class="shot" data-bg="glow">
             <img
               src="/assets/player.jpg"
-              alt="Big Buck Bunny playing in Opal's player with seek bar, quality, audio, subtitle and translation controls"
+              alt="Big Buck Bunny playing in BananaFlix's player with seek bar, quality, audio, subtitle and translation controls"
               width="2400"
               height="1324"
               loading="lazy"
@@ -207,7 +207,7 @@ const jsonld = {
         <div class="split" id="extension">
           <div>
             <p class="eyebrow">Browser extension</p>
-            <h3>Opal Connect</h3>
+            <h3>BananaFlix Connect</h3>
             <p>
               Send the video in the tab you are on, add a manga site as a source
               in one click, and drive playback from a side panel.
@@ -216,13 +216,13 @@ const jsonld = {
               Chrome, Edge and Firefox — packed into
               <a href={`${REPO}/releases/latest`}>every release</a>.
             </p>
-            <p class="aside"><a href="/extension/">Opal Connect setup and details →</a></p>
+            <p class="aside"><a href="/extension/">BananaFlix Connect setup and details →</a></p>
             <ExtensionDownloads client:visible />
           </div>
           <div class="shot" data-bg="glow">
             <img
               src="/assets/extension-sidebar.png"
-              alt="The Opal Connect side panel: connection status, page actions, transport controls and a live cross-source search"
+              alt="The BananaFlix Connect side panel: connection status, page actions, transport controls and a live cross-source search"
               width="1280"
               height="720"
               loading="lazy"
@@ -242,7 +242,7 @@ const jsonld = {
             <thead>
               <tr>
                 <th>Capability</th>
-                <th class="me">Opal</th>
+                <th class="me">BananaFlix</th>
                 {rivals.map((r) => <th>{r}</th>)}
               </tr>
             </thead>
@@ -272,11 +272,11 @@ const jsonld = {
     <section class="cta" id="download">
       <div class="wrap">
         <p class="eyebrow">Get it</p>
-        <h2>Download Opal</h2>
+        <h2>Download BananaFlix</h2>
         <p class="sub">
           The one command detects your platform, verifies checksums, and doubles
           as the updater. Every format a release ships is below; the browser
-          extension has its own <a href="/extension/">Opal Connect page</a>.
+          extension has its own <a href="/extension/">BananaFlix Connect page</a>.
         </p>
 
         <InstallCommand client:visible />
@@ -286,7 +286,7 @@ const jsonld = {
         <div class="note">
           macOS may call the <code>.dmg</code> “damaged” — it is not notarized;
           the installer skips that dialog, or run
-          <code>sudo xattr -cr /Applications/Opal.app</code> once. On Windows,
+          <code>sudo xattr -cr /Applications/BananaFlix.app</code> once. On Windows,
           SmartScreen warns because the build is unsigned, and the platform is
           still <b>alpha</b>. Linux needs a glibc from 2022 or later.
         </div>
@@ -304,10 +304,10 @@ const jsonld = {
       <div class="wrap">
         <div class="col">
           <p class="eyebrow">Support</p>
-          <h2>Opal is free. Keeping it that way costs something.</h2>
+          <h2>BananaFlix is free. Keeping it that way costs something.</h2>
           <p class="sub">
             No ads, no accounts, no telemetry, nothing to upsell you — so there
-            is no revenue behind it either. If Opal saved you a subscription,
+            is no revenue behind it either. If BananaFlix saved you a subscription,
             put a bit of it back.
           </p>
           <div class="cta">

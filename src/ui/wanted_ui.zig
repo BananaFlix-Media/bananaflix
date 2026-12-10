@@ -1,4 +1,4 @@
-//! The Wanted section at the top of the Downloads page: what Opal is looking for
+//! The Wanted section at the top of the Downloads page: what BananaFlix is looking for
 //! on its own, with a box to add more. Hidden entirely until there is something
 //! to show or the user opens it, so the page stays quiet for people who never
 //! use it.
@@ -60,7 +60,7 @@ fn submit() void {
     const res = wanted.add(.{ .kind = parsed.kind, .title = parsed.title, .year = parsed.year, .season = parsed.season, .episode = parsed.episode });
     switch (res) {
         .added => {
-            say("Added. Opal will search and download it.");
+            say("Added. BananaFlix will search and download it.");
             @memset(&input_buf, 0);
             dirty = true;
         },
@@ -98,7 +98,7 @@ pub fn render() void {
             .padding = .{ .x = 14, .y = 6, .w = 14, .h = 6 },
         });
         defer hint.deinit();
-        if (components.actionButton(@src(), "Wanted: have Opal find and download things for you", .secondary, 91000)) expanded = true;
+        if (components.actionButton(@src(), "Wanted: have BananaFlix find and download things for you", .secondary, 91000)) expanded = true;
         return;
     }
 
@@ -147,7 +147,7 @@ pub fn render() void {
         if (!pure.isDone(rows[i].status)) renderRow(i);
     }
     if (active_count == 0) {
-        _ = dvui.label(@src(), "Nothing pending. Add a title above and Opal will find it.", .{}, .{
+        _ = dvui.label(@src(), "Nothing pending. Add a title above and BananaFlix will find it.", .{}, .{
             .color_text = @import("color_compat.zig").wrap(theme.colors.text_tertiary),
             .padding = .{ .x = 0, .y = theme.spacing.sm, .w = 0, .h = theme.spacing.sm },
         });

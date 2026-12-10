@@ -1,0 +1,130 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BananaFlix API v1",
+    "version": "1.0.0",
+    "description": "Stable local automation API for BananaFlix. The v1 facade is mounted on the loopback server and forwards to the inherited OpalPlayer core routes. Bearer authentication is mandatory except for /health and the documented pairing bootstrap.",
+    "license": { "name": "GPL-3.0-only", "identifier": "GPL-3.0-only" }
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:41595/api/v1", "description": "Local desktop or headless host (default port)" }
+  ],
+  "security": [{ "bearerAuth": [] }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Token stored owner-readable in <config>/api.token." }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "additionalProperties": true
+      },
+      "Meta": {
+        "type": "object",
+        "required": ["name", "apiVersion", "appVersion", "core"],
+        "properties": {
+          "name": { "const": "BananaFlix" },
+          "apiVersion": { "type": "string" },
+          "appVersion": { "type": "string" },
+          "core": { "type": "object", "properties": { "name": { "type": "string" }, "baseline": { "type": "string" } } },
+          "domains": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/meta": {
+      "get": {
+        "summary": "Discover the API version and supported domains",
+        "tags": ["system"],
+        "responses": {
+          "200": { "description": "Version document", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Meta" } } } },
+          "401": { "description": "Missing or invalid token" }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Current playback and host status",
+        "tags": ["system"],
+        "responses": { "200": { "description": "Status snapshot" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/catalog/search": {
+      "get": {
+        "summary": "Unified catalogue search across enabled domains and sources",
+        "tags": ["catalog"],
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "type", "in": "query", "required": false, "schema": { "type": "string", "enum": ["movie", "series", "anime", "music", "podcast", "book", "manga", "comic", "audiobook"] } }
+        ],
+        "responses": { "200": { "description": "Per-source result groups and status" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/catalog/home": {
+      "get": {
+        "summary": "Home collections for the active profile",
+        "tags": ["catalog"],
+        "responses": { "200": { "description": "Home rows" } }
+      }
+    },
+    "/catalog/recommendations": {
+      "get": { "summary": "Recommendations for the active profile", "tags": ["catalog"], "responses": { "200": { "description": "Recommendation rows" } } }
+    },
+    "/catalog/calendar": {
+      "get": { "summary": "Upcoming episode calendar", "tags": ["catalog"], "responses": { "200": { "description": "Calendar entries" } } }
+    },
+    "/library": {
+      "get": { "summary": "List library entries", "tags": ["library"], "responses": { "200": { "description": "Library items" } } }
+    },
+    "/library/watched": {
+      "get": { "summary": "Watched-state map", "tags": ["library"], "responses": { "200": { "description": "Watched entries" } } }
+    },
+    "/history": {
+      "get": { "summary": "Recently played / read items", "tags": ["library"], "responses": { "200": { "description": "History entries" } } }
+    },
+    "/queue": {
+      "get": { "summary": "Current playback queue", "tags": ["playback"], "responses": { "200": { "description": "Queue snapshot" } } }
+    },
+    "/search": {
+      "get": { "summary": "Legacy local search projection", "tags": ["catalog"], "responses": { "200": { "description": "Search results" } } }
+    },
+    "/collections": {
+      "get": { "summary": "Named collections", "tags": ["library"], "responses": { "200": { "description": "Collections" } } }
+    },
+    "/live-tv": {
+      "get": { "summary": "Live TV channels and state", "tags": ["live-tv"], "responses": { "200": { "description": "Channels" } } }
+    },
+    "/anime": {
+      "get": { "summary": "Anime catalogue", "tags": ["anime"], "responses": { "200": { "description": "Anime rows" } } }
+    },
+    "/anime/episodes": {
+      "get": { "summary": "Episodes for an anime", "tags": ["anime"], "parameters": [{ "name": "id", "in": "query", "schema": { "type": "string" } }], "responses": { "200": { "description": "Episodes" } } }
+    },
+    "/music": {
+      "get": { "summary": "Music search / library", "tags": ["music"], "responses": { "200": { "description": "Music results" } } }
+    },
+    "/podcasts": {
+      "get": { "summary": "Podcast search / subscriptions", "tags": ["podcasts"], "responses": { "200": { "description": "Podcast results" } } }
+    },
+    "/sources": {
+      "get": { "summary": "Installed sources and executable plugins", "tags": ["sources"], "responses": { "200": { "description": "Source inventory" } } }
+    },
+    "/plugins": {
+      "get": { "summary": "Plugin inventory with trust and permission state", "tags": ["sources"], "responses": { "200": { "description": "Plugins" } } }
+    },
+    "/profiles": {
+      "get": { "summary": "Household profiles", "tags": ["profiles"], "responses": { "200": { "description": "Profiles" } } }
+    },
+    "/localization": {
+      "get": { "summary": "Interface locale and metadata language preferences", "tags": ["localization"], "responses": { "200": { "description": "Localization state" } } }
+    }
+  },
+  "x-bananaflix-versioning": {
+    "policy": "Additive fields within v1; breaking changes require /api/v2 and a documented migration.",
+    "legacy": "The unversioned /api surface remains available for the bundled web companion and existing integrations.",
+    "sourceOfTruth": "src/services/api_v1_pure.zig defines the exact mapping. This document mirrors it; tests/sdk/test_api_contract.py checks parity."
+  }
+}

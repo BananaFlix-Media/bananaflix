@@ -278,10 +278,10 @@ pub fn render() void {
         surfaces.badge(@src(), if (owned.ready) "Running" else if (owned.active) "Starting" else if (connected) "Connected" else "Stopped", if (connected) theme.colors.success else theme.colors.text_secondary);
         heading.deinit();
     }
-    components.bodyText(@src(), "Your torrent sources, managed in Opal.", theme.colors.text_secondary);
+    components.bodyText(@src(), "Your torrent sources, managed in BananaFlix.", theme.colors.text_secondary);
     {
         var service = card(@src());
-        dvui.labelNoFmt(@src(), "Managed by Opal", .{}, .{ .color_text = cc.wrap(theme.colors.text_primary) });
+        dvui.labelNoFmt(@src(), "Managed by BananaFlix", .{}, .{ .color_text = cc.wrap(theme.colors.text_primary) });
         components.bodyText(@src(), if (text(&owned.status).len > 0) text(&owned.status) else "Install once. Start, stop and manage your trackers here.", theme.colors.text_secondary);
         {
             var actions = dvui.flexbox(@src(), .{ .justify_content = .start }, .{ .expand = .horizontal });
@@ -302,7 +302,7 @@ pub fn render() void {
             var actions = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal, .margin = .{ .y = 6 } });
             if (!busy.load(.acquire) and components.actionButton(@src(), "Connect", .secondary, 0)) refresh();
             if (components.actionButton(@src(), "Save connection", .primary, 1)) save(&view);
-            if (components.iconButton(@src(), icons.tvg.lucide.settings, "Manage this server's trackers in Opal", false)) manageTrackers();
+            if (components.iconButton(@src(), icons.tvg.lucide.settings, "Manage this server's trackers in BananaFlix", false)) manageTrackers();
             actions.deinit();
             connection.deinit();
         }

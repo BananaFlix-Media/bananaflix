@@ -1,17 +1,17 @@
-//! Music discovery — the first RECOMMENDATION source in Opal.
+//! Music discovery — the first RECOMMENDATION source in BananaFlix.
 //!
 //! Every existing music backend (Subsonic, Jellyfin, Plex, JioSaavn,
 //! Audiobookshelf) only plays what the user already has. This module answers
 //! "what should I listen to next?" using ListenBrainz + MusicBrainz:
 //!
-//!   seed artists (what Opal already saw you play)
+//!   seed artists (what BananaFlix already saw you play)
 //!     → MusicBrainz artist search        → artist MBID
 //!     → ListenBrainz labs similar-artists → ranked similar artists
 //!     → MusicBrainz release-group browse  → STUDIO albums only
 //!     → dedupe + order                    → a browsable rail in Browse › Music
 //!
 //! ListenBrainz was picked over Last.fm deliberately: it needs no API key and
-//! its data is CC0, so Opal keeps its rule of shipping with no baked-in
+//! its data is CC0, so BananaFlix keeps its rule of shipping with no baked-in
 //! credentials.
 //!
 //! INERT BY DEFAULT. `enabled()` is false on a fresh install, and nothing here
@@ -53,7 +53,7 @@ const safeUtf8Buf = @import("../core/text.zig").safeUtf8Buf;
 // ══════════════════════════════════════════════════════════
 
 /// True when the user opted in. Two independent switches, matching how the rest
-/// of Opal is wired: the Settings toggle (persisted in config) and the
+/// of BananaFlix is wired: the Settings toggle (persisted in config) and the
 /// source_config marker a `listenbrainz` plugin would install. Either one is
 /// enough; neither present → this module never touches the network.
 pub fn enabled() bool {
@@ -61,7 +61,7 @@ pub fn enabled() bool {
 }
 
 // ══════════════════════════════════════════════════════════
-// Seeds — "what Opal can already see"
+// Seeds — "what BananaFlix can already see"
 // ══════════════════════════════════════════════════════════
 // A small most-recent-first ring of artist names, appended every time a track
 // is played from ANY music backend (music_subsonic.playSong calls noteListen).
@@ -160,7 +160,7 @@ pub fn noteListen(artist: []const u8) void {
 }
 
 /// Collect up to `out.len` seeds. UI thread only — it reads state.app.music.
-/// Returns 0 when Opal has seen no artists at all (discovery then does nothing).
+/// Returns 0 when BananaFlix has seen no artists at all (discovery then does nothing).
 fn currentSeeds(out: []pure.Seed) usize {
     var names: [SEED_RING + 24][]const u8 = undefined;
     var n: usize = 0;
@@ -305,7 +305,7 @@ var auto_started = std.atomic.Value(bool).init(false);
 var w_seeds: [pure.MAX_SEEDS]pure.Seed = std.mem.zeroes([pure.MAX_SEEDS]pure.Seed);
 var w_seed_count: usize = 0;
 
-/// Kick a refresh. No-op when disabled, already running, or Opal has never seen
+/// Kick a refresh. No-op when disabled, already running, or BananaFlix has never seen
 /// an artist. UI thread only.
 pub fn refresh() void {
     if (!enabled()) return;

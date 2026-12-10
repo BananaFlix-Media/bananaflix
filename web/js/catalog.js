@@ -73,7 +73,7 @@ async function changeTransfer(button){
     const name = decodeURIComponent(button.dataset.name || 'this transfer');
     const note = kind === 'torrent' || button.dataset.keepsFile === '1'
       ? 'Completed files stay on disk.' : 'Partial data will be deleted.';
-    if (!confirm(`Remove “${name}” from Opal? ${note}`)) return;
+    if (!confirm(`Remove “${name}” from BananaFlix? ${note}`)) return;
   }
   const params = new URLSearchParams({action});
   for (const key of ['id','idx','token','file','value']) {
@@ -199,7 +199,7 @@ $('queue-shuffle').onclick = () => changeQueue('toggle-shuffle');
 $('queue-repeat').onclick = () => changeQueue('cycle-repeat');
 
 // One button per real target from the shared identity card: "Play here" when
-// this browser can decode or transcode it, "Play on Opal" when a desktop host
+// this browser can decode or transcode it, "Play on BananaFlix" when a desktop host
 // exists. Never one toggle-dependent button that hides the other choice.
 function downloadPlayButtons(item, name){
   const n = encodeURIComponent(name);
@@ -254,7 +254,7 @@ async function loadDownloads(){
         return playInBrowser(streamUrl(rel), rel, rel);
       }
       button.textContent = 'Sent ✓';
-      apiMutation('/downloads/play?file=' + button.dataset.n).catch(() => { button.textContent = 'Retry on Opal'; });
+      apiMutation('/downloads/play?file=' + button.dataset.n).catch(() => { button.textContent = 'Retry on BananaFlix'; });
     });
     downloads.querySelectorAll('[data-file-action]').forEach(button => button.onclick = async () => {
       const action = button.dataset.fileAction, name = decodeURIComponent(button.dataset.n || '');
@@ -262,7 +262,7 @@ async function loadDownloads(){
       const params = new URLSearchParams({action, file:name});
       if (action === 'delete') params.set('confirm', 'DELETE');
       button.disabled = true;
-      try { await apiMutation('/downloads/file-action?' + params); toast(action === 'delete' ? 'Deleted from disk' : action === 'remove' ? 'Removed from list' : 'Revealed on Opal'); await loadDownloads(); }
+      try { await apiMutation('/downloads/file-action?' + params); toast(action === 'delete' ? 'Deleted from disk' : action === 'remove' ? 'Removed from list' : 'Revealed on BananaFlix'); await loadDownloads(); }
       catch (err) { button.disabled = false; toast(err.message || 'File action failed'); }
     });
   } catch {

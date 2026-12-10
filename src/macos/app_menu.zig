@@ -30,7 +30,7 @@ pub fn initIdentity() void {
 pub fn init() void {
     if (enabled) {
         opal_app_menu_set_wake(wake);
-        const logo = @embedFile("../ui/opal_logo_64.png");
+        const logo = @embedFile("../ui/bananaflix_logo_64.png");
         opal_app_menu_init(logo.ptr, logo.len);
     }
 }

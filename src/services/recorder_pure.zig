@@ -148,7 +148,7 @@ pub fn recordSeconds(job: *const Job, now: i64) u32 {
 }
 
 /// The next window of a series, or null for a one-off or a cancelled series.
-/// Windows already over at `now` are skipped (Opal was closed through them);
+/// Windows already over at `now` are skipped (BananaFlix was closed through them);
 /// the copy is a fresh scheduled job with `id`, no output file yet.
 pub fn nextOccurrence(job: *const Job, id: u32, now: i64) ?Job {
     if (job.repeat == .none or job.status == .cancelled or !job.status.finished()) return null;
@@ -414,7 +414,7 @@ test "a series schedules its next window and skips ones missed while closed" {
     try t.expectEqual(Status.scheduled, next.status);
     try t.expectEqual(@as(u32, 9), next.id);
     try t.expectEqual(@as(usize, 0), next.out_len);
-    // Opal closed for three days: the next window is the first one still open.
+    // BananaFlix closed for three days: the next window is the first one still open.
     const later = nextOccurrence(&j, 10, now + 3 * 86_400 + 5000).?;
     try t.expect(later.start_s + later.duration_s > now + 3 * 86_400 + 5000);
     try t.expectEqual(@as(i64, 0), @mod(later.start_s - j.start_s, 86_400));

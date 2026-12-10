@@ -28,7 +28,7 @@ test "update archive verifies every byte across Windows and POSIX file reads" {
     defer temp.cleanup();
     var payload: [70000]u8 = @splat(0x54);
     payload[payload.len - 1] = 0x80;
-    const file_name = "Opal-update-test-windows-x86_64.msi";
+    const file_name = "BananaFlix-update-test-windows-x86_64.msi";
     try temp.dir.writeFile(io, .{ .sub_path = file_name, .data = &payload });
     const file = try temp.dir.openFile(io, file_name, .{});
     defer file.close(io);

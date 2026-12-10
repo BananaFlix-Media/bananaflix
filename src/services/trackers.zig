@@ -1,6 +1,6 @@
 //! Live public tracker list — fetch daily, cache, inject at add-time.
 //!
-//! Opal's bottleneck when you press play on a magnet is time-to-first-piece.
+//! BananaFlix's bottleneck when you press play on a magnet is time-to-first-piece.
 //! The wrapper used to inject 8 hard-coded trackers that had not been reviewed
 //! since they were typed; this replaces them with 20-75 CURRENT ones from the
 //! daily-regenerated public lists, cached in ~/.cache/opal/trackers.txt.
@@ -10,9 +10,9 @@
 //! read cache, fetch when stale, write cache, hand the blob to the C++ wrapper
 //! (torrent_set_extra_trackers), which injects it into every torrent on add.
 //!
-//! LICENCE: ngosang/trackerslist is GPL-2.0 and Opal is GPL-3.0, so the list is
+//! LICENCE: ngosang/trackerslist is GPL-2.0 and BananaFlix is GPL-3.0, so the list is
 //! fetched at RUNTIME and never vendored into this repository. The only tracker
-//! URLs in the source tree are Opal's own 8-entry offline fallback.
+//! URLs in the source tree are BananaFlix's own 8-entry offline fallback.
 
 const std = @import("std");
 const alloc = @import("../core/alloc.zig").allocator;

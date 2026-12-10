@@ -54,7 +54,7 @@ pub fn render(base: []const u8, url: []const u8, buf: []u8, epoch: ?bounded.Canc
         (epoch != null and epoch.?.fired()))
         return null;
 
-    // The browser gets a clean environment and no Opal credentials or proxy
+    // The browser gets a clean environment and no BananaFlix credentials or proxy
     // settings. Its network filter checks the dialed IP on every connection.
     var env = std.process.Environ.Map.init(alloc);
     defer env.deinit();

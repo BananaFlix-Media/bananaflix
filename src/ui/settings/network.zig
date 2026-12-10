@@ -232,7 +232,7 @@ pub fn renderNetworkTab() void {
         components.toggleRow(
             @src(),
             "Retry blocked pages in a browser",
-            "Reload blocked source pages through your paired browser or Opal's installed browser engine.",
+            "Reload blocked source pages through your paired browser or BananaFlix's installed browser engine.",
             &state.app.extraction_browser_opt_in,
         );
         if (before != state.app.extraction_browser_opt_in) state.markConfigDirty();

@@ -1,8 +1,8 @@
-//! Ask Opal: the in-app assistant powered by the coding agent the user already has.
+//! Ask BananaFlix: the in-app assistant powered by the coding agent the user already has.
 //!
 //! When the user switched it on (Settings > Agent Access) and Claude Code or Codex
 //! is installed, assistant-style omnibox inputs go here instead of the local model.
-//! The agent runs headless in a scratch directory with Opal's own tools under the
+//! The agent runs headless in a scratch directory with BananaFlix's own tools under the
 //! restricted policy in `ask_pure.zig`, and answers with schema-validated JSON:
 //! text, up to five proposed actions and some catalog cards. The agent never starts
 //! a download or touches the wanted list; those come back as `actions`, which the UI
@@ -96,7 +96,7 @@ fn agentTag(agent: Agent) u8 {
 }
 
 /// Route an assistant-style input (`>` prefix, `?` suffix or the Ask button).
-/// True when Ask Opal took it (including refusals it explained in the chat);
+/// True when Ask BananaFlix took it (including refusals it explained in the chat);
 /// false when the caller should hand it to the local assistant. Never both.
 pub fn tryRoute(input: []const u8) bool {
     if (currentRoute() != .ask) return false;
@@ -178,11 +178,11 @@ fn refuse(agent: Agent, question: []const u8, why: []const u8) void {
 
 fn start(agent: Agent, question: []const u8) void {
     if (busy.load(.acquire)) {
-        state.showToast("Ask Opal is still working on the last question");
+        state.showToast("Ask BananaFlix is still working on the last question");
         return;
     }
     if (!remote.isRunning()) {
-        refuse(agent, question, "Ask Opal controls the app through its local API. Turn on \"Allow coding agents\" in Settings > Agent Access (this computer only is fine), then ask again.");
+        refuse(agent, question, "Ask BananaFlix controls the app through its local API. Turn on \"Allow coding agents\" in Settings > Agent Access (this computer only is fine), then ask again.");
         return;
     }
     const spent = operator.spentTodayCents();
@@ -315,7 +315,7 @@ const FailKind = enum { not_installed, no_mcp, setup, spawn, agent, timeout, can
 fn failText(kind: FailKind) []const u8 {
     return switch (kind) {
         .not_installed => "The coding agent is not installed (not on PATH).",
-        .no_mcp => "opal-mcp was not found next to Opal, so the agent cannot reach the app's tools.",
+        .no_mcp => "opal-mcp was not found next to BananaFlix, so the agent cannot reach the app's tools.",
         .setup => "Could not prepare the scratch folder for the agent.",
         .spawn => "Could not start the agent.",
         .agent => "The agent did not finish (not signed in, out of credit, or an error).",
@@ -333,7 +333,7 @@ fn run(ctx: Ctx) void {
         fn go(c: *const Ctx, kind: FailKind, cents: u32) void {
             settle(c.ledger_id, false, cents, @tagName(kind));
             finishTurn(c, if (kind == .cancelled) .cancelled else .failed, null, failText(kind), cents);
-            logs.pushLog("warn", "ask", "An Ask Opal request did not finish", false);
+            logs.pushLog("warn", "ask", "An Ask BananaFlix request did not finish", false);
         }
     }.go;
 
@@ -441,7 +441,7 @@ fn run(ctx: Ctx) void {
             parsed.problem.message();
         settle(ctx.ledger_id, false, cost, @tagName(parsed.problem));
         finishTurn(&ctx, .failed, null, text, cost);
-        logs.pushLog("warn", "ask", "An Ask Opal answer was discarded", false);
+        logs.pushLog("warn", "ask", "An Ask BananaFlix answer was discarded", false);
         return;
     }
     var usage_buf: [160]u8 = undefined;
@@ -449,7 +449,7 @@ fn run(ctx: Ctx) void {
     settle(ctx.ledger_id, true, cost, if (answer.plain) "answered (text only)" else usage);
     logs.pushLog("info", "ask", usage, false);
     finishTurn(&ctx, .done, &answer, "", cost);
-    logs.pushLog("info", "ask", "Ask Opal answered", false);
+    logs.pushLog("info", "ask", "Ask BananaFlix answered", false);
 }
 
 // ── Clicks on actions ───────────────────────────────────────────────────
@@ -476,7 +476,7 @@ pub fn runAction(seq: u32, idx: usize) ClickResult {
     }
     if (!pure.stillValid(&act)) {
         setActionState(seq, idx, .failed);
-        state.showToast("Opal will not run that action");
+        state.showToast("BananaFlix will not run that action");
         return .failed;
     }
     const result = execute(&act);

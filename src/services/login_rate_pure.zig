@@ -1,7 +1,7 @@
 //! Failed-login throttling for `/api/auth/login` and the password-change
 //! current-password check.
 //!
-//! Opal's web server binds 0.0.0.0 by default, so the login form is reachable
+//! BananaFlix's web server binds 0.0.0.0 by default, so the login form is reachable
 //! by anything on the LAN. bcrypt is slow, but not slow enough to make an
 //! unbounded guessing loop pointless — and there was no limit at all.
 //!

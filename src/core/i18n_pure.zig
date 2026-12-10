@@ -27,6 +27,7 @@ pub const Table = [key_count]?[]const u8;
 pub const locales = [_]LocaleDef{
     .{ .tag = "en", .name = "English", .strings = table(en_strings) },
     .{ .tag = "es", .name = "Español", .strings = table(@import("locales/es.zig").strings) },
+    .{ .tag = "pt-BR", .name = "Português (Brasil)", .strings = table(@import("locales/pt_br.zig").strings) },
 };
 pub const locale_count = locales.len;
 

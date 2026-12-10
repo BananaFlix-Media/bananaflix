@@ -147,7 +147,7 @@ pub fn renderAIContentBody() void {
                 .gravity_y = 0.5,
             })) {
                 const b = vb.active();
-                b.speak("Opal voice preview.");
+                b.speak("BananaFlix voice preview.");
             }
         }
     }

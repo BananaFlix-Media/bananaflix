@@ -1,6 +1,6 @@
 //! Installed source endpoints / credentials.
 //!
-//! Opal holds the connector CODE; the actual source URLs + API keys are migrated
+//! BananaFlix holds the connector CODE; the actual source URLs + API keys are migrated
 //! to the `OpalPlayer/plugins` repo and written here by the in-app plugin manager when
 //! the user installs a source. No file / no entry for a source → that source is
 //! INERT (its code looks up its endpoint, gets null, and skips). Nothing
@@ -246,9 +246,9 @@ pub fn reload() void {
 /// `~/.config/opal/plugins/sources/<id>.json`, then reload() so its endpoint is
 /// live immediately. `json_fields` must be a complete JSON object body, e.g.
 /// `{"base":"https://example.org"}`. Returns false on a bad id or a write error.
-/// Used by the browser extension's /api/source/add ("Add this site as an Opal
+/// Used by the browser extension's /api/source/add ("Add this site as an BananaFlix
 /// source"): the site the user is browsing becomes a real, searchable source in
-/// one click — matching Opal's source-neutral, source_config-driven design.
+/// one click — matching BananaFlix's source-neutral, source_config-driven design.
 pub fn install(id: []const u8, json_fields: []const u8) bool {
     if (!pure.validId(id)) return false;
     var dir_buf: [600]u8 = undefined;
@@ -320,7 +320,7 @@ pub fn countField(field: []const u8) usize {
 }
 
 /// True if ANY source plugin is installed at all. False is the fresh-install /
-/// post-reset state (Opal ships neutral): every torrent/comics/anime engine is
+/// post-reset state (BananaFlix ships neutral): every torrent/comics/anime engine is
 /// inert, so searches "run" but can't return source hits — surface that in the
 /// search UI instead of a bare "No hits" (see search.zig renderSourceStatusLine).
 pub fn anyInstalled() bool {

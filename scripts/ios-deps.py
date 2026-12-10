@@ -44,7 +44,7 @@ def fetch_library(item):
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE, prefix='download-') as temporary:
         archive = Path(temporary) / 'library.zip'
-        request = urllib.request.Request(item['url'], headers={'User-Agent': 'Opal-iOS-build'})
+        request = urllib.request.Request(item['url'], headers={'User-Agent': 'BananaFlix-iOS-build'})
         digest = hashlib.sha256()
         with urllib.request.urlopen(request, timeout=90) as response, archive.open('wb') as output:
             while True:
@@ -96,7 +96,7 @@ def prepare_torrent():
     source = sources / ('libtorrent-rasterbar-' + item['version'])
     if not source.exists():
         sources.mkdir(parents=True, exist_ok=True)
-        request = urllib.request.Request(item['url'], headers={'User-Agent': 'Opal-iOS-build'})
+        request = urllib.request.Request(item['url'], headers={'User-Agent': 'BananaFlix-iOS-build'})
         with urllib.request.urlopen(request, timeout=90) as response:
             data = response.read(32 * 1024 * 1024)
         if hashlib.sha256(data).hexdigest() != item['sha256']:
@@ -134,7 +134,7 @@ def prepare_torrent():
             continue
         flags.append(value)
         i += 1
-    output = CACHE / 'libopal_torrent.a'
+    output = CACHE / 'libbananaflix_torrent.a'
     if not output.exists() or max((ROOT / f).stat().st_mtime for f in ['src/torrent_wrapper.cpp', 'src/torrent_memory.hpp']) > output.stat().st_mtime:
         obj = CACHE / 'torrent_wrapper.o'
         subprocess.run(['xcrun', '--sdk', 'iphoneos', 'clang++', *flags, '-c', ROOT / 'src/torrent_wrapper.cpp', '-o', obj], check=True)
@@ -146,7 +146,7 @@ def prepare_torrent():
 
 
 def project_dependencies():
-    lines = ['targets:', '  Opal:', '    dependencies:']
+    lines = ['targets:', '  BananaFlix:', '    dependencies:']
     frameworks = sorted((CACHE / 'frameworks').glob('*/*.framework'))
     for framework in frameworks:
         lines.extend(['      - framework: ' + str(framework), '        embed: false'])
@@ -154,7 +154,7 @@ def project_dependencies():
         lib_dir = ROOT / ('zig-out/ios-simulator/lib' if SIMULATOR else 'zig-out/ios/lib')
         shutil.copy2(archive, lib_dir / archive.name)
         lines.extend(['      - framework: ' + str(archive), '        embed: false'])
-    for library in [CACHE / 'libopal_torrent.a', CACHE / 'torrent-build/libtorrent-rasterbar.a']:
+    for library in [CACHE / 'libbananaflix_torrent.a', CACHE / 'torrent-build/libtorrent-rasterbar.a']:
         lines.extend(['      - framework: ' + str(library), '        embed: false'])
     (ROOT / 'mobile/ios/native-libraries.yml').write_text('\n'.join(lines) + '\n')
 

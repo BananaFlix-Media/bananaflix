@@ -124,7 +124,7 @@ const opds_pure = @import("opds_pure.zig");
 // HeanCms/Iken JSON-API source engine (tested) — URL building + series/chapter/
 // page parsing routes through this so the shipped parse IS the tested parse.
 const heancms = @import("manga_heancms_pure.zig");
-// Suwayomi-Server (Tachidesk) source engine (tested) — Opal talks to a user-run
+// Suwayomi-Server (Tachidesk) source engine (tested) — BananaFlix talks to a user-run
 // Suwayomi over its REST API, so it reaches EVERY installed Mihon/Aniyomi
 // extension without reimplementing each engine. URL/JSON logic is all in
 // manga_suwayomi_pure so the shipped requests are the tested requests.
@@ -969,7 +969,7 @@ fn fetchUrl(url: []const u8, dst: []u8) usize {
 
 /// HTML-scraper framework fetch that transparently defeats Cloudflare / DDoS-Guard
 /// / captcha blocks: a fast plain GET, and on a detected challenge a re-fetch
-/// through Opal's anti-detect browser. Gated internally by the `extraction_browser_opt_in`
+/// through BananaFlix's anti-detect browser. Gated internally by the `extraction_browser_opt_in`
 /// config toggle (scrapeFetch checks it) — OFF ⇒ plain HTTP, i.e. the prior
 /// behavior. Drop-in for the plain-GET `fetchUrl`, used by the Madara /
 /// MangaThemesia base-site page fetches and the generic readallcomics scraper.
@@ -4133,7 +4133,7 @@ pub fn renderContent() void {
     }
     if (visible_count == 0) {
         if (readAllComicsUnavailable()) {
-            if (components.emptyStateCta(icons.tvg.lucide.@"book-open", "ReadAllComics is unavailable", "Opal could not load the configured site. You can try the same search across your other sources.", "Search all sources")) {
+            if (components.emptyStateCta(icons.tvg.lucide.@"book-open", "ReadAllComics is unavailable", "BananaFlix could not load the configured site. You can try the same search across your other sources.", "Search all sources")) {
                 queueComicSearch(sr_query_buf[0..sr_query_len], .all);
             }
             return;
@@ -4462,7 +4462,7 @@ test "Native Browse comic reader toolbar stays on one row and keeps navigation r
         comic.view_mode = .scroll;
         comic.scroll_to_page = false;
         md_chapter_picker = false;
-        var backend = try dvui.backend.initWindow(.{ .io = io_global.io(), .org = "debpalash", .app = "Opal-comic-toolbar", .persist_window_geometry = false, .size = .{ .w = width, .h = 600 }, .vsync = false, .title = "Opal comic toolbar regression", .hidden = true });
+        var backend = try dvui.backend.initWindow(.{ .io = io_global.io(), .org = "debpalash", .app = "BananaFlix-comic-toolbar", .persist_window_geometry = false, .size = .{ .w = width, .h = 600 }, .vsync = false, .title = "BananaFlix comic toolbar regression", .hidden = true });
         defer backend.deinit();
         var window = try dvui.Window.init(@src(), alloc, backend.backend(), .{});
         defer window.deinit();

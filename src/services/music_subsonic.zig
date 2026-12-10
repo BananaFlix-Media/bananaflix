@@ -1136,7 +1136,7 @@ fn playCopiedSong(song: pure.MusicSong, source: u8) void {
 // Download to the local music dir
 // ══════════════════════════════════════════════════════════
 // JioSaavn → yt-dlp -x (perma_url); Subsonic → the direct `stream` bytes through
-// the existing download engine. Both land in ~/Music/Opal.
+// the existing download engine. Both land in ~/Music/BananaFlix.
 const dl_pure = @import("music_download_pure.zig");
 
 pub fn downloadSong(idx: usize) void {
@@ -1191,7 +1191,7 @@ fn downloadCopiedSong(song: pure.MusicSong, source: u8) void {
                 child.spawn() catch return;
                 const term = child.wait() catch return;
                 if (term == .exited and term.exited == 0) {
-                    state.showToast("Downloaded to Music/Opal");
+                    state.showToast("Downloaded to Music/BananaFlix");
                 } else {
                     state.showToast("Download failed");
                 }

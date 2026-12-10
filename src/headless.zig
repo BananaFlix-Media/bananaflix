@@ -1,4 +1,4 @@
-//! Headless (no-GUI) server entry for Opal.
+//! Headless (no-GUI) server entry for BananaFlix.
 //!
 //! When `core/headless_detect.detect` decides we have no display (typical
 //! Linux server box, or forced via OPAL_HEADLESS=1), `main.main` dispatches
@@ -54,7 +54,7 @@ pub fn headlessMain() !void {
     // ── 2b. Web UI + JSON API — headless's entire reason to exist ──
     // The desktop default is web_remote OFF (nothing listens until the user
     // opts in via Settings); a headless box has no Settings, and an API-less
-    // headless Opal is useless — force it on, qbittorrent-nox style. Auth is a
+    // headless BananaFlix is useless — force it on, qbittorrent-nox style. Auth is a
     // web-UI account (create it on first visit); no pairing code to fish from
     // logs. Print the URL + first-run hint to stdout for `docker logs`/journald.
     // coreInit restores config asynchronously. Start once the complete binding
@@ -75,7 +75,7 @@ pub fn headlessMain() !void {
     std.debug.print(
         "[opal] web ui:    http://localhost:{d}/  (remote access: docs/secure-remote.md)\n" ++
             "[opal] first run: open the web UI and create your admin account\n" ++
-            "[opal] api token: $XDG_CONFIG_HOME/opal/api.token  (for automation / the browser extension)\n",
+            "[bananaflix] api token: $XDG_CONFIG_HOME/bananaflix/api.token  (for automation / the browser extension)\n",
         .{remote.port},
     );
     var listener_log: [96]u8 = undefined;

@@ -1,7 +1,7 @@
 //! The last page a user shared from their browser, held in memory only.
 //!
 //! One page at a time, never written to disk: a new share replaces the old one,
-//! Dismiss clears it, and quitting Opal forgets it. The rules (what is accepted,
+//! Dismiss clears it, and quitting BananaFlix forgets it. The rules (what is accepted,
 //! what an agent may see) are in browser_page_pure.zig; this file owns the lock
 //! and the memory, and is the one place that reads the global agents switch.
 //!

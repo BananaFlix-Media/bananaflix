@@ -89,7 +89,7 @@ pub fn asciiEqualIgnoreCase(a: []const u8, b: []const u8) bool {
 
 /// Parse the body length from a complete HTTP/1 header block. Duplicate
 /// lengths and every Transfer-Encoding are rejected rather than creating an
-/// ambiguous request boundary. Opal implements only fixed Content-Length
+/// ambiguous request boundary. BananaFlix implements only fixed Content-Length
 /// framing; accepting even `identity` here creates divergent proxy behavior.
 fn requestContentLength(headers: []const u8) !usize {
     var found: ?usize = null;

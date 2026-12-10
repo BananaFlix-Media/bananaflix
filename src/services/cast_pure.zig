@@ -13,7 +13,7 @@
 //!      stopping = closing that connection, i.e. ending the process)
 //!
 //! AirPlay pairing (pyatv 0.18 scripts/atvremote.py, protocols/airplay/pairing.py):
-//!   atvremote --id <identifier> --protocol airplay --remote-name Opal pair
+//!   atvremote --id <identifier> --protocol airplay --remote-name BananaFlix pair
 //!     scans for the device, starts pair-setup (the TV shows a 4-digit PIN),
 //!     writes "Enter PIN on screen: " (no newline) and reads one stdin line.
 //!     Then prints "Pairing seems to have succeeded, yey!" (exit 0) or
@@ -165,7 +165,7 @@ pub fn castArgv(dev: *const CastDevice, url: []const u8, arg_buf: []u8) ?Argv {
 pub fn pairArgv(dev: *const CastDevice) ?Argv {
     return switch (dev.protocol) {
         .chromecast, .dlna => null,
-        .airplay => argvOf(&.{ "atvremote", "--id", dev.identSlice(), "--protocol", "airplay", "--remote-name", "Opal", "pair" }),
+        .airplay => argvOf(&.{ "atvremote", "--id", dev.identSlice(), "--protocol", "airplay", "--remote-name", "BananaFlix", "pair" }),
     };
 }
 
@@ -623,7 +623,7 @@ test "sameTarget compares protocol and identifier" {
 test "pairArgv: atvremote pair over the airplay protocol, none for Chromecast" {
     const ap = makeDevice(.airplay, "ATV", "10.0.0.2", "6D797FD3-3538");
     const a = pairArgv(&ap).?;
-    const want = [_][]const u8{ "atvremote", "--id", "6D797FD3-3538", "--protocol", "airplay", "--remote-name", "Opal", "pair" };
+    const want = [_][]const u8{ "atvremote", "--id", "6D797FD3-3538", "--protocol", "airplay", "--remote-name", "BananaFlix", "pair" };
     try testing.expectEqual(want.len, a.slice().len);
     for (want, a.slice()) |w, g| try testing.expectEqualStrings(w, g);
     const cc = makeDevice(.chromecast, "TV", "1.2.3.4", "1.2.3.4");

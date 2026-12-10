@@ -125,7 +125,7 @@ fn wantedButton(film: *const state.TmdbItem) void {
         switch (wanted.add(.{ .kind = .movie, .title = film.title[0..film.title_len], .year = filmYear(film) })) {
             .added, .exists => |id| {
                 wanted_id = id;
-                state.showToast("Added to Wanted — Opal will grab it when a copy appears");
+                state.showToast("Added to Wanted — BananaFlix will grab it when a copy appears");
             },
             .full => state.showToast("Wanted list is full"),
             .invalid => |why| state.showToast(why),

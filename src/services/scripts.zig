@@ -16,7 +16,7 @@ pub fn scanScripts() void {
     if (state.app.scripts_scanned) return;
     state.app.script_count = 0;
 
-    // Scan Opal scripts dir first
+    // Scan BananaFlix scripts dir first
     var opal_dir_buf: [512]u8 = undefined;
     var __cfg_buf_0: [512]u8 = undefined;
     const home = @import("../core/paths.zig").configDir(&__cfg_buf_0);
@@ -182,7 +182,7 @@ fn finishInstall(idx: usize, success: bool) void {
     state.wakeUi();
 }
 
-/// Fetch a curated mpv script into Opal's scripts folder.
+/// Fetch a curated mpv script into BananaFlix's scripts folder.
 pub fn installScript(rec_idx: usize) void {
     if (rec_idx >= recommended_scripts.len) return;
     install_mutex.lock();
@@ -222,7 +222,7 @@ fn installScriptWorker(idx: usize) void {
         return;
     };
     var msg: [384]u8 = undefined;
-    logs.pushLog("info", "scripts", std.fmt.bufPrint(&msg, "Downloading <Opal scripts>/{s} from {s}", .{ rec.filename, rec.url }) catch "Downloading curated script", false);
+    logs.pushLog("info", "scripts", std.fmt.bufPrint(&msg, "Downloading <BananaFlix scripts>/{s} from {s}", .{ rec.filename, rec.url }) catch "Downloading curated script", false);
     // Reliable-fetch seam: status-checked + atomic (temp + rename), so a failed
     // download never leaves a half-written script in the scripts folder.
     const res = @import("reliable_fetch.zig").download(rec.url, dest, .{ .timeout_secs = 15, .impersonate = false });

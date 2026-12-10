@@ -226,8 +226,8 @@ pub fn rankCandidates(query: []const u8, items: []Candidate) usize {
 }
 
 /// Catalog identity for a TVDB-only search row: the TMDB id TVDB knows, or
-/// the keyless IMDb hash (cinemeta_pure.stableId) the rest of Opal already
-/// opens through Cinemeta. Null = nothing Opal can open safely.
+/// the keyless IMDb hash (cinemeta_pure.stableId) the rest of BananaFlix already
+/// opens through Cinemeta. Null = nothing BananaFlix can open safely.
 pub fn catalogId(c: *const Candidate) ?i32 {
     if (c.tmdb_id > 0) return c.tmdb_id;
     if (cm.validImdbId(c.imdbText())) return cm.stableId(c.imdbText());

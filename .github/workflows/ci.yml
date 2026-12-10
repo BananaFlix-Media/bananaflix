@@ -87,7 +87,7 @@ jobs:
           export MINGW_PREFIX="$(cygpath -m /mingw64)"
           zig build test-agentic --test-timeout 2m --summary all
 
-  # The opal-mcp bridge is std-only, so this needs no native libraries. It
+  # The bananaflix-mcp bridge is std-only, so this needs no native libraries. It
   # builds the real binary, checks the --version/--openapi entry points and
   # fails when docs/openapi.json no longer matches the tool registry.
   openapi-drift:
@@ -99,16 +99,16 @@ jobs:
         with:
           version: 0.17.0
       - uses: ./.github/actions/zig-packages
-      - name: Build opal-mcp
-        run: zig build opal-mcp -Doptimize=safe --prefix "$RUNNER_TEMP/opal-mcp"
-      - name: opal-mcp runs
+      - name: Build bananaflix-mcp
+        run: zig build bananaflix-mcp -Doptimize=safe --prefix "$RUNNER_TEMP/bananaflix-mcp"
+      - name: bananaflix-mcp runs
         run: |
-          test -x "$RUNNER_TEMP/opal-mcp/bin/opal-mcp"
-          "$RUNNER_TEMP/opal-mcp/bin/opal-mcp" --version
+          test -x "$RUNNER_TEMP/bananaflix-mcp/bin/bananaflix-mcp"
+          "$RUNNER_TEMP/bananaflix-mcp/bin/bananaflix-mcp" --version
       - name: docs/openapi.json is current
         run: |
-          "$RUNNER_TEMP/opal-mcp/bin/opal-mcp" --openapi | diff -u docs/openapi.json - \
-            || { echo "::error::docs/openapi.json is stale: regenerate with 'opal-mcp --openapi > docs/openapi.json'"; exit 1; }
+          "$RUNNER_TEMP/bananaflix-mcp/bin/bananaflix-mcp" --openapi | diff -u docs/openapi.json - \
+            || { echo "::error::docs/openapi.json is stale: regenerate with 'bananaflix-mcp --openapi > docs/openapi.json'"; exit 1; }
 
   # Browser extension: the page-media sniffer tests are plain `node --test`
   # (no browser, no secrets); install without lifecycle scripts.
@@ -159,8 +159,8 @@ jobs:
       - name: Build isolated headless provider fixture binary
         timeout-minutes: 15
         run: |
-          zig build -Dheadless=true --prefix "$RUNNER_TEMP/opal-provider-fixtures"
-          test -f "$RUNNER_TEMP/opal-provider-fixtures/bin/libtorrent_wrapper.so"
+          zig build -Dheadless=true --prefix "$RUNNER_TEMP/bananaflix-provider-fixtures"
+          test -f "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/libtorrent_wrapper.so"
       - name: Hermetic media server and webcomic workflows
         timeout-minutes: 10
         env:
@@ -168,21 +168,21 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           command -v ffmpeg
-          python3 tests/test_media_servers_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41811
-          python3 tests/test_webcomic_sources_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41807
-          python3 tests/test_audio_browse_progressive_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41809
-          python3 tests/test_browse_parallel_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41819
-          python3 tests/test_remote_privileges_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41823
-          python3 tests/test_static_assets_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41821
-          python3 tests/test_headless_playback_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41825
+          python3 tests/test_media_servers_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41811
+          python3 tests/test_webcomic_sources_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41807
+          python3 tests/test_audio_browse_progressive_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41809
+          python3 tests/test_browse_parallel_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41819
+          python3 tests/test_remote_privileges_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41823
+          python3 tests/test_static_assets_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41821
+          python3 tests/test_headless_playback_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41825
           python3 tests/test_lua_execution_policy.py
       - name: Native offline UI fixture suite
         timeout-minutes: 20
         env:
           SDL_VIDEODRIVER: x11
           LIBGL_ALWAYS_SOFTWARE: '1'
-          OPAL_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/opal-native-captures
-          OPAL_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/opal-native-captures
+          OPAL_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
+          OPAL_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
         run: |
           mkdir -p "$OPAL_NATIVE_CAPTURE_DIR"
           xvfb-run -a -s "-screen 0 1920x1200x24" zig build test-native-ui -Doptimize=safe -fsys=sdl2 --summary all
@@ -192,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: native-ui-linux-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/opal-native-captures/*.png
+          path: ${{ runner.temp }}/bananaflix-native-captures/*.png
           if-no-files-found: warn
 
   # Full app build on macOS arm64 — the primary supported platform.
@@ -220,7 +220,7 @@ jobs:
           rustup toolchain install stable --profile minimal
       - name: Build isolated headless provider fixture binary
         timeout-minutes: 15
-        run: zig build -Dheadless=true --prefix "$RUNNER_TEMP/opal-provider-fixtures"
+        run: zig build -Dheadless=true --prefix "$RUNNER_TEMP/bananaflix-provider-fixtures"
       - name: Hermetic media server and webcomic workflows
         timeout-minutes: 10
         env:
@@ -228,39 +228,39 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           command -v ffmpeg
-          python3 tests/test_media_servers_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41811
-          python3 tests/test_webcomic_sources_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41807
-          python3 tests/test_audio_browse_progressive_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41809
-          python3 tests/test_browse_parallel_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41819
-          python3 tests/test_remote_privileges_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41823
-          python3 tests/test_static_assets_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41821
-          python3 tests/test_headless_playback_live.py --binary "$RUNNER_TEMP/opal-provider-fixtures/bin/opal" --port 41825
+          python3 tests/test_media_servers_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41811
+          python3 tests/test_webcomic_sources_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41807
+          python3 tests/test_audio_browse_progressive_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41809
+          python3 tests/test_browse_parallel_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41819
+          python3 tests/test_remote_privileges_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41823
+          python3 tests/test_static_assets_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41821
+          python3 tests/test_headless_playback_live.py --binary "$RUNNER_TEMP/bananaflix-provider-fixtures/bin/bananaflix" --port 41825
           python3 tests/test_lua_execution_policy.py
       - name: Build (ReleaseSafe)
         run: zig build -Doptimize=safe
       - name: Binary exists
         run: |
-          test -x zig-out/bin/opal
+          test -x zig-out/bin/bananaflix
           test -f zig-out/bin/libtorrent_wrapper.so
 
       - name: Native offline UI fixture suite
         timeout-minutes: 20
         env:
-          OPAL_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/opal-native-captures
-          OPAL_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/opal-native-captures
+          OPAL_NATIVE_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
+          OPAL_GALLERY_CAPTURE_DIR: ${{ runner.temp }}/bananaflix-native-captures
         run: |
           mkdir -p "$OPAL_NATIVE_CAPTURE_DIR"
           # Run the binary directly so each test name is logged as it starts;
           # a hang then shows which fixture stalled.
           zig build build-native-ui -Doptimize=safe --summary all
-          ./zig-out/bin/opal-native-ui-tests
+          ./zig-out/bin/bananaflix-native-ui-tests
           test -n "$(find "$OPAL_NATIVE_CAPTURE_DIR" -name '*.png' -print -quit)"
       - name: Save native fixture captures
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: native-ui-macos-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/opal-native-captures/*.png
+          path: ${{ runner.temp }}/bananaflix-native-captures/*.png
           if-no-files-found: warn
 
       # Exercise the exact release bundle path before creating a tag: linking
@@ -269,14 +269,14 @@ jobs:
       - name: Build macOS app bundle
         run: |
           ./scripts/build-app.sh
-          test -x dist/Opal.app/Contents/MacOS/Opal
-          test -x dist/Opal.app/Contents/MacOS/opal-source-helper
-          test -f dist/Opal.app/Contents/Resources/lightpanda-source/LICENSING.md
+          test -x dist/BananaFlix.app/Contents/MacOS/BananaFlix
+          test -x dist/BananaFlix.app/Contents/MacOS/bananaflix-source-helper
+          test -f dist/BananaFlix.app/Contents/Resources/lightpanda-source/LICENSING.md
       - name: Bundled player shutdown, session restore and video seeking
         timeout-minutes: 5
         run: |
-          python3 tests/test_native_shutdown_live.py --binary dist/Opal.app/Contents/MacOS/Opal --port 41782
-          python3 tests/test_session_close_live.py --binary dist/Opal.app/Contents/MacOS/Opal --port 41784
+          python3 tests/test_native_shutdown_live.py --binary dist/BananaFlix.app/Contents/MacOS/BananaFlix --port 41782
+          python3 tests/test_session_close_live.py --binary dist/BananaFlix.app/Contents/MacOS/BananaFlix --port 41784
 
   # Feature suite — source-level checks (DB schema, config, thread-safety
   # sweeps, script compilation) plus a full zig build, so it needs the same
@@ -303,11 +303,11 @@ jobs:
         run: python3 tests/test_features.py
       - name: Verify source completeness in the real app
         run: |
-          zig build -Dheadless=true --prefix /tmp/opal-source-fixtures
-          python3 tests/test_source_reliability_live.py --binary /tmp/opal-source-fixtures/bin/opal --port 41785
-          python3 tests/test_novel_windows_live.py --binary /tmp/opal-source-fixtures/bin/opal --port 41708
-          python3 tests/test_hls_playback_live.py --binary /tmp/opal-source-fixtures/bin/opal --port 41801
-          python3 tests/test_github_audio_live.py --binary /tmp/opal-source-fixtures/bin/opal --port 41709
+          zig build -Dheadless=true --prefix /tmp/bananaflix-source-fixtures
+          python3 tests/test_source_reliability_live.py --binary /tmp/bananaflix-source-fixtures/bin/bananaflix --port 41785
+          python3 tests/test_novel_windows_live.py --binary /tmp/bananaflix-source-fixtures/bin/bananaflix --port 41708
+          python3 tests/test_hls_playback_live.py --binary /tmp/bananaflix-source-fixtures/bin/bananaflix --port 41801
+          python3 tests/test_github_audio_live.py --binary /tmp/bananaflix-source-fixtures/bin/bananaflix --port 41709
           zig build test-native-images
       - name: Save feature diagnostics
         if: always()
@@ -436,10 +436,10 @@ jobs:
           esac
           curl --version
           python tests/test_setup_token_live.py PortCollisionGuardTest FixtureDatabaseTest FixtureEnvironmentTest
-          python tests/test_media_servers_live.py --binary zig-out/bin/opal.exe --port 41811
-          python tests/test_webcomic_sources_live.py --binary zig-out/bin/opal.exe --port 41807
-          python tests/test_audio_browse_progressive_live.py --binary zig-out/bin/opal.exe --port 41809
-          python tests/test_browse_parallel_live.py --binary zig-out/bin/opal.exe --port 41819
+          python tests/test_media_servers_live.py --binary zig-out/bin/bananaflix.exe --port 41811
+          python tests/test_webcomic_sources_live.py --binary zig-out/bin/bananaflix.exe --port 41807
+          python tests/test_audio_browse_progressive_live.py --binary zig-out/bin/bananaflix.exe --port 41809
+          python tests/test_browse_parallel_live.py --binary zig-out/bin/bananaflix.exe --port 41819
       - name: Boot + smoke
         run: |
           # -x stays on permanently. This job spent six runs failing with
@@ -459,13 +459,13 @@ jobs:
           # report "exited before serving" with no reason attached — a red gate
           # that tells you nothing is barely better than no gate, and this one
           # has failed on every run since it was added.
-          ./opal.exe > opal.log 2>&1 &
+          ./bananaflix.exe > bananaflix.log 2>&1 &
           OPAL_PID=$!
           diagnose() {
-            echo "--- opal.log ---"
-            cat opal.log 2>/dev/null || echo "(no output captured)"
+            echo "--- bananaflix.log ---"
+            cat bananaflix.log 2>/dev/null || echo "(no output captured)"
             echo "--- unresolved DLL imports ---"
-            ldd ./opal.exe 2>/dev/null | grep -i "not found" || echo "(none)"
+            ldd ./bananaflix.exe 2>/dev/null | grep -i "not found" || echo "(none)"
             echo "--- files beside the exe ---"
             ls -la
           }
@@ -473,7 +473,7 @@ jobs:
           for i in $(seq 1 40); do
             if curl -fs http://127.0.0.1:41595/health >/dev/null 2>&1; then ok=1; break; fi
             # Fail fast if the process died rather than waiting out the loop.
-            kill -0 "$OPAL_PID" 2>/dev/null || { echo "::error::opal.exe exited before serving"; diagnose; exit 1; }
+            kill -0 "$OPAL_PID" 2>/dev/null || { echo "::error::bananaflix.exe exited before serving"; diagnose; exit 1; }
             sleep 3
           done
           [ "$ok" = 1 ] || { echo "::error::/health never came up"; diagnose; exit 1; }
@@ -485,7 +485,7 @@ jobs:
           # bites once the page outgrows the pipe buffer, which is why this
           # passed for months and then started failing on unrelated commits.
           curl -fs http://127.0.0.1:41595/ -o smoke-index.html
-          grep -qiE 'opal|<!doctype' smoke-index.html
+          grep -qiE 'bananaflix|<!doctype' smoke-index.html
           # Unauthenticated API must 401 — same contract as the container.
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:41595/api/status)" = 401 ]
           # The two Windows-only regressions this job exists to catch:
@@ -506,12 +506,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           # Exactly what io_global.killByCommandLine runs on Windows.
           Get-CimInstance Win32_Process |
-            Where-Object { $_.CommandLine -like "*opal.exe*" } |
+            Where-Object { $_.CommandLine -like "*bananaflix.exe*" } |
             ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
           Start-Sleep -Seconds 3
           try {
             Invoke-WebRequest -Uri "http://127.0.0.1:41595/health" -TimeoutSec 5 -UseBasicParsing | Out-Null
-            Write-Error "CIM kill did not stop opal.exe - killByCommandLine is a no-op on Windows"
+            Write-Error "CIM kill did not stop bananaflix.exe - killByCommandLine is a no-op on Windows"
             exit 1
           } catch [System.Net.WebException], [Microsoft.PowerShell.Commands.HttpResponseException] {
             Write-Host "CIM kill works: /health is gone"
@@ -522,7 +522,7 @@ jobs:
       # The server smoke excludes ui/win_titlebar.c; compile the desktop
       # surface too so Windows caption/DPI fixes are gated before a release
       # tag is created. Do this after the server has been shut down because
-      # both builds write zig-out/bin/opal.exe.
+      # both builds write zig-out/bin/bananaflix.exe.
       - name: Build Windows desktop (ReleaseSafe)
         run: zig build -Doptimize=safe
 
@@ -537,7 +537,7 @@ jobs:
           # Native Windows paths are consumed by the test exe; do not pass an
           # MSYS /tmp path that the native std.Io filesystem cannot resolve.
           export MINGW_PREFIX="$(cygpath -m /mingw64)"
-          export OPAL_NATIVE_CAPTURE_DIR="$(cygpath -m "$RUNNER_TEMP")/opal-native-captures"
+          export OPAL_NATIVE_CAPTURE_DIR="$(cygpath -m "$RUNNER_TEMP")/bananaflix-native-captures"
           export OPAL_GALLERY_CAPTURE_DIR="$OPAL_NATIVE_CAPTURE_DIR"
           mkdir -p "$OPAL_NATIVE_CAPTURE_DIR"
           zig build test-native-ui -Doptimize=safe --summary all
@@ -547,7 +547,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: native-ui-windows-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/opal-native-captures/*.png
+          path: ${{ runner.temp }}/bananaflix-native-captures/*.png
           if-no-files-found: warn
 
   docker-headless:
@@ -562,12 +562,12 @@ jobs:
           version: 0.17.0
       - uses: ./.github/actions/zig-packages
       - name: Build image
-        run: docker build -t opal:headless .
+        run: docker build -t bananaflix:headless .
       - name: Boot + smoke
-        run: ./scripts/docker-smoke.sh opal:headless amd64
+        run: ./scripts/docker-smoke.sh bananaflix:headless amd64
       - name: Adversarial first-admin setup lifecycle
         # Reuse the image that was just built instead of paying for a second
-        # native headless build.  The test launches each isolated Opal process
+        # native headless build.  The test launches each isolated BananaFlix process
         # inside this disposable container, so its fixed :41595 listener cannot
         # collide with another service on the GitHub runner.
         run: |
@@ -575,21 +575,21 @@ jobs:
             --entrypoint python3 \
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
-            opal:headless \
-            tests/test_setup_token_live.py --binary /usr/local/bin/opal
+            bananaflix:headless \
+            tests/test_setup_token_live.py --binary /usr/local/bin/bananaflix
       - name: HTTP framing, deadline, and rate-limit abuse cases
         run: |
           docker run --rm \
             --entrypoint python3 \
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
-            opal:headless \
-            tests/test_remote_resource_limits_live.py --binary /usr/local/bin/opal
+            bananaflix:headless \
+            tests/test_remote_resource_limits_live.py --binary /usr/local/bin/bananaflix
       - name: Shutdown while network work is active
         run: |
           docker run --rm \
             --entrypoint python3 \
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
-            opal:headless \
-            tests/test_shutdown_live.py --binary /usr/local/bin/opal
+            bananaflix:headless \
+            tests/test_shutdown_live.py --binary /usr/local/bin/bananaflix

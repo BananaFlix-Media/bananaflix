@@ -68,7 +68,7 @@ pub fn unlockRead() void {
 /// budget. The caller owns the returned slice.
 pub fn diagnosticsSnapshot(allocator: std.mem.Allocator) ![]u8 {
     const max_bytes: usize = 256 * 1024;
-    const heading = "Opal diagnostics (sensitive values redacted)\n";
+    const heading = "BananaFlix diagnostics (sensitive values redacted)\n";
 
     log_mutex.lock();
     defer log_mutex.unlock();

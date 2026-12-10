@@ -44,7 +44,7 @@ pub const CPU_WARN: f32 = 0.60;
 pub const CPU_HOT: f32 = 0.85;
 pub const MEM_WARN: f32 = 0.75;
 pub const MEM_HOT: f32 = 0.90;
-/// Threads: a healthy Opal sits well under 100. Past ~200 something is leaking
+/// Threads: a healthy BananaFlix sits well under 100. Past ~200 something is leaking
 /// them (every detached worker that never exits shows up here).
 pub const THREADS_MAX: f32 = 256;
 pub const THREADS_WARN: f32 = 0.35;
@@ -194,7 +194,7 @@ test "titleMeters: unsupported energy reading is omitted" {
 
 test "titleMeters: a short buffer yields nothing, never a truncated run" {
     // The title must still render if the meters don't fit — better no meters than
-    // "Opal - Play everything | CPU 12% | MEM 1.2".
+    // "BananaFlix - Play everything | CPU 12% | MEM 1.2".
     var tiny: [8]u8 = undefined;
     try t.expectEqualStrings("", titleMeters(12, 1024, 4, 6, &tiny));
 }

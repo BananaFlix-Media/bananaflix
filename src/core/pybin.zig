@@ -82,7 +82,7 @@ pub fn python() ?[]const u8 {
 pub fn missingHint() []const u8 {
     if (comptime @import("platform_pure.zig").mobile) return "Python search engines are desktop-only; plugin and Torznab sources still work.";
     return if (is_windows)
-        "Python not found. Install it from python.org (the Microsoft Store alias on PATH is not a real interpreter), then restart Opal."
+        "Python not found. Install it from python.org (the Microsoft Store alias on PATH is not a real interpreter), then restart BananaFlix."
     else
-        "Python 3 not found. Install python3, then restart Opal.";
+        "Python 3 not found. Install python3, then restart BananaFlix.";
 }

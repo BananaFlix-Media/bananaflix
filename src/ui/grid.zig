@@ -35,7 +35,7 @@ pub fn renderChatMessages() void {
     while (mi < ai_chat.message_count) : (mi += 1) {
         const m = ai_chat.messages[mi];
         if (m.role == .system) continue; // tool-response internals, not shown to user
-        // Ask Opal (the user's coding agent) draws its own message, actions and cards.
+        // Ask BananaFlix (the user's coding agent) draws its own message, actions and cards.
         if (m.role == .assistant and m.via != 0) {
             @import("ask_ui.zig").renderMessage(mi);
             continue;
@@ -1062,7 +1062,7 @@ pub fn renderGrid() !void {
                         // Passive backdrop. This used to be a full-cell button,
                         // which consumed every click before the player chrome
                         // rendered above it could see Back, Settings, External,
-                        // or Close. Opal now has a single-media invariant, so a
+                        // or Close. BananaFlix now has a single-media invariant, so a
                         // loading pane never needs a full-window select target.
                         var loading_backdrop = dvui.box(@src(), .{}, .{
                             .id_extra = i + 3000,

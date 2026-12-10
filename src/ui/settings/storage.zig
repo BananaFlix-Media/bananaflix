@@ -98,11 +98,11 @@ pub fn renderStorageTab() void {
     // Encrypted content cache — instant cold-start views + SWR refresh.
     renderCacheSection();
 
-    // What Opal is actually using the disk for.
+    // What BananaFlix is actually using the disk for.
     renderDiskUsageSection();
 }
 
-/// Storage → Disk usage: every store Opal owns, with a size and (where safe) a
+/// Storage → Disk usage: every store BananaFlix owns, with a size and (where safe) a
 /// remove action.
 ///
 /// This replaced a static label that read "SQLite: ~/.config/opal/opal.db" —

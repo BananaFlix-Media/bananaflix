@@ -14,12 +14,12 @@ class DevBundleTest(unittest.TestCase):
             script = root / "scripts/dev-app.sh"
             script.parent.mkdir()
             shutil.copy2(Path(__file__).resolve().parents[1] / "scripts/dev-app.sh", script)
-            binary = root / "zig-out/bin/opal"
+            binary = root / "zig-out/bin/bananaflix"
             binary.parent.mkdir(parents=True)
             binary.write_text("original debug executable")
             (root / "libtorrent_wrapper.so").write_text("local wrapper")
-            app = root / "dist/Opal-dev.app"
-            executable = app / "Contents/MacOS/Opal"
+            app = root / "dist/BananaFlix-dev.app"
+            executable = app / "Contents/MacOS/BananaFlix"
             executable.parent.mkdir(parents=True)
             # Reproduce the previous packager's hardlinked output.
             os.link(binary, executable)

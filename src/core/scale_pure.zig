@@ -1,6 +1,6 @@
 //! Pure display-scale logic — no io, no dvui — so it unit-tests standalone.
 //!
-//! Opal's final on-screen size is `base × natural_scale × ui_scale`:
+//! BananaFlix's final on-screen size is `base × natural_scale × ui_scale`:
 //!   • natural_scale — the OS/display DPI content scale, resolved by dvui's SDL
 //!     backend per platform (SDL_GetDisplayContentScale on macOS / modern SDL,
 //!     `Xft.dpi`/`xrdb` on Linux, SDL_GetDisplayDPI on Windows). This already
@@ -127,7 +127,7 @@ pub fn layoutPoints(rect_w: f32, ui_scale: f32) f32 {
     return rect_w * ui_scale;
 }
 
-/// On-screen natural points → layout units inside Opal's ScaleWidget.
+/// On-screen natural points → layout units inside BananaFlix's ScaleWidget.
 pub fn layoutUnits(points: f32, ui_scale: f32) f32 {
     if (!std.math.isFinite(points) or !std.math.isFinite(ui_scale) or ui_scale <= 0) return points;
     return points / ui_scale;

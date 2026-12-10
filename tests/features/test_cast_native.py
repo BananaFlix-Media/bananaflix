@@ -1,7 +1,7 @@
 """Native casting (Chromecast Cast v2, DLNA AVTransport) and the voice scene jump.
 
 The integration checks drive the app's own network client (cast_net.zig,
-through the `opal-cast-probe` tool) against fake receivers in tests/tools/
+through the `bananaflix-cast-probe` tool) against fake receivers in tests/tools/
 that bind 127.0.0.1 only. The probe refuses any non-loopback target, so no
 check here can discover, cast to or command a real TV, speaker or Chromecast.
 Real-device playback is UNVERIFIED by this suite.
@@ -60,7 +60,7 @@ def test_chromecast_fake_receiver():
         return "skip", "fake receiver uses POSIX openssl"
     if not shutil.which("openssl"):
         return "skip", "openssl CLI needed to mint the fake receiver's certificate"
-    exe, err = _probe("cast-probe", "opal-cast-probe")
+    exe, err = _probe("cast-probe", "bananaflix-cast-probe")
     if not exe:
         return "fail", "cast-probe build failed: " + (err or "")
     with tempfile.TemporaryDirectory(prefix="opal-fake-cast-") as d:
@@ -139,7 +139,7 @@ def test_chromecast_fake_receiver():
 
 @test("Native DLNA: SSDP + description + AVTransport SOAP on a loopback fake renderer", "Casting")
 def test_dlna_fake_renderer():
-    exe, err = _probe("cast-probe", "opal-cast-probe")
+    exe, err = _probe("cast-probe", "bananaflix-cast-probe")
     if not exe:
         return "fail", "cast-probe build failed: " + (err or "")
     with tempfile.TemporaryDirectory(prefix="opal-fake-dlna-") as d:
@@ -237,7 +237,7 @@ _SCENES = [
 
 @test("Voice scene jump: transcript string to seek target through the assistant path", "AI")
 def test_scene_jump_transcript():
-    exe, err = _probe("scene-jump-probe", "opal-scene-jump-probe")
+    exe, err = _probe("scene-jump-probe", "bananaflix-scene-jump-probe")
     if not exe:
         return "fail", "scene-jump-probe build failed: " + (err or "")
     with tempfile.TemporaryDirectory(prefix="opal-scene-") as d:

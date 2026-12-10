@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MSYS2 dropped libtorrent-rasterbar from the MINGW64 repo index (2026-11-20;
-# it now ships only for UCRT64/CLANG64). Opal needs the MSVCRT build, so
+# it now ships only for UCRT64/CLANG64). BananaFlix needs the MSVCRT build, so
 # install the last MINGW64 package, pinned by SHA-256. It was built
 # 2026-11-15 against the current MINGW64 OpenSSL 4 (libssl-4-x64.dll) and
 # Boost, so its dependencies still resolve from the rolling repo.

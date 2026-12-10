@@ -85,7 +85,7 @@ pub fn transcodeUrl(server: []const u8, rating_key: []const u8, session: []const
         !safeToken(session, 64) or !safeToken(client_id, 64) or !safeToken(app_version, 32)) return null;
     return std.fmt.bufPrint(
         out,
-        "{s}/video/:/transcode/universal/start.m3u8?path=%2Flibrary%2Fmetadata%2F{s}&mediaIndex=0&partIndex=0&protocol=hls&hasMDE=1&fastSeek=1&directPlay=0&directStream=0&videoResolution=1920x1080&maxVideoBitrate=20000&videoQuality=100&subtitles=auto&session={s}&X-Plex-Client-Identifier={s}&X-Plex-Client-Profile-Name=Chrome&X-Plex-Product=Opal&X-Plex-Version={s}&X-Plex-Platform=Chrome",
+        "{s}/video/:/transcode/universal/start.m3u8?path=%2Flibrary%2Fmetadata%2F{s}&mediaIndex=0&partIndex=0&protocol=hls&hasMDE=1&fastSeek=1&directPlay=0&directStream=0&videoResolution=1920x1080&maxVideoBitrate=20000&videoQuality=100&subtitles=auto&session={s}&X-Plex-Client-Identifier={s}&X-Plex-Client-Profile-Name=Chrome&X-Plex-Product=BananaFlix&X-Plex-Version={s}&X-Plex-Platform=Chrome",
         .{ server, rating_key, session, client_id, app_version },
     ) catch null;
 }

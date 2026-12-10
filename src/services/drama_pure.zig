@@ -2,7 +2,7 @@
 //! app-state / io imports, so the logic ships tested (build.zig test step).
 //!
 //! CATALOG SOURCE (STABLE): TMDB `/discover/tv` + `/search/tv` — the same public
-//! API Opal already speaks in tmdb*.zig, filtered to Asian origin countries.
+//! API BananaFlix already speaks in tmdb*.zig, filtered to Asian origin countries.
 //! Discovery is metadata only (titles, posters, overviews) — no infringing
 //! endpoint is compiled in.
 //!

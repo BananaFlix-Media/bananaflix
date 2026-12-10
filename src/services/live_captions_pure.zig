@@ -547,7 +547,7 @@ pub fn ffmpegChunkArgv(a: ChunkArgs, argv: *[32][]const u8, num_buf: *[64]u8) []
     return argv[0..n];
 }
 
-/// Map an ISO 639-2 code (Opal's subtitle-search codes) or a 639-1 code to
+/// Map an ISO 639-2 code (BananaFlix's subtitle-search codes) or a 639-1 code to
 /// whisper's 639-1 language flag. Unknown/empty → "auto".
 pub fn whisperLang(code: []const u8) []const u8 {
     const map = [_][2][]const u8{

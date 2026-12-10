@@ -14,7 +14,7 @@ const source_repo = @import("plugin_repo.zig");
 const plugin_trust = @import("plugins_trust.zig");
 
 // ══════════════════════════════════════════════════════════
-// Opal Plugin System
+// BananaFlix Plugin System
 //
 // Plugins are external, user-installed modules that provide
 // content sources. The core app ships clean with no
@@ -87,7 +87,7 @@ pub const Plugin = struct {
     enabled: bool = true,
     loaded: bool = false,
     allow_unsafe: bool = false,
-    // Approval for this exact plugin content. The marker lives in Opal's
+    // Approval for this exact plugin content. The marker lives in BananaFlix's
     // app-owned trust directory, not in the distributable plugin directory;
     // its name binds the plugin ID to a SHA-256 digest of the normalized tree.
     user_trusted: bool = false,
@@ -697,10 +697,10 @@ pub const ScaffoldResult = enum { created, invalid_id, exists, failed };
 
 const scaffold_search =
     \\#!/usr/bin/env lua
-    \\-- Opal executable plugin: search <query>.
+    \\-- BananaFlix executable plugin: search <query>.
     \\-- Print a JSON array of results to stdout. Each row needs an "id" or a
     \\-- "stream_url"; "title", "year", "type", "poster", "overview" and "episodes"
-    \\-- are optional. Opal runs this inside a Lua sandbox (no io, os or require),
+    \\-- are optional. BananaFlix runs this inside a Lua sandbox (no io, os or require),
     \\-- and only after you approve the plugin in Settings.
     \\local query = arg and arg[1] or ""
     \\print('[{"id":"example","title":"Example result for ' .. query:gsub('[^%w ]', '') .. '","type":"movie"}]')
@@ -1465,7 +1465,7 @@ pub fn fetchPoster(item: *PluginResult) void {
 // UI Rendering
 // ══════════════════════════════════════════════════════════
 
-/// Source-endpoint plugins (OpalPlayer/plugins repo): supply URLs/creds for Opal's
+/// Source-endpoint plugins (OpalPlayer/plugins repo): supply URLs/creds for BananaFlix's
 /// built-in connectors. Rendered at the top of the Plugins page.
 // ── shared card primitives ──────────────────────────────────────────────────
 fn cardBegin(src: std.builtin.SourceLocation, id: usize) *dvui.BoxWidget {
@@ -1944,7 +1944,7 @@ fn renderSuwayomi() void {
     const srv = @import("suwayomi_server.zig");
     var card = cardBegin(@src(), 4);
     defer card.deinit();
-    cardTitle(@src(), "Suwayomi server (Mihon extensions)", "Opal can run the server for you — Start it, then browse & install extensions in Comics › Extensions.");
+    cardTitle(@src(), "Suwayomi server (Mihon extensions)", "BananaFlix can run the server for you — Start it, then browse & install extensions in Comics › Extensions.");
 
     // ── Embedded server control ──
     const st = srv.statusEnum();
@@ -2179,7 +2179,7 @@ fn renderContentPlugins() void {
         });
         defer top.deinit();
 
-        _ = dvui.label(@src(), "Install an executable plugin: place its extracted folder (including manifest.json and its commands) in Opal's plugins folder, then Rescan. Only use plugins you trust.", .{}, .{
+        _ = dvui.label(@src(), "Install an executable plugin: place its extracted folder (including manifest.json and its commands) in BananaFlix's plugins folder, then Rescan. Only use plugins you trust.", .{}, .{
             .color_text = .{ .color = theme.colors.text_tertiary },
             .expand = .horizontal,
         });

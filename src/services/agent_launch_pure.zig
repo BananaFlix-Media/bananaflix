@@ -1,5 +1,5 @@
 //! Launching coding agents (Claude Code, Codex, Gemini CLI) in the user's own
-//! terminal, inside an Opal workspace that already has Opal's tools wired in.
+//! terminal, inside an BananaFlix workspace that already has BananaFlix's tools wired in.
 //!
 //! Pure string and argv building so the quoting rules, which are the dangerous
 //! part of starting a shell command, are unit tested without spawning anything.
@@ -37,7 +37,7 @@ pub const Agent = enum {
 
 /// Instructions every agent reads on start (CLAUDE.md, AGENTS.md, GEMINI.md).
 pub const instructions = @embedFile("agent_workspace_md");
-/// The Opal skill, installed as a Claude Code project skill.
+/// The BananaFlix skill, installed as a Claude Code project skill.
 pub const skill = @embedFile("skill_md");
 
 /// Quote for a POSIX shell. A single quote cannot be quoted portably inside
@@ -56,14 +56,14 @@ pub fn agentScript(buf: []u8, agent: Agent, workspace: []const u8, mcp_path: []c
     switch (agent) {
         .codex => {
             var toml: [700]u8 = undefined;
-            const override = std.fmt.bufPrint(&toml, "mcp_servers.opal.command=\"{s}\"", .{mcp_path}) catch return null;
+            const override = std.fmt.bufPrint(&toml, "mcp_servers.bananaflix.command=\"{s}\"", .{mcp_path}) catch return null;
             if (std.mem.indexOfAny(u8, mcp_path, "\"\\") != null) return null;
             if (std.mem.indexOfAny(u8, token_file, "\"\\") != null) return null;
             var q: [800]u8 = undefined;
             const qo = shellQuote(&q, override) orelse return null;
             // Codex gives MCP servers a trimmed environment, so say where the token is.
             var tbuf: [700]u8 = undefined;
-            const env = std.fmt.bufPrint(&tbuf, "mcp_servers.opal.env.OPAL_API_TOKEN_FILE=\"{s}\"", .{token_file}) catch return null;
+            const env = std.fmt.bufPrint(&tbuf, "mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=\"{s}\"", .{token_file}) catch return null;
             var tq: [800]u8 = undefined;
             const qt = shellQuote(&tq, env) orelse return null;
             return std.fmt.bufPrint(buf, "cd {s} && exec codex -c {s} -c {s}", .{ qws, qo, qt }) catch null;
@@ -72,7 +72,7 @@ pub fn agentScript(buf: []u8, agent: Agent, workspace: []const u8, mcp_path: []c
     }
 }
 
-/// `cd <workspace> && exec $SHELL`: a plain shell in the Opal workspace, for the
+/// `cd <workspace> && exec $SHELL`: a plain shell in the BananaFlix workspace, for the
 /// embedded terminal.
 pub fn shellScript(buf: []u8, workspace: []const u8) ?[]const u8 {
     var ws: [700]u8 = undefined;
@@ -149,8 +149,8 @@ fn winCodexArgs(out: []u8, shell: WinShell, mcp_path: []const u8, token_file: []
     if (std.mem.indexOfScalar(u8, mcp, '\'') != null or std.mem.indexOfScalar(u8, token, '\'') != null) return null;
     var o1: [800]u8 = undefined;
     var o2: [800]u8 = undefined;
-    const a = std.fmt.bufPrint(&o1, "mcp_servers.opal.command='{s}'", .{mcp}) catch return null;
-    const b = std.fmt.bufPrint(&o2, "mcp_servers.opal.env.OPAL_API_TOKEN_FILE='{s}'", .{token}) catch return null;
+    const a = std.fmt.bufPrint(&o1, "mcp_servers.bananaflix.command='{s}'", .{mcp}) catch return null;
+    const b = std.fmt.bufPrint(&o2, "mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE='{s}'", .{token}) catch return null;
     switch (shell) {
         .cmd => return std.fmt.bufPrint(out, " -c \"{s}\" -c \"{s}\"", .{ a, b }) catch null,
         .powershell => {
@@ -369,8 +369,8 @@ test "scripts change into the workspace and exec the agent" {
 
 test "codex gets the MCP server as a quoted config override" {
     var b: [512]u8 = undefined;
-    const s = agentScript(&b, .codex, "/w", "/opt/Opal App/opal-mcp", "/h/.config/opal/api.token").?;
-    try std.testing.expectEqualStrings("cd '/w' && exec codex -c 'mcp_servers.opal.command=\"/opt/Opal App/opal-mcp\"' -c 'mcp_servers.opal.env.OPAL_API_TOKEN_FILE=\"/h/.config/opal/api.token\"'", s);
+    const s = agentScript(&b, .codex, "/w", "/opt/BananaFlix App/bananaflix-mcp", "/h/.config/bananaflix/api.token").?;
+    try std.testing.expectEqualStrings("cd '/w' && exec codex -c 'mcp_servers.bananaflix.command=\"/opt/BananaFlix App/bananaflix-mcp\"' -c 'mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=\"/h/.config/bananaflix/api.token\"'", s);
 }
 
 test "shell script keeps the workspace quoted and falls back to sh" {
@@ -420,9 +420,9 @@ test "windows cmd agent line cds with /d and quotes a path with spaces" {
 
 test "windows cmd codex line passes TOML literal overrides" {
     var b: [1024]u8 = undefined;
-    const s = windowsAgentCommandIn(&b, SYS, .cmd, .codex, "C:\\w s", "C:\\Program Files\\Opal\\opal-mcp.exe", "C:\\Users\\a\\opal\\api.token").?;
+    const s = windowsAgentCommandIn(&b, SYS, .cmd, .codex, "C:\\w s", "C:\\Program Files\\BananaFlix\\opal-mcp.exe", "C:\\Users\\a\\bananaflix\\api.token").?;
     try std.testing.expectEqualStrings(
-        "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"C:\\w s\" && codex -c \"mcp_servers.opal.command='C:\\Program Files\\Opal\\opal-mcp.exe'\" -c \"mcp_servers.opal.env.OPAL_API_TOKEN_FILE='C:\\Users\\a\\opal\\api.token'\"\"",
+        "\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"cd /d \"C:\\w s\" && codex -c \"mcp_servers.bananaflix.command='C:\\Program Files\\BananaFlix\\opal-mcp.exe'\" -c \"mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE='C:\\Users\\a\\bananaflix\\api.token'\"\"",
         s,
     );
 }
@@ -435,7 +435,7 @@ test "windows powershell agent line uses a literal path and survives apostrophes
     );
     const codex = windowsAgentCommandIn(&b, SYS, .powershell, .codex, "C:\\w", "C:\\a b\\opal-mcp.exe", "C:\\t").?;
     try std.testing.expectEqualStrings(
-        "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoLogo -NoProfile -Command \"Set-Location -LiteralPath 'C:\\w'; & codex -c 'mcp_servers.opal.command=''C:\\a b\\opal-mcp.exe''' -c 'mcp_servers.opal.env.OPAL_API_TOKEN_FILE=''C:\\t'''\"",
+        "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoLogo -NoProfile -Command \"Set-Location -LiteralPath 'C:\\w'; & codex -c 'mcp_servers.bananaflix.command=''C:\\a b\\opal-mcp.exe''' -c 'mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=''C:\\t'''\"",
         codex,
     );
 }

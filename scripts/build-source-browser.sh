@@ -32,7 +32,7 @@ fi
 # Recreate the patch from the pinned build file in this managed checkout on each build.
 git show "$revision:build.zig" > build.zig
 git apply "$vendor/build-helper.patch"
-install -m 644 "$vendor/helper.zig" src/opal_source_helper.zig
+install -m 644 "$vendor/helper.zig" src/bananaflix_source_helper.zig
 
 export SDKROOT=${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}
 export MACOSX_DEPLOYMENT_TARGET=13.0
@@ -45,10 +45,10 @@ if [[ ! -s src/snapshot.bin ]]; then
     "$zig" build "${flags[@]}" snapshot_creator -- src/snapshot.bin.tmp
     mv src/snapshot.bin.tmp src/snapshot.bin
 fi
-"$zig" build "${flags[@]}" -Dsnapshot_path=../../snapshot.bin opal-source-helper
+"$zig" build "${flags[@]}" -Dsnapshot_path=../../snapshot.bin bananaflix-source-helper
 
 git archive --format=tar.gz --prefix=lightpanda/ --output="$source_dir/lightpanda-$revision.tar.gz" "$revision"
 install -m 644 LICENSE LICENSING.md "$source_dir/"
 install -m 644 "$vendor/revision" "$vendor/helper.zig" "$vendor/build-helper.patch" "$source_dir/"
 install -m 644 "$root/scripts/build-source-browser.sh" "$source_dir/"
-install -m 755 zig-out/bin/opal-source-helper "$bin_dir/opal-source-helper"
+install -m 755 zig-out/bin/bananaflix-source-helper "$bin_dir/bananaflix-source-helper"

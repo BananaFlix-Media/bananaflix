@@ -1,5 +1,5 @@
 //! Continuum streaming sessions (ROADMAP 7.4 / 4.2): play local media on a
-//! browser, phone or another Opal.
+//! browser, phone or another BananaFlix.
 //!
 //!   POST /api/stream                 id=<local-library id> | current=1,
 //!                                    [quality=original|1080p|720p|480p]
@@ -186,7 +186,7 @@ pub const CreateOptions = struct {
     quality: pure.Quality = .original,
     caps: pure.Caps = pure.Caps.baseline,
     start_secs: u32 = 0,
-    /// A peer Opal plays anything mpv does: skip probing and serve the file.
+    /// A peer BananaFlix plays anything mpv does: skip probing and serve the file.
     force_direct: bool = false,
 };
 

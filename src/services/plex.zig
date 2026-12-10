@@ -303,7 +303,7 @@ fn httpGet(url: []const u8, post: bool, tok: []const u8, buf: []u8, status_out: 
     const th = std.fmt.bufPrint(&tok_hdr, "X-Plex-Token: {s}", .{tok}) catch return 0;
     const client_id = if (state.app.install_id[0] != 0) state.app.install_id[0..] else "opal";
     const extra_headers = [_]std.http.Header{
-        .{ .name = "X-Plex-Product", .value = "Opal" },
+        .{ .name = "X-Plex-Product", .value = "BananaFlix" },
         .{ .name = "X-Plex-Client-Identifier", .value = client_id },
         .{ .name = "X-Plex-Version", .value = @import("../core/app_meta.zig").version },
     };
@@ -906,7 +906,7 @@ pub fn playByRatingKey(rating_key: []const u8) bool {
 }
 
 /// Plex Media Server exposes watched and personal-rating mutations but no
-/// server-library favorite flag. Keep this preference in Opal's unified
+/// server-library favorite flag. Keep this preference in BananaFlix's unified
 /// library read model under the stable rating key; it then participates in the
 /// same Favorites rail as every other adapter.
 pub fn setFavorite(rating_key: []const u8, enabled: bool) bool {
@@ -1217,7 +1217,7 @@ pub fn renderConnectionForm() void {
     var panel = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .horizontal, .max_size_content = .{ .w = 480, .h = std.math.floatMax(f32) }, .gravity_x = 0.5, .margin = dvui.Rect.all(20), .padding = dvui.Rect.all(20), .background = true, .color_fill = .{ .color = theme.colors.bg_surface }, .corners = theme.dims.rad_md });
     defer panel.deinit();
     _ = dvui.label(@src(), "Connect Plex", .{}, .{ .font = dvui.themeGet().font_heading, .color_text = .{ .color = theme.colors.text_primary } });
-    components.bodyText(@src(), "Browse your movies, shows, and music in Opal. Sign in through Plex in your browser to connect your library.", theme.colors.text_secondary);
+    components.bodyText(@src(), "Browse your movies, shows, and music in BananaFlix. Sign in through Plex in your browser to connect your library.", theme.colors.text_secondary);
     const awaiting = conn_state.load(.acquire) == .awaiting;
     if (dvui.button(@src(), if (awaiting) "Waiting…" else "Connect with Plex", .{}, .{
         .color_fill = .{ .color = theme.colors.accent },

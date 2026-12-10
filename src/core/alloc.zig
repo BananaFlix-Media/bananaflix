@@ -1,7 +1,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
-/// Centralized allocator for Opal — still ONE global allocator (see
+/// Centralized allocator for BananaFlix — still ONE global allocator (see
 /// CLAUDE.md), but the backing differs by build mode:
 ///  - Debug: DebugAllocator with safety on — use-after-free/double-free
 ///    detection + the shutdown leak report that gates every session.

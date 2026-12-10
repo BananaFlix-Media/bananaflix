@@ -269,7 +269,7 @@ pub const UNTRUSTED_NOTICE =
 const TEXT_BEGIN = "BEGIN UNTRUSTED PAGE TEXT";
 const TEXT_END = "END UNTRUSTED PAGE TEXT";
 const EMPTY_HINT =
-    "Nothing is shared with agents. The user can share a page from the Opal Connect side panel " ++
+    "Nothing is shared with agents. The user can share a page from the BananaFlix Connect side panel " ++
     "(tick the box to let agents read it) and must switch on Settings > Agent Access > Let agents read shared pages.";
 
 /// Wrap page text in the begin/end markers, with the marker words inside the
@@ -375,7 +375,7 @@ pub fn writeCandidates(w: *std.Io.Writer, p: *const Page) !void {
 
 pub const LinkInfo = struct { id: i64, label: []const u8, browser: []const u8, last_seen: i64 };
 
-/// A browser counts as connected when it talked to Opal within this many seconds.
+/// A browser counts as connected when it talked to BananaFlix within this many seconds.
 /// The extension checks in about every minute (its heartbeat alarm) and whenever
 /// its panel is open; there is no persistent socket in this milestone.
 pub const CONNECTED_WINDOW_S: i64 = 150;

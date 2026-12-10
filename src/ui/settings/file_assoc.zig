@@ -3,6 +3,6 @@ const settings = @import("../settings.zig");
 const sectionHeader = settings.sectionHeader;
 
 pub fn renderFileAssocTab() void {
-    sectionHeader("Default File Associations", "Register Opal as the default handler for media, torrents, and comics", 70, @src());
+    sectionHeader("Default File Associations", "Register BananaFlix as the default handler for media, torrents, and comics", 70, @src());
     fileassoc.render();
 }

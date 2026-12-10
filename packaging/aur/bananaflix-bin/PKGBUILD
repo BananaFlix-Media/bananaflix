@@ -1,0 +1,64 @@
+# Maintainer: salemnopturn <https://github.com/salemnopturn>
+# AUR binary package for BananaFlix — repackages the official release tarball.
+# push-to-aur.sh replaces pkgver from the release tag before publication and
+# updpkgsums fills the checksum once that artifact is public.
+pkgname=bananaflix-bin
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Universal local-first media ecosystem (official BananaFlix binary)"
+arch=('x86_64')
+url="https://github.com/salemnopturn/bananaflix"
+license=('GPL-3.0-only')
+provides=("bananaflix=$pkgver")
+conflicts=('bananaflix')
+depends=(
+    'mpv'
+    'sdl2'
+    'sqlite'
+    'libtorrent-rasterbar'
+    'curl'
+    'ffmpeg'
+    'python' # torrent search runs `python3 engines/nova2.py`
+)
+optdepends=(
+    'yt-dlp: YouTube playback and downloads'
+    'streamlink: live stream resolution'
+    'onnxruntime: OCR bubble detection'
+)
+makedepends=('gcc' 'boost' 'pkgconf')
+source=(
+    "https://github.com/salemnopturn/bananaflix/releases/download/v$pkgver/bananaflix-$pkgver-linux-x86_64.tar.gz"
+    "BananaFlixPlayer-$pkgver.tar.gz::https://github.com/salemnopturn/bananaflix/archive/refs/tags/v$pkgver.tar.gz"
+)
+sha256sums=('SKIP' 'SKIP') # filled by updpkgsums at submission time
+
+build() {
+    # The wrapper owns the C++ ABI. Rebuild it against the Arch libtorrent
+    # installed at package build time, without rebuilding the BananaFlix binary.
+    # Full RELRO by hand: makepkg's hardening LDFLAGS are not on this line.
+    cd "BananaFlixPlayer-$pkgver"
+    g++ -std=c++17 -O3 -shared -fPIC -Wl,-soname,libtorrent_wrapper.so \
+        -Wl,-z,relro -Wl,-z,now \
+        $(pkg-config --cflags libtorrent-rasterbar) src/torrent_wrapper.cpp \
+        -o "$srcdir/bananaflix-$pkgver-linux-x86_64/libtorrent_wrapper.so" \
+        $(pkg-config --libs libtorrent-rasterbar)
+}
+
+package() {
+    cd "bananaflix-$pkgver-linux-x86_64"
+
+    # The binary's rpath includes $ORIGIN/../lib/bananaflix, so the wrapper lib
+    # resolves from /usr/lib/bananaflix without ldconfig fiddling.
+    install -Dm755 bananaflix                       "$pkgdir/usr/bin/bananaflix"
+    install -Dm755 bananaflix-mcp                   "$pkgdir/usr/bin/bananaflix-mcp"
+    install -Dm755 libtorrent_wrapper.so      "$pkgdir/usr/lib/bananaflix/libtorrent_wrapper.so"
+    cp -r engines                             "$pkgdir/usr/lib/bananaflix/engines"
+    install -Dm755 scripts/camoufox_bridge.py "$pkgdir/usr/lib/bananaflix/scripts/camoufox_bridge.py"
+    cp -r web                                "$pkgdir/usr/lib/bananaflix/web"
+    install -Dm644 plugins-manifest.json      "$pkgdir/usr/lib/bananaflix/plugins-manifest.json"
+    install -Dm644 manga-sources-sfw.json     "$pkgdir/usr/lib/bananaflix/manga-sources-sfw.json"
+    install -Dm644 bananaflix.desktop               "$pkgdir/usr/share/applications/bananaflix.desktop"
+    install -Dm644 bananaflix.svg                   "$pkgdir/usr/share/icons/hicolor/scalable/apps/bananaflix.svg"
+    install -Dm644 licenses/libwebp.txt "$pkgdir/usr/share/licenses/$pkgname/libwebp.txt"
+    install -Dm644 LICENSE                    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

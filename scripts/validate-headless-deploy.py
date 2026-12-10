@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scripted validation of a private Opal headless deployment.
+"""Scripted validation of a private BananaFlix headless deployment.
 
 Runs the headless server in a throwaway HOME/XDG layout that mirrors the
 container (/config, /cache, /media) and checks, in order:
@@ -8,7 +8,7 @@ container (/config, /cache, /media) and checks, in order:
   bootstrap    first admin needs the setup.token header, local Host/Origin,
                and the token is single-use
   range        /stream Range/seek: 206 + exact Content-Range + exact bytes,
-               served from the download mount (OPAL_DOWNLOAD_DIR)
+               served from the download mount (BANANAFLIX_DOWNLOAD_DIR)
   sse          /events: event-stream content type and a first data frame
   reconnect    a dropped SSE client reconnects; unauthenticated SSE is refused
   restart      SIGTERM exit, then the session, api.token and accounts survive
@@ -18,11 +18,11 @@ container (/config, /cache, /media) and checks, in order:
   expiry       an expired session and a logged-out session are both refused
 
 Modes:
-  --binary PATH   bare headless binary (default zig-out/bin/opal)
+  --binary PATH   bare headless binary (default zig-out/bin/bananaflix)
   --image IMAGE   the Docker image instead, when `docker` is available
                   (bind mounts the same three directories)
 
-Never touches ~/.config/opal: every run uses a fresh temp root and a free
+Never touches ~/.config/bananaflix: every run uses a fresh temp root and a free
 port. Secrets (setup.token, api.token, session cookies) are never printed.
 Exit status is 0 only when every step passes (SKIP counts as non-failing).
 No Tailscale actions: tailnet, Funnel, ACL and auth-key steps are manual only
@@ -123,7 +123,7 @@ def form(**kw):
 def session_cookie(headers):
     raw = headers.get("set-cookie", "")
     first = raw.split(";", 1)[0]
-    return (first if first.startswith("opal_session=") else ""), raw
+    return (first if first.startswith("bananaflix_session=") else ""), raw
 
 
 # ── Server runners ──
@@ -137,13 +137,13 @@ class BareRunner:
         self.log_path = os.path.join(root, "server.log")
 
     def env(self, https_proxy):
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("OPAL_", "XDG_"))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("BANANAFLIX_", "XDG_"))}
         env.update({
             "HOME": os.path.join(self.root, "config"),
             "XDG_CONFIG_HOME": os.path.join(self.root, "config"),
             "XDG_CACHE_HOME": os.path.join(self.root, "cache"),
             "OPAL_HEADLESS": "1",
-            "OPAL_DOWNLOAD_DIR": os.path.join(self.root, "media"),
+            "BANANAFLIX_DOWNLOAD_DIR": os.path.join(self.root, "media"),
         })
         if https_proxy:
             env["OPAL_HTTPS_PROXY"] = "1"
@@ -160,10 +160,10 @@ class BareRunner:
         con.close()
 
     def config_dir(self):
-        return os.path.join(self.root, "config", "opal")
+        return os.path.join(self.root, "config", "bananaflix")
 
     def db_path(self):
-        return os.path.join(self.config_dir(), "opal.db")
+        return os.path.join(self.config_dir(), "bananaflix.db")
 
     def start(self, https_proxy=False):
         log = open(self.log_path, "ab")
@@ -210,7 +210,7 @@ class DockerRunner(BareRunner):
 
     def __init__(self, image, root, port):
         super().__init__("docker", root, port)
-        self.image, self.name = image, "opal-validate-" + os.urandom(4).hex()
+        self.image, self.name = image, "bananaflix-validate-" + os.urandom(4).hex()
 
     def seed_port(self):
         pass  # the container listens on 41595; the host port is published
@@ -293,20 +293,20 @@ def step_bootstrap(client, runner, token):
     status, _, _ = client.request("POST", "/api/auth/register", creds, ctype)
     check(status == 403, f"register without setup token returned {status}, want 403")
     status, _, _ = client.request("POST", "/api/auth/register", creds,
-                                  dict(ctype, **{"X-Opal-Setup-Token": "0" * 64}))
+                                  dict(ctype, **{"X-BananaFlix-Setup-Token": "0" * 64}))
     check(status == 403, f"register with a wrong setup token returned {status}, want 403")
     status, _, _ = client.request("POST", "/api/auth/register", creds,
-                                  dict(ctype, **{"X-Opal-Setup-Token": token, "Origin": "https://evil.example"}))
+                                  dict(ctype, **{"X-BananaFlix-Setup-Token": token, "Origin": "https://evil.example"}))
     check(status == 403, f"cross-origin register returned {status}, want 403")
     status, headers, _ = client.request("POST", "/api/auth/register", creds,
-                                        dict(ctype, **{"X-Opal-Setup-Token": token}))
+                                        dict(ctype, **{"X-BananaFlix-Setup-Token": token}))
     check(status == 200, f"register with the setup token returned {status}")
     cookie, raw = session_cookie(headers)
     check(cookie, "register did not issue a session cookie")
     check("HttpOnly" in raw and "SameSite=Strict" in raw, "session cookie lacks HttpOnly/SameSite")
     check(not os.path.exists(os.path.join(runner.config_dir(), "setup.token")), "setup.token not deleted after bootstrap")
     status, _, _ = client.request("POST", "/api/auth/register", form(username="second", password=ADMIN_PASS),
-                                  dict(ctype, **{"X-Opal-Setup-Token": token}))
+                                  dict(ctype, **{"X-BananaFlix-Setup-Token": token}))
     check(status == 403, f"second register returned {status}, want 403 (single-use)")
     status, _, body = client.request("GET", "/api/auth/status", headers={"Cookie": cookie})
     check(json.loads(body).get("authed") is True, "fresh admin session not accepted")
@@ -345,7 +345,7 @@ def step_range(client, cookie, data, label):
         want = f"bytes {start}-{end}/{size}"
         check(headers.get("content-range") == want, f"{label}: {rng} Content-Range {headers.get('content-range')!r}, want {want!r}")
         check(body == data[start:end + 1], f"{label}: {rng} body bytes differ")
-    status, _, _ = client.request("GET", "/stream?file=" + urllib.parse.quote("../config/opal/api.token"),
+    status, _, _ = client.request("GET", "/stream?file=" + urllib.parse.quote("../config/bananaflix/api.token"),
                                   headers={"Cookie": cookie})
     check(status != 200, f"{label}: traversal out of the media mount was served")
 
@@ -353,7 +353,7 @@ def step_range(client, cookie, data, label):
 def step_identity(client, cookie):
     """The shared media identity on a hosted file: headless means the browser
     is the only target, so the card must offer "Play here" and never "Play on
-    Opal" (there is no desktop player to send it to)."""
+    BananaFlix" (there is no desktop player to send it to)."""
     status, _, body = client.request("GET", "/api/downloads", headers={"Cookie": cookie})
     check(status == 200, f"/api/downloads returned {status}")
     files = json.loads(body).get("files", [])
@@ -361,12 +361,12 @@ def step_identity(client, cookie):
     check(sample is not None, "sample.mp4 missing from /api/downloads")
     ident = sample.get("identity") or {}
     targets = ident.get("targets") or {}
-    check(targets.get("here") == "direct" and targets.get("opal") is False,
-          f"headless file targets {targets!r}, want here=direct opal=false")
+    check(targets.get("here") == "direct" and targets.get("bananaflix") is False,
+          f"headless file targets {targets!r}, want here=direct bananaflix=false")
     ids = [a.get("id") for a in ident.get("actions", [])]
     check(ids == ["play_here"], f"headless file actions {ids!r}, want ['play_here']")
     check(str(ident.get("key", "")).startswith("other:local:"), f"file identity key {ident.get('key')!r}")
-    return "file identity: here=direct, opal=false, actions=[Play here]"
+    return "file identity: here=direct, bananaflix=false, actions=[Play here]"
 
 
 def step_sse(client, cookie, label):
@@ -379,7 +379,7 @@ def step_sse(client, cookie, label):
 def step_reconnect(client, cookie):
     for _ in range(3):
         step_sse(client, cookie, "reconnect")
-    status, _, _ = client.sse_first_frame("opal_session=" + "0" * 64)
+    status, _, _ = client.sse_first_frame("bananaflix_session=" + "0" * 64)
     check(status == 401, f"SSE with a bogus session returned {status}, want 401")
 
 
@@ -498,7 +498,7 @@ def step_expiry(runner, client):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--binary", default=os.path.join(REPO, "zig-out", "bin", "opal"))
+    ap.add_argument("--binary", default=os.path.join(REPO, "zig-out", "bin", "bananaflix"))
     ap.add_argument("--image", help="validate this Docker image instead of the bare binary")
     ap.add_argument("--caddy", default=shutil.which("caddy"))
     ap.add_argument("--keep", action="store_true", help="keep the temp root for inspection")
@@ -513,7 +513,7 @@ def main():
         print(f"headless binary not found: {args.binary} (zig build -Dheadless=true)", file=sys.stderr)
         return 2
 
-    root = tempfile.mkdtemp(prefix="opal-deploy-")
+    root = tempfile.mkdtemp(prefix="bananaflix-deploy-")
     for d in ("config", "cache", "media"):
         os.makedirs(os.path.join(root, d))
     port = free_port()

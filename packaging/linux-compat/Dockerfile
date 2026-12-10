@@ -1,5 +1,5 @@
 # Native libraries and the app are compiled on Focal: no newer glibc ABI.
-ARG OPAL_ZIG_SOURCE=downloaded-zig
+ARG BANANAFLIX_ZIG_SOURCE=downloaded-zig
 FROM ubuntu:20.04 AS media-deps
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -17,34 +17,34 @@ RUN curl -fL --retry 3 https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17
     && tar -xJf /tmp/zig.tar.xz -C /opt && rm /tmp/zig.tar.xz
 FROM scratch AS downloaded-zig
 COPY --from=zig-download /opt/zig-x86_64-linux-0.17.0/ /
-FROM ${OPAL_ZIG_SOURCE} AS zig-toolchain
+FROM ${BANANAFLIX_ZIG_SOURCE} AS zig-toolchain
 FROM media-deps AS runtime-deps
 COPY packaging/linux-compat/build-runtime.sh /build-runtime.sh
 RUN /build-runtime.sh
 COPY --from=zig-toolchain / /opt/zig-x86_64-linux-0.17.0/
 RUN test "$(/opt/zig-x86_64-linux-0.17.0/zig version)" = 0.17.0
 FROM runtime-deps AS runtime-build
-ENV PATH="/opt/zig-x86_64-linux-0.17.0:/opt/opal-runtime/bin:${PATH}"
-ENV PKG_CONFIG_PATH="/opt/opal-runtime/lib/pkgconfig"
-ENV LD_LIBRARY_PATH="/opt/opal-runtime/lib"
+ENV PATH="/opt/zig-x86_64-linux-0.17.0:/opt/bananaflix-runtime/bin:${PATH}"
+ENV PKG_CONFIG_PATH="/opt/bananaflix-runtime/lib/pkgconfig"
+ENV LD_LIBRARY_PATH="/opt/bananaflix-runtime/lib"
 WORKDIR /src
 COPY . .
 # Secrets do not enter cache keys. A nonsecret release-run identifier forces
 # recompilation when release credentials differ from a cached PR build.
-ARG OPAL_BUILD_CACHE_KEY=preview
+ARG BANANAFLIX_BUILD_CACHE_KEY=preview
 # Fetch dependencies first, with retries: one reset connection to a
 # dependency host (deps.files.ghostty.org) otherwise fails the whole build.
 RUN for attempt in 1 2 3 4 5; do \
-        zig build -Doptimize=safe -Dcpu=x86_64_v2 -fsys=sdl2 -Dnative-prefix=/opt/opal-runtime --fetch && exit 0; \
+        zig build -Doptimize=safe -Dcpu=x86_64_v2 -fsys=sdl2 -Dnative-prefix=/opt/bananaflix-runtime --fetch && exit 0; \
         sleep $((attempt * 15)); \
     done; exit 1
 # BuildKit keeps API keys out of image metadata and build arguments.
-RUN --mount=type=secret,id=opal_tmdb --mount=type=secret,id=opal_omdb \
-    OPAL_TMDB_TOKEN="$(cat /run/secrets/opal_tmdb 2>/dev/null || true)" \
-    OPAL_OMDB_KEY="$(cat /run/secrets/opal_omdb 2>/dev/null || true)" \
-    zig build -Doptimize=safe -Dcpu=x86_64_v2 -fsys=sdl2 -Dnative-prefix=/opt/opal-runtime
+RUN --mount=type=secret,id=bananaflix_tmdb --mount=type=secret,id=bananaflix_omdb \
+    BANANAFLIX_TMDB_TOKEN="$(cat /run/secrets/bananaflix_tmdb 2>/dev/null || true)" \
+    BANANAFLIX_OMDB_KEY="$(cat /run/secrets/bananaflix_omdb 2>/dev/null || true)" \
+    zig build -Doptimize=safe -Dcpu=x86_64_v2 -fsys=sdl2 -Dnative-prefix=/opt/bananaflix-runtime
 RUN OPAL_REQUIRE_PATCHELF=1 python3 tests/test_linux_compat_elf.py
 RUN python3 packaging/linux-compat/stage.py
 FROM scratch AS artifacts
 COPY --from=runtime-build /compat-root /compat-root
-COPY --from=runtime-build /opt/opal-sources /sources
+COPY --from=runtime-build /opt/bananaflix-sources /sources

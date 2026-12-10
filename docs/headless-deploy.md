@@ -150,7 +150,7 @@ Mount your config so it lands at `/config/opal/`:
 ```
 data/config/opal/config.json   # TMDB key, Jellyfin URL/keys, etc.
 data/config/opal/api.token     # long-lived machine Bearer token
-data/config/opal/setup.token   # one-time first-admin credential (fresh install only)
+data/config/bananaflix/setup.token   # one-time first-admin credential (fresh install only)
 ```
 
 - `config.json` — TMDB / Jellyfin / scraper keys and preferences.
@@ -167,14 +167,14 @@ data/config/opal/setup.token   # one-time first-admin credential (fresh install 
 This is a local operator proof, not an unauthenticated first-visit claim:
 
 1. Start the container and wait for `/health`.
-2. Read `data/config/opal/setup.token` on the Docker host (or run
+2. Read `data/config/bananaflix/setup.token` on the Docker host (or run
    `docker compose -f deploy/docker-compose.yml exec -T opal cat
-   /config/opal/setup.token`). Do not paste it into chat, issue reports, or
+   /config/bananaflix/setup.token`). Do not paste it into chat, issue reports, or
    logs.
 3. Open `http://127.0.0.1:41595/` locally and enter the credential with the new
    admin username and password. For an API client, POST the form fields to
    `/api/auth/register` and send the credential in the dedicated
-   `X-Opal-Setup-Token` header—not in the URL or form body.
+   `X-BananaFlix-Setup-Token` header—not in the URL or form body.
 4. Confirm `setup.token` has disappeared. All later access uses account login
    or the long-lived machine `api.token` as appropriate.
 

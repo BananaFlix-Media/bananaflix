@@ -412,7 +412,7 @@ fn renderRightPane(compact: bool) void {
     });
     defer content.deinit();
 
-    if (state.app.settings_tab == .About) bigTitle("About Opal");
+    if (state.app.settings_tab == .About) bigTitle("About BananaFlix");
 
     if (state.app.settings_tab == .General or
         state.app.settings_tab == .Playback or
@@ -949,7 +949,7 @@ pub fn renderDepsModal() void {
     });
     defer pad.deinit();
 
-    _ = dvui.label(@src(), "Opal works best with these installed:", .{}, .{
+    _ = dvui.label(@src(), "BananaFlix works best with these installed:", .{}, .{
         .color_text = @import("color_compat.zig").wrap(theme.colors.text_primary),
         .margin = .{ .y = theme.spacing.xs },
     });

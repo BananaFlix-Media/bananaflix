@@ -1,4 +1,4 @@
-//! Household profiles (ROADMAP 7.3): several people share one Opal, each with
+//! Household profiles (ROADMAP 7.3): several people share one BananaFlix, each with
 //! their own history, library, favorites, recommendations and sync.
 //!
 //! Design: a profile IS a data directory. The default profile keeps today's
@@ -560,7 +560,7 @@ const posix_c = struct {
     extern "c" fn _NSGetEnviron() *[*:null]?[*:0]u8;
 };
 
-/// Last step of appDeinit: re-execute Opal into the profile chosen by
+/// Last step of appDeinit: re-execute BananaFlix into the profile chosen by
 /// `requestSwitch`. No-op unless a switch was requested. POSIX replaces the
 /// process image (same pid, so supervisors and the live tests keep tracking
 /// it); Windows starts a fresh process and lets this one exit.

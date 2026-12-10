@@ -1,4 +1,4 @@
-//! Continuum handoff (ROADMAP 7.4): move playback between Opals at the exact
+//! Continuum handoff (ROADMAP 7.4): move playback between BananaFlixs at the exact
 //! second.
 //!
 //!   POST /api/handoff          receive: source=&title=&pos=&dur= (form). The

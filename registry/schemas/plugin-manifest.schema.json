@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bananaflix.app/schemas/plugin-manifest-v1.json",
+  "title": "BananaFlix plugin manifest",
+  "description": "Superset understood by the BananaFlix core loader and the registry. The core reads the top-level fields; the bananaflix object carries registry metadata.",
+  "type": "object",
+  "required": ["name", "version", "description", "author"],
+  "additionalProperties": true,
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$", "maxLength": 16 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "allow_unsafe": { "type": "boolean", "default": false },
+    "require": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 1, "maxLength": 48 }
+    },
+    "bananaflix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "id"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9]*(?:[._-][a-z0-9]+)*$", "maxLength": 64 },
+        "license": { "type": "string" },
+        "repository": { "type": "string", "format": "uri" },
+        "homepage": { "type": "string", "format": "uri" },
+        "categories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["movies", "series", "anime", "live-tv", "youtube", "music", "radio", "podcasts", "audiobooks", "books", "manga", "comics", "novels", "subtitles", "metadata", "libraries", "other"]
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["search", "resolve", "trending", "catalog"] }
+        },
+        "requires": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "enum": ["network", "filesystem", "subprocess", "credentials", "device"] }
+        }
+      }
+    }
+  }
+}

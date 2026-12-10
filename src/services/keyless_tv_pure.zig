@@ -1,4 +1,4 @@
-//! Keyless TV tracking: the facts Opal needs about a tracked show (season map,
+//! Keyless TV tracking: the facts BananaFlix needs about a tracked show (season map,
 //! aired frontier, next episode, ended flag) derived from providers that need no
 //! API key, plus the identity rules that keep two different shows apart.
 //!

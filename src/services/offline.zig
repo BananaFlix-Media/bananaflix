@@ -1,5 +1,5 @@
 //! Download for offline (client side, mobile first). Queues files from the
-//! paired Opal server (the first Device sync peer: Settings > Web UI > Device
+//! paired BananaFlix server (the first Device sync peer: Settings > Web UI > Device
 //! sync) or direct http(s) links into `<downloads>/Offline`, within a storage
 //! quota. One transfer runs at a time on a worker; an interrupted transfer
 //! keeps its `.part` file and resumes with an HTTP Range request, and a

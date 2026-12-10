@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build OpalMenubar.app — Swift menubar helper (LSUIElement, no dock icon).
-# Talks to the Opal core over :41595 JSON API. Standalone .app output.
+# Build BananaFlixMenubar.app — Swift menubar helper (LSUIElement, no dock icon).
+# Talks to the BananaFlix core over :41595 JSON API. Standalone .app output.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$ROOT/helper/OpalMenubar/OpalMenubarApp.swift"
-OUT_DIR="$ROOT/dist/OpalMenubar.app"
-VERSION="${OPAL_VERSION:-0.0.1}"
+SRC="$ROOT/helper/BananaFlixMenubar/BananaFlixMenubarApp.swift"
+OUT_DIR="$ROOT/dist/BananaFlixMenubar.app"
+VERSION="${BANANAFLIX_VERSION:-0.0.1}"
 
 command -v swiftc >/dev/null || { echo "[menubar] ERROR: swiftc missing (install Xcode CLT)"; exit 1; }
 [ -f "$SRC" ] || { echo "[menubar] ERROR: $SRC missing"; exit 1; }
@@ -20,11 +20,11 @@ SWIFTC_FLAGS=(-O -parse-as-library)
 if [ "$(uname -m)" = "arm64" ]; then
     SWIFTC_FLAGS+=(-target arm64-apple-macos13.0)
 fi
-swiftc "${SWIFTC_FLAGS[@]}" "$SRC" -o "$OUT_DIR/Contents/MacOS/OpalMenubar"
-chmod +x "$OUT_DIR/Contents/MacOS/OpalMenubar"
+swiftc "${SWIFTC_FLAGS[@]}" "$SRC" -o "$OUT_DIR/Contents/MacOS/BananaFlixMenubar"
+chmod +x "$OUT_DIR/Contents/MacOS/BananaFlixMenubar"
 
 # Bundle resources (menubar icon png variants).
-RES_SRC="$ROOT/helper/OpalMenubar/Resources"
+RES_SRC="$ROOT/helper/BananaFlixMenubar/Resources"
 if [ -d "$RES_SRC" ]; then
     cp "$RES_SRC"/*.png "$OUT_DIR/Contents/Resources/" 2>/dev/null || true
 fi
@@ -35,17 +35,17 @@ cat > "$OUT_DIR/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>Opal Menubar</string>
+    <string>BananaFlix Menubar</string>
     <key>CFBundleName</key>
-    <string>OpalMenubar</string>
+    <string>BananaFlixMenubar</string>
     <key>CFBundleIdentifier</key>
-    <string>com.debpalash.opal.menubar</string>
+    <string>com.salemnopturn.bananaflix.menubar</string>
     <key>CFBundleVersion</key>
     <string>$VERSION</string>
     <key>CFBundleShortVersionString</key>
     <string>$VERSION</string>
     <key>CFBundleExecutable</key>
-    <string>OpalMenubar</string>
+    <string>BananaFlixMenubar</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>LSMinimumSystemVersion</key>

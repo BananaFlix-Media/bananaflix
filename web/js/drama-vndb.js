@@ -80,7 +80,7 @@ function renderDrama(rows, loading = false){
       ${r.poster_path ? `<img src="${esc(dramaPoster(r.poster_path, 'w342'))}" alt="" loading="lazy" decoding="async">` : ''}
       <div class="jf-card-actions">
         <button class="drama-details" data-details="${i}" aria-label="Details">${mediaIcon('info')}</button>
-        <button class="play" data-i="${i}" aria-label="Play on Opal" title="Play on Opal">${mediaIcon('play')}</button>
+        <button class="play" data-i="${i}" aria-label="Play on BananaFlix" title="Play on BananaFlix">${mediaIcon('play')}</button>
       </div>
       <div class="cap" title="${esc(r.name)}">${esc(r.name)}</div>
       <div class="browse-card-meta">

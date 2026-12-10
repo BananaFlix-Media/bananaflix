@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boot and exercise a locally loaded Opal container image.
+# Boot and exercise a locally loaded BananaFlix container image.
 # Usage: scripts/docker-smoke.sh IMAGE EXPECTED_ARCH
 set -euo pipefail
 umask 077
@@ -17,11 +17,11 @@ case "$expected_arch" in
   *) echo "unsupported expected architecture: $expected_arch" >&2; exit 2 ;;
 esac
 
-container="opal-smoke-$$"
-config_volume="opal-smoke-config-$$"
-smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/opal-docker-smoke.XXXXXX")
+container="bananaflix-smoke-$$"
+config_volume="bananaflix-smoke-config-$$"
+smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/bananaflix-docker-smoke.XXXXXX")
 base_url="http://127.0.0.1:${OPAL_SMOKE_PORT:-41595}"
-setup_path=/config/opal/setup.token
+setup_path=/config/bananaflix/setup.token
 setup_token=""
 
 cleanup() {
@@ -46,8 +46,8 @@ docker run -d --name "$container" \
   -p "127.0.0.1:${OPAL_SMOKE_PORT:-41595}:41595" "$image" >/dev/null
 
 echo "── headless binary has no direct GUI dependencies ──"
-docker cp "$container:/usr/local/bin/opal" "$smoke_dir/opal"
-python3 scripts/elf-needed.py "$smoke_dir/opal" > "$smoke_dir/needed.txt"
+docker cp "$container:/usr/local/bin/bananaflix" "$smoke_dir/bananaflix"
+python3 scripts/elf-needed.py "$smoke_dir/bananaflix" > "$smoke_dir/needed.txt"
 cat "$smoke_dir/needed.txt"
 if grep -Eiq 'sdl|libx11|libxext|libgl|libpulse|libasound' "$smoke_dir/needed.txt"; then
   echo "FAIL: GUI libraries crept back into the headless binary." >&2
@@ -101,7 +101,7 @@ if [[ "$setup_mode" != 600 || "$setup_owner" != 10001 ]]; then
   echo "FAIL: $setup_path must be owned by uid 10001 with mode 600; got $setup_owner:$setup_mode" >&2
   exit 1
 fi
-setup_token=$(docker exec "$container" sh -c 'tr -d "\r\n" < /config/opal/setup.token')
+setup_token=$(docker exec "$container" sh -c 'tr -d "\r\n" < /config/bananaflix/setup.token')
 if [[ ! "$setup_token" =~ ^[0-9a-f]{64}$ ]]; then
   echo "FAIL: $setup_path does not contain a 256-bit lowercase-hex credential" >&2
   exit 1
@@ -124,7 +124,7 @@ if grep -Fq "$setup_token" "$smoke_dir/onboarding.log"; then
   echo "FAIL: first-admin credential leaked to container logs" >&2
   exit 1
 fi
-printf 'X-Opal-Setup-Token: %s\n' "$setup_token" > "$smoke_dir/setup-header"
+printf 'X-BananaFlix-Setup-Token: %s\n' "$setup_token" > "$smoke_dir/setup-header"
 
 code=$(curl -sS -o "$smoke_dir/register-without-setup.json" -w '%{http_code}' \
   -X POST --data 'username=ci-admin&password=ci-smoke-pass' \
@@ -146,7 +146,7 @@ if [[ "$code" != 403 ]]; then
   exit 1
 fi
 code=$(curl -sS -o "$smoke_dir/register-dns-host.json" -w '%{http_code}' \
-  -X POST -H "@$smoke_dir/setup-header" -H 'Host: opal.example' \
+  -X POST -H "@$smoke_dir/setup-header" -H 'Host: bananaflix.example' \
   --data 'username=ci-dns-host&password=ci-smoke-pass' \
   "$base_url/api/auth/register")
 if [[ "$code" != 403 ]]; then
@@ -168,7 +168,7 @@ if ! python3 -c 'import json,sys; assert json.load(open(sys.argv[1], encoding="u
   echo "FAIL: registration did not return the cookie-session success contract" >&2
   exit 1
 fi
-if ! grep -q 'opal_session' "$smoke_dir/session.cookies"; then
+if ! grep -q 'bananaflix_session' "$smoke_dir/session.cookies"; then
   echo "FAIL: registration did not issue a browser session cookie" >&2
   exit 1
 fi
@@ -199,7 +199,7 @@ grep -q '"entries"' "$smoke_dir/logs.json"
 curl -fsS "$base_url/" -o "$smoke_dir/index.html"
 # Always grep downloaded files. `curl | grep -q` fails intermittently under
 # pipefail when grep finds an early match and closes curl's pipe (curl exit 23).
-grep -qiE 'opal|<!doctype' "$smoke_dir/index.html"
+grep -qiE 'bananaflix|<!doctype' "$smoke_dir/index.html"
 
 docker logs "$container" > "$smoke_dir/container.log" 2>&1
 if grep -Fq "$setup_token" "$smoke_dir/container.log"; then

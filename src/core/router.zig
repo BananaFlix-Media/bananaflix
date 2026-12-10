@@ -28,7 +28,7 @@ pub const Route = enum {
     plugins,
     system,
     /// Agents — coding agents (and a shell) in an embedded terminal, already
-    /// connected to Opal's tools.
+    /// connected to BananaFlix's tools.
     agents,
     connect,
     library,

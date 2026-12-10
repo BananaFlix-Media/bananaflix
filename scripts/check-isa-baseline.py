@@ -8,7 +8,7 @@ in whatever ISA the build machine happened to have. GitHub's runner pool is
 heterogeneous, so the same source and the same Zig version produce different
 machine code from one release to the next.
 
-That is not hypothetical. Opal v0.6.0 and v0.6.1 were built from the same Zig
+That is not hypothetical. BananaFlix v0.6.0 and v0.6.1 were built from the same Zig
 0.16.0 with the same command; v0.6.1 landed on a runner with AVX-512 and the
 published Linux binary carried AVX-512 in 241 symbols (`kmovd`, `vpternlogq`,
 `vpermt2b`), where v0.6.0 had exactly zero. Every CPU without AVX-512 — all Zen

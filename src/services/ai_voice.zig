@@ -262,7 +262,7 @@ pub fn preWarmServers() void {
 /// ensure* helpers skip the multi-second spawn-and-wait (and avoid leaving an
 /// idle python process) when the optional voice deps aren't installed.
 /// The bin/*.py helpers sit next to the project in dev, but inside
-/// Contents/Resources once installed as Opal.app — where a /Applications launch
+/// Contents/Resources once installed as BananaFlix.app — where a /Applications launch
 /// has CWD "/" and every bare "bin/…" path misses. Resolve existence against the
 /// bundled resource root; spawns pair this with `child.cwd = state.resourceRoot()`
 /// so the relative argv still resolves (same idiom as resolver.zig's nova2.py).

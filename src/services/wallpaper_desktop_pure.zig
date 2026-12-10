@@ -87,10 +87,10 @@ pub const mac_script =
 pub const windows_script =
     \\param([string]$WallpaperPath,[string]$Placement)
     \\$ErrorActionPreference='Stop'
-    \\Add-Type 'using System; using System.Runtime.InteropServices; public class OpalWallpaper { [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool SystemParametersInfo(uint a,uint b,string p,uint f); }'
+    \\Add-Type 'using System; using System.Runtime.InteropServices; public class BananaFlixWallpaper { [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool SystemParametersInfo(uint a,uint b,string p,uint f); }'
     \\Set-ItemProperty 'HKCU:\Control Panel\Desktop' WallpaperStyle $(if($Placement -eq 'fill'){'10'}else{'6'})
     \\Set-ItemProperty 'HKCU:\Control Panel\Desktop' TileWallpaper '0'
-    \\if(-not [OpalWallpaper]::SystemParametersInfo(20,0,$WallpaperPath,3)){throw 'Windows rejected wallpaper'}
+    \\if(-not [BananaFlixWallpaper]::SystemParametersInfo(20,0,$WallpaperPath,3)){throw 'Windows rejected wallpaper'}
 ;
 test "desktop routing does not claim GNOME or KDE Wayland animation support" {
     try std.testing.expectEqual(Backend.gnome, linuxBackend("ubuntu:GNOME", "wayland", false));

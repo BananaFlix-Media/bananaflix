@@ -10,7 +10,7 @@ const settingRow = settings.settingRow;
 
 pub fn renderGeneralTab() void {
     // ── Interface ── (whitespace-separated, no card chrome)
-    sectionHeader("Interface", "Customize how Opal looks and feels", 10, @src());
+    sectionHeader("Interface", "Customize how BananaFlix looks and feels", 10, @src());
     @import("../locale_picker.zig").render();
 
     // UI Scale — Auto is the default and never drops below 1.0×. DVUI handles
@@ -55,11 +55,11 @@ pub fn renderGeneralTab() void {
 
     if (comptime @import("builtin").os.tag == .macos) {
         const before = state.app.unified_titlebar;
-        components.toggleRow(@src(), "Unified title bar", "Put Opal's top bar inside the macOS title bar. Takes effect after restart", &state.app.unified_titlebar);
+        components.toggleRow(@src(), "Unified title bar", "Put BananaFlix's top bar inside the macOS title bar. Takes effect after restart", &state.app.unified_titlebar);
         if (state.app.unified_titlebar != before) state.markConfigDirty();
     } else if (comptime !@import("../../core/platform_pure.zig").mobile) {
         const before = state.app.custom_titlebar;
-        components.toggleRow(@src(), "Integrated title bar", "Window controls in Opal's top bar. Off uses the system title bar. Takes effect after restart", &state.app.custom_titlebar);
+        components.toggleRow(@src(), "Integrated title bar", "Window controls in BananaFlix's top bar. Off uses the system title bar. Takes effect after restart", &state.app.custom_titlebar);
         if (state.app.custom_titlebar != before) state.markConfigDirty();
     }
 
@@ -178,7 +178,7 @@ pub fn renderGeneralTab() void {
     }
 
     // ── TMDB Integration ──
-    sectionHeader("TMDB (Advanced, optional)", "Not needed: Opal loads movies, TV, calendars and subtitles without it", 14, @src());
+    sectionHeader("TMDB (Advanced, optional)", "Not needed: BananaFlix loads movies, TV, calendars and subtitles without it", 14, @src());
 
     settingRow("TMDB key", 140, @src());
     {
@@ -203,7 +203,7 @@ pub fn renderGeneralTab() void {
             state.markConfigDirty();
         }
         _ = dvui.label(@src(), "{s}", .{if (tmdb_was_default and !tmdb_changed)
-            "Using Opal's built-in key — paste your own to override."
+            "Using BananaFlix's built-in key — paste your own to override."
         else
             "Advanced, optional. Only adds richer metadata (cast, extra artwork, trailers). Everything works without it."}, .{
             .id_extra = 143,
@@ -238,7 +238,7 @@ pub fn renderGeneralTab() void {
             state.markConfigDirty();
         }
         _ = dvui.label(@src(), "{s}", .{if (omdb_was_default and !omdb_changed)
-            "Using Opal's built-in key — paste your own to override."
+            "Using BananaFlix's built-in key — paste your own to override."
         else if (has_omdb)
             "Key set — IMDb / RT / Metacritic scores show on movie & show pages."
         else
@@ -270,7 +270,7 @@ pub fn renderGeneralTab() void {
         _ = dvui.label(@src(), "{s}", .{if (state.app.tvdb_api_key_len > 0)
             "Key set — TheTVDB fills shows and seasons TMDB is missing."
         else
-            "Leave blank to disable. No key ships with Opal."}, .{
+            "Leave blank to disable. No key ships with BananaFlix."}, .{
             .id_extra = 163,
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
             .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = 0 },

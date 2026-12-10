@@ -20,10 +20,10 @@ fn copy(out: []u8, len: *usize, s: []const u8) void {
 }
 
 pub fn searchUrl(out: []u8, base: []const u8, query: []const u8, limit: usize, offset: u32) ?[]const u8 {
-    if (query.len == 0) return std.fmt.bufPrint(out, "{s}/v1/tracks/trending?limit={d}&offset={d}&app_name=Opal", .{ std.mem.trimEnd(u8, base, "/"), limit, offset }) catch null;
+    if (query.len == 0) return std.fmt.bufPrint(out, "{s}/v1/tracks/trending?limit={d}&offset={d}&app_name=BananaFlix", .{ std.mem.trimEnd(u8, base, "/"), limit, offset }) catch null;
     var enc: [768]u8 = undefined;
     const n = cp.percentEncodeQuery(query, &enc);
-    return std.fmt.bufPrint(out, "{s}/v1/tracks/search?query={s}&limit={d}&offset={d}&app_name=Opal", .{ std.mem.trimEnd(u8, base, "/"), enc[0..n], limit, offset }) catch null;
+    return std.fmt.bufPrint(out, "{s}/v1/tracks/search?query={s}&limit={d}&offset={d}&app_name=BananaFlix", .{ std.mem.trimEnd(u8, base, "/"), enc[0..n], limit, offset }) catch null;
 }
 
 pub fn parseTrack(item: std.json.Value, base: []const u8) ?mp.MusicSong {
@@ -44,7 +44,7 @@ pub fn parseTrack(item: std.json.Value, base: []const u8) ?mp.MusicSong {
     if (cover.len == 0) cover = string(field(artwork, "1000x1000"));
     if (cover.len == 0) cover = string(field(field(field(item, "user"), "profile_picture"), "150x150"));
     copy(&row.cover, &row.cover_len, cover);
-    const url = std.fmt.bufPrint(&row.play_url, "{s}/v1/tracks/{s}/stream?app_name=Opal", .{ std.mem.trimEnd(u8, base, "/"), id }) catch return null;
+    const url = std.fmt.bufPrint(&row.play_url, "{s}/v1/tracks/{s}/stream?app_name=BananaFlix", .{ std.mem.trimEnd(u8, base, "/"), id }) catch return null;
     row.play_url_len = url.len;
     row.download_allowed = truth(field(item, "is_downloadable"));
     return row;
@@ -55,7 +55,7 @@ test "Audius only returns available public streams and artist download permissio
     var parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, body, .{});
     defer parsed.deinit();
     const row = parseTrack(parsed.value, "https://api.test").?;
-    try std.testing.expectEqualStrings("https://api.test/v1/tracks/abc12/stream?app_name=Opal", row.play_url[0..row.play_url_len]);
+    try std.testing.expectEqualStrings("https://api.test/v1/tracks/abc12/stream?app_name=BananaFlix", row.play_url[0..row.play_url_len]);
     try std.testing.expect(!row.download_allowed);
     try parsed.value.object.put(std.testing.allocator, "stream_conditions", .{ .bool = true });
     try std.testing.expect(parseTrack(parsed.value, "https://api.test") == null);
@@ -63,7 +63,7 @@ test "Audius only returns available public streams and artist download permissio
 
 test "Audius query encoding and remote ID validation" {
     var out: [1024]u8 = undefined;
-    try std.testing.expectEqualStrings("https://api.test/v1/tracks/search?query=a%26b&limit=30&offset=30&app_name=Opal", searchUrl(&out, "https://api.test/", "a&b", 30, 30).?);
+    try std.testing.expectEqualStrings("https://api.test/v1/tracks/search?query=a%26b&limit=30&offset=30&app_name=BananaFlix", searchUrl(&out, "https://api.test/", "a&b", 30, 30).?);
     var parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"id\":\"../secret\",\"title\":\"bad\",\"is_streamable\":true}", .{});
     defer parsed.deinit();
     try std.testing.expect(parseTrack(parsed.value, "https://api.test") == null);

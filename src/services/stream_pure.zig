@@ -1,5 +1,5 @@
 //! Pure decision logic for Continuum (ROADMAP 7.4): on-demand streaming of
-//! local media to browsers/phones/peers, and playback handoff between Opals.
+//! local media to browsers/phones/peers, and playback handoff between BananaFlixs.
 //!
 //! No io_global / db / state reach — this file unit-tests standalone and the
 //! production code in stream_session.zig and handoff.zig routes through it:

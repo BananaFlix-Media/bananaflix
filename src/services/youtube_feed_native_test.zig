@@ -130,7 +130,7 @@ const Harness = struct {
     pointer: ?dvui.Point.Physical = null,
 
     fn init(self: *Harness, width: u32, height: u32) !void {
-        self.backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = @floatFromInt(height) }, .vsync = false, .title = "Opal YouTube feed benchmark", .hidden = true });
+        self.backend = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-fixture", .persist_window_geometry = false, .size = .{ .w = @floatFromInt(width), .h = @floatFromInt(height) }, .vsync = false, .title = "BananaFlix YouTube feed benchmark", .hidden = true });
         self.window = try dvui.Window.init(@src(), alloc, self.backend.backend(), .{});
         self.frame = 0;
         self.pending_seed = null;

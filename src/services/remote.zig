@@ -102,7 +102,7 @@ fn tokenPath(buf: []u8) []const u8 {
 pub fn setupTokenPath(buf: []u8) []const u8 {
     var dir_buf: [512]u8 = undefined;
     const dir = paths_mod.configDir(&dir_buf);
-    return std.fmt.bufPrint(buf, "{s}/setup.token", .{dir}) catch "/tmp/opal_setup.token";
+    return std.fmt.bufPrint(buf, "{s}/setup.token", .{dir}) catch "/tmp/bananaflix_setup.token";
 }
 
 fn isHexAll(s: []const u8) bool {
@@ -467,7 +467,7 @@ pub fn start() void {
 /// Loopback-only companion listener, ALWAYS on, serving exactly two routes:
 /// `/api/scrape` and `/api/open`.
 ///
-/// The nova2 Python engines reach Opal's anti-detect browser over HTTP because
+/// The nova2 Python engines reach BananaFlix's anti-detect browser over HTTP because
 /// they run in a child process. Hanging that on `start()` tied it to Settings ›
 /// Web Remote, which is off by default — so the bot-wall fallback that gets
 /// `1337x` and `uindex` off zero was itself off by default, and turning it on
@@ -703,13 +703,13 @@ fn serverLoop() void {
     // Auth: bearer token from account login (/api/auth) or the api.token file.
     const ip = effectiveBindMode().address();
     const addr = std.Io.net.IpAddress.parseIp4(ip, port) catch return;
-    // std's reuse_address also sets SO_REUSEPORT, so a second Opal would bind
+    // std's reuse_address also sets SO_REUSEPORT, so a second BananaFlix would bind
     // this port silently and the kernel would split requests between the two.
     // Worse, stop()'s wake-up connect could land on the other process and leave
     // this accept() blocked until the 5s shutdown deadline force-exits. Both
     // bind modes answer on loopback, so probe there first.
     if (portAlreadyServed()) {
-        logs.pushLog("error", "remote", "Web UI port is already in use (another Opal running?) — web UI and API disabled for this instance", true);
+        logs.pushLog("error", "remote", "Web UI port is already in use (another BananaFlix running?) — web UI and API disabled for this instance", true);
         running.store(false, .release);
         return;
     }
@@ -973,7 +973,7 @@ fn handleRequest(stream: std.Io.net.Stream, client_key: u64) !void {
     }
 
     // Continuum stream fetches carrying a signed per-session token in the path
-    // (a TV / peer Opal without the account token). Untokenized stream paths
+    // (a TV / peer BananaFlix without the account token). Untokenized stream paths
     // fall through to normal API auth below.
     if (@import("stream_session.zig").handlePublic(stream, method, path, request)) return;
 
@@ -1068,10 +1068,10 @@ fn handleRequest(stream: std.Io.net.Stream, client_key: u64) !void {
                     setup_headers_valid = false;
                     break :blk null;
                 };
-                const presented_setup = requestHeader(request, "x-opal-setup-token") catch blk: {
+                const presented_setup = (requestHeader(request, "x-bananaflix-setup-token") catch null) orelse (requestHeader(request, "x-opal-setup-token") catch blk: {
                     setup_headers_valid = false;
                     break :blk null;
-                };
+                });
                 // Always execute the fixed-work credential comparison, even
                 // when Host/Origin is invalid, so request-policy failures do
                 // not become a setup-token timing oracle.
@@ -1163,7 +1163,7 @@ fn handleRequest(stream: std.Io.net.Stream, client_key: u64) !void {
     }
 
     // Anti-block fetch, exposed to local automation and — the reason it exists —
-    // to the nova2 Python engines, which have no way to reach Opal's anti-detect
+    // to the nova2 Python engines, which have no way to reach BananaFlix's anti-detect
     // browser from their own process. `uindex` and `one337x` answer 403 to a
     // plain urllib GET (measured: 1337x.to 403 on 7 of 10 tries), and no retry
     // policy can fix a bot wall. scrape_fetch already defeats exactly that for
@@ -1254,7 +1254,35 @@ fn handleOpenQuery(query: []const u8) void {
     }
 }
 
+/// Public entry point. The v1 facade rewrites before delegating to the
+/// inherited handler, so permissions and validation stay in one place.
 fn handleApi(stream: std.Io.net.Stream, api_path: []const u8, query: []const u8, request: []const u8, principal: access_pure.Principal, presented: []const u8) void {
+    const method_end = std.mem.indexOfScalar(u8, request, ' ') orelse 0;
+    const method = request[0..method_end];
+    var rewrite_buf: [512]u8 = undefined;
+    if (std.mem.startsWith(u8, api_path, "/v1/") or std.mem.eql(u8, api_path, "/v1")) {
+        const v1 = @import("api_v1_pure.zig");
+        if (v1.isMeta(api_path)) {
+            if (!requireMethod(stream, method, "GET")) return;
+            var meta_buf: [2048]u8 = undefined;
+            const json = v1.metaJson(&meta_buf, @import("../core/app_meta.zig").version) catch {
+                sendJsonStatus(stream, "500 Internal Server Error", "{\"error\":\"could not render API metadata\"}");
+                return;
+            };
+            sendJson(stream, json);
+            return;
+        }
+        const mapped = v1.rewrite(api_path, &rewrite_buf) orelse {
+            sendJsonStatus(stream, "404 Not Found", v1.unknown);
+            return;
+        };
+        handleApiResolved(stream, mapped, query, request, principal, presented);
+        return;
+    }
+    handleApiResolved(stream, api_path, query, request, principal, presented);
+}
+
+fn handleApiResolved(stream: std.Io.net.Stream, api_path: []const u8, query: []const u8, request: []const u8, principal: access_pure.Principal, presented: []const u8) void {
     // The POST body, for the routes that take credentials. credParam() reads it
     // ahead of the query string so a debrid key or a GitHub token can be sent
     // where it will not be logged as part of a URL.
@@ -1504,7 +1532,7 @@ fn handleApi(stream: std.Io.net.Stream, api_path: []const u8, query: []const u8,
         @import("remote_sync_api.zig").handle(stream, method, query, body);
         return;
     }
-    // Suwayomi: the manga extension server Opal can run for you. GET reports
+    // Suwayomi: the manga extension server BananaFlix can run for you. GET reports
     // status; POST takes ?action=start|stop.
     if (std.mem.eql(u8, api_path, "/suwayomi")) {
         @import("remote_suwayomi_api.zig").handle(stream, method, query, body);
@@ -1553,7 +1581,7 @@ fn handleApi(stream: std.Io.net.Stream, api_path: []const u8, query: []const u8,
         return;
     }
     if (std.mem.eql(u8, api_path, "/source/config")) return @import("remote_custom_sources_api.zig").handle(stream, method, query, body);
-    // "Add this site as an Opal source" — the extension detects the manga/novel
+    // "Add this site as an BananaFlix source" — the extension detects the manga/novel
     // framework a page uses and installs it as a source in one click. framework
     // ∈ {madara,mangathemesia,heancms,madara_novel,lightnovelwp,readwn} maps 1:1
     // to the source_config id each engine reads; base is the site origin.
@@ -1587,7 +1615,7 @@ fn handleApi(stream: std.Io.net.Stream, api_path: []const u8, query: []const u8,
         return;
     }
     // Scrape/ingest from the browser extension: route a page's media/article/
-    // chapter data into Opal. Body fields arrive as query params (the server
+    // chapter data into BananaFlix. Body fields arrive as query params (the server
     // reads the request line + headers, not a JSON body) — see /api/open. The
     // URL (page/media URL, or the first chapter) is dispatched through the same
     // UI-thread hand-off as /open so it runs the full browser.loadContent path.
@@ -1936,7 +1964,7 @@ fn sendJsonUnlockPlayers(stream: std.Io.net.Stream, json: []const u8, lock_held:
 ///
 /// Body is returned as-is with `text/plain` — the caller is a scraper parsing
 /// HTML/JSON, and text/plain keeps a browser from ever rendering a scraped page
-/// as live markup from Opal's own origin. 502 when nothing could be fetched, so
+/// as live markup from BananaFlix's own origin. 502 when nothing could be fetched, so
 /// the caller can tell "walled and unrecoverable" from "empty page".
 fn handleScrape(stream: std.Io.net.Stream, query: []const u8) void {
     handleScrapeBody(stream, query, null);

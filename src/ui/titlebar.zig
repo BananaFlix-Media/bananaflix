@@ -1,6 +1,6 @@
 //! Custom (client-side) window title bar.
 //!
-//! Replaces the OS-native title bar with an in-app one that matches Opal's
+//! Replaces the OS-native title bar with an in-app one that matches BananaFlix's
 //! chrome: the window is made borderless and this module draws a slim bar with
 //! the app name (left) and minimize / maximize-restore / close controls
 //! (right). Dragging and edge-resizing are handled by the OS via
@@ -113,7 +113,7 @@ fn playerOverlay() bool {
 
 /// Whether the custom (borderless) title bar is active: Windows and desktop
 /// Linux/BSD. macOS keeps its native traffic lights; with the unified title
-/// bar they float over the left of Opal's top row instead (see inlineBand).
+/// bar they float over the left of BananaFlix's top row instead (see inlineBand).
 pub fn active() bool {
     return (is_windows or is_unix_desktop) and state.app.custom_titlebar;
 }
@@ -248,10 +248,10 @@ pub fn windowTitle(out: *[300]u8, player: ?*@import("../player/player.zig").Medi
         if (player) |p| {
             var buf: [256]u8 = undefined;
             const title = @import("../core/text.zig").safeUtf8Buf(p.playbackDisplayTitle(&buf), &buf);
-            if (title.len > 0) return @import("opal-fmt").bufPrintZ(out, "{s} - Opal", .{title}) catch unreachable;
+            if (title.len > 0) return @import("opal-fmt").bufPrintZ(out, "{s} - BananaFlix", .{title}) catch unreachable;
         }
     }
-    return "Opal";
+    return "BananaFlix";
 }
 
 /// SDL hit-test: map a point to drag / resize / normal. The geometry lives in
@@ -416,13 +416,13 @@ pub fn render() void {
         });
         defer left.deinit();
         _ = dvui.image(@src(), .{
-            .source = .{ .imageFile = .{ .bytes = @embedFile("opal_logo_64.png"), .name = "opal-brand" } },
+            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "opal-brand" } },
         }, .{
             .min_size_content = .{ .w = 16, .h = 16 },
             .max_size_content = .{ .w = 16, .h = 16 },
             .gravity_y = 0.5,
         });
-        _ = dvui.label(@src(), "Opal", .{}, .{
+        _ = dvui.label(@src(), "BananaFlix", .{}, .{
             .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
             .gravity_y = 0.5,
             .margin = .{ .x = 8, .y = 0, .w = 0, .h = 0 },

@@ -13,7 +13,7 @@ extern fn opal_ios_metadata() void;
 extern fn opal_ios_prepare_environment() void;
 fn appOptions() dvui.App.StartOptions {
     opal_ios_metadata();
-    return .{ .org = "debpalash", .app = "Opal", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "Opal", .persist_window_geometry = false };
+    return .{ .org = "debpalash", .app = "BananaFlix", .size = .{ .w = 400, .h = 700 }, .min_size = .{ .w = 250, .h = 350 }, .title = "BananaFlix", .persist_window_geometry = false };
 }
 
 // NOTE: this is a static lib (like the Android example), so zig's start.zig never runs and
@@ -92,7 +92,7 @@ fn iosPanic(message: []const u8, _: ?usize) noreturn {
 }
 fn iosLog(comptime _: std.log.Level, comptime _: @EnumLiteral(), comptime format: []const u8, args: anytype) void {
     var buffer: [2048]u8 = undefined;
-    const text = std.fmt.bufPrint(&buffer, format, args) catch "Opal log truncated";
+    const text = std.fmt.bufPrint(&buffer, format, args) catch "BananaFlix log truncated";
     opal_ios_log(text.ptr, text.len);
 }
 pub const std_options: std.Options = .{

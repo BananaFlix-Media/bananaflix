@@ -1,11 +1,11 @@
-name: opal
+name: bananaflix
 arch: amd64
 platform: linux
 version: "${VERSION}"
-maintainer: "Palash <via github.com/debpalash>"
-homepage: "https://github.com/OpalPlayer/OpalPlayer"
+maintainer: "BananaFlix contributors"
+homepage: "https://github.com/salemnopturn/bananaflix"
 license: "GPL-3.0-only"
-description: "Opal media suite — private runtime for Ubuntu 20.04 and newer."
+description: "BananaFlix media suite — private compatibility runtime for Ubuntu 20.04 and newer."
 contents:
   - src: compat-artifacts/compat-root/usr/
     dst: /usr/

@@ -1,4 +1,4 @@
-const CACHE = 'opal-shell-v16';
+const CACHE = 'bananaflix-shell-v17';
 const SHELL = [
   '/',
   '/index.html',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', event => {
         if (response.ok) await (await caches.open(CACHE)).put('/index.html', response.clone());
         return response;
       }).catch(async () => (await caches.match('/index.html')) || new Response(
-        '<h1>Opal is offline</h1><p>Reconnect to your Opal server and retry.</p>',
+        '<h1>BananaFlix is offline</h1><p>Reconnect to your BananaFlix server and retry.</p>',
         { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
       ))
     );

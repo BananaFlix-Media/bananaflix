@@ -6,8 +6,8 @@
 #   docker compose -f deploy/docker-compose.yml up --build -d
 #
 # First-admin creation is deliberately a local-operator action. Read the
-# owner-only data/config/opal/setup.token file and paste it into the local web
-# setup form, or send it in the X-Opal-Setup-Token registration header. The
+# owner-only data/config/bananaflix/setup.token file and paste it into the local web
+# setup form, or send it in the X-BananaFlix-Setup-Token registration header. The
 # one-time file is deleted after successful registration; logs print its path,
 # never its value.
 services:
@@ -33,7 +33,7 @@ services:
     # `../data/config:/config` form). Prepare them with the install/chown above.
     volumes:
       # config.json, opal.db, api.token and the one-time setup.token land
-      # under /config/opal/ (XDG_CONFIG_HOME=/config); setup.token is 0600.
+      # under /config/bananaflix/ (XDG_CONFIG_HOME=/config); setup.token is 0600.
       - type: bind
         source: ../data/config
         target: /config

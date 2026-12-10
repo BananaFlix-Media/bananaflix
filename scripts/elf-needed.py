@@ -7,7 +7,7 @@ the headless server binary declares no GUI dependency.
 Why not `ldd`: ldd resolves the whole TRANSITIVE closure, and libmpv legitimately
 pulls in SDL2, X11, GL and friends. An `ldd | grep -q sdl` gate can therefore
 never come back clean, and it failed the moment the image actually built. What
-S1 claims is narrower and checkable — what *opal itself* links against.
+S1 claims is narrower and checkable — what *bananaflix itself* links against.
 
 Expected output for the headless build:
     libmpv.so.2, libsqlite3.so.0, libtorrent_wrapper.so, libm.so.6, libc.so.6

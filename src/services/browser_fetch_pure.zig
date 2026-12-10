@@ -1,18 +1,18 @@
 //! Fetching a page through the user's own browser (docs/browser-integration.md,
 //! section 14): the pure rules.
 //!
-//! Opal queues a request, the paired browser long-polls for it, does `fetch()`
+//! BananaFlix queues a request, the paired browser long-polls for it, does `fetch()`
 //! with the user's real cookies for an origin the USER allowed in the extension,
 //! and posts the text back. Nothing here does I/O: the queue is a fixed array
 //! driven by explicit timestamps, so the limits are unit tested.
 //!
 //! Who decides what:
-//!   * Opal (this file): the URL must be http(s) with no credentials, bounded
+//!   * BananaFlix (this file): the URL must be http(s) with no credentials, bounded
 //!     size, no control characters; one queue of at most `MAX_QUEUE` jobs; each
 //!     job has a deadline; only the browser that claimed a job may answer it;
 //!     what comes back must be text and at most `MAX_RESULT` bytes.
 //!   * The extension: whether the origin is allowed (a list only the user edits),
-//!     and whether a private-network target was explicitly allowed. Opal cannot
+//!     and whether a private-network target was explicitly allowed. BananaFlix cannot
 //!     see that list, so a denial arrives as an error code, never as a guess.
 
 const std = @import("std");
@@ -213,7 +213,7 @@ pub fn textContentType(ct_in: []const u8) bool {
     return false;
 }
 
-/// The browser says what it fetched, and Opal does not take that on trust: a
+/// The browser says what it fetched, and BananaFlix does not take that on trust: a
 /// body with a NUL in its first 4 KB is not text.
 pub fn looksLikeText(body: []const u8) bool {
     const head = body[0..@min(body.len, 4096)];

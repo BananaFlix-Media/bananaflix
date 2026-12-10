@@ -1,5 +1,5 @@
 param(
-    [string]$Binary = "$env:LOCALAPPDATA\Opal\opal.exe",
+    [string]$Binary = "$env:LOCALAPPDATA\BananaFlix\bananaflix.exe",
     [Parameter(Mandatory = $true)][string]$Media,
     [ValidateRange(1, 20)][int]$Runs = 5,
     [ValidateRange(1, 60)][int]$TimeoutSeconds = 15,
@@ -14,10 +14,10 @@ $mediaTarget = if ([Uri]::IsWellFormedUriString($Media, [UriKind]::Absolute)) {
 } else {
     (Resolve-Path -LiteralPath $Media).Path
 }
-$timingLog = Join-Path $env:APPDATA 'opal\timing.log'
+$timingLog = Join-Path $env:APPDATA 'bananaflix\timing.log'
 
-$running = @(Get-Process -Name opal -ErrorAction SilentlyContinue)
-if ($running.Count -ne 0) { throw 'Close Opal before measuring playback.' }
+$running = @(Get-Process -Name bananaflix -ErrorAction SilentlyContinue)
+if ($running.Count -ne 0) { throw 'Close BananaFlix before measuring playback.' }
 
 $samples = [System.Collections.Generic.List[double]]::new()
 for ($run = 1; $run -le $Runs; $run++) {
@@ -35,7 +35,7 @@ for ($run = 1; $run -le $Runs; $run++) {
 
     while ([DateTime]::UtcNow -lt $deadline) {
         Start-Sleep -Milliseconds 10
-        if ($process.HasExited) { throw "Opal exited during playback run $run." }
+        if ($process.HasExited) { throw "BananaFlix exited during playback run $run." }
         if (-not (Test-Path -LiteralPath $timingLog)) { continue }
         $item = Get-Item -LiteralPath $timingLog
         if ($item.LastWriteTimeUtc -le $before) { continue }
@@ -45,7 +45,7 @@ for ($run = 1; $run -le $Runs; $run++) {
 
     if ($timingText -notmatch 'first-frame: trigger\+([0-9]+)ms') {
         if ($KeepOpenOnFailure) {
-            Write-Output "Opal PID $($process.Id) kept open after missing first-frame milestone."
+            Write-Output "BananaFlix PID $($process.Id) kept open after missing first-frame milestone."
             exit 2
         }
         if (-not $process.HasExited) { $process.Kill() }

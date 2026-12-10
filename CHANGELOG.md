@@ -12,6 +12,18 @@ match the tag exactly.
 
 ## Unreleased
 
+## v0.10.0 — 2026-12-10
+
+- **The BananaFlix identity.** New product name, official banana-with-3D-glasses icon, mascot, window title, About page, web companion, desktop entry and package identity. OpalPlayer remains the credited playback core.
+- **Português (Brasil).** Complete pt-BR interface table, selected automatically from the system language and available in Settings.
+- **BananaFlix brand theme.** A dark banana-yellow/violet preset with the inherited theme cycles and a compile-time contrast gate.
+- **Source and plugin SDK.** `sdk/python` ships manifest validation, deterministic tree digests, a stdio runtime, registry index building, Ed25519 envelope verification and the `bfx` CLI.
+- **Registry foundation.** Versioned JSON schemas for manifests, indexes and signed envelopes, plus a publishing policy and a deliberately empty development index.
+- **Versioned API.** `/api/v1` exposes a documented, permission-preserving facade over the inherited core routes, with `/api/v1/meta` and an OpenAPI 3.1 contract.
+- **Data migration.** Settings, history and profiles from Opal/zigzag directories are copied into the BananaFlix config directory without overwriting an existing BananaFlix profile.
+
+Pre-release: platform packages and signing are still being validated. See `docs/release/RELEASE_READINESS.md`.
+
 ## v0.9.10 — 2026-12-06
 
 - **Pages that build their content with JavaScript.** On Apple silicon Macs, Opal ships a built-in Lightpanda renderer, on by default. When a Standard Ebooks or Wuxia novel listing comes back empty, Opal renders the page and reads it again. Turn it off under Settings → Network.

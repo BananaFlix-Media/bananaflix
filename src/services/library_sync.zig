@@ -107,7 +107,7 @@ pub fn pull(peer_raw: []const u8, token: []const u8, since: i64, expected_device
             return if (ok_pages == 0) null else res;
         };
         if (d.version < sync_pure.PROTOCOL) {
-            logs.pushLog("warn", "sync", "library pull: the other device runs an older Opal - update it", true);
+            logs.pushLog("warn", "sync", "library pull: the other device runs an older BananaFlix - update it", true);
             return if (ok_pages == 0) null else res;
         }
         if (ok_pages == 0 and !res.restarted and sync_pure.needRestart(since, expected_device, d.deviceId(), d.next_seq)) {

@@ -648,7 +648,7 @@ function renderAbs(d){
     const html = `<div class="hint">${esc(audio.title || 'Audio files')} · ${audio.returned || 0} available of ${audio.total || 0}</div>`
       + (audio.complete_book ? '<div class="hint">Book tracks advance automatically and resume across files.</div><button class="more" id="abs-play-book">Play book from saved position</button>' : '<div class="hint">Choose an individual audio file or podcast episode.</div>')
       + (audio.loading ? '<div class="empty"><span class="spin"></span> Loading audio files…</div>' : tracks.map(track =>
-        `<div class="result"><div class="t">${esc(track.title)}</div><div class="m"><span class="src">${track.episode ? 'Podcast episode' : 'Audio track'}</span><button class="play" data-audio="${track.index}">Play on Opal</button></div></div>`).join('')
+        `<div class="result"><div class="t">${esc(track.title)}</div><div class="m"><span class="src">${track.episode ? 'Podcast episode' : 'Audio track'}</span><button class="play" data-audio="${track.index}">Play on BananaFlix</button></div></div>`).join('')
         || '<div class="empty">No playable audio files found.</div>');
     const changed = setSafeHtml(target, html);
     if ($('abs-play-book')) $('abs-play-book').onclick = async () => {
@@ -660,7 +660,7 @@ function renderAbs(d){
         button.disabled = true;
         try {
           await apiMutation('/abs/audio?idx=' + encodeURIComponent(button.dataset.audio) + '&generation=' + encodeURIComponent(audio.generation));
-          button.textContent = 'Sent'; toast('Playing selected audio file on Opal');
+          button.textContent = 'Sent'; toast('Playing selected audio file on BananaFlix');
         } catch (error) { button.disabled = false; toast(error.message || 'Could not play this audio file'); }
       };
     });
@@ -826,7 +826,7 @@ function renderPlex(d){
         ${browsing && !r.folder ? `<button class="plex-watched" data-id="${esc(r.id || '')}" data-enabled="${!r.played}" aria-label="${r.played ? 'Mark unwatched' : 'Mark watched'}" title="${r.played ? 'Mark unwatched' : 'Mark watched'}">${r.played ? '&#10003;' : '&#9675;'}</button>` : ''}
         ${browsing && !r.folder ? `<select class="plex-rating" data-id="${esc(r.id || '')}" aria-label="Rate ${esc(r.title)}">${plexRatingOptions(r.rating)}</select>` : ''}
         ${browsing ? `<button class="plex-details" data-i="${i}">Details</button>` : ''}
-        <button class="play" data-i="${i}" data-id="${browsing ? esc(r.id || '') : ''}">${browsing ? (r.folder ? 'Open' : (r.progress && !r.played ? 'Resume on Opal' : 'Play on Opal')) : 'Open'}</button></div>
+        <button class="play" data-i="${i}" data-id="${browsing ? esc(r.id || '') : ''}">${browsing ? (r.folder ? 'Open' : (r.progress && !r.played ? 'Resume on BananaFlix' : 'Play on BananaFlix')) : 'Open'}</button></div>
       ${items && r.duration && r.progress ? `<div class="plex-progress"><i style="width:${Math.min(100,Math.round(r.progress/r.duration*100))}%"></i></div>` : ''}
     </div>`).join('') || (d.connected ? '<div class="empty">Nothing here</div>' : '');
   if (!setSafeHtml(target, html)) return;

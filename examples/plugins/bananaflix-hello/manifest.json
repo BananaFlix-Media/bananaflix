@@ -1,0 +1,17 @@
+{
+  "name": "BananaFlix Hello Source",
+  "version": "0.1.0",
+  "description": "A minimal executable source that demonstrates the BananaFlix plugin protocol with a CC-BY Blender short.",
+  "author": "BananaFlix contributors",
+  "allow_unsafe": false,
+  "bananaflix": {
+    "schemaVersion": 1,
+    "id": "app.bananaflix.example.hello",
+    "license": "CC0-1.0",
+    "repository": "https://github.com/salemnopturn/bananaflix",
+    "homepage": "https://github.com/salemnopturn/bananaflix",
+    "categories": ["movies"],
+    "capabilities": ["search", "resolve"],
+    "requires": ["network"]
+  }
+}

@@ -132,7 +132,7 @@ fn capture(ch: *const Channel, epoch: u32) process.Failure {
         "-format_whitelist", "hls,mpegts,mov,flv,matroska,webm,mpeg,mpegvideo,aac,mp3",
         "-rw_timeout", "3000000", "-probesize", "262144", "-analyzeduration", "500000",
         "-max_pixels", "9437184", "-threads", "1",
-        "-user_agent", if (ch.user_agent_len > 0) ch.user_agent[0..ch.user_agent_len] else "Opal",
+        "-user_agent", if (ch.user_agent_len > 0) ch.user_agent[0..ch.user_agent_len] else "BananaFlix",
         "-referer", ch.referrer[0..ch.referrer_len], "-i", ch.url[0..ch.url_len],
         "-map", "0:v:0", "-an", "-sn", "-dn", "-frames:v", "1",
         "-filter_threads", "1", "-vf", "scale=160:90:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=160:90:(ow-iw)/2:(oh-ih)/2",

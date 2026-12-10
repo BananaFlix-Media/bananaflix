@@ -242,7 +242,7 @@ pub fn devNull() []const u8 {
 /// command line (its COMMANDLINE filter is not supported), so matching a JVM by
 /// the jar it is running needs CIM. Without this, every `pkill` cleanup path in
 /// the app is a silent no-op on Windows and the child — a Suwayomi JVM, a voice
-/// sidecar, a llama-server — is orphaned when Opal exits.
+/// sidecar, a llama-server — is orphaned when BananaFlix exits.
 ///
 /// `force` maps to `pkill -9` on POSIX. Windows Stop-Process is always forceful,
 /// so it only affects the POSIX side — pass it where the caller previously used
@@ -779,7 +779,7 @@ pub const Child = struct {
     /// `real.stdout` pointing at the same descriptor — and std's own cleanup,
     /// which runs inside both wait() and kill(), closes it a second time. That
     /// second close lands on a freed fd: EBADF, which the debug Io turns into
-    /// `reached unreachable code` (it panicked Opal mid-stream on every web
+    /// `reached unreachable code` (it panicked BananaFlix mid-stream on every web
     /// "Play here"), and which in a release build closes whatever unrelated
     /// descriptor — another client's socket — inherited the number.
     pub fn closeStdout(self: *Child) void {

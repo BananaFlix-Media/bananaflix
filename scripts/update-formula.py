@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Point Formula/opal.rb at a published release using its SHA256SUMS.txt.
+"""Point Formula/bananaflix.rb at a published release using its SHA256SUMS.txt.
 
-    scripts/update-formula.py v0.9.10 SHA256SUMS.txt [--formula Formula/opal.rb]
+    scripts/update-formula.py v0.9.10 SHA256SUMS.txt [--formula Formula/bananaflix.rb]
 """
 import argparse
 from pathlib import Path
 import re
 import sys
 
-REPO = 'OpalPlayer/OpalPlayer'
+REPO = 'salemnopturn/bananaflix'
 
 
 def asset_name(tag):
     if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
         raise ValueError('expected a stable release tag, vX.Y.Z')
-    return f'Opal-{tag[1:]}-macos-arm64.app.zip'
+    return f'BananaFlix-{tag[1:]}-macos-arm64.app.zip'
 
 
 def checksum(sums, name):
@@ -42,7 +42,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('tag')
     parser.add_argument('sums')
-    parser.add_argument('--formula', default='Formula/opal.rb')
+    parser.add_argument('--formula', default='Formula/bananaflix.rb')
     args = parser.parse_args()
     path = Path(args.formula)
     try:

@@ -1149,7 +1149,7 @@ pub const MediaPlayer = struct {
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "osd-bar", "no");
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "osd-level", "0");
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "script-opts", "osc-visibility=auto");
-        // Opal draws all chrome itself — mpv's built-in Lua helpers (console,
+        // BananaFlix draws all chrome itself — mpv's built-in Lua helpers (console,
         // select, positioning, commands, context-menu, stats overlay) each
         // spin up a Lua VM + thread PER PLAYER for UI we never show. CPU
         // samples put 7 idle Lua threads per mpv instance; drop them. NOTE:
@@ -1165,7 +1165,7 @@ pub const MediaPlayer = struct {
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "load-context-menu", "no");
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "load-stats-overlay", "no");
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "load-auto-profiles", "no");
-        // Opal owns all keyboard, pointer and chrome input. Avoid initializing
+        // BananaFlix owns all keyboard, pointer and chrome input. Avoid initializing
         // mpv's unused input bindings and terminal/status machinery.
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "input-builtin-bindings", "no");
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "input-default-bindings", "no");
@@ -1285,7 +1285,7 @@ pub const MediaPlayer = struct {
                 } else |_| {}
             }
         }
-        // Opal owns resume identity and persistence. mpv watch-later state is a
+        // BananaFlix owns resume identity and persistence. mpv watch-later state is a
         // second filename-keyed authority and adds avoidable disk work.
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "save-position-on-quit", "no");
         _ = c.mpv.mpv_set_option_string(self.mpv_ctx, "resume-playback", "no");
@@ -2125,7 +2125,7 @@ pub const MediaPlayer = struct {
         self.youtube_default_retry_pending = false;
         self.youtube_quality_fallback_pending = false;
         self.is_loading = false;
-        const message = "Browser stream could not be opened. Resume the page and try Play in Opal again.";
+        const message = "Browser stream could not be opened. Resume the page and try Play in BananaFlix again.";
         @memcpy(self.load_error[0..message.len], message);
         self.load_error_len = message.len;
         state.showToast(message);
@@ -2996,7 +2996,7 @@ fn wakeDvuiFromMpv() void {
 ///
 /// Called on MPV_EVENT_FILE_LOADED (colour metadata is not known before that) and
 /// whenever the user changes the preset on a live player. The four properties
-/// are the ones Opal's video equalizer already drives, so this is a different
+/// are the ones BananaFlix's video equalizer already drives, so this is a different
 /// way of setting settings that were always there — not a second pipeline.
 ///
 /// Note this is a GRADE, not HDR passthrough: `vo=libmpv` + SW render means mpv

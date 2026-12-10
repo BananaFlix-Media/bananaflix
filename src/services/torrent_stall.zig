@@ -1,6 +1,6 @@
 //! Stall watchdog — detect a wedged torrent and force a tracker reannounce.
 //!
-//! `grep -rn reannounce src/` used to return nothing: Opal could neither detect
+//! `grep -rn reannounce src/` used to return nothing: BananaFlix could neither detect
 //! nor recover from a stalled torrent. That matters more here than in a plain
 //! downloader — a stalled download is an inconvenience, a stalled stream is a
 //! frozen film — and it is exactly what Cleanuparr / decluttarr exist to do for

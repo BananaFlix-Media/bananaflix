@@ -17,9 +17,9 @@ async function searchRecall(event) {
       const copy = document.createElement('div'); copy.className = 'n';
       const title = document.createElement('strong'); title.textContent = row.title || 'Untitled'; copy.append(title);
       const detail = document.createElement('p'); detail.className = 'hint'; detail.textContent = [row.clock, row.snippet].filter(Boolean).join(' · '); copy.append(detail);
-      const play = document.createElement('button'); play.type = 'button'; play.textContent = row.type === 'moment' ? 'Play this moment' : 'Play on Opal';
+      const play = document.createElement('button'); play.type = 'button'; play.textContent = row.type === 'moment' ? 'Play this moment' : 'Play on BananaFlix';
       play.disabled = row.type === 'doc' && !row.playable;
-      play.onclick = async () => { play.disabled = true; try { await apiFormMutation('/recall/play', {[row.type]:row.id}); toast('Playing on Opal'); } catch (error) { toast(error.message); } finally { play.disabled = false; } };
+      play.onclick = async () => { play.disabled = true; try { await apiFormMutation('/recall/play', {[row.type]:row.id}); toast('Playing on BananaFlix'); } catch (error) { toast(error.message); } finally { play.disabled = false; } };
       item.append(copy, play); $('recall-results').append(item);
     }
   } catch (error) { if (generation === recallGeneration) $('recall-status').textContent = error.message; }

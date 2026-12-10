@@ -42,7 +42,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     env:
-      OPAL_RELEASE_TAG: ${{ inputs.tag }}
+      BANANAFLIX_RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,22 +61,22 @@ jobs:
       - name: Build unsigned IPA
         run: |
           VERSION=$(python3 -c 'import re; print(re.search(r"\.version\s*=\s*\"([^\"]+)\"", open("build.zig.zon").read())[1])')
-          if [ -n "$OPAL_RELEASE_TAG" ]; then python3 scripts/check-release-version.py "$OPAL_RELEASE_TAG"; fi
-          python3 -u scripts/ios-device.py --ipa "dist/Opal-${VERSION}-ios.ipa"
-          cd dist && shasum -a 256 Opal-*-ios.ipa
+          if [ -n "$BANANAFLIX_RELEASE_TAG" ]; then python3 scripts/check-release-version.py "$BANANAFLIX_RELEASE_TAG"; fi
+          python3 -u scripts/ios-device.py --ipa "dist/BananaFlix-${VERSION}-ios.ipa"
+          cd dist && shasum -a 256 BananaFlix-*-ios.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: dist/Opal-*-ios.ipa
+          path: dist/BananaFlix-*-ios.ipa
           if-no-files-found: error
       - name: Attach to the release and its checksum manifest
-        if: env.OPAL_RELEASE_TAG != ''
+        if: env.BANANAFLIX_RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$OPAL_RELEASE_TAG" dist/Opal-*-ios.ipa --clobber
-          gh release download "$OPAL_RELEASE_TAG" -p SHA256SUMS.txt -D published
+          gh release upload "$BANANAFLIX_RELEASE_TAG" dist/BananaFlix-*-ios.ipa --clobber
+          gh release download "$BANANAFLIX_RELEASE_TAG" -p SHA256SUMS.txt -D published
           grep -v -- '-ios\.ipa' published/SHA256SUMS.txt > SHA256SUMS.txt || true
-          (cd dist && shasum -a 256 Opal-*-ios.ipa) >> SHA256SUMS.txt
+          (cd dist && shasum -a 256 BananaFlix-*-ios.ipa) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release upload "$OPAL_RELEASE_TAG" SHA256SUMS.txt --clobber
+          gh release upload "$BANANAFLIX_RELEASE_TAG" SHA256SUMS.txt --clobber

@@ -212,7 +212,7 @@ pub fn engineDisplayName(e: Engine) []const u8 {
     };
 }
 
-// Resolve the venv python under the platform-native Opal config dir.
+// Resolve the venv python under the platform-native BananaFlix config dir.
 // Windows venvs use Scripts/python.exe; POSIX venvs use bin/python3.
 fn getVenvPython() ?[]const u8 {
     var __cfg_buf_0: [512]u8 = undefined;
@@ -411,12 +411,12 @@ fn installWorker() void {
     if (io_g.cwdAccess(py, .{})) |_| {} else |_| {
         setInstallMsg("Creating Python environment…");
         if (builtin.os.tag == .windows) {
-            const uv = getBundledUv() orelse return fail("uv.exe missing — reinstall Opal");
-            logs.pushLog("info", "browser", "Command: uv venv <Opal venv> --python 3.12", false);
+            const uv = getBundledUv() orelse return fail("uv.exe missing — reinstall BananaFlix");
+            logs.pushLog("info", "browser", "Command: uv venv <BananaFlix venv> --python 3.12", false);
             if (!runInstallStep(&.{ uv, "venv", venv, "--python", "3.12", "--seed" }))
                 return fail("Failed to download the managed Python environment");
         } else {
-            logs.pushLog("info", "browser", "Command: python3 -m venv <Opal venv>", false);
+            logs.pushLog("info", "browser", "Command: python3 -m venv <BananaFlix venv>", false);
             if (!runInstallStep(&.{ "python3", "-m", "venv", venv }))
                 return fail("Failed to create the Python venv (is python3 installed?)");
         }
@@ -429,8 +429,8 @@ fn installWorker() void {
     }
     var cmd_buf: [128]u8 = undefined;
     if (builtin.os.tag == .windows) {
-        const uv = getBundledUv() orelse return fail("uv.exe missing — reinstall Opal");
-        logs.pushLog("info", "browser", std.fmt.bufPrint(&cmd_buf, "Command: uv pip install --python <Opal venv> --upgrade {s}", .{pkg}) catch "Installing browser engine via uv", false);
+        const uv = getBundledUv() orelse return fail("uv.exe missing — reinstall BananaFlix");
+        logs.pushLog("info", "browser", std.fmt.bufPrint(&cmd_buf, "Command: uv pip install --python <BananaFlix venv> --upgrade {s}", .{pkg}) catch "Installing browser engine via uv", false);
         if (!runInstallStep(&.{ uv, "pip", "install", "--python", py, "--upgrade", pkg }))
             return fail("Browser package install failed — see Logs");
     } else {
@@ -476,7 +476,7 @@ pub fn engineReady(e: Engine) bool {
     return ok;
 }
 
-/// Does the Opal venv contain `pkg` in site-packages? Scans venv/lib for the
+/// Does the BananaFlix venv contain `pkg` in site-packages? Scans venv/lib for the
 /// python3.x dir (version varies across machines) — cheap, cached by caller.
 fn checkVenvPackage(pkg: []const u8) bool {
     var __cfg_buf_2: [512]u8 = undefined;
@@ -584,7 +584,7 @@ fn getBridgePath() ?[]const u8 {
         } else |_| {}
     }
 
-    // 3) Under the Opal config dir. This used to hand-build "$HOME/.config/opal"
+    // 3) Under the BananaFlix config dir. This used to hand-build "$HOME/.config/opal"
     //    from getenv("HOME") — but Windows sets neither HOME nor .config, so the
     //    probe could never hit there (issue #21: "camoufox_bridge.py not found").
     //    paths.configDir maps to %APPDATA%\opal on Windows.
@@ -617,7 +617,7 @@ fn startBridgeThread() void {
         return;
     };
 
-    // Resolve and check the venv python under the Opal config dir.
+    // Resolve and check the venv python under the BananaFlix config dir.
     const venv_python = getVenvPython() orelse {
         logs.pushLog("error", "browser", "$HOME not set — cannot locate Python venv", false);
         return;
@@ -765,7 +765,7 @@ fn bridgeReaderThread() void {
                     },
                     .download => {
                         // Intercepted page download → stage for the UI thread,
-                        // which hands it to Opal's downloader.
+                        // which hands it to BananaFlix's downloader.
                         var url_tmp: [2048]u8 = undefined;
                         var name_tmp: [256]u8 = undefined;
                         const url_raw = pure.extractJsonStringRaw(buf[0..pos], "url") orelse "";
@@ -1241,7 +1241,7 @@ fn loadHistoryRows() void {
 // ── Download handoff ──
 
 /// Single, minimal handoff point from an intercepted page download into
-/// Opal's downloads: record it in download_history (the Transfers › History
+/// BananaFlix's downloads: record it in download_history (the Transfers › History
 /// list) and fetch the file into the save dir on a worker thread. Kept as
 /// ONE function so a future transfers-service enqueue API can slot in
 /// without touching the bridge/reader plumbing.
@@ -1746,7 +1746,7 @@ pub fn renderToolbar() void {
     // Apply reader-thread nav updates (URL bar text + title) on the UI thread.
     applyStagedNav(b);
 
-    // Intercepted downloads → Opal's downloader (staged by the reader thread).
+    // Intercepted downloads → BananaFlix's downloader (staged by the reader thread).
     applyStagedDownload();
 
     // Reader-overlay text staged by the reader thread → UI copy.
@@ -2306,7 +2306,7 @@ pub fn renderPageContent() void {
         });
         defer empty.deinit();
 
-        _ = dvui.label(@src(), "Opal Browser", .{}, .{
+        _ = dvui.label(@src(), "BananaFlix Browser", .{}, .{
             .color_text = .{ .color = theme.colors.text_primary },
             .gravity_x = 0.5,
             .padding = .{ .x = 0, .y = 0, .w = 0, .h = 6 },

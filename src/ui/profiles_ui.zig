@@ -60,7 +60,7 @@ pub fn colorOf(c: pure.Color) dvui.Color {
     };
 }
 
-const COLOR_LABELS = [_][]const u8{ "Opal", "Green", "Amber", "Red", "Slate" };
+const COLOR_LABELS = [_][]const u8{ "BananaFlix", "Green", "Amber", "Red", "Slate" };
 
 /// Round avatar with the name's first letter.
 fn avatar(p: *const pure.Profile, size: f32, id_extra: usize) void {
@@ -390,7 +390,7 @@ fn field(buf: []u8, placeholder: []const u8, password: bool, id_extra: usize) vo
 pub fn renderSettingsTab() void {
     const running = profiles.runningProfile();
     const owner = running.isDefault() and !running.kid;
-    _ = dvui.labelNoFmt(@src(), "Each profile has its own history, library, favorites, recommendations and device sync. Switching restarts Opal into that profile.", .{}, .{
+    _ = dvui.labelNoFmt(@src(), "Each profile has its own history, library, favorites, recommendations and device sync. Switching restarts BananaFlix into that profile.", .{}, .{
         .color_text = @import("color_compat.zig").wrap(theme.colors.text_tertiary),
         .expand = .horizontal,
     });

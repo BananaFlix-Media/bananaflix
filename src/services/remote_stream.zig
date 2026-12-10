@@ -317,7 +317,7 @@ fn headerValue(request: []const u8, name: []const u8) ?[]const u8 {
 ///
 /// A bare "ffmpeg" is not enough: an app launched from Finder inherits a
 /// minimal PATH (/usr/bin:/bin:/usr/sbin:/sbin) with no Homebrew in it, so the
-/// installed Opal.app would report "no ffmpeg" on a machine that plainly has
+/// installed BananaFlix.app would report "no ffmpeg" on a machine that plainly has
 /// it. Probe the usual install locations directly, then fall back to PATH for
 /// the dev/CLI case and for distros that put it somewhere else.
 var ffmpeg_checked: bool = false;
@@ -638,13 +638,13 @@ pub fn handleTranscode(stream: std.Io.net.Stream, rel: []const u8, start_s: u32)
     // EPIPE and ffmpeg exits on its own. kill()/wait() afterwards just reaps.
     // closeStdout(), not a manual close: the wrapper holds a COPY of the handle
     // and std's cleanup closes the original inside wait()/kill(). See its doc
-    // comment — the double close is what panicked Opal on every "Play here".
+    // comment — the double close is what panicked BananaFlix on every "Play here".
     child.closeStdout();
     // Signal by pid — NOT child.kill(). std's kill() also runs its own cleanup,
     // which closes the child's stdio handles; we just closed stdout ourselves,
     // so that second close lands on a freed descriptor. In a debug build the Io
     // layer turns the EBADF into `reached unreachable code` and the whole app
-    // panics mid-stream (measured: "Play here" on a real MKV killed Opal and
+    // panics mid-stream (measured: "Play here" on a real MKV killed BananaFlix and
     // delivered 0 bytes). In a release build it is worse and quieter — close()
     // on a recycled fd number, i.e. some other connection's socket.
     //

@@ -77,7 +77,7 @@ pub fn label() []const u8 {
         .idle => "",
         .downloading => "Preparing original…",
         .applying => "Applying wallpaper…",
-        .active => "Live wallpaper · running while Opal is open",
+        .active => "Live wallpaper · running while BananaFlix is open",
         .applied => "Wallpaper applied",
         .stopped => "Live wallpaper stopped",
         .download_failed => "Could not download original. Try again.",

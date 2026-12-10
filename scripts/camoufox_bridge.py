@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Browser Bridge — persistent daemon for the Opal in-app browser.
+Browser Bridge — persistent daemon for the BananaFlix in-app browser.
 
 Drives one of two Playwright-compatible engines, selected with
 `--engine camoufox|cloakbrowser` (default camoufox):
@@ -545,8 +545,8 @@ def apply_command(page, pump, cmd, viewport, scrape=None):
 
 def extensions_dir():
     """CaptchaSonic extension dir (paths.zig migrates pre-rename installs to
-    ~/.config/opal before anything can spawn this bridge)."""
-    d = pathlib.Path.home() / ".config/opal/extensions/captchasonic"
+    ~/.config/bananaflix before anything can spawn this bridge)."""
+    d = pathlib.Path.home() / ".config/bananaflix/extensions/captchasonic"
     return d if d.is_dir() else None
 
 
@@ -638,7 +638,7 @@ def run_session(browser, viewport):
 
     # Download interception: the handler only RECORDS the Download object —
     # the main loop forwards {"event":"download",...} to Zig (which hands it
-    # to Opal's downloader) and cancels the in-browser transfer.
+    # to BananaFlix's downloader) and cancels the in-browser transfer.
     downloads = []
     try:
         page.on("download", lambda d: downloads.append(d))
@@ -719,7 +719,7 @@ def run_session(browser, viewport):
         popups[:] = still_pending
 
         # Forward intercepted downloads to Zig, then cancel them here —
-        # Opal's own downloader takes over from the URL.
+        # BananaFlix's own downloader takes over from the URL.
         for d in downloads:
             try:
                 send_json({

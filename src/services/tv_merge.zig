@@ -3,7 +3,7 @@
 //! This is a data migration, so it is built to be undone by hand:
 //!   * Before a pair is touched, every affected row (loser AND winner) is copied
 //!     into `*_bak` side tables stamped with `merged_at` and a role. Nothing in
-//!     those tables is ever read or deleted by Opal.
+//!     those tables is ever read or deleted by BananaFlix.
 //!   * Each pair runs in one transaction: a failure rolls the pair back whole.
 //!   * It is idempotent: once the loser row is gone there is nothing to plan.
 //!   * Merge semantics: the TMDB-keyed row's metadata wins, empty fields are

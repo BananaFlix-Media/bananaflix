@@ -1,4 +1,4 @@
-//! Durable named snapshots of Opal's queue.
+//! Durable named snapshots of BananaFlix's queue.
 const std = @import("std");
 const db = @import("../core/db.zig");
 const queue = @import("queue.zig");

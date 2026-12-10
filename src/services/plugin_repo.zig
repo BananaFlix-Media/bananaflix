@@ -1,5 +1,5 @@
 //! Source-endpoint plugin manager (qBittorrent-style). Fetches a manifest from
-//! the `OpalPlayer/plugins` repo and Installs/Uninstalls *endpoints* for Opal's built-in
+//! the `OpalPlayer/plugins` repo and Installs/Uninstalls *endpoints* for BananaFlix's built-in
 //! connectors. Installing writes `~/.config/opal/plugins/sources/<id>.json`
 //! (read by core/source_config); the app holds the connector CODE, the plugin
 //! supplies only the URL/creds. Nothing is active until the user installs it.
@@ -121,7 +121,7 @@ fn installWorker() void {
         state.showToastTyped("Install failed (fetch)", .err);
         return;
     }
-    logInstall("info", id, "writing fetched JSON into Opal's sources folder (content hidden)");
+    logInstall("info", id, "writing fetched JSON into BananaFlix's sources folder (content hidden)");
     setInstallStage(.writing, "");
     if (!writeSource(id, buf[0..n])) {
         logInstall("error", id, "write source configuration failed");
@@ -478,7 +478,7 @@ pub fn apply(action: Action, id: []const u8) ApplyResult {
     if (action == .install) {
         if (installed) return .unchanged;
         beginInstallLocked(id, if (plugins[idx].endpoints_len == 0 and plugins[idx].file_len > 0) .fetching else .writing);
-        logInstall("info", id, if (install_snapshot.fetch_remote) "install queued: fetch definition via HTTPS then write JSON (no shell, token hidden)" else "install queued: write bundled JSON into Opal's sources folder (no shell)");
+        logInstall("info", id, if (install_snapshot.fetch_remote) "install queued: fetch definition via HTTPS then write JSON (no shell, token hidden)" else "install queued: write bundled JSON into BananaFlix's sources folder (no shell)");
         return install(idx);
     }
     if (!installed) return .unchanged;
@@ -544,7 +544,7 @@ fn fetchRepo(repo_path: []const u8, out: []u8) ?[]const u8 {
     if (have_token) @import("../core/rate_limit.zig").acquire("github-api", 1.0);
     return @import("../core/http.zig").fetch(url, out, .{
         .timeout_secs = 15,
-        .user_agent = "Opal",
+        .user_agent = "BananaFlix",
         .accept = if (have_token) "application/vnd.github.raw" else null,
         .auth_header = if (have_token) auth else null,
     });
@@ -717,7 +717,7 @@ pub const StarterInstall = struct {
     }
 
     pub fn message(self: StarterInstall) []const u8 {
-        if (self.failed > 0) return if (self.ready()) "Some sources are ready. Other source settings could not be saved." else "Opal could not save the source settings.";
+        if (self.failed > 0) return if (self.ready()) "Some sources are ready. Other source settings could not be saved." else "BananaFlix could not save the source settings.";
         if (self.installed > 0) return "Starter sources installed.";
         if (self.already_installed > 0) return "Starter sources are already installed.";
         return "The starter source catalog is unavailable.";
@@ -760,10 +760,10 @@ pub fn installStarterPack() StarterInstall {
 //
 // `manga-sources-sfw.json` is a CATALOG, not a live source list: a curated array
 // of `{ name, base, framework, lang }` for SFW manga sites classified (by the
-// keiyoushi index) as one of Opal's framework engines — Madara, MangaThemesia,
+// keiyoushi index) as one of BananaFlix's framework engines — Madara, MangaThemesia,
 // HeanCms. It is browsed/installed by the user (Plugins tab or the remote
 // `/api/source/catalog` + `/api/source/add` endpoints); NOTHING here is active
-// until the user picks an entry. Consistent with Opal's source-neutral design:
+// until the user picks an entry. Consistent with BananaFlix's source-neutral design:
 // the binary ships no scraper URL; installing just writes `source_config`.
 //
 // NOTE: the current source_config model keys by framework id, so only ONE base

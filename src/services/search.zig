@@ -1111,7 +1111,7 @@ pub fn drainMemorySearch() void {
 /// (appDeinit joins search_thread → asyncSearchTask's `child.wait()`), but a
 /// SUPERSEDED search that was detached mid-flight (see triggerSearch) can outlive
 /// a graceful exit and orphan its multiprocessing pool. Sweep those on teardown.
-/// (A SIGKILL of Opal itself is inherently unreapable — this only helps clean
+/// (A SIGKILL of BananaFlix itself is inherently unreapable — this only helps clean
 /// exit; mirrors the sidecar reaping in dev.sh / suwayomi_server.)
 pub fn reapWorkers() void {
     // No OS guard: killByCommandLine is portable now, so Windows reaps its
@@ -3010,7 +3010,7 @@ fn renderSourceSummary(source_has: std.EnumSet(@import("resolver.zig").SourceBit
         .padding = .{ .x = 14, .y = 8, .w = 12, .h = 6 },
     });
 
-    // Fresh-install / post-reset state: Opal ships NEUTRAL — zero source
+    // Fresh-install / post-reset state: BananaFlix ships NEUTRAL — zero source
     // plugins installed means every torrent/comics/anime engine silently ran
     // as a no-op above. A bare "No hits" here reads as a broken search (it
     // cost a real debugging session); say why and offer the one-click fix.

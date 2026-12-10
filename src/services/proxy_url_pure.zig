@@ -15,7 +15,7 @@
 //!                                  which we do unconditionally — see
 //!                                  proxy_hostnames in the wrapper)
 //!     127.0.0.1:8881              (bare host:port → socks5, the common case:
-//!                                  Opal's own DPI-bypass sidecar)
+//!                                  BananaFlix's own DPI-bypass sidecar)
 //!     http://proxy.lan:3128
 
 const std = @import("std");

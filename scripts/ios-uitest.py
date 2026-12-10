@@ -32,7 +32,7 @@ def parse(line):
     return {'name': parts[1], 'status': parts[2], 'detail': parts[3] if len(parts) > 3 else ''}
 
 
-DEDICATED = 'Opal UI Test'
+DEDICATED = 'BananaFlix UI Test'
 
 
 def dedicated_simulator():
@@ -63,7 +63,7 @@ def main():
     if device.get('state') != 'Booted':
         ios.run(['xcrun', 'simctl', 'boot', udid])
         ios.run(['xcrun', 'simctl', 'bootstatus', udid, '-b'])
-    app = ROOT / '.zig-cache/ios-simulator-xcode/Build/Products/Release-iphonesimulator/Opal.app'
+    app = ROOT / '.zig-cache/ios-simulator-xcode/Build/Products/Release-iphonesimulator/BananaFlix.app'
     # Fresh container per run: restored torrents/config must not mask failures.
     subprocess.run(['xcrun', 'simctl', 'uninstall', udid, ios.BUNDLE], capture_output=True)
     ios.run(['xcrun', 'simctl', 'install', udid, app])

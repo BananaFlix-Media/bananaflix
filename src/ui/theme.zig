@@ -4,7 +4,7 @@ const tp = @import("theme_pure.zig");
 const state = @import("../core/state.zig");
 
 // ══════════════════════════════════════════════════════════
-// Opal Global Theming System
+// BananaFlix Global Theming System
 // ══════════════════════════════════════════════════════════
 // Supports multiple theme presets with hot-switching.
 // All colors/dims flow from `active` — a single source of truth.
@@ -13,7 +13,8 @@ const state = @import("../core/state.zig");
 // ══════════════════════════════════════════════════════════
 
 pub const ThemePreset = enum(u8) {
-    midnight, // Cool slate, cyan accent (default)
+    bananaflix, // Brand dark, banana-yellow accent (default)
+    midnight, // Cool slate, cyan accent
     abyss, // Pure black AMOLED, neon green accent
     phantom, // Purple-tinted, violet accent
     nord, // Nord palette, frost blue accent
@@ -87,6 +88,41 @@ pub const ThemeColors = struct {
 // hover/pressed fills; accent + focus_ring clear 3:1 on bg_surface; semantic
 // fg clears 4.5:1 on its *_bg. Enforced at comptime below (theme_pure) and by
 // tests/features/test_theming.py.
+
+const bananaflix_colors = ThemeColors{
+    .bg_deep = .{ .r = 8, .g = 6, .b = 14, .a = 255 },
+    .bg_app = .{ .r = 12, .g = 10, .b = 20, .a = 255 },
+    .bg_surface = .{ .r = 21, .g = 17, .b = 35, .a = 255 },
+    .bg_pressed = .{ .r = 27, .g = 22, .b = 48, .a = 255 },
+    .bg_elevated = .{ .r = 34, .g = 27, .b = 58, .a = 255 },
+    .bg_hover = .{ .r = 45, .g = 36, .b = 73, .a = 255 },
+    .bg_selected = .{ .r = 43, .g = 36, .b = 16, .a = 255 },
+    .border_subtle = .{ .r = 255, .g = 255, .b = 255, .a = 16 },
+    .border_strong = .{ .r = 255, .g = 255, .b = 255, .a = 32 },
+    .bg_glass = .{ .r = 10, .g = 8, .b = 18, .a = 165 },
+    .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 175 },
+    .scrim = .{ .r = 0, .g = 0, .b = 0, .a = 125 },
+    .accent = .{ .r = 255, .g = 214, .b = 10, .a = 255 },
+    .accent_hover = .{ .r = 255, .g = 225, .b = 77, .a = 255 },
+    .accent_pressed = .{ .r = 224, .g = 188, .b = 0, .a = 255 },
+    .accent_dim = .{ .r = 255, .g = 214, .b = 10, .a = 64 },
+    .accent_glow = .{ .r = 255, .g = 214, .b = 10, .a = 51 },
+    .focus_ring = .{ .r = 255, .g = 230, .b = 109, .a = 255 },
+    .text_primary = .{ .r = 250, .g = 248, .b = 255, .a = 255 },
+    .text_secondary = .{ .r = 206, .g = 198, .b = 228, .a = 255 },
+    .text_tertiary = .{ .r = 167, .g = 159, .b = 191, .a = 255 },
+    .text_on_accent = .{ .r = 20, .g = 16, .b = 3, .a = 255 },
+    .danger = .{ .r = 255, .g = 112, .b = 140, .a = 255 },
+    .danger_bg = .{ .r = 47, .g = 28, .b = 37, .a = 255 },
+    .danger_dim = .{ .r = 255, .g = 112, .b = 140, .a = 40 },
+    .success = .{ .r = 96, .g = 226, .b = 156, .a = 255 },
+    .success_bg = .{ .r = 25, .g = 44, .b = 39, .a = 255 },
+    .success_dim = .{ .r = 96, .g = 226, .b = 156, .a = 40 },
+    .warning = .{ .r = 255, .g = 204, .b = 102, .a = 255 },
+    .warning_bg = .{ .r = 47, .g = 41, .b = 31, .a = 255 },
+    .warning_dim = .{ .r = 255, .g = 204, .b = 102, .a = 40 },
+    .shadow = .{ .r = 0, .g = 0, .b = 0, .a = 160 },
+};
 
 const midnight_colors = ThemeColors{
     .bg_deep = .{ .r = 9, .g = 10, .b = 14, .a = 255 },
@@ -335,10 +371,11 @@ const ember_colors = ThemeColors{
 
 // ── Active Theme State ──
 
-pub var active_preset: ThemePreset = .midnight;
+pub var active_preset: ThemePreset = .bananaflix;
 
 pub fn getThemeColors(preset: ThemePreset) ThemeColors {
     return switch (preset) {
+        .bananaflix => bananaflix_colors,
         .midnight => midnight_colors,
         .abyss => abyss_colors,
         .phantom => phantom_colors,
@@ -375,6 +412,7 @@ fn rgb(c: dvui.Color) tp.Rgb {
 
 pub fn presetName(preset: ThemePreset) []const u8 {
     return switch (preset) {
+        .bananaflix => "BananaFlix",
         .midnight => "Midnight",
         .abyss => "Abyss",
         .phantom => "Phantom",
@@ -386,7 +424,7 @@ pub fn presetName(preset: ThemePreset) []const u8 {
 }
 
 /// Runtime-resolved colors (always use these in UI code)
-pub var colors: ThemeColors = midnight_colors;
+pub var colors: ThemeColors = bananaflix_colors;
 
 /// Player-only glass keeps the active theme's dark tint while allowing the
 /// moving image to remain dominant beneath navigation and transport chrome.
@@ -476,7 +514,7 @@ pub const line_height = struct {
 // Noto Sans replaces dvui's Bitstream Vera fallback for application text.
 // Vera's small-size metrics are visibly uneven at modern 1.25×/1.5×
 // compositor scales. Noto's hinted TrueType outlines stay crisp with dvui's
-// pixel snapping and cover the multilingual media metadata Opal renders.
+// pixel snapping and cover the multilingual media metadata BananaFlix renders.
 // Regular + bold are distinct sources so headings use real outlines rather
 // than a synthetic weight.
 const app_font_family = "Noto Sans";
@@ -536,8 +574,8 @@ const SystemCjkSlot = struct {
 };
 const LoadState = enum(u8) { idle, loading, ready, missing };
 var system_cjk_slots = [_]SystemCjkSlot{
-    .{ .family = "Opal System CJK JP" },
-    .{ .family = "Opal System CJK SC" },
+    .{ .family = "BananaFlix System CJK JP" },
+    .{ .family = "BananaFlix System CJK SC" },
 };
 
 /// Face index 0 of each collection is used (dvui opens .ttc at index 0):
@@ -821,7 +859,7 @@ fn applyToDvui() void {
         .text = colors.text_on_accent,
         .border = colors.danger,
     };
-    // Route dvui's own type ramp through Opal's embedded font + size tokens.
+    // Route dvui's own type ramp through BananaFlix's embedded font + size tokens.
     // Surfaces that
     // use themeGet().font_heading / font_title (home, discovery, settings big
     // titles, compact tab labels) previously rendered on dvui's DEFAULT sizes,

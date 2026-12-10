@@ -1,6 +1,6 @@
-//! How an Ask Opal answer looks in the chat transcript.
+//! How an Ask BananaFlix answer looks in the chat transcript.
 //!
-//! One assistant message per ask, signed "Opal (via Claude Code)". While the agent
+//! One assistant message per ask, signed "BananaFlix (via Claude Code)". While the agent
 //! works it shows a spinner, the elapsed time and a Cancel button. A finished
 //! answer shows its text, the proposed actions as buttons, catalog cards and the
 //! cost. The agent's data is only ever drawn: a button runs `ask.runAction` on a
@@ -60,7 +60,7 @@ fn note(id: usize, text: []const u8, color: dvui.Color, top: f32) void {
     tl.deinit();
 }
 
-/// Draw the assistant message at transcript index `mi` (one written by Ask Opal).
+/// Draw the assistant message at transcript index `mi` (one written by Ask BananaFlix).
 pub fn renderMessage(mi: usize) void {
     var click_seq: u32 = 0;
     var click_idx: ?usize = null;
@@ -159,7 +159,7 @@ fn drawLocked(
         drawCards(base, t, card_query, card_query_len);
         if (t.answer.dropped > 0) {
             var nb: [160]u8 = undefined;
-            const dropped_note = std.fmt.bufPrint(&nb, "{d} suggested {s} did not pass Opal's checks and {s} hidden.", .{
+            const dropped_note = std.fmt.bufPrint(&nb, "{d} suggested {s} did not pass BananaFlix's checks and {s} hidden.", .{
                 t.answer.dropped,
                 if (t.answer.dropped == 1) "action" else "actions",
                 if (t.answer.dropped == 1) "was" else "were",

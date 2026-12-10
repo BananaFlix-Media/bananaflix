@@ -1,6 +1,6 @@
-//! The Overview tab on the Agents page: the front door of Opal. Three bands.
+//! The Overview tab on the Agents page: the front door of BananaFlix. Three bands.
 //!
-//!   1. Automations: one card per thing Opal can do for you on its own, each with
+//!   1. Automations: one card per thing BananaFlix can do for you on its own, each with
 //!      its switch (where one exists), a live one-line status and a link to where
 //!      it is managed. This only surfaces switches and engines that already exist
 //!      (Wanted, follow tracked shows, scheduled agent tasks, the background
@@ -59,7 +59,7 @@ fn open(target: pure.Target) void {
 
 // ── Extension points ────────────────────────────────────────────────────
 
-/// EXTENSION POINT: "Ask Opal", a one-line request box. Another agent is building
+/// EXTENSION POINT: "Ask BananaFlix", a one-line request box. Another agent is building
 /// it (branch v2/ask-opal). It sits at the very top of the Overview. To wire it,
 /// call its render function here; nothing else needs to change.
 pub fn renderAskSlot() void {}

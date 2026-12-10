@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""BananaFlix example source: search <query> -> JSON array.
+
+Standalone on purpose: the core runs plugin executables directly, so this
+example depends only on the Python standard library. The result points at
+Big Buck Bunny (Blender Foundation, CC BY 3.0), a freely redistributable film.
+"""
+import json
+import sys
+
+
+def main() -> None:
+    query = (sys.argv[1] if len(sys.argv) > 1 else "").strip().lower()
+    results = []
+    if not query or "bunny" in query or "blender" in query or "demo" in query:
+        results.append(
+            {
+                "id": "big-buck-bunny",
+                "title": "Big Buck Bunny",
+                "type": "video",
+                "year": "2008",
+                "episodes": 1,
+                "overview": "A large rabbit takes revenge on three bullying rodents. Blender Foundation, CC BY 3.0.",
+                "poster_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg",
+            }
+        )
+    json.dump(results, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

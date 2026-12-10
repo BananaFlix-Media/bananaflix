@@ -63,7 +63,7 @@ def fetch(item, dest_dir):
     with tempfile.TemporaryDirectory(dir=CACHE, prefix='download-') as tmp:
         archive = Path(tmp) / Path(item['url']).name
         digest = hashlib.sha256()
-        req = urllib.request.Request(item['url'], headers={'User-Agent': 'Opal-Android-build'})
+        req = urllib.request.Request(item['url'], headers={'User-Agent': 'BananaFlix-Android-build'})
         with urllib.request.urlopen(req, timeout=120) as r, archive.open('wb') as out:
             while chunk := r.read(1024 * 1024):
                 digest.update(chunk)
@@ -180,7 +180,7 @@ def build_torrent(ndk):
     flags = [f for f in flags if not (f.endswith('.cpp') or f.endswith('.o'))]
     obj = CACHE / 'build/torrent_wrapper.o'
     run([command[0], *flags, '-I' + str(boost), '-c', ROOT / 'src/torrent_wrapper.cpp', '-o', obj])
-    lib = PREFIX / 'lib/libopal_torrent.a'
+    lib = PREFIX / 'lib/libbananaflix_torrent.a'
     lib.unlink(missing_ok=True)
     run([toolchain_dir(ndk) / 'bin/llvm-ar', 'rcs', lib, obj])
     shutil.copy2(ROOT / 'src/torrent_wrapper.h', PREFIX / 'include/torrent_wrapper.h') if (ROOT / 'src/torrent_wrapper.h').exists() else None

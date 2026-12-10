@@ -4,7 +4,7 @@
 //! YouTube's current default client can return adaptive URLs that reject the
 //! open-ended byte range FFmpeg/libmpv uses (`Range: bytes=0-`) with HTTP 403.
 //! The Android compatibility client returns a progressive A/V rendition whose
-//! range contract works with libmpv. Opal tries that reliable path first and
+//! range contract works with libmpv. BananaFlix tries that reliable path first and
 //! retains yt-dlp's default extraction as the one error retry.
 
 const std = @import("std");

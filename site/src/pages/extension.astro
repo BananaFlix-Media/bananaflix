@@ -11,27 +11,27 @@ const page = pageFor("/extension/");
   title={page.title}
   description={page.description}
   eyebrow="Browser extension"
-  heading="Connect the web to Opal"
-  lead="Opal Connect sends media from Chrome, Edge and Firefox to the desktop app and puts search and playback controls in a side panel."
-  jsonLd={breadcrumbSchema("Opal Connect", page.path)}
+  heading="Connect the web to BananaFlix"
+  lead="BananaFlix Connect sends media from Chrome, Edge and Firefox to the desktop app and puts search and playback controls in a side panel."
+  jsonLd={breadcrumbSchema("BananaFlix Connect", page.path)}
 >
   <Fragment slot="hero"><ExtensionDownloads client:visible /></Fragment>
 
   <section class="page-section">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Opal Connect</p>
+        <p class="eyebrow">BananaFlix Connect</p>
         <h2>Move from a browser tab to the player</h2>
-        <p class="sub">Send the video you're watching to Opal, search your sources and drive playback — without leaving the browser.</p>
+        <p class="sub">Send the video you're watching to BananaFlix, search your sources and drive playback — without leaving the browser.</p>
         <ul class="check-list">
           <li>Send supported page media to the desktop app.</li>
-          <li>Add compatible manga sites as Opal sources.</li>
+          <li>Add compatible manga sites as BananaFlix sources.</li>
           <li>Search across enabled providers from the side panel.</li>
           <li>Play, pause and seek the current session.</li>
         </ul>
       </div>
       <div class="shot">
-        <img src="/assets/extension-sidebar.png" alt="Opal Connect browser side panel with connection status, page actions, search and playback controls" width="1280" height="720" loading="eager" decoding="async" />
+        <img src="/assets/extension-sidebar.png" alt="BananaFlix Connect browser side panel with connection status, page actions, search and playback controls" width="1280" height="720" loading="eager" decoding="async" />
       </div>
     </div>
   </section>
@@ -42,14 +42,14 @@ const page = pageFor("/extension/");
       <h2>Choose the build for your browser</h2>
       <p>Every release ships Chrome/Edge and Firefox archives. Download yours above, extract it, then load the folder through the browser's extension tools.</p>
       <ol>
-        <li>Install and launch the matching Opal desktop release.</li>
+        <li>Install and launch the matching BananaFlix desktop release.</li>
         <li>Open your browser's extensions page and enable developer mode.</li>
         <li>Choose <strong>Load unpacked</strong> (Chromium) or the temporary add-on option (Firefox), then select the extracted extension.</li>
-        <li>Open Opal Connect and confirm that it reports the desktop app as connected.</li>
+        <li>Open BananaFlix Connect and confirm that it reports the desktop app as connected.</li>
       </ol>
       <p>For version-specific details, use the <a href={`${REPO}#readme`}>project documentation</a> included with the source.</p>
     </div>
   </section>
 
-  <section class="page-cta"><div class="wrap"><h2>Need the desktop app first?</h2><p class="sub">Opal Connect works with Opal running on your machine.</p><a class="btn primary" href="/download/">Download Opal</a><a class="btn" href="/faq/">Extension FAQ</a></div></section>
+  <section class="page-cta"><div class="wrap"><h2>Need the desktop app first?</h2><p class="sub">BananaFlix Connect works with BananaFlix running on your machine.</p><a class="btn primary" href="/download/">Download BananaFlix</a><a class="btn" href="/faq/">Extension FAQ</a></div></section>
 </PageLayout>

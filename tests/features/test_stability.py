@@ -617,9 +617,9 @@ def test_sysmeter():
     mn = _src("src/main.zig")
     titlebar = _src("src/ui/titlebar.zig")
     checks = {
-        "stable initial title": '.title = "Opal"' in mn,
+        "stable initial title": '.title = "BananaFlix"' in mn,
         "semantic media title": 'ui/titlebar.zig").windowTitle(' in mn
-            and 'p.playbackDisplayTitle(' in titlebar and '"{s} - Opal"' in titlebar,
+            and 'p.playbackDisplayTitle(' in titlebar and '"{s} - BananaFlix"' in titlebar,
         "no telemetry in native title": "titleMeters" not in mn and "sysmon.get" not in mn,
         "sampler not started": 'core/sysmon.zig").start()' not in mn,
         "property update deduplicated": "SDL_SetWindowTitle" in mn and "std.mem.eql" in mn,
@@ -631,7 +631,7 @@ def test_sysmeter():
     missing = [k for k, v in checks.items() if not v]
     if missing:
         return "fail", "missing: " + ", ".join(missing)
-    return "pass", "stable Opal/media title; no telemetry churn or sampler"
+    return "pass", "stable BananaFlix/media title; no telemetry churn or sampler"
 
 
 @test("Search subprocesses reaped on shutdown", "Stability")

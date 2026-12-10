@@ -11,7 +11,7 @@ static BOOL run(NSString *bin,NSArray *args,NSData **output){
 }
 static BOOL valid(NSString *path,NSString *version){
  NSDictionary *info=[NSDictionary dictionaryWithContentsOfFile:[path stringByAppendingPathComponent:@"Contents/Info.plist"]];
- return [info[@"CFBundleIdentifier"]isEqual:@"com.debpalash.opal"] && (!version||[info[@"CFBundleShortVersionString"]isEqual:version]) && [[NSFileManager defaultManager]isExecutableFileAtPath:[path stringByAppendingPathComponent:@"Contents/MacOS/Opal"]];
+ return [info[@"CFBundleIdentifier"]isEqual:@"com.debpalash.opal"] && (!version||[info[@"CFBundleShortVersionString"]isEqual:version]) && [[NSFileManager defaultManager]isExecutableFileAtPath:[path stringByAppendingPathComponent:@"Contents/MacOS/BananaFlix"]];
 }
 size_t opal_update_target(char *out,size_t cap){
  NSString *path=NSBundle.mainBundle.bundlePath.stringByResolvingSymlinksInPath;
@@ -25,18 +25,18 @@ size_t opal_update_prepare(const char *archive,const char *target,const char *ve
  NSData *listing=nil;if(!run(@"/usr/bin/unzip",@[@"-Z1",[NSString stringWithUTF8String:archive]],&listing)||listing.length>4*1024*1024)return 0;
  NSString *names=[[NSString alloc]initWithData:listing encoding:NSUTF8StringEncoding];if(!names.length)return 0;
  for(NSString *line in [names componentsSeparatedByString:@"\n"]){
-  if(!line.length)continue;if(![line hasPrefix:@"Opal.app/"]&&![line hasPrefix:@"__MACOSX/"])return 0;
+  if(!line.length)continue;if(![line hasPrefix:@"BananaFlix.app/"]&&![line hasPrefix:@"__MACOSX/"])return 0;
   if([line.pathComponents containsObject:@".."]||[line hasPrefix:@"/"])return 0;
  }
  NSString *stage=[destination.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".opal-update." stringByAppendingString:NSUUID.UUID.UUIDString]];
  if(![NSFileManager.defaultManager createDirectoryAtPath:stage withIntermediateDirectories:NO attributes:@{NSFilePosixPermissions:@0700} error:nil])return 0;
- NSString *app=[stage stringByAppendingPathComponent:@"Opal.app"];
+ NSString *app=[stage stringByAppendingPathComponent:@"BananaFlix.app"];
  BOOL ok=run(@"/usr/bin/ditto",@[@"-x",@"-k",[NSString stringWithUTF8String:archive],stage],NULL)&&valid(app,v)&&run(@"/usr/bin/codesign",@[@"--verify",@"--deep",@"--strict",app],NULL);
  if(!ok||!copy_text(stage,out,cap)){[NSFileManager.defaultManager removeItemAtPath:stage error:nil];return 0;}return strlen(out);
 }}
 int opal_update_restart(const char *target,const char *stage,const char *version,const char *script){
  NSString *destination=[NSString stringWithUTF8String:target],*directory=[NSString stringWithUTF8String:stage];
- if(![directory.lastPathComponent hasPrefix:@".opal-update."]||![directory.stringByDeletingLastPathComponent isEqual:destination.stringByDeletingLastPathComponent]||!valid(destination,nil)||!valid([directory stringByAppendingPathComponent:@"Opal.app"],[NSString stringWithUTF8String:version]))return 0;
+ if(![directory.lastPathComponent hasPrefix:@".opal-update."]||![directory.stringByDeletingLastPathComponent isEqual:destination.stringByDeletingLastPathComponent]||!valid(destination,nil)||!valid([directory stringByAppendingPathComponent:@"BananaFlix.app"],[NSString stringWithUTF8String:version]))return 0;
  NSString *helper=[directory stringByAppendingPathComponent:@"install.sh"];
  if(![[NSString stringWithUTF8String:script]writeToFile:helper atomically:YES encoding:NSUTF8StringEncoding error:nil])return 0;
  chmod(helper.fileSystemRepresentation,0500);

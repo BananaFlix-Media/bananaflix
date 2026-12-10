@@ -1,7 +1,7 @@
 //! Suwayomi-Server (Tachidesk) source engine — PURE, unit-tested.
 //!
 //! Suwayomi is the desktop JVM server that RUNS actual Mihon/Aniyomi extension
-//! APKs and exposes them over a stable REST API at `<base>/api/v1`. Opal points
+//! APKs and exposes them over a stable REST API at `<base>/api/v1`. BananaFlix points
 //! at a user-run Suwayomi and searches/reads through it, so the entire Mihon
 //! extension ecosystem works without reimplementing each engine. This module
 //! owns only the URL building + JSON extraction (no fetch/state); the shipped

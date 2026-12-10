@@ -53,7 +53,7 @@ export default function DownloadGrid() {
   return (
     <div className="dlgroups">
       {/* The two extension zips live with the screenshot that explains them,
-          up in the Opal Connect section — not between the desktop builds. */}
+          up in the BananaFlix Connect section — not between the desktop builds. */}
       {DESKTOP.map((p) => {
         const count = releases ? countFor(releases, p) : 0;
         return (
@@ -100,9 +100,9 @@ export default function DownloadGrid() {
           </span>
         </div>
         <div className="files pkgs">
-          <code>brew install debpalash/tap/opal</code>
-          <code>yay -S opal-media-player-bin</code>
-          <code>sudo pacman -U ./opal-*-x86_64.pkg.tar.zst</code>
+          <code>brew install debpalash/tap/bananaflix</code>
+          <code>yay -S bananaflix-media-player-bin</code>
+          <code>sudo pacman -U ./bananaflix-*-x86_64.pkg.tar.zst</code>
         </div>
       </div>
 

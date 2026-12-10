@@ -38,7 +38,7 @@ fn waitTitle(expected: []const u8) !void {
     return error.Timeout;
 }
 fn backend() !dvui.backend {
-    return dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-protections-fixture", .persist_window_geometry = false, .size = .{ .w = 600, .h = 400 }, .vsync = false, .title = "Opal isolated browser protections", .hidden = true });
+    return dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-protections-fixture", .persist_window_geometry = false, .size = .{ .w = 600, .h = 400 }, .vsync = false, .title = "BananaFlix isolated browser protections", .hidden = true });
 }
 fn stopServer(listener: *std.Io.net.Server, task: *std.Io.Future(void), fixture: ?*Fixture) void {
     // An explicit wake connection is needed: cancellation/shutdown alone can
@@ -222,7 +222,7 @@ test "Native browser protections first party integration loads and exchanges act
     }
     try std.testing.expect(Native.opal_browser_integration_test_messages() > before);
     var result: [256]u8 = undefined;
-    try std.testing.expectEqualStrings("Read in Opal", try evaluate("document.querySelector('[data-opal-read]')?.textContent || 'missing'", &result));
+    try std.testing.expectEqualStrings("Read in BananaFlix", try evaluate("document.querySelector('[data-opal-read]')?.textContent || 'missing'", &result));
     const Input = struct {
         extern fn opal_browser_test_focus() void;
         extern fn opal_browser_test_key(text: [*:0]const u8, code: c_ushort, command: c_int, repeat: c_int) void;
@@ -591,7 +591,7 @@ test "Native browser protections connection chooser fits and keeps proxy editing
         privacy.prefs = .{};
         privacy.prefs.proxy_mode = .pool;
         panel.setPanelForTest(2, false);
-        var backend_window = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "Opal-connection-layout", .persist_window_geometry = false, .size = .{ .w = width, .h = 780 }, .vsync = false, .title = "Opal connection layout regression", .hidden = true });
+        var backend_window = try dvui.backend.initWindow(.{ .io = io.io(), .org = "debpalash", .app = "BananaFlix-connection-layout", .persist_window_geometry = false, .size = .{ .w = width, .h = 780 }, .vsync = false, .title = "BananaFlix connection layout regression", .hidden = true });
         defer backend_window.deinit();
         var window = try dvui.Window.init(@src(), @import("../core/alloc.zig").allocator, backend_window.backend(), .{});
         defer window.deinit();

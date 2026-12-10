@@ -1,11 +1,11 @@
-//! The background operator: jobs Opal hands to a coding agent behind the scenes.
+//! The background operator: jobs BananaFlix hands to a coding agent behind the scenes.
 //!
 //! Code anywhere in the app calls `request(kind, key, context)` when it hits a
 //! problem fixed logic cannot solve. If the user switched the operator on and the
 //! job passes the gate (cooldown per key, queue length, daily spend), it is stored
 //! in `operator_jobs`. `tick()` (from the shared frame/headless loops) starts one
 //! job at a time on a worker: the agent runs headless in a scratch directory with
-//! no Opal tools, only the context in the prompt, and answers with JSON that the
+//! no BananaFlix tools, only the context in the prompt, and answers with JSON that the
 //! CLI itself validates against the kind's schema. The answer is then validated
 //! again here and handed to the kind's handler, which either applies it or leaves
 //! it as a proposal for the user. Policy and parsing are in `operator_pure.zig`.

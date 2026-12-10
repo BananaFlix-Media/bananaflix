@@ -21,7 +21,7 @@ const settingRow = settings.settingRow;
 // This page exists because the web version is unreachable in exactly the case
 // you most need it: server off, password forgotten, or bound to a port you
 // can't guess. The desktop already implies physical access to the machine (and
-// to ~/.config/opal/api.token), so password reset here does NOT require the old
+// to ~/.config/bananaflix/api.token), so password reset here does NOT require the old
 // password — same trust model as the api.token route in remote.zig.
 
 /// Scratch input buffers for this page. Module-level fixed arrays per the
@@ -77,7 +77,7 @@ fn webuiAccountField(label: []const u8, buf: []u8, password: bool, id: usize) bo
 
 // ── Phone pairing QR (issue #46) ──
 // The LAN URL — with the one-time setup code in the fragment while no account
-// exists yet — encoded by core/qr_pure and shown as a texture, so reaching Opal
+// exists yet — encoded by core/qr_pure and shown as a texture, so reaching BananaFlix
 // from a phone is one scan instead of typing an IP, a port and 64 hex digits.
 // Encoded once per distinct URL (hash-keyed) rather than every frame.
 const qr_scale: u8 = 4;
@@ -97,7 +97,7 @@ fn renderPhoneQr() void {
     };
 
     if (remote.bind_mode != .lan) {
-        _ = dvui.label(@src(), "To open Opal on your phone, set Network below to LAN — a QR code to scan appears here.", .{}, note_opts);
+        _ = dvui.label(@src(), "To open BananaFlix on your phone, set Network below to LAN — a QR code to scan appears here.", .{}, note_opts);
         return;
     }
     const ip = remote.lanIp();
@@ -129,9 +129,9 @@ fn renderPhoneQr() void {
     }
 
     _ = dvui.label(@src(), "{s}", .{if (has_setup)
-        "Scan with your phone on the same network — it opens Opal and carries your one-time setup code."
+        "Scan with your phone on the same network — it opens BananaFlix and carries your one-time setup code."
     else
-        "Scan with your phone on the same network to open Opal's web remote."}, note_opts);
+        "Scan with your phone on the same network to open BananaFlix's web remote."}, note_opts);
     if (webui_qr_tex) |tex| {
         _ = dvui.image(@src(), .{ .source = .{ .texture = tex } }, .{
             .min_size_content = .{ .w = 184, .h = 184 },
@@ -148,10 +148,10 @@ fn renderPhoneQr() void {
     }
 }
 
-/// Connect coding agents (Claude Code, Codex, Gemini CLI, ...) to Opal's MCP
-/// server. Agents reach Opal through the same loopback Web API as everything
+/// Connect coding agents (Claude Code, Codex, Gemini CLI, ...) to BananaFlix's MCP
+/// server. Agents reach BananaFlix through the same loopback Web API as everything
 /// else, so "agent access" is that switch plus copy-paste setup for the client;
-/// `opal-mcp` itself enforces the tier policy and writes the audit log.
+/// `bananaflix-mcp` itself enforces the tier policy and writes the audit log.
 const builtin_os_linux = @import("builtin").os.tag == .linux;
 
 fn renderAgentAccess() void {
@@ -159,7 +159,7 @@ fn renderAgentAccess() void {
     const setup = @import("../../services/agent_setup_pure.zig");
     const io_g = @import("../../core/io_global.zig");
 
-    _ = dvui.label(@src(), "Let coding agents search, play and manage downloads through Opal. Agents connect with the opal-mcp program; it only talks to this machine unless the Web UI is shared on your network.", .{}, .{
+    _ = dvui.label(@src(), "Let coding agents search, play and manage downloads through BananaFlix. Agents connect with the bananaflix-mcp program; it only talks to this machine unless the Web UI is shared on your network.", .{}, .{
         .color_text = @import("../color_compat.zig").wrap(theme.colors.text_secondary),
         .margin = .{ .x = 0, .y = theme.spacing.xxs, .w = 0, .h = theme.spacing.sm },
     });
@@ -196,15 +196,15 @@ fn renderAgentAccess() void {
         const ask_before = state.app.ask_enabled;
         const ask_agent = @import("../../services/ask.zig").installedAgent();
         const ask_hint: []const u8 = if (ask_agent == null)
-            "Needs Claude Code or Codex on your PATH. Questions typed with > or ending in ? are answered by your coding agent using Opal's tools; downloads only start when you click a button. Uses your agent credit, up to 25 cents per question, within the operator's daily limit"
+            "Needs Claude Code or Codex on your PATH. Questions typed with > or ending in ? are answered by your coding agent using BananaFlix's tools; downloads only start when you click a button. Uses your agent credit, up to 25 cents per question, within the operator's daily limit"
         else if (ask_agent.? == .codex)
-            "Questions typed with > or ending in ? are answered by Codex using Opal's tools; downloads only start when you click a button. Counted at 25 cents per question against the operator's daily limit"
+            "Questions typed with > or ending in ? are answered by Codex using BananaFlix's tools; downloads only start when you click a button. Counted at 25 cents per question against the operator's daily limit"
         else
-            "Questions typed with > or ending in ? are answered by Claude Code using Opal's tools; downloads only start when you click a button. Uses your agent credit, up to 25 cents per question, within the operator's daily limit";
-        components.toggleRow(@src(), "Ask Opal (uses your coding agent)", ask_hint, &state.app.ask_enabled);
+            "Questions typed with > or ending in ? are answered by Claude Code using BananaFlix's tools; downloads only start when you click a button. Uses your agent credit, up to 25 cents per question, within the operator's daily limit";
+        components.toggleRow(@src(), "Ask BananaFlix (uses your coding agent)", ask_hint, &state.app.ask_enabled);
         if (state.app.ask_enabled != ask_before) {
             state.markConfigDirty();
-            state.showToast(if (state.app.ask_enabled) "Ask Opal on" else "Ask Opal off");
+            state.showToast(if (state.app.ask_enabled) "Ask BananaFlix on" else "Ask BananaFlix off");
         }
         if (state.app.ask_enabled) {
             const fast_before = state.app.ask_fast;
@@ -215,7 +215,7 @@ fn renderAgentAccess() void {
 
     {
         const op_before = state.app.operator_enabled;
-        components.toggleRow(@src(), "Background operator", "Lets Opal quietly ask a coding agent to fix problems it cannot solve alone: other titles for a wanted item, a moved source address. Uses your agent credit within a daily limit; changes to sources wait for your approval", &state.app.operator_enabled);
+        components.toggleRow(@src(), "Background operator", "Lets BananaFlix quietly ask a coding agent to fix problems it cannot solve alone: other titles for a wanted item, a moved source address. Uses your agent credit within a daily limit; changes to sources wait for your approval", &state.app.operator_enabled);
         if (state.app.operator_enabled != op_before) {
             @import("../../services/operator.zig").setEnabled(state.app.operator_enabled);
             state.showToast(if (state.app.operator_enabled) "Background operator on" else "Background operator off");
@@ -247,7 +247,7 @@ fn renderAgentAccess() void {
     var path_buf: [600]u8 = undefined;
     const exe_dir = io_g.selfExeDirPath(&exe_buf) catch "";
     const is_win = @import("builtin").os.tag == .windows;
-    const mcp_path = setup.mcpBinaryPath(&path_buf, exe_dir, is_win) orelse "opal-mcp";
+    const mcp_path = setup.mcpBinaryPath(&path_buf, exe_dir, is_win) orelse "bananaflix-mcp";
 
     var row = dvui.box(@src(), .{ .dir = .horizontal }, .{
         .expand = .horizontal,
@@ -258,7 +258,7 @@ fn renderAgentAccess() void {
     if (components.actionButton(@src(), "Copy Claude Code command", .primary, 9301)) {
         if (setup.claudeCommand(&text_buf, mcp_path)) |t| {
             dvui.clipboardTextSet(t);
-            state.showToast("Run it in a terminal to add Opal to Claude Code");
+            state.showToast("Run it in a terminal to add BananaFlix to Claude Code");
         } else state.showToast("Install path has a quote; use the JSON config");
     }
     if (components.actionButton(@src(), "Copy Codex config", .secondary, 9302)) {
@@ -275,7 +275,7 @@ fn renderAgentAccess() void {
     }
 
     if (builtin_os_linux) {
-        _ = dvui.label(@src(), "Open an agent in your terminal, already connected to Opal:", .{}, .{
+        _ = dvui.label(@src(), "Open an agent in your terminal, already connected to BananaFlix:", .{}, .{
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_secondary),
             .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = theme.spacing.xxs },
         });
@@ -308,7 +308,7 @@ fn renderAgentAccess() void {
     }
 }
 
-/// "Browser" card: pair the Opal Connect extension, list paired browsers,
+/// "Browser" card: pair the BananaFlix Connect extension, list paired browsers,
 /// revoke one. The pairing code is minted here, by a click, and never leaves
 /// this process except by being typed into the extension: there is no HTTP route
 /// that starts pairing, so an agent cannot do it.
@@ -324,12 +324,12 @@ fn renderBrowserLink() void {
     defer card.deinit();
 
     components.sectionHeader("Browser");
-    _ = dvui.label(@src(), "Pair your own browser with the Opal Connect extension. It finds the real stream behind a page and plays it here with the right Referer. A paired browser can only send streams to Opal; it cannot change settings, downloads or sources.", .{}, .{
+    _ = dvui.label(@src(), "Pair your own browser with the BananaFlix Connect extension. It finds the real stream behind a page and plays it here with the right Referer. A paired browser can only send streams to BananaFlix; it cannot change settings, downloads or sources.", .{}, .{
         .color_text = @import("../color_compat.zig").wrap(theme.colors.text_secondary),
         .margin = .{ .x = 0, .y = theme.spacing.xxs, .w = 0, .h = theme.spacing.sm },
     });
     if (!state.app.web_remote_enabled) {
-        _ = dvui.label(@src(), "The extension reaches Opal through its local API: turn on \"Allow coding agents\" above first.", .{}, .{
+        _ = dvui.label(@src(), "The extension reaches BananaFlix through its local API: turn on \"Allow coding agents\" above first.", .{}, .{
             .color_text = @import("../color_compat.zig").wrap(theme.colors.warning),
             .margin = .{ .x = 0, .y = 0, .w = 0, .h = theme.spacing.sm },
         });
@@ -378,11 +378,11 @@ fn renderBrowserLink() void {
         }
     }
 
-    // Same rule for the open tabs: Opal's switch AND the user's own opt-in in the
+    // Same rule for the open tabs: BananaFlix's switch AND the user's own opt-in in the
     // extension (it asks for the optional tabs permission when they turn it on there).
     {
         const before = state.app.browser_share_tabs;
-        components.toggleRow(@src(), "Share tab list with agents", "Agents can see the titles and sites (host and path, never the full address) of the tabs open in a paired browser, but only if you also allow it in the Opal Connect panel. Off by default. Tab titles are untrusted text: agents are told so", &state.app.browser_share_tabs);
+        components.toggleRow(@src(), "Share tab list with agents", "Agents can see the titles and sites (host and path, never the full address) of the tabs open in a paired browser, but only if you also allow it in the BananaFlix Connect panel. Off by default. Tab titles are untrusted text: agents are told so", &state.app.browser_share_tabs);
         if (state.app.browser_share_tabs != before) {
             state.markConfigDirty();
             state.showToast(if (state.app.browser_share_tabs) "Agents can see your tab list once the browser allows it" else "Agents can no longer see your tabs");
@@ -423,7 +423,7 @@ fn renderBrowserLink() void {
         // Button first: a label that expands to the row's width would push it
         // out of view in a narrow window.
         if (components.actionButton(@src(), "Revoke", .danger, 9340 + i)) {
-            if (link.revoke(row.id)) state.showToast("Browser revoked: it can no longer reach Opal");
+            if (link.revoke(row.id)) state.showToast("Browser revoked: it can no longer reach BananaFlix");
         }
         _ = dvui.label(@src(), "{s} ({s}), {s}", .{ row.labelSlice(), row.browserSlice(), seen }, .{
             .id_extra = i,
@@ -644,7 +644,7 @@ pub fn renderWebUiTab() void {
 
         const lan = remote.bind_mode == .lan;
         _ = dvui.label(@src(), "{s}", .{if (lan)
-            "LAN — any device on your network can reach Opal (sign-in still required)."
+            "LAN — any device on your network can reach BananaFlix (sign-in still required)."
         else
             "This machine only — 127.0.0.1, not reachable from the network."}, .{
             .color_text = @import("../color_compat.zig").wrap(if (lan) theme.colors.warning else theme.colors.text_secondary),
@@ -690,7 +690,7 @@ pub fn renderWebUiTab() void {
     renderDeviceSyncSection();
 }
 
-/// Settings > Web UI > Device sync: pair with up to MAX_PEERS other Opals over
+/// Settings > Web UI > Device sync: pair with up to MAX_PEERS other BananaFlixs over
 /// their JSON API (services/library_sync.zig) to exchange progress, favorites,
 /// ratings and removals. Pull-then-push; cursors persist per peer, and rows
 /// relay between peers (A -> this -> B) without echoing back to their sender.
@@ -700,14 +700,14 @@ fn renderDeviceSyncSection() void {
     const ls = &state.app.lsync;
 
     settingRow("Device Sync", 96, @src());
-    _ = dvui.label(@src(), "Keep progress, favorites and ratings in step with your other Opals. Use each one's Web UI address and API token.", .{}, .{
+    _ = dvui.label(@src(), "Keep progress, favorites and ratings in step with your other BananaFlixs. Use each one's Web UI address and API token.", .{}, .{
         .id_extra = 9400,
         .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
     });
 
     {
         const auto_before = ls.auto;
-        components.toggleRow(@src(), "Sync automatically", "Every 10 minutes while Opal is open", &ls.auto);
+        components.toggleRow(@src(), "Sync automatically", "Every 10 minutes while BananaFlix is open", &ls.auto);
         if (ls.auto != auto_before) state.markConfigDirty();
     }
 

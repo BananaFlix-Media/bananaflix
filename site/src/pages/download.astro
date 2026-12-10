@@ -13,7 +13,7 @@ const page = pageFor("/download/");
   title={page.title}
   description={page.description}
   eyebrow="Download"
-  heading="Install Opal on your computer"
+  heading="Install BananaFlix on your computer"
   lead="Choose Linux, macOS or Windows. Release files and checksums come directly from the project's GitHub releases."
   jsonLd={breadcrumbSchema("Download", page.path)}
 >
@@ -35,9 +35,9 @@ const page = pageFor("/download/");
       <p class="eyebrow">First run</p>
       <h2>Platform notes</h2>
       <h3>Linux</h3>
-      <p>Use the AppImage without a system-wide install, or install the DEB/RPM package through your package manager. On Arch, Omarchy, Manjaro and EndeavourOS, install from the AUR with <code>yay -S opal-media-player-bin</code> or add the release <code>.pkg.tar.zst</code> with <code>pacman -U</code>. The installer can place a user-local launcher when administrator access is unavailable.</p>
+      <p>Use the AppImage without a system-wide install, or install the DEB/RPM package through your package manager. On Arch, Omarchy, Manjaro and EndeavourOS, install from the AUR with <code>yay -S bananaflix-media-player-bin</code> or add the release <code>.pkg.tar.zst</code> with <code>pacman -U</code>. The installer can place a user-local launcher when administrator access is unavailable.</p>
       <h3>macOS</h3>
-      <p>Opal is not notarized. If Gatekeeper reports that the app is damaged, clear quarantine after moving it to Applications with <code>xattr -cr /Applications/Opal.app</code>.</p>
+      <p>BananaFlix is not notarized. If Gatekeeper reports that the app is damaged, clear quarantine after moving it to Applications with <code>xattr -cr /Applications/BananaFlix.app</code>.</p>
       <h3>Windows</h3>
       <p>Windows support is alpha and unsigned builds can trigger SmartScreen. Verify the checksum before continuing, or use the portable archive.</p>
     </div>

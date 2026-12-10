@@ -16,29 +16,29 @@ pub fn resolve(
 ) ?Parts {
     if (is_windows) {
         if (appdata) |base| {
-            if (base.len > 0) return .{ .base = base, .suffix = "opal" };
+            if (base.len > 0) return .{ .base = base, .suffix = "bananaflix" };
         }
         const profile = userprofile orelse return null;
         if (profile.len == 0) return null;
         // The caller can format this without reading a second environment.
-        return .{ .base = profile, .suffix = "AppData/Roaming/opal" };
+        return .{ .base = profile, .suffix = "AppData/Roaming/bananaflix" };
     }
     if (xdg_config_home) |base| {
-        if (base.len > 0) return .{ .base = base, .suffix = "opal" };
+        if (base.len > 0) return .{ .base = base, .suffix = "bananaflix" };
     }
     const base = home orelse return null;
     if (base.len == 0) return null;
-    return .{ .base = base, .suffix = ".config/opal" };
+    return .{ .base = base, .suffix = ".config/bananaflix" };
 }
 
 test "config policy keeps desktop and standalone helper on the same Windows path" {
-    try std.testing.expectEqualDeep(Parts{ .base = "C:/Users/A/AppData/Roaming", .suffix = "opal" }, resolve(true, "C:/Users/A/AppData/Roaming", "C:/Users/A", null, null).?);
-    try std.testing.expectEqualDeep(Parts{ .base = "C:/Users/A", .suffix = "AppData/Roaming/opal" }, resolve(true, null, "C:/Users/A", null, null).?);
+    try std.testing.expectEqualDeep(Parts{ .base = "C:/Users/A/AppData/Roaming", .suffix = "bananaflix" }, resolve(true, "C:/Users/A/AppData/Roaming", "C:/Users/A", null, null).?);
+    try std.testing.expectEqualDeep(Parts{ .base = "C:/Users/A", .suffix = "AppData/Roaming/bananaflix" }, resolve(true, null, "C:/Users/A", null, null).?);
     try std.testing.expect(resolve(true, null, null, null, null) == null);
 }
 
 test "config policy honors XDG and otherwise uses the home config directory" {
-    try std.testing.expectEqualDeep(Parts{ .base = "/xdg", .suffix = "opal" }, resolve(false, null, null, "/xdg", "/home/a").?);
-    try std.testing.expectEqualDeep(Parts{ .base = "/home/a", .suffix = ".config/opal" }, resolve(false, null, null, null, "/home/a").?);
+    try std.testing.expectEqualDeep(Parts{ .base = "/xdg", .suffix = "bananaflix" }, resolve(false, null, null, "/xdg", "/home/a").?);
+    try std.testing.expectEqualDeep(Parts{ .base = "/home/a", .suffix = ".config/bananaflix" }, resolve(false, null, null, null, "/home/a").?);
     try std.testing.expect(resolve(false, null, null, null, null) == null);
 }

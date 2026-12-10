@@ -951,7 +951,7 @@ pub fn sheet(win: *dvui.FloatingWindowWidget) void {
 }
 
 /// Themed dialog title bar — replaces `dvui.windowHeader`, whose stock bold
-/// entypo cross and centered title ignored Opal's icon set and type ramp.
+/// entypo cross and centered title ignored BananaFlix's icon set and type ramp.
 /// Title left, lucide close at the right, hairline below. Returns the drag
 /// rect for `win.dragAreaSet`, exactly like `dvui.windowHeader`.
 pub fn dialogHeader(title: []const u8, open_flag: ?*bool) dvui.Rect.Physical {
@@ -1308,7 +1308,7 @@ pub fn loadingState(label: []const u8) void {
 /// Themed text button. **Use this instead of a bare `dvui.button`.**
 ///
 /// A raw `dvui.button(@src(), "x", .{}, .{})` renders with dvui's built-in
-/// palette, which is not Opal's — on a dark preset the label comes out near
+/// palette, which is not BananaFlix's — on a dark preset the label comes out near
 /// invisible on a pale fill, and it ignores theme switching entirely. Every
 /// call site used to re-specify the same six colour/radius/padding options by
 /// hand, so any site that forgot one broke silently.

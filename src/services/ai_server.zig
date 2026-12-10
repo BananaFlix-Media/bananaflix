@@ -264,7 +264,7 @@ pub fn resetDetection() void {
     model_path_len = 0;
     model_status = .unknown;
     // Force the .env to be re-read on the next cloud-key lookup: a key added to
-    // .env while Opal runs was otherwise cached-empty until restart.
+    // .env while BananaFlix runs was otherwise cached-empty until restart.
     env_loaded = false;
     checkPaths();
 }
@@ -743,7 +743,7 @@ fn installThread() void {
     }
 }
 
-/// macOS path — use Homebrew's llama.cpp formula. All Opal users already
+/// macOS path — use Homebrew's llama.cpp formula. All BananaFlix users already
 /// have brew (mpv/sqlite/libtorrent-rasterbar come from there).
 fn installLlamaServerMac() void {
     // Pre-check: maybe it's already on PATH after a previous install.

@@ -226,7 +226,7 @@ fn worker(a: Args) void {
     var picked_buf: [pure.max_sources]pure.Ep = undefined;
     const picked = pure.selectSources(watched[0..wn], a.ep, pure.max_sources, &picked_buf);
     if (picked.len == 0) {
-        finish(a, .nothing, "Nothing to recap yet: mark earlier episodes as watched (or watch them in Opal) and recaps will draw on them.", false);
+        finish(a, .nothing, "Nothing to recap yet: mark earlier episodes as watched (or watch them in BananaFlix) and recaps will draw on them.", false);
         return;
     }
 

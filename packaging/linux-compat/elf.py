@@ -23,7 +23,7 @@ def has_dynamic_segment(binary):
         return dynamic
 
 
-def relocate_private_libraries(binary, directory, prefix='/opt/opal-runtime', patchelf='patchelf'):
+def relocate_private_libraries(binary, directory, prefix='/opt/bananaflix-runtime', patchelf='patchelf'):
     needed = subprocess.check_output([patchelf, '--print-needed', str(binary)], text=True).splitlines()
     for dependency in needed:
         if dependency.startswith(prefix + '/'):

@@ -3,7 +3,7 @@
 //! Sits on top of the Suwayomi engine (manga_suwayomi_pure.zig): where that
 //! module reads/searches through an already-installed source, THIS module owns
 //! extension DISCOVERY + INSTALL — the pieces that let a user find and add
-//! extensions from Opal instead of the Suwayomi WebUI.
+//! extensions from BananaFlix instead of the Suwayomi WebUI.
 //!
 //! A Mihon extension repository publishes one catalog file, `index.min.json`, a
 //! flat JSON array of extensions. Mihon/Suwayomi register the repo URL and then

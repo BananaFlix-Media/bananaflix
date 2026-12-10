@@ -282,7 +282,7 @@ fn sendJellyfin(update: *const Update) bool {
     };
     const url = std.fmt.bufPrint(&url_buf, "{s}{s}", .{ server, suffix }) catch return false;
     var auth_buf: [768]u8 = undefined;
-    const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"Opal\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{ update.device_id[0..update.device_id_len], @import("../core/app_meta.zig").version, update.token[0..update.token_len] }) catch return false;
+    const auth = std.fmt.bufPrint(&auth_buf, "Authorization: MediaBrowser Client=\"BananaFlix\", Device=\"Desktop\", DeviceId=\"{s}\", Version=\"{s}\", Token=\"{s}\"", .{ update.device_id[0..update.device_id_len], @import("../core/app_meta.zig").version, update.token[0..update.token_len] }) catch return false;
     var body_buf: [384]u8 = undefined;
     const body = pure.jellyfinProgressBody(update.item[0..update.item_len], update.event, update.position, update.duration, &body_buf) orelse return false;
     return post(url, .POST, auth, body, 4096);
@@ -302,12 +302,12 @@ fn sendPlex(update: *const Update) bool {
     const token_header = std.fmt.bufPrint(&token_header_buf, "X-Plex-Token: {s}", .{update.token[0..update.token_len]}) catch return false;
     const client_id = update.device_id[0..update.device_id_len];
     const extra_headers = [_]std.http.Header{
-        .{ .name = "X-Plex-Product", .value = "Opal" },
+        .{ .name = "X-Plex-Product", .value = "BananaFlix" },
         .{ .name = "X-Plex-Client-Identifier", .value = client_id },
         .{ .name = "X-Plex-Version", .value = @import("../core/app_meta.zig").version },
         .{ .name = "X-Plex-Platform", .value = "Desktop" },
         .{ .name = "X-Plex-Device", .value = "Desktop" },
-        .{ .name = "X-Plex-Device-Name", .value = "Opal" },
+        .{ .name = "X-Plex-Device-Name", .value = "BananaFlix" },
     };
     var response_buf: [4096]u8 = undefined;
     var status: ?std.http.Status = null;

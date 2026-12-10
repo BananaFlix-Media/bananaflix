@@ -169,7 +169,7 @@ var player_warmup_scheduled: bool = false;
 // Kernel-owned marker for the Windows single-instance fast path. A connect to
 // an unused loopback port takes ~2 seconds on machines whose firewall drops
 // the SYN, and a bind probe is not a reliable ownership test on Windows. The
-// first Opal process retains this handle for its lifetime; later file-open
+// first BananaFlix process retains this handle for its lifetime; later file-open
 // launches see ERROR_ALREADY_EXISTS and perform the authenticated HTTP handoff.
 const win_instance = if (builtin.os.tag == .windows) struct {
     extern "kernel32" fn CreateMutexW(
@@ -187,18 +187,18 @@ const win_instance = if (builtin.os.tag == .windows) struct {
 var instance_mutex_handle: ?*anyopaque = null;
 
 const app_start_options: dvui.App.StartOptions = .{
-    .org = "debpalash",
-    .app = "Opal",
+    .org = "bananaflix",
+    .app = "BananaFlix",
     .size = .{ .w = 1400.0, .h = 820.0 },
-    .title = "Opal",
+    .title = "BananaFlix",
     .vsync = true,
     .hidden = builtin.os.tag == .windows,
 };
 
 /// SDL consumes desktop identity hints before it creates the Wayland surface.
 /// Using a startFn is the only dvui.App seam that runs early enough. Keep the
-/// app id aligned with opal.desktop and StartupWMClass so launchers/compositors
-/// group every Opal window under the installed desktop entry.
+/// app id aligned with bananaflix.desktop and StartupWMClass so launchers/compositors
+/// group every BananaFlix window under the installed desktop entry.
 fn platformStartOptions() dvui.App.StartOptions {
     @import("macos/app_menu.zig").initIdentity();
     if (comptime builtin.os.tag == .windows) {
@@ -208,15 +208,15 @@ fn platformStartOptions() dvui.App.StartOptions {
         _ = win_instance.SetDefaultDllDirectories(win_instance.load_library_search_default_dirs);
     }
     openWindowed();
-    _ = c.sdl.SDL_SetHint("SDL_APP_NAME", "Opal");
+    _ = c.sdl.SDL_SetHint("SDL_APP_NAME", "BananaFlix");
     // A click that activates the window must also reach its target button.
     _ = c.sdl.SDL_SetHint("SDL_MOUSE_FOCUS_CLICKTHROUGH", "1");
     // GPU video (player/gpu_video.zig) needs SDL's OpenGL renderer; set before
     // dvui creates the window. Falls back to the software path otherwise.
     @import("player/gpu_video.zig").requestRendererHint();
     if (comptime builtin.os.tag == .linux) {
-        _ = c.sdl.SDL_SetHint("SDL_APP_ID", "opal");
-        _ = c.sdl.SDL_SetHint("SDL_VIDEO_WAYLAND_WMCLASS", "opal");
+        _ = c.sdl.SDL_SetHint("SDL_APP_ID", "bananaflix");
+        _ = c.sdl.SDL_SetHint("SDL_VIDEO_WAYLAND_WMCLASS", "bananaflix");
     }
     return app_start_options;
 }
@@ -420,7 +420,7 @@ pub fn coreInit() !void {
     // Web Remote API is OPT-IN: nothing listens on app start unless the user
     // enabled it (Settings › Scripts › Web Remote Control, persisted as
     // "web_remote" — config.zig starts the server on load when it's on).
-    // Trade-off: the OpalMenubar helper and web/ UI can't reach the app until
+    // Trade-off: the BananaFlixMenubar helper and web/ UI can't reach the app until
     // the toggle is on.
 
     // Move heavy DB/migration/loading work to background so UI renders instantly
@@ -442,7 +442,7 @@ pub fn coreInit() !void {
             const auth_store = @import("services/auth_store.zig");
             auth_store.ensureTables();
             auth_store.pruneExpired();
-            // Paired browsers (Opal Connect) keep their hashed tokens beside accounts.
+            // Paired browsers (BananaFlix Connect) keep their hashed tokens beside accounts.
             @import("services/browser_link.zig").ensureTables();
 
             // Restore starred AI chat messages before anything else touches
@@ -544,7 +544,7 @@ pub fn coreInit() !void {
             // Build/refresh the recursive local-media index off the startup and
             // search hot paths. Queries use the previous durable snapshot now.
             @import("services/local_library.zig").scanAsync();
-            // Load installed source endpoints (OpalPlayer/plugins). No file → every
+            // Load installed source endpoints (BananaFlix/plugins). No file → every
             // gated source stays inert until the user installs it.
             @import("core/source_config.zig").reload();
             @import("services/plugin_repo.zig").init(); // load saved GitHub token
@@ -692,7 +692,7 @@ fn detectResourceRoot() void {
     // "/usr/bin/") but its resources to a private libdir — probe those. Without
     // this a .deb/.rpm install finds no engines/ and torrent search silently
     // returns nothing, the same symptom Windows had in issue #21.
-    for ([_][]const u8{ "/usr/lib/opal/", "/usr/local/lib/opal/", "/usr/share/opal/" }) |cand| {
+    for ([_][]const u8{ "/usr/lib/bananaflix/", "/usr/local/lib/bananaflix/", "/usr/share/bananaflix/" }) |cand| {
         const p = std.fmt.bufPrint(&probe, "{s}engines/nova2.py", .{cand}) catch continue;
         io_g.cwdAccess(p, .{}) catch continue;
         @memcpy(state.app.resource_root[0..cand.len], cand);
@@ -769,7 +769,7 @@ fn appInit(win: *dvui.Window) !void {
     // POSIX keeps the existing immediate socket-only check.
     const another_instance = claimInstanceMarker();
 
-    // Single-instance: if another Opal is already running, hand it our
+    // Single-instance: if another BananaFlix is already running, hand it our
     // arguments and quit instead of opening a second window. The first
     // argument decides: if it lands, the rest are forwarded best-effort and
     // we exit; if it doesn't, nothing is listening and we start normally with
@@ -843,7 +843,7 @@ fn appInit(win: *dvui.Window) !void {
 }
 
 /// Second-instance forwarding: POST one file/URL argument to an already-
-/// running Opal's loopback API (/api/open) and return true so the caller exits
+/// running BananaFlix's loopback API (/api/open) and return true so the caller exits
 /// instead of starting a second UI.
 ///
 /// The always-on loopback listener (remote.startLocal) is tried first, so the
@@ -882,14 +882,14 @@ fn forwardToRunningInstance(arg: []const u8) bool {
     return false;
 }
 
-/// Return true when another Windows Opal process already owns the marker.
+/// Return true when another Windows BananaFlix process already owns the marker.
 /// The first process retains ownership until appDeinit. On non-Windows the
 /// caller preserves the existing socket-only behavior.
 fn claimInstanceMarker() bool {
     if (comptime builtin.os.tag != .windows) return true;
     if (instance_mutex_handle != null) return false;
 
-    const marker_name = std.unicode.utf8ToUtf16LeStringLiteral("Local\\Opal.SingleInstance.v1");
+    const marker_name = std.unicode.utf8ToUtf16LeStringLiteral("Local\\BananaFlix.SingleInstance.v1");
     const handle = win_instance.CreateMutexW(null, 1, marker_name) orelse {
         // If the marker is unavailable, fail open to the authenticated socket
         // check rather than disabling an otherwise working handoff.
@@ -1062,7 +1062,7 @@ pub fn appDeinit() void {
     state.app.tmdb.favorites.deinit(@import("core/alloc.zig").allocator);
     state.app.tmdb.watchlist.deinit(@import("core/alloc.zig").allocator);
     state.app.tmdb.watching.deinit(@import("core/alloc.zig").allocator);
-    // Stop the embedded Suwayomi server (if Opal launched one) so no JVM is left
+    // Stop the embedded Suwayomi server (if BananaFlix launched one) so no JVM is left
     // orphaned after exit.
     @import("services/suwayomi_server.zig").stopEmbedded();
     // Frees per-item thumb_pixels + the index-aligned date arrays, then the list.
@@ -1318,7 +1318,7 @@ fn appFrame() !dvui.App.Result {
     // Closing outranks every service tick, database write, and media action.
     // This used to run near the end of the frame, so one busy subsystem could
     // prevent the close event from being acknowledged and make the compositor
-    // report Opal as unresponsive before teardown had even started.
+    // report BananaFlix as unresponsive before teardown had even started.
     if (sdl_close_requested.load(.acquire)) return .close;
     for (dvui.events()) |*e| {
         if (e.evt == .window and e.evt.window.action == .close) return .close;

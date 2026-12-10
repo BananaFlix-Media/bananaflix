@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Build Opal.app macOS bundle from zig-out/bin/opal.
+# Build BananaFlix.app macOS bundle from zig-out/bin/bananaflix.
 # Optional codesign + notarize if CODESIGN_IDENTITY + APPLE_ID env set.
 # Optional DMG packaging via create-dmg (brew install create-dmg) if present.
 set -euo pipefail
 
 ZIG=${ZIG:-zig}
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_DIR="$ROOT/dist/Opal.app"
-BIN_PATH="$ROOT/zig-out/bin/opal"
+APP_DIR="$ROOT/dist/BananaFlix.app"
+BIN_PATH="$ROOT/zig-out/bin/bananaflix"
 # Version: explicit override → build.zig.zon's .version → fallback.
 # (The release workflow builds from a tag whose version lives in the zon.)
 ZON_VERSION=$(sed -n 's/^[[:space:]]*\.version = "\(.*\)",$/\1/p' "$(dirname "$0")/../build.zig.zon" 2>/dev/null | head -1)
-VERSION="${OPAL_VERSION:-${ZON_VERSION:-0.1.0}}"
+VERSION="${BANANAFLIX_VERSION:-${ZON_VERSION:-0.1.0}}"
 
 cd "$ROOT"
 
@@ -21,7 +21,7 @@ echo "[build-app] Compiling ReleaseFast…"
 # whatever ISA the build machine has: the v0.6.1 Linux artifact was compiled on
 # a runner with AVX-512 and died with SIGILL on every CPU without it (issue
 # #22). The same hazard applies here — a bundle built on a newer Apple Silicon
-# runner would fault on an M1. apple_m1 is the floor Opal supports.
+# runner would fault on an M1. apple_m1 is the floor BananaFlix supports.
 "$ZIG" build -Doptimize=fast -Dcpu="${OPAL_CPU:-apple_m1}"
 
 [ -f "$BIN_PATH" ] || { echo "[build-app] ERROR: $BIN_PATH missing"; exit 1; }
@@ -32,15 +32,15 @@ rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 cp -R "$ROOT/assets/browser-integration" "$APP_DIR/Contents/Resources/browser-integration"
 
-cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/Opal"
-# MCP server for coding agents; Opal looks for it next to its own executable.
-if [ -f "$ROOT/zig-out/bin/opal-mcp" ]; then
-    cp "$ROOT/zig-out/bin/opal-mcp" "$APP_DIR/Contents/MacOS/opal-mcp"
-    chmod +x "$APP_DIR/Contents/MacOS/opal-mcp"
+cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/BananaFlix"
+# MCP server for coding agents; BananaFlix looks for it next to its own executable.
+if [ -f "$ROOT/zig-out/bin/bananaflix-mcp" ]; then
+    cp "$ROOT/zig-out/bin/bananaflix-mcp" "$APP_DIR/Contents/MacOS/bananaflix-mcp"
+    chmod +x "$APP_DIR/Contents/MacOS/bananaflix-mcp"
 fi
 mkdir -p "$APP_DIR/Contents/Resources/licenses"
 cp "$ROOT/docs/licenses/libwebp.txt" "$APP_DIR/Contents/Resources/licenses/"
-chmod +x "$APP_DIR/Contents/MacOS/Opal"
+chmod +x "$APP_DIR/Contents/MacOS/BananaFlix"
 
 if [[ "$(uname -m)" == arm64 && "${OPAL_BUNDLE_SOURCE_BROWSER:-1}" == 1 ]]; then
     echo "[build-app] Building Lightpanda source browser…"
@@ -67,14 +67,14 @@ mkdir -p "$APP_DIR/Contents/Resources/scripts"
 [ -f "$ROOT/scripts/camoufox_bridge.py" ] && \
     cp "$ROOT/scripts/camoufox_bridge.py" "$APP_DIR/Contents/Resources/scripts/"
 
-# Bundle the voice helper scripts. ai_voice spawns `python3 bin/opal-voice-server.py`
+# Bundle the voice helper scripts. ai_voice spawns `python3 bin/bananaflix-voice-server.py`
 # (hands-free conversation: VAD + live partials + full-duplex barge-in), plus the
 # STT/TTS sidecars. Without these in Resources, an installed .app finds no voice
 # server (CWD is "/") and conversation mode silently degrades to the finals-only
 # fallback loop — the full-duplex path would never run outside a dev checkout.
 echo "[build-app] Bundling voice helpers (bin/*.py)…"
 mkdir -p "$APP_DIR/Contents/Resources/bin"
-for f in "$ROOT"/bin/opal-*.py "$ROOT"/bin/requirements.txt; do
+for f in "$ROOT"/bin/bananaflix-*.py "$ROOT"/bin/requirements.txt; do
     [ -f "$f" ] && cp "$f" "$APP_DIR/Contents/Resources/bin/"
 done
 
@@ -92,7 +92,7 @@ if [ -f "$ROOT/data/manga-sources-sfw.json" ]; then
     cp "$ROOT/data/manga-sources-sfw.json" "$APP_DIR/Contents/Resources/manga-sources-sfw.json"
 fi
 
-# Bundle the DPI-bypass proxy sidecar (debpalash/zig-bypassdpi). Opal spawns it
+# Bundle the DPI-bypass proxy sidecar (salemnopturn/zig-bypassdpi). BananaFlix spawns it
 # from Contents/Resources/zig-bypassdpi (services/dpi_bypass.zig resolves the
 # path via the resource root, matching plugins-manifest). `zig build` above
 # produced it in zig-out/bin alongside the app binary.
@@ -118,19 +118,19 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>Opal</string>
+    <string>BananaFlix</string>
     <key>CFBundleName</key>
-    <string>Opal</string>
+    <string>BananaFlix</string>
     <key>CFBundleIdentifier</key>
-    <string>com.debpalash.opal</string>
+    <string>com.salemnopturn.bananaflix</string>
     <key>CFBundleVersion</key>
     <string>$VERSION</string>
     <key>CFBundleShortVersionString</key>
     <string>$VERSION</string>
     <key>NSHumanReadableCopyright</key>
-    <string>© 2026 Palash Deb — GPL-3.0. Play everything.</string>
+    <string>© 2026 BananaFlix contributors · OpalPlayer by Palash Deb · GPL-3.0.</string>
     <key>CFBundleExecutable</key>
-    <string>Opal</string>
+    <string>BananaFlix</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleSupportedPlatforms</key>
@@ -140,11 +140,11 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Opal uses the microphone for voice chat with its AI copilot.</string>
+    <string>BananaFlix uses the microphone for voice chat with its AI copilot.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Opal transcribes your voice locally via whisper/sherpa — no cloud.</string>
+    <string>BananaFlix transcribes your voice locally via whisper/sherpa — no cloud.</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Opal opens Terminal to run installation commands you trigger from the setup modal.</string>
+    <string>BananaFlix opens Terminal to run installation commands you trigger from the setup modal.</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.entertainment</string>
     <key>NSCameraUsageDescription</key>
@@ -293,26 +293,26 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# ── 4. Optional icon (assets/opal_logo.png → .icns) ────────────
-if [ -f "$ROOT/assets/opal_logo.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
+# ── 4. Optional icon (assets/bananaflix_logo.png → .icns) ────────────
+if [ -f "$ROOT/assets/bananaflix_logo.png" ] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
     echo "[build-app] Generating icon…"
-    ICON_SET="$APP_DIR/Contents/Resources/opal.iconset"
+    ICON_SET="$APP_DIR/Contents/Resources/bananaflix.iconset"
     mkdir -p "$ICON_SET"
     for SIZE in 16 32 64 128 256 512; do
-        sips -s format png -z $SIZE $SIZE "$ROOT/assets/opal_logo.png" \
+        sips -s format png -z $SIZE $SIZE "$ROOT/assets/bananaflix_logo.png" \
             --out "$ICON_SET/icon_${SIZE}x${SIZE}.png" >/dev/null 2>&1 || true
         DOUBLE=$((SIZE * 2))
-        sips -s format png -z $DOUBLE $DOUBLE "$ROOT/assets/opal_logo.png" \
+        sips -s format png -z $DOUBLE $DOUBLE "$ROOT/assets/bananaflix_logo.png" \
             --out "$ICON_SET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null 2>&1 || true
     done
-    iconutil -c icns "$ICON_SET" -o "$APP_DIR/Contents/Resources/opal.icns" 2>/dev/null || \
+    iconutil -c icns "$ICON_SET" -o "$APP_DIR/Contents/Resources/bananaflix.icns" 2>/dev/null || \
         echo "[build-app] (icon pack skipped — source PNG may not be valid)"
     rm -rf "$ICON_SET"
-    /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string opal" \
+    /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string bananaflix" \
         "$APP_DIR/Contents/Info.plist" 2>/dev/null || true
 fi
 
-# ── Credits.rtf — the standard macOS About panel (app menu → About Opal)
+# ── Credits.rtf — the standard macOS About panel (app menu → About BananaFlix)
 # renders this in its scrollable body, hyperlinks included. This is what
 # turns the bare icon+version panel into a real About window. Shared source
 # in assets/ so the dev-app skeleton (scripts/dev-app.sh) uses the same text.
@@ -347,7 +347,7 @@ if [ -n "$TOR_SOURCE" ] && [ -x "$TOR_SOURCE" ]; then
     if [ -f "$TOR_LICENSE" ]; then cp "$TOR_LICENSE" "$APP_DIR/Contents/Resources/licenses/tor.txt"; fi
 fi
 
-for DEP in $(otool -L "$APP_DIR/Contents/MacOS/Opal" 2>/dev/null | awk 'NR>1 {print $1}' | grep -E "^/opt/homebrew|^/usr/local|^@rpath/" || true); do
+for DEP in $(otool -L "$APP_DIR/Contents/MacOS/BananaFlix" 2>/dev/null | awk 'NR>1 {print $1}' | grep -E "^/opt/homebrew|^/usr/local|^@rpath/" || true); do
     NAME="$(basename "$DEP")"
     SOURCE="$DEP"
     case "$DEP" in @rpath/*) SOURCE="$HOMEBREW_PREFIX/lib/$NAME";; esac
@@ -355,7 +355,7 @@ for DEP in $(otool -L "$APP_DIR/Contents/MacOS/Opal" 2>/dev/null | awk 'NR>1 {pr
     cp -L "$SOURCE" "$DYLIB_DIR/$NAME"
     chmod u+w "$DYLIB_DIR/$NAME"
     install_name_tool -change "$DEP" "@executable_path/../Frameworks/$NAME" \
-        "$APP_DIR/Contents/MacOS/Opal"
+        "$APP_DIR/Contents/MacOS/BananaFlix"
 done
 # Also bundle the torrent wrapper shared lib if present.
 # The binary links it with a bare install_name ("libtorrent_wrapper.so"), so
@@ -364,7 +364,7 @@ if [ -f "$ROOT/libtorrent_wrapper.so" ]; then
     cp "$ROOT/libtorrent_wrapper.so" "$DYLIB_DIR/"
     install_name_tool -change "libtorrent_wrapper.so" \
         "@executable_path/../Frameworks/libtorrent_wrapper.so" \
-        "$APP_DIR/Contents/MacOS/Opal" 2>/dev/null || true
+        "$APP_DIR/Contents/MacOS/BananaFlix" 2>/dev/null || true
 fi
 
 # Rewrite transitive homebrew and @rpath links inside bundled dylibs. Libraries
@@ -398,16 +398,16 @@ while [ $PASS -lt 10 ]; do
 done
 echo "[build-app]   dylib resolution done after $PASS pass(es)"
 
-# ── 5b. Embed OpalMenubar helper (LSUIElement) ────────────────
+# ── 5b. Embed BananaFlixMenubar helper (LSUIElement) ────────────────
 # Built separately by scripts/build-menubar.sh. Embedded as LoginItem
 # so macOS 13+ SMAppService can register it for auto-launch later.
-HELPER_SRC="$ROOT/dist/OpalMenubar.app"
+HELPER_SRC="$ROOT/dist/BananaFlixMenubar.app"
 if [ ! -d "$HELPER_SRC" ] && [ -x "$ROOT/scripts/build-menubar.sh" ]; then
     echo "[build-app] Helper missing — building it now…"
     "$ROOT/scripts/build-menubar.sh" || echo "[build-app] (menubar build failed — continuing without helper)"
 fi
 if [ -d "$HELPER_SRC" ]; then
-    echo "[build-app] Embedding OpalMenubar helper…"
+    echo "[build-app] Embedding BananaFlixMenubar helper…"
     LOGIN_ITEMS="$APP_DIR/Contents/Library/LoginItems"
     mkdir -p "$LOGIN_ITEMS"
     cp -R "$HELPER_SRC" "$LOGIN_ITEMS/"
@@ -426,7 +426,7 @@ if [ -n "${CODESIGN_IDENTITY:-}" ]; then
     echo "[build-app] Codesigning with identity: $CODESIGN_IDENTITY"
     codesign --deep --force --sign "$CODESIGN_IDENTITY" \
         --options runtime \
-        --entitlements "$ROOT/scripts/opal.entitlements" \
+        --entitlements "$ROOT/scripts/bananaflix.entitlements" \
         "$APP_DIR"
 else
     echo "[build-app] No CODESIGN_IDENTITY — ad-hoc signing (required after install_name_tool)"
@@ -435,15 +435,15 @@ fi
 
 # ── 7. Optional DMG ────────────────────────────────────────────
 if command -v create-dmg >/dev/null; then
-    DMG_PATH="$ROOT/dist/Opal-$VERSION.dmg"
+    DMG_PATH="$ROOT/dist/BananaFlix-$VERSION.dmg"
     rm -f "$DMG_PATH"
     echo "[build-app] Creating DMG…"
     create-dmg \
-        --volname "Opal $VERSION" \
+        --volname "BananaFlix $VERSION" \
         --window-size 500 320 \
         --icon-size 100 \
         --app-drop-link 370 160 \
-        --icon Opal.app 130 160 \
+        --icon BananaFlix.app 130 160 \
         "$DMG_PATH" \
         "$APP_DIR" >/dev/null || echo "[build-app] create-dmg failed (non-fatal)"
     echo "[build-app] DMG: $DMG_PATH"

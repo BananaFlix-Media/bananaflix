@@ -99,7 +99,7 @@ test "findValue: key as substring doesn't match" {
     try std.testing.expect(findValue(body, "TMDB_API_TOKEN=") == null);
 }
 
-test "findValue: JWT token (Opal .env shape)" {
+test "findValue: JWT token (BananaFlix .env shape)" {
     // Synthetic v4-shaped token (header.payload.signature) — never a real key.
     const body = "TMDB_API_TOKEN=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJFWEFNUExFIiwic2NvcGVzIjpbImFwaV9yZWFkIl19.FAKE_SIGNATURE_FOR_TESTS_ONLY";
     const got = findValue(body, "TMDB_API_TOKEN=").?;

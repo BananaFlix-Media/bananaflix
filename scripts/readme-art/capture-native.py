@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture README previews from Opal's native widgets with licensed film frames."""
+"""Capture README previews from BananaFlix's native widgets with licensed film frames."""
 import os
 from pathlib import Path
 import subprocess
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix='opal-readme-native-') as directory:
+    with tempfile.TemporaryDirectory(prefix='bananaflix-readme-native-') as directory:
         env = os.environ.copy()
         env.update(OPAL_README_CAPTURE='1', OPAL_NATIVE_CAPTURE_DIR=directory)
         subprocess.run(

@@ -124,22 +124,22 @@ class ReleaseIpaTests(unittest.TestCase):
     def test_release_ipa_omits_provisioning_profile_and_signature(self):
         import zipfile
         with tempfile.TemporaryDirectory() as tmp:
-            app = Path(tmp) / 'Opal.app'
+            app = Path(tmp) / 'BananaFlix.app'
             (app / '_CodeSignature').mkdir(parents=True)
             (app / '_CodeSignature/CodeResources').write_text('sig')
             (app / 'embedded.mobileprovision').write_text('UDID TEAM')
             (app / 'archived-expanded-entitlements.xcent').write_text('ent')
-            (app / 'Opal').write_text('binary'); (app / 'Opal').chmod(0o755)
+            (app / 'BananaFlix').write_text('binary'); (app / 'BananaFlix').chmod(0o755)
             (app / 'Info.plist').write_text('plist')
-            ipa = ios.package_ipa(app, Path(tmp) / 'out/Opal.ipa', strip=lambda target: None)
+            ipa = ios.package_ipa(app, Path(tmp) / 'out/BananaFlix.ipa', strip=lambda target: None)
             with zipfile.ZipFile(ipa) as z:
-                self.assertEqual(['Payload/Opal.app/Info.plist', 'Payload/Opal.app/Opal'], sorted(z.namelist()))
-                self.assertTrue((z.getinfo('Payload/Opal.app/Opal').external_attr >> 16) & 0o100)
+                self.assertEqual(['Payload/BananaFlix.app/Info.plist', 'Payload/BananaFlix.app/BananaFlix'], sorted(z.namelist()))
+                self.assertTrue((z.getinfo('Payload/BananaFlix.app/BananaFlix').external_attr >> 16) & 0o100)
 
     # REGRESSION: the release binary's stab symbols carried /Users/<builder>/... paths.
     def test_release_binaries_are_stripped_of_build_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
-            binary = Path(tmp) / 'Opal'
+            binary = Path(tmp) / 'BananaFlix'
             binary.write_bytes(b'\xcf\xfa\xed\xfe' + b'/Users/builder/src/bridge.m')
             text = Path(tmp) / 'Info.plist'
             text.write_bytes(b'/Users/builder is data, not a symbol table')
@@ -149,7 +149,7 @@ class ReleaseIpaTests(unittest.TestCase):
                 target.write_bytes(b'\xcf\xfa\xed\xfe')
             self.assertEqual(b'\xcf\xfa\xed\xfe', ios.release_bytes(binary, strip))
             self.assertEqual(text.read_bytes(), ios.release_bytes(text, strip))
-            self.assertEqual(['Opal'], stripped)
+            self.assertEqual(['BananaFlix'], stripped)
             self.assertIn(b'/Users/builder', binary.read_bytes())  # the build product itself is untouched
 
     def test_ipa_version_follows_the_app_version(self):
@@ -165,7 +165,7 @@ class PlaybackSmokeTests(unittest.TestCase):
             calls.append(command)
             if '--json-output' in command:
                 Path(command[command.index('--json-output') + 1]).write_text(json.dumps({'result': {'runningProcesses': [
-                    {'executable': 'file:///owned/Opal.app/Opal', 'processIdentifier': 123},
+                    {'executable': 'file:///owned/BananaFlix.app/BananaFlix', 'processIdentifier': 123},
                     {'executable': 'file:///owned/Other.app/Other', 'processIdentifier': 456},
                 ]}}))
         with patch.object(ios, 'run', side_effect=run): ios.stop_physical_app('owned-phone')

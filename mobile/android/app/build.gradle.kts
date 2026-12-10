@@ -13,7 +13,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.debpalash.opal"
+        applicationId = "app.bananaflix"
         minSdk = 26
         targetSdk = 35
         versionName = "$maj.$min.$patch"
@@ -33,14 +33,14 @@ android {
         java.srcDir((project.findProperty("sdlJavaDir") as String?) ?: File(outDir, "sdl-java").path)
     }
 
-    val ks = System.getenv("OPAL_ANDROID_KEYSTORE")
+    val ks = System.getenv("BANANAFLIX_ANDROID_KEYSTORE")
     signingConfigs {
         if (ks != null) {
             create("release") {
                 storeFile = file(ks)
-                storePassword = System.getenv("OPAL_ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPAL_ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("OPAL_ANDROID_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("BANANAFLIX_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BANANAFLIX_ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("BANANAFLIX_ANDROID_KEYSTORE_PASSWORD")
             }
         }
     }

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bananaflix-sdk"
+version = "0.1.0"
+description = "Official source and plugin SDK for the BananaFlix media ecosystem"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "BananaFlix contributors" }]
+keywords = ["bananaflix", "plugin", "source", "media", "sdk"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = []
+
+[project.optional-dependencies]
+signing = ["cryptography>=41"]
+dev = ["pytest>=7", "cryptography>=41"]
+
+[project.scripts]
+bfx = "bananaflix_sdk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["bananaflix_sdk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

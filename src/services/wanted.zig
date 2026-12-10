@@ -1,4 +1,4 @@
-//! The Wanted list: titles Opal keeps looking for and downloads when a release
+//! The Wanted list: titles BananaFlix keeps looking for and downloads when a release
 //! that fits the quality profile appears (CouchPotato for the AI age).
 //!
 //! Items are added by the user, the web UI, or an agent through the operation

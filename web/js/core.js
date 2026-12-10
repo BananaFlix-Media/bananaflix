@@ -4,8 +4,9 @@ let AUTHENTICATED = false;
 // Browser bearer tokens from older releases are deliberately invalidated.
 // Authentication now lives in an HttpOnly SameSite cookie that JavaScript
 // cannot read or leak into markup, logs, history, or media URLs.
-const LEGACY_TOKEN = localStorage.getItem('opal_token') || '';
+const LEGACY_TOKEN = localStorage.getItem('bananaflix_token') || localStorage.getItem('opal_token') || '';
 localStorage.removeItem('opal_token');
+try { localStorage.removeItem('bananaflix_token'); } catch {}
 if (/^[0-9a-f]{48}$/.test(LEGACY_TOKEN)) {
   fetch(BASE + '/api/auth/logout', {
     method:'POST', headers:{ Authorization:'Bearer ' + LEGACY_TOKEN },
@@ -39,9 +40,9 @@ function applyTheme(name){
   else document.documentElement.dataset.theme = key;
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg-app').trim() || meta.content;
-  try { localStorage.setItem('opal_theme', key); } catch {}
+  try { localStorage.setItem('bananaflix_theme', key); } catch {}
 }
-try { applyTheme(localStorage.getItem('opal_theme')); } catch {}
+try { applyTheme(localStorage.getItem('bananaflix_theme') || localStorage.getItem('opal_theme')); } catch {}
 function syncThemeFromDesktop(){
   api('/settings').then(d => {
     const t = (Array.isArray(d.settings) ? d.settings : []).find(k => k.name === 'theme');
@@ -272,10 +273,10 @@ function showInstallState(message, canInstall){
 }
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault(); installPrompt = event;
-  showInstallState('Install Opal for a full-screen app and offline-safe navigation.', true);
+  showInstallState('Install BananaFlix for a full-screen app and offline-safe navigation.', true);
 });
 window.addEventListener('appinstalled', () => {
-  installPrompt = null; showInstallState('Installed · reconnect to your Opal server for media and account data.', false);
+  installPrompt = null; showInstallState('Installed · reconnect to your BananaFlix server for media and account data.', false);
 });
 $('pwa-install').onclick = async () => {
   if (!installPrompt) return;
@@ -284,7 +285,7 @@ $('pwa-install').onclick = async () => {
   installPrompt = null; $('pwa-install').hidden = true;
 };
 if (installedPwa) {
-  showInstallState('Installed · reconnect to your Opal server for media and account data.', false);
+  showInstallState('Installed · reconnect to your BananaFlix server for media and account data.', false);
 } else if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('/service-worker.js').then(() => {
     if (!installPrompt) showInstallState('Offline-safe navigation is ready. Install from your browser menu.', false);
@@ -357,8 +358,8 @@ async function showAuth(){
     authMode = d.needs_setup ? 'register' : 'login';
   } catch { authMode = 'login'; }
   const reg = authMode === 'register';
-  $('auth-title').textContent = reg ? 'Welcome to Opal' : 'Sign in';
-  $('auth-sub').textContent = reg ? 'Create the admin account using the one-time setup code from this Opal device.' : 'Enter your Opal account to continue.';
+  $('auth-title').textContent = reg ? 'Welcome to BananaFlix' : 'Sign in';
+  $('auth-sub').textContent = reg ? 'Create the admin account using the one-time setup code from this BananaFlix device.' : 'Enter your BananaFlix account to continue.';
   $('auth-pass2').style.display = reg ? '' : 'none';
   $('auth-setup').style.display = reg ? '' : 'none';
   if (reg && SETUP_TOKEN) $('auth-setup').value = SETUP_TOKEN;
@@ -374,18 +375,18 @@ async function submitAuth(){
   if (reg && p.length < 8) { $('pair-err').textContent = 'Password must be at least 8 characters.'; return; }
   if (reg && p !== $('auth-pass2').value) { $('pair-err').textContent = 'Passwords don’t match.'; return; }
   const setup = reg ? $('auth-setup').value.trim() : '';
-  if (reg && !/^[0-9a-f]{64}$/.test(setup)) { $('pair-err').textContent = 'Enter the 64-character lowercase setup code shown by Opal.'; return; }
+  if (reg && !/^[0-9a-f]{64}$/.test(setup)) { $('pair-err').textContent = 'Enter the 64-character lowercase setup code shown by BananaFlix.'; return; }
   $('pair-err').textContent=''; $('pair-btn').disabled = true;
   try {
     const body = 'username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p);
     const headers = { 'Content-Type':'application/x-www-form-urlencoded' };
-    if (reg) headers['X-Opal-Setup-Token'] = setup;
+    if (reg) headers['X-BananaFlix-Setup-Token'] = setup;
     const r = await fetch(BASE + '/api/auth/' + (reg ? 'register' : 'login'),
       { method:'POST', headers, body });
     const d = await r.json().catch(()=>({}));
     if (r.ok && d.ok) { SETUP_TOKEN=''; $('auth-setup').value=''; paired(); }
     else $('pair-err').textContent = r.status === 401 ? 'Wrong username or password.' : (d.error || 'Something went wrong.');
-  } catch { $('pair-err').textContent = 'Can’t reach Opal — is the server running?'; }
+  } catch { $('pair-err').textContent = 'Can’t reach BananaFlix — is the server running?'; }
   finally { $('pair-btn').disabled = false; }
 }
 
@@ -502,7 +503,7 @@ function openPage(page, opts){
   navMore.classList.toggle('has-active', !primaryPages.has(page));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + page));
   const label = b.textContent.trim();
-  document.title = label + ' — Opal';
+  document.title = label + ' — BananaFlix';
   if (o.history !== false && location.hash !== '#' + page) {
     const method = o.replace ? 'replaceState' : 'pushState';
     history[method](null, '', '#' + page);

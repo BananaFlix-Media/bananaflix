@@ -258,7 +258,7 @@ fn seasonsLoaded() bool {
 /// episode and play the best one (torrent or stream).
 fn enterTvPlay() void {
     // A long-running show with a deep swarm (TMDB 1396), so the check measures
-    // Opal's episode pipeline rather than whether a brand-new show has releases.
+    // BananaFlix's episode pipeline rather than whether a brand-new show has releases.
     @import("../services/tmdb.zig").playEpisodeOf(1396, "Breaking Bad", "", 1, 1, "");
 }
 /// Real playback of a long item: frames, a running clock, a feature-length
@@ -275,7 +275,7 @@ fn enterFindSources() void {
     // A fixed public-domain movie, not the first trending card: a brand-new
     // trending film often has no torrent release yet (2026-11-27: "The
     // Bodyguard"), which made movie_torrent fail on the day's catalog rather
-    // than on Opal. Same as typing in the omnibox and pressing Enter.
+    // than on BananaFlix. Same as typing in the omnibox and pressing Enter.
     const title = "Night of the Living Dead";
     movie_title_len = title.len;
     @memcpy(movie_title[0..title.len], title);

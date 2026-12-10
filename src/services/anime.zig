@@ -1362,7 +1362,7 @@ fn parseJikanDataEx(json: []const u8, my_gen: u32, with_broadcast: bool, start_o
         // Clamp to the id buffer up front so every downstream use (dedupe compare
         // + the @memcpy below) is bounds-safe. A malformed/oversized digit-run in
         // the raw JSON must never trip a slice-bounds panic on this worker thread
-        // (worker panics abort the whole app — see Opal crash 2026-06-26 00:04).
+        // (worker panics abort the whole app — see BananaFlix crash 2026-06-26 00:04).
         if (num_end > 0) id_str = obj_slice[0..@min(num_end, state.app.anime.results[0].id.len)];
 
         // Extract Title

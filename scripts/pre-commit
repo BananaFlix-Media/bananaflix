@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opal pre-commit — block commits that don't compile.
+# BananaFlix pre-commit — block commits that don't compile.
 # Install: just hooks
 set -e
 
@@ -11,9 +11,9 @@ if ! git diff --cached --name-only | grep -qE '\.zig$|build\.zig|\.zig\.zon$'; t
 fi
 
 echo "[pre-commit] zig build (silent)…"
-if ! "$ZIG" build 2>/tmp/opal-precommit.log; then
+if ! "$ZIG" build 2>/tmp/bananaflix-precommit.log; then
     echo "[pre-commit] BUILD FAILED — commit blocked. Details:"
-    tail -40 /tmp/opal-precommit.log | sed 's/^/  /'
+    tail -40 /tmp/bananaflix-precommit.log | sed 's/^/  /'
     echo
     echo "[pre-commit] Bypass with: git commit --no-verify (not recommended)"
     exit 1

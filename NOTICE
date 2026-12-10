@@ -1,0 +1,19 @@
+BananaFlix
+Copyright (C) 2026 BananaFlix contributors
+
+This product is a fork of OpalPlayer (https://github.com/OpalPlayer/OpalPlayer),
+a GPL-3.0 licensed native media application. The upstream Git history, copyright
+notices, licenses and attribution are preserved in this repository. The
+BananaFlix product layer is licensed under GPL-3.0-only, the same license as the
+combined work.
+
+OpalPlayer and its contributors retain copyright over their original code.
+BananaFlix contributors retain copyright over new code. No file is relicensed by
+this notice.
+
+The official BananaFlix icon and mascot are project assets preserved byte for
+byte in assets/brand/. The icon is a banana wearing 3D glasses; the mascot is a
+banana in a red cinema chair with popcorn and a blue/purple neon ring.
+
+Third-party components and their licenses are listed in THIRD_PARTY_NOTICES.md.
+The full GPL-3.0 text is in LICENSE.

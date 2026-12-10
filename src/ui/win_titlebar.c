@@ -149,7 +149,7 @@ static LRESULT CALLBACK opalWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM l
     }
     case WM_NCCALCSIZE:
         /* Retain native resize/snap style bits without showing their standard
-         * non-client frame; Opal draws the entire title area itself. */
+         * non-client frame; BananaFlix draws the entire title area itself. */
         if (wparam) {
             return 0;
         }

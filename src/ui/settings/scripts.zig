@@ -373,7 +373,7 @@ pub fn renderScriptsTab() void {
     settingRow("Installed Scripts", 71, @src());
 
     if (state.app.script_count == 0) {
-        _ = dvui.label(@src(), "No scripts found in the mpv or Opal scripts folder", .{}, .{
+        _ = dvui.label(@src(), "No scripts found in the mpv or BananaFlix scripts folder", .{}, .{
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
             .margin = .{ .x = 0, .y = theme.spacing.xs, .w = 0, .h = theme.spacing.sm },
         });
@@ -482,7 +482,7 @@ pub fn renderScriptsTab() void {
             .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary),
         });
     }
-    _ = dvui.label(@src(), "Install procedure: curl -fLsS --max-time 15 -o <Opal scripts>/<filename> <curated HTTPS URL>; failed downloads are removed. No shell or private credentials.", .{}, .{ .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary) });
+    _ = dvui.label(@src(), "Install procedure: curl -fLsS --max-time 15 -o <BananaFlix scripts>/<filename> <curated HTTPS URL>; failed downloads are removed. No shell or private credentials.", .{}, .{ .color_text = @import("../color_compat.zig").wrap(theme.colors.text_tertiary) });
     if (dvui.button(@src(), "View script installation logs", .{}, .{ .color_fill = @import("../color_compat.zig").wrap(theme.colors.bg_elevated), .color_text = @import("../color_compat.zig").wrap(theme.colors.accent) })) {
         state.navigateToTab(.Logs);
     }

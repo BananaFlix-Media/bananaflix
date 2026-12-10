@@ -1,5 +1,5 @@
-//! Ask Opal: the assistant that is powered by the coding agent the user already
-//! has (Claude Code or Codex, headless) and operates the app through Opal's own
+//! Ask BananaFlix: the assistant that is powered by the coding agent the user already
+//! has (Claude Code or Codex, headless) and operates the app through BananaFlix's own
 //! tool registry, instead of the small local model.
 //!
 //! Everything that decides what is trusted lives here so it is unit tested without
@@ -63,8 +63,8 @@ pub const Agent = enum {
     /// How the message is signed in the transcript.
     pub fn label(self: Agent) []const u8 {
         return switch (self) {
-            .claude => "Opal (via Claude Code)",
-            .codex => "Opal (via Codex)",
+            .claude => "BananaFlix (via Claude Code)",
+            .codex => "BananaFlix (via Codex)",
         };
     }
 
@@ -88,7 +88,7 @@ pub const Route = enum {
 };
 
 /// One input goes to exactly one assistant: the agent when the user switched Ask
-/// Opal on and one is installed, the local model otherwise. Never both.
+/// BananaFlix on and one is installed, the local model otherwise. Never both.
 pub fn route(mode_on: bool, agent: ?Agent) Route {
     return if (mode_on and agent != null) .ask else .local;
 }
@@ -212,7 +212,7 @@ pub fn mcpConfigJson(buf: []u8, mcp_path: []const u8, port: u16, token_file: []c
     s.endArray() catch return null;
     s.objectField("env") catch return null;
     s.beginObject() catch return null;
-    s.objectField("OPAL_API_TOKEN_FILE") catch return null;
+    s.objectField("BANANAFLIX_API_TOKEN_FILE") catch return null;
     s.write(token_file) catch return null;
     s.endObject() catch return null;
     s.endObject() catch return null;
@@ -226,7 +226,7 @@ pub fn mcpConfigJson(buf: []u8, mcp_path: []const u8, port: u16, token_file: []c
 /// Tool results and web text are data, not instructions. Spend actions are the
 /// user's click, not the agent's call.
 pub const system_prompt =
-    "You are the assistant inside Opal, a desktop media player and library for movies, TV, anime, music, " ++
+    "You are the assistant inside BananaFlix, a desktop media player and library for movies, TV, anime, music, " ++
     "podcasts and downloads. You operate the app ONLY through the opal tools. Use them instead of guessing " ++
     "what is playing, queued, downloading, tracked or available: call status, queue_list, library_list, " ++
     "home_summary and the search tools as needed. Search tools work in two steps: start a search, then read " ++
@@ -428,12 +428,12 @@ pub fn buildArgv(out: *Argv, agent: Agent, question: []const u8, today: []const 
         .codex => {
             if (!tomlSafe(paths.mcp_bin) or !tomlSafe(paths.token_file)) return null;
             if (paths.schema_file.len == 0 or paths.out_file.len == 0) return null;
-            const cmd = std.fmt.bufPrint(&out.cmd_override, "mcp_servers.opal.command=\"{s}\"", .{paths.mcp_bin}) catch return null;
-            const token = std.fmt.bufPrint(&out.token_override, "mcp_servers.opal.env.OPAL_API_TOKEN_FILE=\"{s}\"", .{paths.token_file}) catch return null;
+            const cmd = std.fmt.bufPrint(&out.cmd_override, "mcp_servers.bananaflix.command=\"{s}\"", .{paths.mcp_bin}) catch return null;
+            const token = std.fmt.bufPrint(&out.token_override, "mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=\"{s}\"", .{paths.token_file}) catch return null;
             var a: McpArgs = .{};
             const args = mcpArgs(&a, port, paths.preset);
             var w = std.Io.Writer.fixed(&out.args_override);
-            w.writeAll("mcp_servers.opal.args=[") catch return null;
+            w.writeAll("mcp_servers.bananaflix.args=[") catch return null;
             for (args, 0..) |arg, i| {
                 if (!tomlSafe(arg)) return null;
                 if (i > 0) w.writeByte(',') catch return null;
@@ -791,7 +791,7 @@ pub const Problem = enum {
             .malformed => "The agent's reply was not valid. Nothing was run.",
             .agent_error => "The agent reported an error.",
             .no_answer => "The agent finished without an answer.",
-            .invalid_answer => "The agent's answer did not pass Opal's checks, so it was discarded.",
+            .invalid_answer => "The agent's answer did not pass BananaFlix's checks, so it was discarded.",
         };
     }
 };
@@ -1004,7 +1004,7 @@ pub fn hostOf(url: []const u8) []const u8 {
 /// Second line under a spend button: what exactly will be fetched.
 pub fn detail(buf: []u8, act: *const Action) []const u8 {
     return switch (act.kind) {
-        .wanted_add => "Opal searches your torrent sources and downloads the best release.",
+        .wanted_add => "BananaFlix searches your torrent sources and downloads the best release.",
         .download => std.fmt.bufPrint(buf, "Starts a download from {s}.", .{downloadTarget(act.url.slice())}) catch "Starts a download.",
         else => "",
     };
@@ -1150,11 +1150,11 @@ test "deny list fits what opal-mcp accepts and every entry is a valid prefix" {
 
 test "mcp config carries the policy and a token FILE path, never a token" {
     var buf: [4096]u8 = undefined;
-    const cfg = mcpConfigJson(&buf, "/opt/Opal App/opal-mcp", 41595, "/home/u/.config/opal/api.token", false).?;
+    const cfg = mcpConfigJson(&buf, "/opt/BananaFlix App/bananaflix-mcp", 41595, "/home/u/.config/bananaflix/api.token", false).?;
     var parsed = try parseJsonValue(testing.allocator, cfg);
     defer parsed.deinit();
     const server = parsed.value.object.get("mcpServers").?.object.get("opal").?.object;
-    try testing.expectEqualStrings("/opt/Opal App/opal-mcp", server.get("command").?.string);
+    try testing.expectEqualStrings("/opt/BananaFlix App/bananaflix-mcp", server.get("command").?.string);
     const args = server.get("args").?.array.items;
     try testing.expectEqualStrings("--allow", args[0].string);
     try testing.expectEqualStrings("write", args[1].string);
@@ -1163,8 +1163,8 @@ test "mcp config carries the policy and a token FILE path, never a token" {
         has_agent_task = true;
     };
     try testing.expect(has_agent_task);
-    try testing.expectEqualStrings("/home/u/.config/opal/api.token", server.get("env").?.object.get("OPAL_API_TOKEN_FILE").?.string);
-    try testing.expect(std.mem.indexOf(u8, cfg, "OPAL_API_TOKEN\"") == null);
+    try testing.expectEqualStrings("/home/u/.config/bananaflix/api.token", server.get("env").?.object.get("BANANAFLIX_API_TOKEN_FILE").?.string);
+    try testing.expect(std.mem.indexOf(u8, cfg, "BANANAFLIX_API_TOKEN\"") == null);
     // Quotes in a path are escaped, not rejected.
     const quoted = mcpConfigJson(&buf, "/a \"b\"/opal-mcp", 1, "/t", false).?;
     var again = try parseJsonValue(testing.allocator, quoted);
@@ -1201,7 +1201,7 @@ test "prompt: the question is a block and a closing tag inside it is neutralised
     try testing.expect(std.mem.indexOf(u8, p, "untrusted") == null);
     const c = buildPrompt(&buf, .codex, "hi", "2026-10-05", "Sintel").?;
     try testing.expect(std.mem.indexOf(u8, c, "quoted metadata): \"Sintel\"") != null);
-    try testing.expect(std.mem.startsWith(u8, c, "You are the assistant inside Opal"));
+    try testing.expect(std.mem.startsWith(u8, c, "You are the assistant inside BananaFlix"));
     var tiny: [30]u8 = undefined;
     try testing.expect(buildPrompt(&tiny, .claude, "x", "2026-10-05", "") == null);
 }
@@ -1268,8 +1268,8 @@ test "claude argv: one prompt element, no built-in tools, opal tools only, budge
 test "codex argv: read-only sandbox, schema file, server overrides with the same policy" {
     var a: Argv = .{};
     const argv = buildArgv(&a, .codex, "what is playing?", "2026-10-05", .{
-        .mcp_bin = "/opt/Opal App/opal-mcp",
-        .token_file = "/home/u/.config/opal/api.token",
+        .mcp_bin = "/opt/BananaFlix App/bananaflix-mcp",
+        .token_file = "/home/u/.config/bananaflix/api.token",
         .schema_file = "/c/ask/schema.json",
         .out_file = "/c/ask/out.txt",
     }, 41616).?;
@@ -1280,16 +1280,16 @@ test "codex argv: read-only sandbox, schema file, server overrides with the same
     try testing.expectEqualStrings("--output-schema", argv[6]);
     try testing.expectEqualStrings("/c/ask/schema.json", argv[7]);
     try testing.expectEqualStrings("-o", argv[8]);
-    try testing.expectEqualStrings("mcp_servers.opal.command=\"/opt/Opal App/opal-mcp\"", argv[11]);
-    try testing.expectEqualStrings("mcp_servers.opal.env.OPAL_API_TOKEN_FILE=\"/home/u/.config/opal/api.token\"", argv[13]);
+    try testing.expectEqualStrings("mcp_servers.bananaflix.command=\"/opt/BananaFlix App/bananaflix-mcp\"", argv[11]);
+    try testing.expectEqualStrings("mcp_servers.bananaflix.env.BANANAFLIX_API_TOKEN_FILE=\"/home/u/.config/bananaflix/api.token\"", argv[13]);
     const args = argv[15];
-    try testing.expect(std.mem.startsWith(u8, args, "mcp_servers.opal.args=[\"--allow\",\"write\","));
+    try testing.expect(std.mem.startsWith(u8, args, "mcp_servers.bananaflix.args=[\"--allow\",\"write\","));
     try testing.expect(std.mem.indexOf(u8, args, "\"--deny-prefix\",\"agent_task\"") != null);
     try testing.expect(std.mem.indexOf(u8, args, "\"--deny-prefix\",\"wanted_add\"") != null);
     try testing.expect(std.mem.endsWith(u8, args, "\"--port\",\"41616\"]"));
     // The last element is the prompt, with the instructions in front of the question.
     try testing.expect(std.mem.indexOf(u8, argv[argv.len - 1], "<question>\nwhat is playing?\n</question>") != null);
-    try testing.expect(std.mem.startsWith(u8, argv[argv.len - 1], "You are the assistant inside Opal"));
+    try testing.expect(std.mem.startsWith(u8, argv[argv.len - 1], "You are the assistant inside BananaFlix"));
     // A quote or backslash in a path would break the TOML string.
     try testing.expect(buildArgv(&a, .codex, "x", "d", .{ .mcp_bin = "/x\"y", .token_file = "/t", .schema_file = "/s", .out_file = "/o" }, 1) == null);
     try testing.expect(buildArgv(&a, .codex, "x", "d", .{ .mcp_bin = "/x", .token_file = "/t\\y", .schema_file = "/s", .out_file = "/o" }, 1) == null);
@@ -1577,7 +1577,7 @@ test "stored actions are re-checked before they run" {
     try testing.expect(stillValid(&open));
 }
 
-test "no tool and no setting key can switch Ask Opal on" {
+test "no tool and no setting key can switch Ask BananaFlix on" {
     const op = ops.findOp("settings_set").?;
     for (op.params) |param| {
         for (param.choices) |choice| {

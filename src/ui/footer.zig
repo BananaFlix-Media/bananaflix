@@ -1239,7 +1239,7 @@ fn renderScrubber(
     // Interactive transparent slider — captures the seek input.
     // `color_bar` matters: dvui's slider paints its filled portion with
     // `color_bar orelse theme.highlight.fill`, which ignores color_fill. Left
-    // unset it drew dvui's default blue bar OVER the five Opal-styled layers
+    // unset it drew dvui's default blue bar OVER the five BananaFlix-styled layers
     // above, so the buffered fill, the accent played fill and the chapter pips
     // were painted every frame and then completely hidden. Transparent here
     // keeps the slider input-only, which is what the comment always claimed.

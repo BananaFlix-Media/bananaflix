@@ -1,4 +1,4 @@
-//! Browser controls share Opal's theme and leave room for the native page.
+//! Browser controls share BananaFlix's theme and leave room for the native page.
 const std = @import("std");
 const i18n = @import("../core/i18n.zig");
 const dvui = @import("dvui");
@@ -145,7 +145,7 @@ fn extensions() void {
     }
     if (!privacy.prefs.ubol_installed) {
         note(@src(), "uBlock Origin Lite");
-        note(@src(), "Blocks ads and trackers. Installing allows it to read and filter websites in Opal.");
+        note(@src(), "Blocks ads and trackers. Installing allows it to read and filter websites in BananaFlix.");
         switch (privacy.downloadStatus()) {
             .downloading, .ready => note(@src(), "Downloading the verified official extension…"),
             .failed => {

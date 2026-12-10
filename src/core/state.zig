@@ -370,7 +370,7 @@ pub const AppState = struct {
     ui_scale_auto: bool = true,
     channel_previews: bool = true,
     reduce_motion: bool = false,
-    /// macOS: merge Opal's top bar into a transparent title bar, traffic
+    /// macOS: merge BananaFlix's top bar into a transparent title bar, traffic
     /// lights at its left (applied at launch). The row's gaps drag the window
     /// and its buttons stay clickable (titlebar.markNoDrag), matching the
     /// integrated bar on Windows/Linux.
@@ -389,7 +389,7 @@ pub const AppState = struct {
     // narrow barrier to prewarm libmpv while unrelated startup I/O continues.
     player_prewarm_ready: std.atomic.Value(bool) = std.atomic.Value(bool).init(false),
     // Random, persistent per-install identity shared by server adapters. This
-    // prevents every Opal client from appearing as the same physical device.
+    // prevents every BananaFlix client from appearing as the same physical device.
     install_id: [32]u8 = std.mem.zeroes([32]u8),
     grid_mode: GridMode = .auto,
     watching_filter: u8 = 0,
@@ -920,11 +920,11 @@ pub const AppState = struct {
     operator_enabled: bool = false,
     /// Spend ceiling per UTC day for operator jobs, in cents.
     operator_daily_cents: u32 = 100,
-    /// Ask Opal: assistant-style omnibox inputs go to the user's coding agent (headless,
-    /// Opal's tools under a restricted policy) instead of the local model. Only the UI
+    /// Ask BananaFlix: assistant-style omnibox inputs go to the user's coding agent (headless,
+    /// BananaFlix's tools under a restricted policy) instead of the local model. Only the UI
     /// flips it: no HTTP route and no tool reaches this field.
     ask_enabled: bool = false,
-    /// Ask Opal answers with the small fast model (Claude Haiku) instead of Sonnet.
+    /// Ask BananaFlix answers with the small fast model (Claude Haiku) instead of Sonnet.
     ask_fast: bool = false,
     /// "Use my watch history for picks": lets the operator send the titles of recent
     /// watched items, favourites and tracked shows (never file paths) to the agent
@@ -972,13 +972,13 @@ pub const AppState = struct {
     // Web Remote JSON API (:41595). OFF by default — nothing should listen on
     // app start unless the user opted in (Settings › Scripts › Web Remote
     // Control). Persisted, so an explicit enable sticks across launches. The
-    // OpalMenubar helper and web/ UI need this on to reach the app.
+    // BananaFlixMenubar helper and web/ UI need this on to reach the app.
     web_remote_enabled: bool = false,
     party_host_ip_buf: [46]u8 = std.mem.zeroes([46]u8),
 
     // Custom (client-side) window title bar. On Windows the OS-native title bar
     // is replaced by an in-app one (see ui/titlebar.zig): the window goes
-    // borderless and Opal draws its own bar + min/max/close. Default on for
+    // borderless and BananaFlix draws its own bar + min/max/close. Default on for
     // Windows; persisted so it can be toggled off (Settings › General) to fall
     // back to native decorations. Ignored on macOS/Linux.
     custom_titlebar: bool = true,
@@ -1607,7 +1607,7 @@ pub fn setTvdbKey(key: []const u8) void {
 ///      overrides everything here.
 pub fn loadTmdbTokenFromEnv() void {
     // 1. Process env vars first.
-    const tmdb_env = [_][*:0]const u8{ "OPAL_TMDB_TOKEN", "TMDB_API_TOKEN", "ZIGZAG_TMDB_TOKEN" };
+    const tmdb_env = [_][*:0]const u8{ "BANANAFLIX_TMDB_TOKEN", "OPAL_TMDB_TOKEN", "TMDB_API_TOKEN", "ZIGZAG_TMDB_TOKEN" };
     for (tmdb_env) |name| {
         if (if (std.c.getenv(name)) |raw| std.mem.span(raw) else null) |token| {
             if (token.len > 0) {
@@ -1625,7 +1625,7 @@ pub fn loadTmdbTokenFromEnv() void {
             }
         }
     }
-    const omdb_env = [_][*:0]const u8{ "OPAL_OMDB_KEY", "OMDB_API_KEY" };
+    const omdb_env = [_][*:0]const u8{ "BANANAFLIX_OMDB_KEY", "OPAL_OMDB_KEY", "OMDB_API_KEY" };
     for (omdb_env) |name| {
         if (if (std.c.getenv(name)) |raw| std.mem.span(raw) else null) |key| {
             if (key.len > 0) {
@@ -1684,7 +1684,7 @@ fn loadTmdbFromDotEnv() void {
 
     // TMDB — only if not already set from process env
     if (app.tmdb.api_key_len == 0) {
-        const keys = [_][]const u8{ "TMDB_API_TOKEN=", "OPAL_TMDB_TOKEN=", "ZIGZAG_TMDB_TOKEN=" };
+        const keys = [_][]const u8{ "BANANAFLIX_TMDB_TOKEN=", "TMDB_API_TOKEN=", "OPAL_TMDB_TOKEN=", "ZIGZAG_TMDB_TOKEN=" };
         for (keys) |key| {
             if (env.findValue(content, key)) |token| {
                 setTmdbKey(token);

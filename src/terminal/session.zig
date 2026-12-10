@@ -145,7 +145,7 @@ pub const Session = struct {
         _ = c.ghostty_terminal_set(self.term, c.GHOSTTY_TERMINAL_OPT_BELL, @as(c.GhosttyTerminalBellFn, onBell));
         _ = c.ghostty_terminal_set(self.term, c.GHOSTTY_TERMINAL_OPT_TITLE_CHANGED, @as(c.GhosttyTerminalTitleChangedFn, onTitle));
 
-        self.pty = pty_mod.spawn(allocator, argv, &.{ "TERM=xterm-256color", "COLORTERM=truecolor", "TERM_PROGRAM=Opal" }, self.cols, self.rows) catch return error.SpawnFailed;
+        self.pty = pty_mod.spawn(allocator, argv, &.{ "TERM=xterm-256color", "COLORTERM=truecolor", "TERM_PROGRAM=BananaFlix" }, self.cols, self.rows) catch return error.SpawnFailed;
         errdefer self.pty.close();
         self.thread = workers.spawnLegacy(readerMain, .{self}) catch return error.SpawnFailed;
         return self;

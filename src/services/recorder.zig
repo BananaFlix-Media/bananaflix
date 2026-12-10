@@ -184,7 +184,7 @@ pub fn tick() void {
                 s.job.status = .failed;
                 queueNextLocked(&s.job, now);
                 changed = true;
-                logs.pushLog("warn", "recorder", "Missed a scheduled recording: Opal was not running during its window", false);
+                logs.pushLog("warn", "recorder", "Missed a scheduled recording: BananaFlix was not running during its window", false);
             },
             .start => {
                 if (s.thread) |th| th.join(); // a reused slot's old worker has ended

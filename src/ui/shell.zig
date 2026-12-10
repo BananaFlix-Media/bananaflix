@@ -674,15 +674,15 @@ fn renderBrand(browser_toolbar: bool, compact: bool) void {
             .padding = .{ .x = theme.spacing.xs, .y = 0, .w = theme.spacing.sm, .h = 0 },
         });
         _ = dvui.image(@src(), .{
-            .source = .{ .imageFile = .{ .bytes = @embedFile("opal_logo_64.png"), .name = "opal-shell-brand" } },
+            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "opal-shell-brand" } },
         }, .{
             .min_size_content = .{ .w = 18, .h = 18 },
             .max_size_content = .{ .w = 18, .h = 18 },
             .gravity_y = 0.5,
         });
-        // Desktop windows already carry "Opal" in the title bar: the logo is
+        // Desktop windows already carry "BananaFlix" in the title bar: the logo is
         // enough identity and the query gets the room. Phones keep the word.
-        if ((comptime @import("../core/platform_pure.zig").mobile) and (!browser_toolbar or !compact)) _ = dvui.label(@src(), "Opal", .{}, .{
+        if ((comptime @import("../core/platform_pure.zig").mobile) and (!browser_toolbar or !compact)) _ = dvui.label(@src(), "BananaFlix", .{}, .{
             .color_text = @import("color_compat.zig").wrap(theme.colors.text_primary),
             .gravity_y = 0.5,
             .margin = .{ .x = theme.spacing.xs, .y = 0, .w = 0, .h = 0 },
@@ -1108,11 +1108,11 @@ fn omnibox(narrow: bool) void {
         return;
     }
     const submitted = chromeIconButton(@src(), icons.tvg.lucide.search, "Search", false, len > 0);
-    // Ask Opal: hand what is typed to the user's coding agent (Ctrl+Enter does the same).
+    // Ask BananaFlix: hand what is typed to the user's coding agent (Ctrl+Enter does the same).
     const ask_clicked = len > 0 and (if (narrow)
-        chromeIconButton(@src(), icons.tvg.lucide.sparkles, "Ask Opal (Ctrl+Enter)", state.app.ask_enabled, true)
+        chromeIconButton(@src(), icons.tvg.lucide.sparkles, "Ask BananaFlix (Ctrl+Enter)", state.app.ask_enabled, true)
     else
-        dvui.button(@src(), "Ask Opal", .{}, .{ .color_fill = @import("color_compat.zig").wrap(transparent), .color_fill_hover = @import("color_compat.zig").wrap(theme.colors.bg_hover), .color_text = @import("color_compat.zig").wrap(theme.colors.accent), .padding = dvui.Rect.all(5), .gravity_y = 0.5 }));
+        dvui.button(@src(), "Ask BananaFlix", .{}, .{ .color_fill = @import("color_compat.zig").wrap(transparent), .color_fill_hover = @import("color_compat.zig").wrap(theme.colors.bg_hover), .color_text = @import("color_compat.zig").wrap(theme.colors.accent), .padding = dvui.Rect.all(5), .gravity_y = 0.5 }));
     if (len > 0 and (ask_clicked or (entered and askChordHeld()))) {
         var ask_buf: [state.app.magnet_buf.len]u8 = undefined;
         @memcpy(ask_buf[0..len], state.app.magnet_buf[0..len]);

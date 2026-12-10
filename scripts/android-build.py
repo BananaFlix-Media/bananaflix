@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Opal Android APK (arm64-v8a): native deps -> libmain.so -> Gradle."""
+"""Build the BananaFlix Android APK (arm64-v8a): native deps -> libmain.so -> Gradle."""
 import argparse
 import os
 from pathlib import Path
@@ -71,7 +71,7 @@ def write_assets():
         shutil.copy2(ROOT / 'src/assets/fonts' / font, assets / 'fonts' / font)
     icon = OUT / 'res/mipmap-xxxhdpi'
     icon.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / 'assets/opal_logo.png', icon / 'ic_launcher.png')
+    shutil.copy2(ROOT / 'assets/bananaflix_logo.png', icon / 'ic_launcher.png')
 
 
 def stub_libs():
@@ -199,14 +199,14 @@ def main():
     apk = ROOT / 'mobile/android/app/build/outputs/apk/release/app-release.apk'
     if not apk.exists():
         raise SystemExit('APK not produced: ' + str(apk))
-    target = Path(a.apk) if a.apk else ROOT / 'dist' / f'Opal-{version}-android.apk'
+    target = Path(a.apk) if a.apk else ROOT / 'dist' / f'BananaFlix-{version}-android.apk'
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(apk, target)
     print('APK: ' + str(target), flush=True)
     if a.install or a.launch:
         run(['adb', 'install', '-r', target])
     if a.launch:
-        run(['adb', 'shell', 'am', 'start', '-n', 'com.debpalash.opal/.OpalActivity'])
+        run(['adb', 'shell', 'am', 'start', '-n', 'com.salemnopturn.bananaflix/.BananaFlixActivity'])
 
 
 if __name__ == '__main__':

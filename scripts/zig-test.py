@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a standalone Zig test with Opal's shared compatibility modules."""
+"""Run a standalone Zig test with BananaFlix's shared compatibility modules."""
 import os
 from pathlib import Path
 import subprocess

@@ -140,7 +140,7 @@ pub fn render() void {
         defer heading.deinit();
         var words = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .horizontal });
         var title_data: dvui.WidgetData = undefined;
-        _ = dvui.label(@src(), "Search Opal", .{}, .{ .data_out = &title_data, .color_text = colors.wrap(theme.colors.text_primary) });
+        _ = dvui.label(@src(), "Search BananaFlix", .{}, .{ .data_out = &title_data, .color_text = colors.wrap(theme.colors.text_primary) });
         if (@import("builtin").is_test) title_rect = title_data.borderRectScale().r;
         var hint_data: dvui.WidgetData = undefined;
         _ = dvui.label(@src(), "Arrow keys to move · Enter to open · Esc to close", .{}, .{

@@ -119,7 +119,7 @@ pub fn processGlobalInputs() void {
                 }
                 if (key == .w) {
                     if (comptime @import("../services/native_browser.zig").supported) {
-                        // AppKit owns Cmd+W, including while an Opal text field
+                        // AppKit owns Cmd+W, including while an BananaFlix text field
                         // is focused. Its SDL mirror must never close the app.
                         if (mod.command()) {
                             e.handled = true;

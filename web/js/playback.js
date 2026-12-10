@@ -165,7 +165,7 @@ function playabilityReason(p){
   if (p === 'hls') return "Live streams play in Safari; other browsers need the desktop app.";
   if (p === 'transcode') return TRANSCODE_OK
     ? "Only files in your library can be transcoded — open this one on the desktop."
-    : "This format needs transcoding — install ffmpeg on the Opal machine, or open it on the desktop.";
+    : "This format needs transcoding — install ffmpeg on the BananaFlix machine, or open it on the desktop.";
   return "This format can't play in a browser — open it on the desktop.";
 }
 // Safari (and iOS) play HLS natively; nothing else does without an MSE shim,
@@ -314,7 +314,7 @@ function setPlayHere(on){
 }
 
 function destinationActionLabel(verb){
-  return `${verb || 'Play'} ${(HOSTED || PLAY_HERE) ? 'here' : 'on Opal'}`;
+  return `${verb || 'Play'} ${(HOSTED || PLAY_HERE) ? 'here' : 'on BananaFlix'}`;
 }
 
 function refreshDestinationLabels(root){

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Pinned, checksum-verified media dependencies built against glibc 2.31.
 set -euo pipefail
-PREFIX=/opt/opal-runtime
-SOURCES=/opt/opal-sources
-WORK=/tmp/opal-runtime-build
+PREFIX=/opt/bananaflix-runtime
+SOURCES=/opt/bananaflix-sources
+WORK=/tmp/bananaflix-runtime-build
 mkdir -p "$PREFIX" "$SOURCES" "$WORK"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
 export LD_LIBRARY_PATH="$PREFIX/lib"

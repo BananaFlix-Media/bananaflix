@@ -48,7 +48,7 @@ async function handoffContinuum(action) {
   try {
     await apiFormMutation('/handoff/' + action, {peer:$('continuum-peer').value.trim(), token:$('continuum-token').value});
     $('continuum-token').value = '';
-    $('continuum-status').textContent = action === 'send' ? 'Playback sent to the other Opal.' : 'Playback brought to this Opal.';
+    $('continuum-status').textContent = action === 'send' ? 'Playback sent to the other BananaFlix.' : 'Playback brought to this BananaFlix.';
   } catch (error) { $('continuum-status').textContent = error.message; }
 }
 $('continuum-send').onclick = () => handoffContinuum('send');

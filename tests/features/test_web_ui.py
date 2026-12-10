@@ -1115,9 +1115,9 @@ def test_direct_url_play_and_queue_actions():
         "RSS details queue": "source === 'RSS'" in media and media.count("await queueMedia(item.url") >= 3,
         "destination labels refresh live": "refreshDestinationLabels();" in _src("web/js/playback.js")
             and "data-destination-verb" in discovery and "data-destination-verb" in media,
-        "magnets name desktop destination": ">Open on Opal</button>" in discovery,
-        "provider-only actions are explicit": "Play on Opal" in media
-            and "aria-label=\"${it.folder ? 'Open' : 'Play on Opal'}" in discovery,
+        "magnets name desktop destination": ">Open on BananaFlix</button>" in discovery,
+        "provider-only actions are explicit": "Play on BananaFlix" in media
+            and "aria-label=\"${it.folder ? 'Open' : 'Play on BananaFlix'}" in discovery,
     }
     missing = [name for name, ok in checks.items() if not ok]
     if missing:
@@ -1237,7 +1237,7 @@ def test_web_accessible_controls_and_zoom_reflow():
     boot = _src("web/js/boot.js")
     css = _src("web/styles/app.css")
     checks = {
-        "document language": '<html lang="en">' in html,
+        "document language": '<html lang="en"' in html,
         "skip target": 'class="skip-link" href="#main-content"' in html,
         "seek name": 'id="seek" aria-label="Playback position"' in html,
         "volume name": 'id="vol" aria-label="Volume"' in html,

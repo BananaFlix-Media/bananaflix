@@ -173,9 +173,9 @@ pub fn renderHeader() void {
         });
         defer left.deinit();
 
-        // Logo / brand mark — the Opal gem (shared embed with shell.zig).
+        // Logo / brand mark — the BananaFlix icon (shared embed with shell.zig).
         _ = dvui.image(@src(), .{
-            .source = .{ .imageFile = .{ .bytes = @embedFile("opal_logo_64.png"), .name = "opal-brand" } },
+            .source = .{ .imageFile = .{ .bytes = @embedFile("bananaflix_logo_64.png"), .name = "opal-brand" } },
         }, .{
             .gravity_y = 0.5,
             .min_size_content = theme.iconSize(.sm),
@@ -405,7 +405,7 @@ fn renderTitleLabel() void {
     }
 
     if (clean_len == 0) {
-        _ = dvui.label(@src(), "Opal", .{}, .{
+        _ = dvui.label(@src(), "BananaFlix", .{}, .{
             .gravity_y = 0.5,
             .color_text = @import("color_compat.zig").wrap(theme.colors.text_secondary),
         });
@@ -787,7 +787,7 @@ pub fn submitInput() void {
                     return;
                 },
                 .assistant => {
-                    // Ask Opal (the user's coding agent) takes it when switched on and installed;
+                    // Ask BananaFlix (the user's coding agent) takes it when switched on and installed;
                     // otherwise the local assistant below does. Never both.
                     if (@import("../services/ask.zig").tryRoute(trimmed)) {
                         @memset(&state.app.magnet_buf, 0);

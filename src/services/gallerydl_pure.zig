@@ -123,7 +123,7 @@ pub const ARGV_LEN = 6;
 ///   gallery-dl -D <dest_dir> --no-mtime -- <url>
 ///
 /// `-D` puts every file directly in dest_dir (flat, no per-site subtree), which
-/// matches Opal's single downloads folder. `--no-mtime` avoids stamping files
+/// matches BananaFlix's single downloads folder. `--no-mtime` avoids stamping files
 /// with a remote mtime the transfers list would sort oddly.
 pub fn buildArgv(
     bin: []const u8,

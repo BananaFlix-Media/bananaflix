@@ -39,7 +39,7 @@ pub fn render() void {
     win.autoPosition();
     win.autoSize();
 
-    win.dragAreaSet(components.dialogHeader("Welcome to Opal", &open));
+    win.dragAreaSet(components.dialogHeader("Welcome to BananaFlix", &open));
     if (!open) {
         finish();
         return;

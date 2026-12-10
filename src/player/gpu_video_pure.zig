@@ -1,4 +1,4 @@
-//! GPU video policy — pure, tested. Decides whether Opal renders video with
+//! GPU video policy — pure, tested. Decides whether BananaFlix renders video with
 //! libmpv's OpenGL render API (GPU scaling, HDR tone mapping, no per-frame
 //! CPU colour conversion or texture upload) or keeps the software render path,
 //! and owns the triple-buffer slot rotation between the render worker and the

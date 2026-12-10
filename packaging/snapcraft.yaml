@@ -1,5 +1,5 @@
 # =============================================================================
-# Opal — snapcraft manifest
+# BananaFlix — snapcraft manifest
 #
 # STATUS: UNTESTED SCAFFOLDING.
 #   Nobody has run `snapcraft` against this file yet. It encodes what we
@@ -16,27 +16,26 @@
 #
 # STORE REGISTRATION (do these once, in order):
 #   1. Create an Ubuntu One account, then `snapcraft login`.
-#   2. `snapcraft register opal` — first come, first served. If the name is
+#   2. `snapcraft register bananaflix` — first come, first served. If the name is
 #      taken, file a dispute/request in the "store-requests" category on
 #      https://forum.snapcraft.io.
 #   3. Classic confinement is NOT self-service: post a request in the same
 #      store-requests forum category explaining why strict confinement does
 #      not fit (see the `confinement` comment below — that's the argument).
 #      A reviewer must approve the snap for classic before uploads publish.
-#   4. Build, then `snapcraft upload opal_*.snap --release=edge`.
-#   5. Soak on edge, then `snapcraft release opal <revision> stable`.
+#   4. Build, then `snapcraft upload bananaflix_*.snap --release=edge`.
+#   5. Soak on edge, then `snapcraft release bananaflix <revision> stable`.
 # =============================================================================
 
-name: opal
+name: bananaflix
 # Version is derived from git at build time via `craftctl set version=...`
-# in override-build below (this is what `adopt-info: opal` wires up).
-adopt-info: opal
-summary: Play everything — local-first media app with an on-device AI copilot
+# in override-build below (this is what `adopt-info: bananaflix` wires up).
+adopt-info: bananaflix
+summary: Watch, listen and read — local-first universal media ecosystem
 description: |
-  Opal is the place where watching starts: one interface that searches your
-  disk, torrents, Jellyfin, Stremio add-ons, anime, YouTube, TMDB and comics
-  at once, streams magnets like files, and answers "what should I watch
-  tonight?" with a local LLM that never leaves your machine.
+  BananaFlix brings films, series, anime, live TV, music, podcasts, audiobooks,
+  books, manga and comics into one native application. It plays your own files
+  and the services you connect, with an optional on-device assistant.
 
   No accounts, no telemetry, no cloud — your history is a SQLite file you
   own. Built in Zig on dvui, with an mpv heart. GPL-3.0.
@@ -53,7 +52,7 @@ grade: devel
 # -----------------------------------------------------------------------------
 # WHY CLASSIC CONFINEMENT (the justification we'll give the store reviewers):
 #
-#   * Opal spawns arbitrary subprocesses as part of normal operation: ffmpeg
+#   * BananaFlix spawns arbitrary subprocesses as part of normal operation: ffmpeg
 #     (mic capture + transcode), yt-dlp, whisper-cli, streamlink, python
 #     helper scripts (camoufox_bridge.py, lang_server.py), and its own voice
 #     sidecar servers. Strict confinement would require each of these to be
@@ -63,7 +62,7 @@ grade: devel
 #     removable drives, NAS mounts, ~/Downloads, other users' homes. The
 #     `home` + `removable-media` interfaces cover some of this, but "point it
 #     at any path" is core UX, not an edge case.
-#   * It writes XDG config/cache (~/.config/opal, ~/.cache/opal), binds
+#   * It writes XDG config/cache (~/.config/bananaflix, ~/.cache/bananaflix), binds
 #     network servers (:41595 JSON API, :3000 web remote), and dlopen()s a
 #     sidecar C++ wrapper (libtorrent_wrapper.so) — all doable under strict,
 #     but the subprocess + arbitrary-path story above is the dealbreaker.
@@ -81,7 +80,7 @@ platforms:
   # arm64:
 
 parts:
-  opal:
+  bananaflix:
     # plugin: nil because there is no zig plugin in snapcraft and zig is not
     # in the Ubuntu 24.04 archive (and even if it were, we need exactly
     # 0.17.x). We download the official toolchain tarball ourselves.
@@ -133,24 +132,24 @@ parts:
       g++ -std=c++17 -O3 -shared -fPIC \
         src/torrent_wrapper.cpp -o libtorrent_wrapper.so -ltorrent-rasterbar
 
-      # ── 3. Build Opal ─────────────────────────────────────────────────────
+      # ── 3. Build BananaFlix ─────────────────────────────────────────────────────
       # VERIFY: the PKGBUILD notes LLD can emit a cosmetic "error: warning(link)"
       # while still producing a binary; if that bites here, mirror its
       # `|| true` + explicit artifact check.
       zig build -Doptimize=fast -fsys=sdl2 -Dcpu=x86_64_v2
-      test -f zig-out/bin/opal
+      test -f zig-out/bin/bananaflix
 
       # ── 4. Version from git ───────────────────────────────────────────────
       craftctl set version="$(git describe --tags --always --dirty 2>/dev/null || echo '0.1.0')"
 
       # ── 5. Install into the snap ──────────────────────────────────────────
-      install -Dm644 docs/licenses/libwebp.txt "${CRAFT_PART_INSTALL}/usr/share/doc/opal/libwebp.txt"
-      install -Dm755 zig-out/bin/opal        "${CRAFT_PART_INSTALL}/usr/bin/opal.bin"
-      install -Dm755 zig-out/bin/opal-mcp    "${CRAFT_PART_INSTALL}/usr/bin/opal-mcp"
-      install -Dm755 libtorrent_wrapper.so   "${CRAFT_PART_INSTALL}/usr/lib/opal/libtorrent_wrapper.so"
-      install -Dm755 scripts/camoufox_bridge.py "${CRAFT_PART_INSTALL}/usr/lib/opal/camoufox_bridge.py"
+      install -Dm644 docs/licenses/libwebp.txt "${CRAFT_PART_INSTALL}/usr/share/doc/bananaflix/libwebp.txt"
+      install -Dm755 zig-out/bin/bananaflix        "${CRAFT_PART_INSTALL}/usr/bin/bananaflix.bin"
+      install -Dm755 zig-out/bin/bananaflix-mcp    "${CRAFT_PART_INSTALL}/usr/bin/bananaflix-mcp"
+      install -Dm755 libtorrent_wrapper.so   "${CRAFT_PART_INSTALL}/usr/lib/bananaflix/libtorrent_wrapper.so"
+      install -Dm755 scripts/camoufox_bridge.py "${CRAFT_PART_INSTALL}/usr/lib/bananaflix/camoufox_bridge.py"
       install -Dm644 assets/logo.svg \
-        "${CRAFT_PART_INSTALL}/usr/share/icons/hicolor/scalable/apps/opal.svg"
+        "${CRAFT_PART_INSTALL}/usr/share/icons/hicolor/scalable/apps/bananaflix.svg"
 
       # Launcher: classic snaps use the host's dynamic linker, so our staged
       # libraries are invisible without an explicit LD_LIBRARY_PATH.
@@ -158,34 +157,34 @@ parts:
       # unpatched ELF rpaths; either accept the warnings, patchelf the
       # binary, or add a `lint: ignore:` block after seeing real output.
       install -d "${CRAFT_PART_INSTALL}/bin"
-      cat > "${CRAFT_PART_INSTALL}/bin/opal" <<'LAUNCHER'
+      cat > "${CRAFT_PART_INSTALL}/bin/bananaflix" <<'LAUNCHER'
       #!/bin/sh
       SNAP="${SNAP:-$(dirname "$(dirname "$(readlink -f "$0")")")}"
-      export LD_LIBRARY_PATH="${SNAP}/usr/lib/opal:${SNAP}/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
-      export OPAL_HOME="${SNAP}/usr/lib/opal"
-      exec "${SNAP}/usr/bin/opal.bin" "$@"
+      export LD_LIBRARY_PATH="${SNAP}/usr/lib/bananaflix:${SNAP}/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+      export OPAL_HOME="${SNAP}/usr/lib/bananaflix"
+      exec "${SNAP}/usr/bin/bananaflix.bin" "$@"
       LAUNCHER
-      chmod 755 "${CRAFT_PART_INSTALL}/bin/opal"
+      chmod 755 "${CRAFT_PART_INSTALL}/bin/bananaflix"
 
       # Desktop entry (kept in sync with the PKGBUILD's — update both or
       # neither). The quoted heredoc keeps ${SNAP} literal for snapd.
       install -d "${CRAFT_PART_INSTALL}/usr/share/applications"
-      cat > "${CRAFT_PART_INSTALL}/usr/share/applications/opal.desktop" <<'DESKTOP'
+      cat > "${CRAFT_PART_INSTALL}/usr/share/applications/bananaflix.desktop" <<'DESKTOP'
       [Desktop Entry]
       Type=Application
-      Name=Opal
+      Name=BananaFlix
       GenericName=Media Suite
       Comment=Play everything — universal search, torrent streaming, on-device AI
-      Exec=opal %U
-      Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/opal.svg
+      Exec=bananaflix %U
+      Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/bananaflix.svg
       Terminal=false
       Categories=AudioVideo;Video;Player;
       Keywords=media;torrent;streaming;video;manga;mpv;
       StartupNotify=true
-      StartupWMClass=opal
+      StartupWMClass=bananaflix
       DESKTOP
 
 apps:
-  opal:
-    command: bin/opal
-    desktop: usr/share/applications/opal.desktop
+  bananaflix:
+    command: bin/bananaflix
+    desktop: usr/share/applications/bananaflix.desktop

@@ -14,7 +14,7 @@ const sync = @import("../core/sync.zig");
 
 const SIMKL_API = "https://api.simkl.com";
 const APP_VERSION = @import("../core/app_meta.zig").version;
-const USER_AGENT = "Opal/" ++ APP_VERSION;
+const USER_AGENT = "BananaFlix/" ++ APP_VERSION;
 
 pub var api_key: [128]u8 = std.mem.zeroes([128]u8);
 pub var api_key_len: usize = 0;
