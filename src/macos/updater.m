@@ -11,7 +11,7 @@ static BOOL run(NSString *bin,NSArray *args,NSData **output){
 }
 static BOOL valid(NSString *path,NSString *version){
  NSDictionary *info=[NSDictionary dictionaryWithContentsOfFile:[path stringByAppendingPathComponent:@"Contents/Info.plist"]];
- return [info[@"CFBundleIdentifier"]isEqual:@"com.debpalash.opal"] && (!version||[info[@"CFBundleShortVersionString"]isEqual:version]) && [[NSFileManager defaultManager]isExecutableFileAtPath:[path stringByAppendingPathComponent:@"Contents/MacOS/BananaFlix"]];
+ return [info[@"CFBundleIdentifier"]isEqual:@"com.salemnopturn.bananaflix"] && (!version||[info[@"CFBundleShortVersionString"]isEqual:version]) && [[NSFileManager defaultManager]isExecutableFileAtPath:[path stringByAppendingPathComponent:@"Contents/MacOS/BananaFlix"]];
 }
 size_t opal_update_target(char *out,size_t cap){
  NSString *path=NSBundle.mainBundle.bundlePath.stringByResolvingSymlinksInPath;

@@ -42,7 +42,7 @@ const char *opal_ios_resource_dir(void) {
     return dir;
 }
 void opal_ios_log(const unsigned char *bytes, size_t len) { fwrite(bytes, 1, len, stderr); fputc('\n', stderr); fflush(stderr); }
-void opal_ios_metadata(void) { SDL_SetAppMetadata("Opal", "0.1.0", "com.debpalash.opal.ios"); }
+void opal_ios_metadata(void) { SDL_SetAppMetadata("BananaFlix", "0.1.0", "app.bananaflix.ios"); }
 
 // ImageIO supplies the shared image decoder's WebP seam on iOS.
 int opal_webp_info(const unsigned char *bytes, size_t length, int *width, int *height) {

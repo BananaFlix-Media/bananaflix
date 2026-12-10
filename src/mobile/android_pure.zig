@@ -100,7 +100,7 @@ test "externalUrl allows only http(s) without credentials" {
 }
 
 test "regression: Android save path under HOME passes storedPathUsable" {
-    const home = "/storage/emulated/0/Android/data/com.debpalash.opal/files";
+    const home = "/storage/emulated/0/Android/data/app.bananaflix/files";
     var buf: [256]u8 = undefined;
     const path = try std.fmt.bufPrint(&buf, "{s}/{s}", .{ home, platform.mobileSaveSubdir(.linux, .android).? });
     try std.testing.expect(platform.storedPathUsable(path, home, true));

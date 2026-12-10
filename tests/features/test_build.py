@@ -635,7 +635,7 @@ def test_linux_installer_rootless_default():
             and 'if [ "$STATUS" -ne 124 ]' in release,
         "AppImage verification executes the local artifact":
             './"$APPIMAGE" --appimage-extract' in release,
-        "tarball carries torrent engines": "cp -r engines opal-${VERSION}-linux-x86_64/" in release,
+        "tarball carries torrent engines": "cp -r engines bananaflix-${VERSION}-linux-x86_64/" in release,
         "AUR binary installs torrent engines": 'cp -r engines' in aur_bin,
     }
     bad = [name for name, ok in checks.items() if not ok]

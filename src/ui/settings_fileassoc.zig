@@ -10,7 +10,7 @@ const TRANSPARENT: dvui.Color = .{ .r = 0, .g = 0, .b = 0, .a = 0 };
 const is_macos = builtin.os.tag == .macos;
 
 const DESKTOP_ID = "opal.desktop";
-const BUNDLE_ID = "com.debpalash.opal";
+const BUNDLE_ID = "com.salemnopturn.bananaflix";
 
 const MimeGroup = struct {
     label: []const u8,
