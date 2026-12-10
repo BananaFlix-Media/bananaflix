@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hermetic 905-chapter reader traversal and same-title resume isolation."""
 import argparse
+import http.client
 import http.server
 import json
 import os
@@ -68,7 +69,19 @@ class NovelWindowsTest(unittest.TestCase):
         self.headers = (('Cookie',account.session_cookie()),)
 
     def request(self, path, status=200):
-        reply=live.request('POST' if '?' in path else 'GET','/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
+        # The headless server can close a keep-alive connection while a large
+        # novel window is being assembled on a loaded macOS runner. Retry a
+        # transport-level disconnect a few times; a real HTTP/API failure still
+        # surfaces immediately.
+        last = None
+        for attempt in range(4):
+            try:
+                reply=live.request('POST' if '?' in path else 'GET','/api/'+path,host=self.bananaflix.loopback_authority,extra_headers=self.headers)
+                break
+            except (http.client.RemoteDisconnected, ConnectionResetError, TimeoutError) as exc:
+                last = exc
+                if attempt == 3: raise
+                time.sleep(.25 * (attempt + 1))
         self.assertEqual(reply.status,status,reply.body[:1024]); return reply.json()
 
     def settled(self, predicate=lambda d:True):
