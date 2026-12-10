@@ -13,17 +13,17 @@ Legenda: **IMP** implementado, **CMP** compilado, **PKG** pacote gerado,
 | Linux | arm64 | IMP | CMP | tar/DEB/RPM | não assinado | TST | CI | `linux-arm64.yml` | CMP/TST (run 48584347242) |
 | Linux compat | x86_64 | IMP | CMP | DEB sources | não assinado | TST | CI | `linux-compat.yml` | CMP/TST |
 | Windows | x86_64 | IMP | CMP | MSI/ZIP | Authenticode opcional | TST | CI | `release.yml` | CMP/TST |
-| Windows | arm64 | IMP experimental | em validação | ZIP | não assinado | TST | dispositivo | `windows-arm64.yml` | experimental |
+| Windows | arm64 | IMP experimental | CMP | ZIP | não assinado | TST | dispositivo | `windows-arm64.yml` | CMP; correção de DLL pendente de rerun |
 | macOS | arm64 | IMP | CMP | app ZIP/DMG/tar | Developer ID opcional | TST | CI | `release.yml` | CMP/TST |
 | macOS | x86_64 | IMP experimental | em validação | app ZIP/DMG | Developer ID opcional | TST | dispositivo | `macos-intel.yml` | experimental |
 | Android | arm64-v8a | IMP | CMP | APK/AAB | debug/keystore | TST | dispositivo | `android-apk.yml` | CMP; assinatura pendente |
 | Android TV/Google TV | arm64-v8a | IMP | CMP | APK leanback | debug/keystore | TST | dispositivo | `android-apk.yml` | compatível; validação pendente |
 | Fire TV | arm64-v8a | IMP | CMP | APK leanback | Amazon | TST | dispositivo | `android-apk.yml` | compatível; validação pendente |
 | iOS/iPadOS | arm64 | IMP | CMP | IPA unsigned | Apple | TST | dispositivo | `ios-ipa.yml` | BLK assinatura |
-| tvOS | arm64 | IMP | CMP | app zip unsigned | Apple | TST | dispositivo | `tv-clients.yml` | BLK assinatura |
-| Tizen | web | IMP | CMP | `.wgt` unsigned | Samsung | TST | dispositivo | `tv-clients.yml` | BLK certificado |
-| webOS | web | IMP | CMP | `.ipk` unsigned | LG | TST | dispositivo | `tv-clients.yml` | BLK certificado |
-| Roku | SceneGraph | IMP | CMP | canal zip unsigned | Roku | TST | dispositivo | `tv-clients.yml` | BLK assinatura |
+| tvOS | arm64 | IMP | CMP | app zip unsigned | Apple | TST | dispositivo | `tv-clients.yml` | CMP/TST; BLK assinatura |
+| Tizen | web | IMP | CMP | `.wgt` unsigned | Samsung | TST | dispositivo | `tv-clients.yml` | CMP/TST; BLK certificado |
+| webOS | web | IMP | CMP | `.ipk` unsigned | LG | TST | dispositivo | `tv-clients.yml` | CMP/TST; BLK certificado |
+| Roku | SceneGraph | IMP | CMP | canal zip unsigned | Roku | TST | dispositivo | `tv-clients.yml` | CMP/TST; BLK assinatura |
 | Raspberry Pi | arm64 | IMP | CMP | tar/DEB/RPM arm64 | não assinado | TST | hardware | `linux-arm64.yml` | CMP; hardware pendente |
 
 ## Artefatos e hashes

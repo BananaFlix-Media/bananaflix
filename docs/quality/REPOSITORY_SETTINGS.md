@@ -15,16 +15,16 @@ autenticação: `XjonathandebritoX` (admin da organização).
 | Remoto upstream | `upstream` | `OpalPlayer/OpalPlayer` |
 | Actions | habilitado | `allowed_actions: all`; token padrão `read` |
 | Secrets | 0 | nenhum segredo migrado |
-| Environments | 0 | `release` ainda não existe |
+| Environments | 1 | `release` criado com revisor obrigatório `XjonathandebritoX` |
 | Branch protection | ausente | nenhum ruleset configurado |
-| GitHub Pages | não configurado | workflow `site.yml` preparado |
+| GitHub Pages | configurado | build via workflow; https://bananaflix-media.github.io/bananaflix/ |
 | Packages/GHCR | não verificado | depende do workflow Docker |
 | Webhooks/deploy keys | nenhum | não migrados |
 
 ## Ações do proprietário
 
-1. **Environment `release`:** criar em Settings → Environments, adicionar
-   revisores obrigatórios e, se desejado, restringir branches.
+1. **Environment `release`:** já criado com revisor `XjonathandebritoX`;
+   confirme a política de branches e adicione outros revisores se necessário.
 2. **Secrets:** cadastrar os segredos usados pelos workflows:
    `TMDB_API_TOKEN`, `OMDB_API_KEY`, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`,
    `AZURE_SUBSCRIPTION_ID`, `AZURE_SIGNING_ENDPOINT`,
@@ -36,9 +36,9 @@ autenticação: `XjonathandebritoX` (admin da organização).
 3. **Apple:** Developer ID, notarização e provisioning iOS/tvOS.
 4. **Android:** keystore de release e senhas; o build sem segredos é debug-signed.
 5. **Tizen/webOS/Roku:** certificados e contas de loja.
-6. **Pages:** executar o workflow `Site` e selecionar GitHub Actions como fonte
-   em Settings → Pages; o endereço canônico é
-   `https://bananaflix-media.github.io/bananaflix/`.
+6. **Pages:** já configurado para GitHub Actions; o endereço canônico é
+   `https://bananaflix-media.github.io/bananaflix/`. O workflow `Site` publica
+   a cada mudança em `site/`.
 7. **Branch protection:** após a primeira execução verde, proteger `main` com
    PR obrigatório, checks do CI e proibição de force push.
 8. **Pacotes:** verificar permissão de escrita do `GITHUB_TOKEN` para GHCR e

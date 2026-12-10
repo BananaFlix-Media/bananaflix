@@ -1400,7 +1400,7 @@ def test_site_compare_and_seo():
         "it describes the app on the page": "SoftwareApplication" in types,
         "and does not invent a rating": "aggregateRating" not in page,
         "robots points at the sitemap": "Sitemap: https://bananaflix-media.github.io/bananaflix/sitemap.xml" in robots,
-        "robots keeps the flow page out": "Disallow: /thanks" in robots,
+        "robots keeps the flow page out": "Disallow: /bananaflix/thanks" in robots,
         "the sitemap lists every canonical page":
             "SITE_PAGES.map" in sitemap and "SITE_PAGES" in site_meta
             and 'path: "/"' in site_meta,
@@ -1409,7 +1409,8 @@ def test_site_compare_and_seo():
             and "AUTHOR_URL" in seo,
         "the API host is preconnected": 'rel="preconnect" href="https://api.github.com"' in page,
         "SEO regressions fail the site test":
-            '"test": "astro build && node scripts/check-seo.mjs"' in package
+            '"test": "npm run build && node scripts/check-seo.mjs"' in package
+            and "prefix-base.mjs" in package
             and "duplicate ${label}" in seo_check
             and "broken internal link" in seo_check,
     }

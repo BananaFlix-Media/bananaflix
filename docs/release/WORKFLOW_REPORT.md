@@ -42,3 +42,18 @@ foi reexecutar com `ref=main`; não é uma falha de código.
 3. Disparar macOS Intel e Windows ARM64; registrar sucesso ou bloqueio real.
 4. Atualizar esta tabela com IDs, conclusão e links de artefatos.
 5. Não publicar release parcial.
+
+## Additional evidence (2026-12-10)
+
+| Workflow | Run | Commit | Result |
+| --- | --- | --- | --- |
+| Site (GitHub Pages) | 48594481364 | `04fb4ff4` | **success**; published https://bananaflix-media.github.io/bananaflix/ |
+| Linux ARM64 | 48594581367 | `04fb4ff4` | **success**; tar/DEB/RPM hashes inspected |
+| Windows ARM64 | 48594605092 | `04fb4ff4` | **success**; native ARM64 exe/dll verified, but packaging copied system DLLs — fixed in `c97d6a24`, rerun required |
+| TV clients | 48588538210 | `1f7c2119` | **success**; Tizen/webOS/Roku/tvOS packages inspected |
+| Android APK | 48594547610 | `04fb4ff4` | failure: SDL3 bool/void handling in `titlebar.zig`; fixed in `c97d6a24` |
+| iOS IPA | 48584340463 | `03163e3a` | failure: dispatch `ref` was a short SHA; rerun with `ref=main` |
+
+The final commit is `c97d6a24`; all workflows must be rerun on it after the
+Android/Windows fixes. This report must be updated with terminal results before
+any release is published.

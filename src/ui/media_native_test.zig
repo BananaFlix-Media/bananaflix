@@ -20,7 +20,7 @@ fn previewSetup() !void {
     preview_initializations = @import("media_preview.zig").initializationCountForTest();
 }
 fn previewDraw() !void {
-    if (preview_frame == 0 or preview_frame == 3) try std.testing.expect(preview_test.start("assets/media/browse.mp4", ""));
+    if (preview_frame == 0 or preview_frame == 3) try std.testing.expect(preview_test.start("docs/upstream/legacy-visuals/media/browse.mp4", ""));
     _ = preview_test.draw(480, 270);
     if (preview_frame == 7) {
         const deadline = clock.monotonicMilliTimestamp() + 2000;
