@@ -201,7 +201,7 @@ pub fn renderInlineControls(overlay: bool) void {
     }
 
     if (inlineButton(9711, icons.tvg.lucide.minus, false, overlay, false, null)) {
-        if (win != null) c.sdl.SDL_MinimizeWindow(win);
+        if (win != null) _ = c.sdl.SDL_MinimizeWindow(win);
     }
     const maximized = win != null and (c.sdl.SDL_GetWindowFlags(win) & c.sdl.SDL_WINDOW_MAXIMIZED) != 0;
     var max_rect: dvui.Rect.Physical = undefined;
@@ -210,7 +210,7 @@ pub fn renderInlineControls(overlay: bool) void {
     const native_hover = native.bananaflix_titlebar_max_hover() != 0;
     if (inlineButton(9712, if (maximized) icons.tvg.lucide.copy else icons.tvg.lucide.square, false, overlay, native_hover, &max_rect)) {
         if (win != null) {
-            if (maximized) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
+            _ = if (maximized) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
         }
     }
     const wp = dvui.windowRectPixels();
@@ -325,7 +325,7 @@ fn applyPendingToggle(win: *c.sdl.SDL_Window) void {
     if (comptime !tracks_double_click) return;
     if (!toggle_maximize_pending.swap(false, .acq_rel)) return;
     if ((c.sdl.SDL_GetWindowFlags(win) & c.sdl.SDL_WINDOW_FULLSCREEN) != 0) return;
-    if ((c.sdl.SDL_GetWindowFlags(win) & c.sdl.SDL_WINDOW_MAXIMIZED) != 0) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
+    _ = if ((c.sdl.SDL_GetWindowFlags(win) & c.sdl.SDL_WINDOW_MAXIMIZED) != 0) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
 }
 
 /// Install the hit-test (every desktop OS) and, with the custom title bar,
@@ -435,13 +435,13 @@ pub fn render() void {
         defer right.deinit();
 
         if (ctlButton(9701, icons.tvg.lucide.minus, false)) {
-            if (win != null) c.sdl.SDL_MinimizeWindow(win);
+            if (win != null) _ = c.sdl.SDL_MinimizeWindow(win);
         }
         const maximized = win != null and (c.sdl.SDL_GetWindowFlags(win) & c.sdl.SDL_WINDOW_MAXIMIZED) != 0;
         const max_icon = if (maximized) icons.tvg.lucide.copy else icons.tvg.lucide.square;
         if (ctlButton(9702, max_icon, false)) {
             if (win != null) {
-                if (maximized) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
+                _ = if (maximized) c.sdl.SDL_RestoreWindow(win) else c.sdl.SDL_MaximizeWindow(win);
             }
         }
         if (ctlButton(9703, icons.tvg.lucide.x, true)) {

@@ -62,9 +62,15 @@ jobs:
           mkdir -p "$STAGE"
           cp zig-out/bin/bananaflix.exe zig-out/bin/torrent_wrapper.dll "$STAGE/"
           cp LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md "$STAGE/"
-          for dll in $(ldd zig-out/bin/bananaflix.exe zig-out/bin/torrent_wrapper.dll | awk '{print $3}' | grep -Ei '\.dll$' | sort -u); do
+          # Copy only MSYS2-provided runtime DLLs. Never bundle Windows system
+          # DLLs (advapi32, kernel32, user32, ...) into a portable archive.
+          for dll in $(ldd zig-out/bin/bananaflix.exe zig-out/bin/torrent_wrapper.dll | awk '{print $3}' | grep -Ei '\.dll$' | grep -Ei '/(clangarm64|mingw64)/' | sort -u); do
             cp "$dll" "$STAGE/" || true
           done
+          if unzip -l "${STAGE}.zip" | grep -Eiq '/(advapi32|kernel32|user32|gdi32|shell32|ole32|ws2_32|bcrypt|apphelp|avicap32)\.dll'; then
+            echo "refusing to package Windows system DLLs" >&2
+            exit 1
+          fi
           zip -r "${STAGE}.zip" "$STAGE"
           sha256sum "${STAGE}.zip" > "${STAGE}.zip.sha256"
       - uses: actions/upload-artifact@v4
