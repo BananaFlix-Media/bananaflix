@@ -130,7 +130,7 @@ No platform is called "supported" only because code exists.
 ## Runtime floors
 
 The inherited core is tested against libmpv **0.34** or newer (the 0.38 client
-API adds the five-argument `loadfile` form), glibc **2.38** for standard Linux
+API adds the five-argument `loadfile` form), glibc 2.38 for standard Linux
 builds (the compatibility package targets glibc 2.31+), and
 libtorrent-rasterbar **2.0.22** or newer. Older hosts should use the
 compatibility package or build from source.

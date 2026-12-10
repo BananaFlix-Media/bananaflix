@@ -447,7 +447,7 @@ pub const Card = struct {
 ///  "ids":{"imdb":"tt0944947","tmdb":1399},
 ///  "season":1,"episode":1,"absolute":null,
 ///  "resume":0,"duration":0,"watched":false,
-///  "targets":{"here":"none","opal":true,"queue":true,"download":false},
+///  "targets":{"here":"none","bananaflix":true,"queue":true,"download":false},
 ///  "actions":[{"id":"play_on_opal","label":"Play on BananaFlix"},{"id":"queue","label":"Queue"}]}
 pub fn writeJson(w: *std.Io.Writer, card: Card) !void {
     const id = card.identity;
@@ -473,7 +473,7 @@ pub fn writeJson(w: *std.Io.Writer, card: Card) !void {
     const p = card.progress;
     try w.print(",\"resume\":{d:.0},\"duration\":{d:.0},\"watched\":{s}", .{ p.resume_at, p.duration, if (p.watched) "true" else "false" });
     const t = card.targets;
-    try w.print(",\"targets\":{{\"here\":\"{s}\",\"opal\":{s},\"queue\":{s},\"download\":{s}}},\"actions\":[", .{
+    try w.print(",\"targets\":{{\"here\":\"{s}\",\"bananaflix\":{s},\"queue\":{s},\"download\":{s}}},\"actions\":[", .{
         @tagName(t.here), if (t.opal) "true" else "false", if (t.queue) "true" else "false", if (t.download) "true" else "false",
     });
     var list: [MAX_ACTIONS]Action = undefined;
@@ -718,7 +718,7 @@ test "writeJson: canonical wire shape" {
     try testing.expectEqualStrings(
         "{\"key\":\"series:imdb:tt0944947:s1e1\",\"kind\":\"episode\",\"ids\":{\"imdb\":\"tt0944947\",\"tmdb\":1399}," ++
             "\"season\":1,\"episode\":1,\"absolute\":null,\"resume\":120,\"duration\":3600,\"watched\":false," ++
-            "\"targets\":{\"here\":\"none\",\"opal\":true,\"queue\":true,\"download\":false}," ++
+            "\"targets\":{\"here\":\"none\",\"bananaflix\":true,\"queue\":true,\"download\":false}," ++
             "\"actions\":[{\"id\":\"play_on_opal\",\"label\":\"Play on BananaFlix\"},{\"id\":\"queue\",\"label\":\"Queue\"}]}",
         buf[0..w.end],
     );

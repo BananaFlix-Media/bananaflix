@@ -27,7 +27,7 @@ def test_images_pinned():
     for rel in COMPOSE:
         for line in _src(rel).splitlines():
             m = re.match(r"\s*image:\s*(\S+)", line)
-            if m and m.group(1) != "opal:headless" and not DIGEST.search(line):
+            if m and m.group(1) not in ("opal:headless", "bananaflix:headless") and not DIGEST.search(line):
                 unpinned.append(f"{rel}: {m.group(1)}")
     wf = _src(".github/workflows/docker.yml")
     checks = {

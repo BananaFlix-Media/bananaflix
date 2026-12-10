@@ -28,11 +28,11 @@ class RemotePrivilegeTests(unittest.TestCase):
                             {'username': 'viewer', 'password': 'viewer-test-pass'})
         self.assertEqual(created.status, 200, created.body)
         viewer = self.call('POST', '/api/auth/login', form={'username': 'viewer', 'password': 'viewer-test-pass'}).session_cookie()
-        plugin = self.opal.config_root / 'opal/plugins/fixture'
+        plugin = self.opal.config_root / 'bananaflix/plugins/fixture'
         plugin.mkdir(parents=True)
         (plugin / 'manifest.json').write_text('{"name":"Review fixture","version":"1"}')
         (plugin / 'search').write_text('#!/usr/bin/env lua\nprint("[]")\n')
-        trust_dir = self.opal.config_root / 'opal/plugin-trust'
+        trust_dir = self.opal.config_root / 'bananaflix/plugin-trust'
         before = set(trust_dir.iterdir()) if trust_dir.exists() else set()
         for session in (None, viewer, admin):
             for action in ('approve-exec', 'revoke-exec'):
@@ -50,7 +50,7 @@ class RemotePrivilegeTests(unittest.TestCase):
             response = self.call('POST', path, viewer, form)
             self.assertEqual(response.status, 403, response.body)
         self.assertEqual(self.call('GET', '/api/status', viewer).status, 200)
-        machine = (self.opal.config_root / 'opal/api.token').read_text().strip()
+        machine = (self.opal.config_root / 'bananaflix/api.token').read_text().strip()
         approved = self.call('POST', '/api/plugins', form={'action': 'approve-exec', 'id': 'fixture', 'confirm': '1'},
                              headers=(("Authorization", 'Bearer ' + machine),))
         self.assertEqual(approved.status, 200, approved.body)
@@ -61,7 +61,7 @@ class RemotePrivilegeTests(unittest.TestCase):
         registered = harness.register('owner', host=self.opal.loopback_authority, setup_token=setup)
         self.assertEqual(registered.status, 200, registered.body)
         self.assertIn('; Secure', registered.header_values('set-cookie')[0])
-        machine = (self.opal.config_root / 'opal/api.token').read_text().strip()
+        machine = (self.opal.config_root / 'bananaflix/api.token').read_text().strip()
         changed = self.call('POST', '/api/access/bind', form={'mode': 'lan'},
                             headers=(("Authorization", 'Bearer ' + machine),))
         self.assertEqual(changed.status, 400, changed.body)

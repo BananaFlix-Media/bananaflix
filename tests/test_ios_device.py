@@ -133,7 +133,7 @@ class ReleaseIpaTests(unittest.TestCase):
             (app / 'Info.plist').write_text('plist')
             ipa = ios.package_ipa(app, Path(tmp) / 'out/BananaFlix.ipa', strip=lambda target: None)
             with zipfile.ZipFile(ipa) as z:
-                self.assertEqual(['Payload/BananaFlix.app/Info.plist', 'Payload/BananaFlix.app/BananaFlix'], sorted(z.namelist()))
+                self.assertEqual(['Payload/BananaFlix.app/BananaFlix', 'Payload/BananaFlix.app/Info.plist'], sorted(z.namelist()))
                 self.assertTrue((z.getinfo('Payload/BananaFlix.app/BananaFlix').external_attr >> 16) & 0o100)
 
     # REGRESSION: the release binary's stab symbols carried /Users/<builder>/... paths.
