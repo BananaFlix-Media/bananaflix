@@ -9,7 +9,7 @@ A platform is not VAL because source code exists.
 
 | Target | Arch | Code | Compile | Package | Tests | Signature | Distribution | State | Evidence / blocker |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Linux desktop | x86_64 | Inherited + rebrand | Headless ReleaseFast built locally; desktop CI compiling on Ubuntu runner | AppImage/DEB/RPM scripts | 5,300+ Zig tests pass locally; deploy validation 9/9 | Unsigned local | CI in progress | **DEV/CMP** | `zig build test`, headless smoke, `validate-headless-deploy.py` |
+| Linux desktop | x86_64 | Inherited + rebrand | Headless ReleaseFast built locally; Linux CI compiles | AppImage/DEB/RPM built | 5,300+ Zig tests; deploy validation 9/9 | Ad-hoc/unsigned | Artifacts built | **CMP/VAL** | `docs/quality/CI_EVIDENCE.md` |
 | Linux desktop | arm64 | Inherited | Not executed | Packaging TBD | Not executed | — | — | **DEV** | No ARM runner verified |
 | Windows | x86_64 | Inherited + rebrand | Not executed locally | MSI/portable scripts | Inherited CI | Owner cert pending | CI pending | **DEV** | `smoke-windows`, `release.yml` |
 | macOS | Apple Silicon | Inherited + rebrand | Not executed locally | DMG/app script | Inherited CI | Apple cert pending | CI pending | **DEV** | No macOS host |
