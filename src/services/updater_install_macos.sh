@@ -7,7 +7,7 @@ stage=$3
 wait_seconds=${4:-60}
 backup="$stage/previous.app"
 ready="$stage/ready"
-new_app="$stage/Opal.app"
+new_app="$stage/BananaFlix.app"
 [ -d "$new_app/Contents" ] && [ -d "$target/Contents" ] || exit 1
 # The existing process finishes its normal session/config shutdown first.
 i=0
@@ -21,9 +21,9 @@ failed() {
         if [ -e "$target" ]; then mv "$target" "$stage/failed.app" || exit 1; fi
         mv "$backup" "$target" || exit 1
     fi
-    "$target/Contents/MacOS/Opal" >/dev/null 2>&1 &
+    "$target/Contents/MacOS/BananaFlix" >/dev/null 2>&1 &
     if [ "${OPAL_UPDATE_TEST:-}" != 1 ]; then
-        /usr/bin/osascript -e 'display alert "Opal could not finish updating" message "Your previous app has been restored. Try again from Settings > About." as critical' >/dev/null 2>&1 || true
+        /usr/bin/osascript -e 'display alert "BananaFlix could not finish updating" message "Your previous app has been restored. Try again from Settings > About." as critical' >/dev/null 2>&1 || true
     fi
     exit 1
 }
@@ -31,7 +31,7 @@ mv "$target" "$backup" || exit 1
 mv "$new_app" "$target" || failed
 # The new app acknowledges its first healthy GUI frames. Preserve the backup
 # until then so an app that cannot launch never destroys the working version.
-OPAL_UPDATE_ACK="$ready" "$target/Contents/MacOS/Opal" >"$stage/launch.log" 2>&1 &
+OPAL_UPDATE_ACK="$ready" "$target/Contents/MacOS/BananaFlix" >"$stage/launch.log" 2>&1 &
 new_pid=$!
 i=0
 while [ ! -f "$ready" ]; do

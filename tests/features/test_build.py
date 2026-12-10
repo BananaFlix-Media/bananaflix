@@ -602,7 +602,7 @@ def test_linux_installer_rootless_default():
 
     sh = _src("scripts/install.sh")
     release = _src(".github/workflows/release.yml")
-    aur_bin = _src("packaging/aur/opal-media-player-bin/PKGBUILD")
+    aur_bin = _src("packaging/aur/bananaflix-bin/PKGBUILD")
     checks = {
         "rootless installer exists": "install_linux_local()" in sh,
         "default selects rootless installer": "0) install_linux_local" in sh,
