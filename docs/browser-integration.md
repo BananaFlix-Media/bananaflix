@@ -271,7 +271,7 @@ MV3 lifetime: a service worker dies after about 30 s idle; an active WebSocket e
 
 Local-network protection: Chrome 142 shipped a Local Network Access permission prompt for web pages that reach private/loopback addresses; service workers need the parent origin's grant ([Chrome blog](https://developer.chrome.com/blog/local-network-access)). Whether an extension service worker with loopback `host_permissions` is exempt is unverified; the existing extension already works against loopback on current Chrome, which suggests it is, but the M1 acceptance test must run on a current Chrome to confirm. It also means a hostile web page has a harder time reaching Opal, which helps.
 
-**c2. Native messaging host.** The browser launches a local executable and talks length-prefixed JSON over stdio. Opal's own binary can be the host (`opal --native-host`), reading `<config>/opal/api.token` itself, so no credential is stored in the browser. Chrome checks `allowed_origins` (extension IDs) and Firefox `allowed_extensions` in the host manifest, so a web page cannot reach it. Cost: a host manifest per browser per OS (Linux `~/.config/<browser>/NativeMessagingHosts/` and `~/.mozilla/native-messaging-hosts/`, macOS `~/Library/Application Support/...`, Windows registry keys under HKCU), written only with consent. Snap and Flatpak browsers sandbox the host path (unverified how far current portals fix this), which is a real share of Linux users. Strongest identity story, worst install story. **Phase 3 hardening option, not the first transport.**
+**c2. Native messaging host.** The browser launches a local executable and talks length-prefixed JSON over stdio. Opal's own binary can be the host (`opal --native-host`), reading `<config>/opal/api.token` itself, so no credential is stored in the browser. Chrome checks `allowed_origins` (extension IDs) and Firefox `allowed_extensions` in the host manifest, so a web page cannot reach it. Cost: a host manifest per browser per OS (Linux `~/.config/<browser>/NativeMessagingHosts/` and `~/.mozilla/native-messaging-hosts/`, macOS `~/Library/Application Support/...`, Windows registry keys under HKCU), written only with consent. Snap browsers sandbox the host path (unverified how far current portals fix this), which is a real share of Linux users. Strongest identity story, worst install story. **Phase 3 hardening option, not the first transport.**
 
 **c3. CDP / WebDriver BiDi against a running user browser.**
 - Chromium-family: `--remote-debugging-port` is refused with the default profile. Verified in the installed Chromium 152 binary: it contains the message "DevTools remote debugging requires a non-default data directory. Specify this using --user-data-dir." So the user's real profile cannot be driven by CDP; only an Opal-owned profile can. Also, `--load-extension` was removed from branded Chrome from version 137 (works in Chromium and Chrome for Testing) ([chromium-extensions PSA](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/1-g8EFx2BBY/m/S0ET5wPjCAAJ)), so Opal cannot silently preload Opal Connect into a branded Chrome.
@@ -309,7 +309,7 @@ Improving the bridge fixes the feel at best. It does not change that the user's 
 | (a) native views | overlay | no | per engine | **no** | yes | yes | yes | 6 to 10 wk (3 backends) | 3 engine stacks |
 | (b) CEF OSR | yes (pixels) | no | no (no CDM) | yes (CPU path) | yes, hard | yes | yes | 4 to 8 wk plus upkeep | Chromium updates, helper process |
 | (c1) extension channel | no (user's window) | **yes** | **yes (in browser)** | yes | yes | yes | n/a | 1 wk (M1), 2 to 3 wk (M2) | new authenticated channel |
-| (c2) native messaging | no | yes | yes | Snap/Flatpak issues | yes | yes | n/a | +1 wk | per-OS manifests |
+| (c2) native messaging | no | yes | yes | sandboxed-browser issues | yes | yes | n/a | +1 wk | per-OS manifests |
 | (c3) CDP on user browser | no | **no (blocked)** | n/a | n/a | n/a | n/a | n/a | not possible | n/a |
 | (d) Servo | yes | no | no | yes | yes | yes | yes | 4+ wk, immature | Rust toolchain in build |
 | (e) CDP bridge in Zig | optional | Opal-owned only | via Chrome | yes | yes | yes | **yes** | 2 to 3 wk | local debugging port/pipe |
@@ -366,7 +366,7 @@ Opal UI: Settings > Browser link section: "Pair a browser" shows a 6-digit code 
 
 ### Phase 3 (optional): native messaging host and Opal-owned CDP engine. About 2 weeks each, only on demand.
 
-- `opal --native-host` and consented manifest install per browser, for users whose threat model dislikes a loopback listener, and for Snap/Flatpak if portals allow.
+- `opal --native-host` and consented manifest install per browser, for users whose threat model dislikes a loopback listener, and for Snap if portals allow.
 - Zig CDP client (`src/services/cdp_client.zig`) driving an installed Chromium-family browser, headless, Opal-owned profile, as a fetch/sniff engine selectable beside Camoufox. Removes Python for users without the extension. Screencast frames are not drawn in Opal.
 
 ### Phase 4 (deferred): in-Opal rendered page.
@@ -478,7 +478,7 @@ Not verified here:
 - Whether an extension service worker with loopback `host_permissions` is exempt from Chrome's Local Network Access prompt on current stable; test in M1 step 6. (M1 result, headless Chromium 152 only: works; see 12.6. Headed Chrome stable still untested.)
 - Chrome Web Store and AMO review friction for `webRequest`, `cookies`, `tabs` requested as optional permissions.
 - Firefox MV3 background lifetime and whether `webRequest` and `cookies` behave the same for the sniffer; Firefox was not run.
-- Snap and Flatpak browsers and native messaging, and whether the current portals make a host reachable.
+- Snap browsers and native messaging, and whether the current portals make a host reachable.
 - Whether `std.http.Server.WebSocket` is usable on the Zig 0.16 toolchain in Opal's hand-rolled server; the design assumes writing our own handshake and framing.
 - CEF: size of upstream Windows/macOS distributions; how complete any community Zig bindings are; the exact `NSApplication`/`CefAppProtocol` interaction with SDL; WPE headers (`wpewebkit` is in the repo database but not installed here); WKWebView third-party FairPlay; WebView2 Widevine/PlayReady behaviour.
 - Whether CloakBrowser's Chromium includes Widevine; whether page audio ever leaves the bridge's headless browser.

@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | Linux AppImage | Replace AppImage atomically | User-initiated |
 | Linux DEB/RPM | Package manager | App does not self-update |
-| Snap/Flatpak | Store | Sandbox rules |
+| Snap | Store | Sandbox rules |
 | Windows MSI | Installer | Signature required for release |
 | macOS DMG/zip | In-app updater for app bundle | Apple signing/notarization |
 | Android | APK/AAB | OS installer / store |

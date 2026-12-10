@@ -17,7 +17,6 @@ is tracked in [`docs/quality/PLATFORM_MATRIX.md`](docs/quality/PLATFORM_MATRIX.m
 - Validate the first vertical product slice on each desktop OS.
 - Publish the SDK and integrate the BananaFlix registry into the store surface.
 - Validate music, podcast, audiobook and reading experiences.
-- Add Flatpak packaging.
 
 ## Later
 

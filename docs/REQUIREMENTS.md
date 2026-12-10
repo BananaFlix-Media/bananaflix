@@ -73,7 +73,7 @@ Status vocabulary: **implemented**, **tested**, **validated**, **planned**,
 | ID | Requirement | State |
 | --- | --- | --- |
 | R7.1 | Reproducible Linux AppImage | CI workflow inherited; validation pending |
-| R7.2 | DEB, RPM, Flatpak | DEB/RPM inherited; Flatpak manifest not yet implemented |
+| R7.2 | DEB, RPM | DEB/RPM inherited and packaged |
 | R7.3 | Windows MSI/portable | Inherited; validation pending |
 | R7.4 | macOS DMG/app bundle | Inherited; signing/notarization blocked on Apple credentials |
 | R7.5 | Android APK/AAB and TV variants | Inherited preview; validation pending |

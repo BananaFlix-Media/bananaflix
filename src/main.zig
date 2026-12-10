@@ -692,7 +692,7 @@ fn detectResourceRoot() void {
     // "/usr/bin/") but its resources to a private libdir — probe those. Without
     // this a .deb/.rpm install finds no engines/ and torrent search silently
     // returns nothing, the same symptom Windows had in issue #21.
-    for ([_][]const u8{ "/app/lib/bananaflix/", "/usr/lib/bananaflix/", "/usr/local/lib/bananaflix/", "/usr/share/bananaflix/" }) |cand| {
+    for ([_][]const u8{ "/usr/lib/bananaflix/", "/usr/local/lib/bananaflix/", "/usr/share/bananaflix/" }) |cand| {
         const p = std.fmt.bufPrint(&probe, "{s}engines/nova2.py", .{cand}) catch continue;
         io_g.cwdAccess(p, .{}) catch continue;
         @memcpy(state.app.resource_root[0..cand.len], cand);
