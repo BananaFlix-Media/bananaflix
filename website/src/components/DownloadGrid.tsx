@@ -109,8 +109,8 @@ export default function DownloadGrid() {
           </span>
         </div>
         <div className="files pkgs">
-          <code>brew install BananaFlix-Media/tap/bananaflix</code>
-          <code>yay -S bananaflix-bin</code>
+          <code>sudo apt install ./bananaflix_*_amd64.deb</code>
+          <code>sudo dnf install ./bananaflix-*.x86_64.rpm</code>
           <code>sudo pacman -U ./bananaflix-*-x86_64.pkg.tar.zst</code>
         </div>
       </div>

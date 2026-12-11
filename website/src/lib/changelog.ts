@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { REPO } from "./site";
 
 /**
  * The changelog page is built from the repository's own CHANGELOG.md at build
@@ -44,7 +43,7 @@ function inline(text: string): string {
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
-    .replace(/#(\d+)\b/g, `<a href="${REPO}/issues/$1">#$1</a>`);
+    .replace(/#(\d+)\b/g, `<span class="issue-ref">#$1</span>`);
 }
 
 export function loadChangelog(): ChangelogRelease[] {

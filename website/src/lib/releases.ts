@@ -97,7 +97,7 @@ export type OsId =
 
 /** One downloadable file. The download section lists all of them; the menus
  *  only ever offer the platform's primary. */
-export type FileOption = { label: string; hint: string; needles: string[] };
+export type FileOption = { label: string; hint: string; needles: string[]; exclude?: string[] };
 
 export type Platform = {
   id: OsId;
@@ -124,11 +124,11 @@ export const PLATFORMS: Platform[] = [
     title: "macOS",
     short: "macOS",
     meta: "Apple silicon · .dmg",
-    match: [[".dmg"], ["macos", ".zip"]],
+    match: [["macos-arm64", ".dmg"], ["macos-arm64", ".app.zip"]],
     files: [
       { label: ".dmg", hint: "installer", needles: [".dmg"] },
-      { label: ".app.zip", hint: "portable app", needles: ["macos", ".app.zip"] },
-      { label: ".tar.gz", hint: "binary only", needles: ["macos", ".tar.gz"] },
+      { label: ".app.zip", hint: "portable app", needles: ["macos-arm64", ".app.zip"] },
+      { label: ".tar.gz", hint: "binary only", needles: ["macos-arm64", ".tar.gz"], exclude: ["sha256"] },
     ],
     counts: /macos|\.dmg/,
     next: [
@@ -142,18 +142,18 @@ export const PLATFORMS: Platform[] = [
     title: "Linux",
     short: "Linux",
     meta: "AppImage · .deb · .rpm · Arch",
-    match: [[".appimage"]],
+    match: [["x86_64", ".appimage"]],
     files: [
-      { label: "AppImage", hint: "runs anywhere", needles: [".appimage"] },
-      { label: ".deb", hint: "Debian · Ubuntu", needles: [".deb"] },
-      { label: ".rpm", hint: "Fedora · RHEL", needles: [".rpm"] },
-      { label: ".pkg.tar.zst", hint: "Arch · pacman", needles: [".pkg.tar.zst"] },
-      { label: ".tar.gz", hint: "binary only", needles: ["linux", ".tar.gz"] },
+      { label: "AppImage", hint: "runs anywhere", needles: ["x86_64", ".appimage"] },
+      { label: ".deb", hint: "Debian · Ubuntu", needles: ["amd64", ".deb"], exclude: ["compat"] },
+      { label: ".rpm", hint: "Fedora · RHEL", needles: ["x86_64", ".rpm"] },
+      { label: ".pkg.tar.zst", hint: "Arch · pacman", needles: ["x86_64", ".pkg.tar.zst"] },
+      { label: ".tar.gz", hint: "binary only", needles: ["linux-x86_64", ".tar.gz"], exclude: ["sha256"] },
     ],
     counts: /linux|\.appimage|\.deb|\.rpm|\.pkg\.tar\.zst/,
     next: [
       "Make it executable: `chmod +x BananaFlix-*.AppImage`, then run it.",
-      "Wayland needs `SDL_VIDEODRIVER=wayland`; the .deb, .rpm and Arch .pkg.tar.zst are on the releases page, and Arch users can run `yay -S bananaflix-bin`.",
+      "Wayland needs `SDL_VIDEODRIVER=wayland`; the .deb, .rpm and Arch .pkg.tar.zst are on the releases page, and Arch users can install the release `.pkg.tar.zst` with pacman.",
     ],
   },
   {
@@ -162,10 +162,10 @@ export const PLATFORMS: Platform[] = [
     title: "Windows",
     short: "Windows",
     meta: ".msi · alpha",
-    match: [[".msi"]],
+    match: [["windows-x86_64", ".msi"]],
     files: [
-      { label: ".msi", hint: "installer", needles: [".msi"] },
-      { label: ".zip", hint: "portable", needles: ["windows", ".zip"] },
+      { label: ".msi", hint: "installer", needles: ["windows-x86_64", ".msi"] },
+      { label: ".zip", hint: "portable", needles: ["windows-x86_64", ".zip"] },
     ],
     counts: /windows|\.msi/,
     next: [
@@ -197,7 +197,7 @@ export const PLATFORMS: Platform[] = [
     files: [
       { label: ".deb", hint: "Debian · Ubuntu arm64", needles: ["arm64", ".deb"] },
       { label: ".rpm", hint: "Fedora · RHEL aarch64", needles: ["aarch64", ".rpm"] },
-      { label: ".tar.gz", hint: "Raspberry Pi / arm64", needles: ["linux-arm64", ".tar.gz"] },
+      { label: ".tar.gz", hint: "Raspberry Pi / arm64", needles: ["linux-arm64", ".tar.gz"], exclude: ["sha256"] },
     ],
     counts: /arm64|aarch64/,
     next: ["Use a 64-bit OS. Raspberry Pi hardware validation is documented separately."],
@@ -351,7 +351,7 @@ export function platform(id: string | null): Platform | undefined {
 
 /** The newest release's asset for a platform, or null if none matches. */
 export function assetFor(releases: Release[], p: Platform): string | null {
-  const assets = newest(releases)?.assets ?? [];
+  const assets = (newest(releases)?.assets ?? []).filter((a) => !/\.(sha256|sha1|sig)$/i.test(a.name));
   for (const needles of p.match) {
     const hit = assets.find((a) => needles.every((n) => a.name.toLowerCase().includes(n)));
     if (hit) return hit.browser_download_url;
@@ -362,7 +362,12 @@ export function assetFor(releases: Release[], p: Platform): string | null {
 /** The newest release's asset matching one file option, with its size. */
 export function fileFor(releases: Release[], f: FileOption): Asset | null {
   const assets = newest(releases)?.assets ?? [];
-  return assets.find((a) => f.needles.every((n) => a.name.toLowerCase().includes(n))) ?? null;
+  return assets.find((a) => {
+    const name = a.name.toLowerCase();
+    if (/\.(sha256|sha1|sig)$/.test(name)) return false;
+    if (f.exclude?.some((n) => name.includes(n.toLowerCase()))) return false;
+    return f.needles.every((n) => name.includes(n));
+  }) ?? null;
 }
 
 /** A named asset from the newest release — SHA256SUMS.txt, say. */
