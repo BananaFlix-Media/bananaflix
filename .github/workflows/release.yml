@@ -814,6 +814,37 @@ jobs:
           path: extension/out/bananaflix-connect-*.zip
           if-no-files-found: error
 
+  sbom:
+    needs: validate-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            website/package-lock.json
+            extension/package-lock.json
+      - name: Generate website SBOM
+        working-directory: website
+        run: |
+          npm ci --ignore-scripts
+          npm sbom --sbom-format=cyclonedx > bananaflix-website.cdx.json
+      - name: Generate extension SBOM
+        working-directory: extension
+        run: |
+          npm ci --ignore-scripts
+          npm sbom --sbom-format=cyclonedx > bananaflix-extension.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: |
+            website/bananaflix-website.cdx.json
+            extension/bananaflix-extension.cdx.json
+          if-no-files-found: error
+
   linux-compat:
     if: ${{ !inputs.refresh_desktop }}
     needs: validate-release
@@ -843,9 +874,9 @@ jobs:
     # Tag releases need every platform package. Desktop refreshes retain
     # the other downloads and their checksums from the existing release.
     if: >-
-      ${{ always() && !cancelled() && !inputs.artifacts_only && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
+      ${{ always() && !cancelled() && !inputs.artifacts_only && needs.sbom.result == 'success' && needs.macos-arm64.result == 'success' && needs.windows-x86_64.result == 'success' &&
           (inputs.refresh_desktop || (needs.linux-x86_64.result == 'success' && needs.linux-compat.result == 'success' && needs.extension.result == 'success' && needs.linux-arm64.result == 'success' && needs.tv-clients.result == 'success' && needs.windows-arm64.result == 'success')) }}
-    needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension, linux-arm64, tv-clients, windows-arm64]
+    needs: [macos-arm64, linux-x86_64, linux-compat, windows-x86_64, extension, linux-arm64, tv-clients, windows-arm64, sbom]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -920,6 +951,8 @@ jobs:
             artifacts/bananaflix-*-windows-x86_64.zip
             artifacts/BananaFlix-*-windows-x86_64.msi
             artifacts/bananaflix-connect-*.zip
+            artifacts/bananaflix-website.cdx.json
+            artifacts/bananaflix-extension.cdx.json
             artifacts/bananaflix-*-linux-arm64.tar.gz
             artifacts/bananaflix_*_arm64.deb
             artifacts/bananaflix-*-1.aarch64.rpm
