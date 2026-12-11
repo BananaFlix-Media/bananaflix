@@ -1,0 +1,66 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { REPO, breadcrumbSchema, pageFor } from "../lib/site";
+const page = pageFor("/architecture/");
+---
+
+<PageLayout
+  path={page.path}
+  title={page.title}
+  description={page.description}
+  eyebrow="Architecture"
+  heading="A media ecosystem, not a single screen"
+  lead="BananaFlix keeps the native OpalPlayer core, then adds a product layer, universal services and independent clients."
+  jsonLd={breadcrumbSchema("Architecture", page.path)}
+>
+  <section class="page-section">
+    <div class="wrap prose">
+      <h2>System shape</h2>
+      <div class="arch-diagram" role="img" aria-label="BananaFlix architecture: clients, product layer, universal services and OpalPlayer core">
+        <div class="arch-layer clients"><strong>Clients</strong><span>Desktop · web companion · Android · iOS · Tizen · webOS · tvOS · Roku</span></div>
+        <div class="arch-arrow" aria-hidden="true">↓</div>
+        <div class="arch-layer product"><strong>BananaFlix product layer</strong><span>Identity · pt-BR · API v1 · registry · SDK · documentation</span></div>
+        <div class="arch-arrow" aria-hidden="true">↓</div>
+        <div class="arch-layer services"><strong>Universal services</strong><span>Catalog · sources · route resolver · plugins · libraries · metadata · playback · reading · updates</span></div>
+        <div class="arch-arrow" aria-hidden="true">↓</div>
+        <div class="arch-layer core"><strong>OpalPlayer core</strong><span>libmpv · libtorrent · SQLite · SDL2 · dvui</span></div>
+      </div>
+      <p class="hint">The layers are a responsibility map, not a claim that every module is complete. Platform status is tracked in the <a href={`${REPO}/blob/main/docs/quality/PLATFORM_MATRIX.md`}>platform matrix</a>.</p>
+
+      <h2>Contracts and boundaries</h2>
+      <div class="grid">
+        <article class="card"><h3>Catalog and sources</h3><p>Sources normalize results into a shared model. The catalog owns identity, metadata and discovery; providers remain replaceable adapters.</p></article>
+        <article class="card"><h3>Route resolver</h3><p>Requests are matched to compatible providers, ranked, resolved and retried with an alternative when a route fails. Failures stay diagnosable.</p></article>
+        <article class="card"><h3>Playback</h3><p>One native playback path for local files, URLs, HLS and torrent streaming, with subtitles, tracks, casting and resume state.</p></article>
+        <article class="card"><h3>Reading</h3><p>Books, manga, comics and webcomics use dedicated readers rather than a video player forced to render pages.</p></article>
+        <article class="card"><h3>Extension engine</h3><p>Manifests, permissions, content approval, integrity and signed repository envelopes. Extensions are not trusted by default.</p></article>
+        <article class="card"><h3>Persistence</h3><p>SQLite stores history, profiles, settings and progress locally. Config and database migrations preserve existing data.</p></article>
+      </div>
+
+      <h2>Data and privacy</h2>
+      <p>No BananaFlix account is required. The app is local-first; integrations such as Jellyfin, Plex, TMDB and user-configured sources make their own requests. The API is loopback-only by default and uses a local bearer token.</p>
+
+      <h2>How to go deeper</h2>
+      <ul>
+        <li><a href={`${REPO}/blob/main/docs/architecture/TECHNICAL_ARCHITECTURE.md`}>Technical architecture</a></li>
+        <li><a href={`${REPO}/blob/main/docs/architecture/MODULE_ARCHITECTURE.md`}>Module architecture</a></li>
+        <li><a href={`${REPO}/blob/main/docs/architecture/DATA_MODEL.md`}>Data model</a></li>
+        <li><a href={`${REPO}/blob/main/docs/api/README.md`}>API and SDK</a></li>
+        <li><a href={`${REPO}/blob/main/docs/decisions/ADR/`}>Architecture decision records</a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="page-cta"><div class="wrap"><h2>Read the code, not just the diagram</h2><p class="sub">The repository is the source of truth for every module.</p><a class="btn primary" href={REPO}>Open the repository</a><a class="btn" href="/docs/">Documentation hub</a></div></section>
+</PageLayout>
+
+<style>
+  .arch-diagram { display: grid; gap: 8px; margin: 22px 0; }
+  .arch-layer { padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+  .arch-layer strong { font-size: 15px; }
+  .arch-layer span { color: var(--muted); font-size: 14px; }
+  .arch-layer.clients { border-left: 4px solid var(--accent-3); }
+  .arch-layer.product { border-left: 4px solid var(--accent); }
+  .arch-layer.services { border-left: 4px solid var(--accent-2); }
+  .arch-layer.core { border-left: 4px solid var(--fg); }
+  .arch-arrow { text-align: center; color: var(--muted); font-size: 20px; line-height: 1; }
+</style>

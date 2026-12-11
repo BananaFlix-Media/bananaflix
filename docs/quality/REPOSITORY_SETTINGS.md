@@ -38,7 +38,7 @@ autenticação: `XjonathandebritoX` (admin da organização).
 5. **Tizen/webOS/Roku:** certificados e contas de loja.
 6. **Pages:** já configurado para GitHub Actions; o endereço canônico é
    `https://bananaflix-media.github.io/bananaflix/`. O workflow `Site` publica
-   a cada mudança em `site/`.
+   a cada mudança em `website/`.
 7. **Branch protection:** após a primeira execução verde, proteger `main` com
    PR obrigatório, checks do CI e proibição de force push.
 8. **Pacotes:** verificar permissão de escrita do `GITHUB_TOKEN` para GHCR e
@@ -57,7 +57,7 @@ autenticação: `XjonathandebritoX` (admin da organização).
 
 ## Site directory
 
-The operational Astro site lives in `site/` (not a duplicate `website/`). Its
+The operational Astro site lives in `website/` (no duplicate site tree). Its
 workflow is `.github/workflows/site.yml`, and it deploys to GitHub Pages at
 `https://bananaflix-media.github.io/bananaflix/`. The older Cloudflare Pages
 configuration is not the active production path in this repository. Renaming

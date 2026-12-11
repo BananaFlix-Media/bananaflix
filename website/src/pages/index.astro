@@ -105,18 +105,10 @@ const jsonld = {
         </p>
         <div class="cta">
           <DownloadMenu client:load />
+          <a class="btn" href="/docs/">Read the docs</a>
           <StarButton client:idle />
         </div>
 
-        <div class="shot">
-          <img
-            src="/assets/bananaflix2.jpg"
-            alt="BananaFlix official mascot artwork"
-            width="2400"
-            height="1324"
-            fetchpriority="high"
-          />
-        </div>
       </div>
     </header>
 
@@ -233,6 +225,32 @@ const jsonld = {
       </div>
     </section>
 
+    <section class="alt" id="ecosystem">
+      <div class="wrap">
+        <p class="eyebrow">Beyond the player</p>
+        <h2>One product, a whole ecosystem</h2>
+        <div class="grid">
+          <article class="card">
+            <h3><a href="/architecture/">Architecture</a></h3>
+            <p>OpalPlayer stays the native core. A product layer, universal services and independent clients sit above it — with contracts, not a single monolith.</p>
+          </article>
+          <article class="card">
+            <h3><a href="/ecosystem/">Sources and extensions</a></h3>
+            <p>Manifest-driven sources, explicit permissions, bounded execution and signed registries. Discovery is not automatic trust.</p>
+          </article>
+          <article class="card">
+            <h3><a href="/docs/">Documentation</a></h3>
+            <p>Install, use, build, extend and verify. The guides are written for this project and link to the exact contracts in the repository.</p>
+          </article>
+          <article class="card">
+            <h3><a href="/status/">Honest status</a></h3>
+            <p>What is published, what is unsigned, what still needs a device or a certificate. No invented completion percentages.</p>
+          </article>
+        </div>
+        <p class="section-link"><a href="/community/">Contribute through the official GitHub repository →</a></p>
+      </div>
+    </section>
+
     <section id="why">
       <div class="wrap">
         <p class="eyebrow">Compare</p>
@@ -293,9 +311,9 @@ const jsonld = {
 
         <p class="metalinks">
           <a href="/changelog/">Changelog</a>
-          <a href={`${REPO}#readme`}>Docs</a>
+          <a href="/docs/">Docs</a>
           <a href={`${REPO}/issues`}>Report a bug</a>
-          <a href={X} rel="me">Follow the build</a>
+          <a href={X} rel="me">GitHub repository</a>
         </p>
       </div>
     </section>

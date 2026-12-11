@@ -1,5 +1,5 @@
 ---
-import { AUTHOR_URL, REPO } from "../lib/site";
+import { REPO } from "../lib/site";
 
 const asciiLogo = "  ___              _ \n / _ \\ _ __   __ _| |\n| | | | '_ \\ / _` | |\n| |_| | |_) | (_| | |\n \\___/| .__/ \\__,_|_|\n      |_|            ";
 
@@ -8,10 +8,10 @@ const columns: [string, [string, string][]][] = [
     "Product",
     [
       ["/features/", "Features"],
-      ["/guides/keyless-movies-tv/", "Keyless catalog guide"],
       ["/download/", "Download"],
       ["/extension/", "BananaFlix Connect"],
       ["/changelog/", "Changelog"],
+      ["/status/", "Project status"],
     ],
   ],
   [
@@ -28,6 +28,9 @@ const columns: [string, [string, string][]][] = [
     [
       [REPO, "GitHub"],
       [`${REPO}/issues`, "Report a bug"],
+      ["/docs/", "Documentation"],
+      ["/community/", "Community"],
+      ["/about/", "About"],
       ["/faq/", "FAQ"],
       ["/privacy/", "Privacy"],
     ],

@@ -89,6 +89,8 @@ export default function DownloadMenu({ variant = "hero" }: { variant?: "hero" | 
               <a
                 key={p.id}
                 role="menuitem"
+                className={url ? undefined : "unavailable"}
+                aria-disabled={url ? undefined : "true"}
                 href={url ?? `${REPO}/releases/latest`}
                 onClick={(e) => {
                   setOpen(false);

@@ -57,6 +57,6 @@ See `docs/licensing/THIRD_PARTY_AUDIT.md` for the full license matrix.
 - Android remains arm64-v8a only; armv7/x86_64 are not claimed.
 - macOS Intel and Windows ARM64 are experimental release gates until green runs
   and device validation.
-- The site now deploys via GitHub Pages; `site/scripts/prefix-base.mjs` rewrites
+- The site now deploys via GitHub Pages; `website/scripts/prefix-base.mjs` rewrites
   root-relative URLs for the `/bananaflix` base path.
 - No new third-party license was introduced by the migration.

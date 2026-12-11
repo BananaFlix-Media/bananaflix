@@ -370,7 +370,7 @@ def test_docs_references_resolve():
     tracked = subprocess.run(["git", "ls-files"], cwd=PROJECT_DIR, capture_output=True,
                              text=True, check=True).stdout.split()
     scan = [p for p in tracked if p.endswith((".zig", ".md", ".py", ".yml", ".sh", ".ts", ".tsx", ".astro"))
-            and not p.startswith(("zig-pkg/", "site/node_modules/"))
+            and not p.startswith(("zig-pkg/", "website/node_modules/"))
             and p not in ("CHANGELOG.md", "tests/features/test_workflow_maturity.py")]
     ref = re.compile(r"(?<![\w/.-])docs/([A-Za-z0-9_./-]+\.(?:md|json))")
     missing = set()

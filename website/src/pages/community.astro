@@ -1,0 +1,44 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { REPO, breadcrumbSchema, pageFor } from "../lib/site";
+const page = pageFor("/community/");
+const paths = [
+  ["Report a bug", "Include version, platform, steps, logs and the package hash. Remove tokens and personal paths.", `${REPO}/issues/new`],
+  ["Request a feature", "Describe the user problem and the media category it affects, not only the desired screen.", `${REPO}/issues/new`],
+  ["Contribute code", "Read the contributing guide, build from source, run the relevant tests and keep the change focused.", `${REPO}/blob/main/CONTRIBUTING.md`],
+  ["Improve documentation", "Corrections and original guides are welcome. Keep claims tied to the implementation.", `${REPO}/tree/main/docs`],
+  ["Translate", "The UI is localized; new locales need complete keys and a review against the real interface.", `${REPO}/tree/main/src/core/locales`],
+  ["Report a vulnerability", "Use the private security policy. Do not open a public issue with exploit details.", `${REPO}/blob/main/SECURITY.md`],
+];
+---
+
+<PageLayout
+  path={page.path}
+  title={page.title}
+  description={page.description}
+  eyebrow="Community"
+  heading="Built in the open, reviewed in public"
+  lead="BananaFlix is GPL-3.0. There is no official chat or social account claimed here — the GitHub repository is the real channel."
+  jsonLd={breadcrumbSchema("Community", page.path)}
+>
+  <section class="page-section">
+    <div class="wrap">
+      <div class="grid">
+        {paths.map(([title, body, href]) => (
+          <article class="card"><h2>{title}</h2><p>{body}</p><a class="text-link" href={href}>Open GitHub →</a></article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="page-section alt">
+    <div class="wrap prose">
+      <h2>What makes a useful report</h2>
+      <p>A good report names the version and commit, the platform and architecture, the exact operation, what happened, what you expected, and whether the failure repeats. The app’s diagnostics action redacts tokens and URL credentials before you copy them.</p>
+      <h2>Project governance</h2>
+      <p>The official repository is owned by BananaFlix-Media. The OpalPlayer core retains its upstream copyright, license and attribution. Contributions are reviewed against tests, security and the product’s local-first principles.</p>
+      <h2>No invented channels</h2>
+      <p>No Discord, Telegram, email list or social profile is announced until a real, maintained destination exists. The links above are the confirmed GitHub paths.</p>
+    </div>
+  </section>
+  <section class="page-cta"><div class="wrap"><h2>Start with the repository</h2><p class="sub">Issues, pull requests, code and documentation are public.</p><a class="btn primary" href={REPO}>BananaFlix-Media/bananaflix</a><a class="btn" href={`${REPO}/issues`}>Open issues</a></div></section>
+</PageLayout>

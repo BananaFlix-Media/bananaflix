@@ -1,0 +1,57 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { REPO, breadcrumbSchema, pageFor } from "../lib/site";
+const page = pageFor("/status/");
+const rows = [
+  ["Linux x86_64", "AppImage, DEB, RPM, Arch, tar, .run", "Published"],
+  ["Linux ARM64", "tar, DEB, RPM", "Published"],
+  ["Windows x86_64", "MSI, portable ZIP", "Published"],
+  ["Windows ARM64", "portable ZIP", "Published; device validation pending"],
+  ["macOS Apple Silicon", "app ZIP, DMG, tar", "Published"],
+  ["macOS Intel", "source build", "Blocked: runner timeout; no artifact claimed"],
+  ["Android arm64", "APK, AAB", "Published; debug-signed without keystore"],
+  ["Android TV / Google TV / Fire TV", "leanback APK copies", "Published; device validation pending"],
+  ["iOS / iPadOS", "unsigned IPA", "Published; Apple signing external"],
+  ["Tizen / webOS / Roku / tvOS", "unsigned packages", "Published; store signing external"],
+  ["Raspberry Pi", "Linux ARM64 tar/DEB/RPM", "Published; hardware validation pending"],
+];
+---
+
+<PageLayout
+  path={page.path}
+  title={page.title}
+  description={page.description}
+  eyebrow="Status"
+  heading="What is actually available, without invented percentages"
+  lead="The current release is BananaFlix 0.10.0. Published means the artifact exists and is downloadable; it does not mean signed, store-approved or physically validated."
+  jsonLd={breadcrumbSchema("Status", page.path)}
+>
+  <section class="page-section">
+    <div class="wrap">
+      <p class="release-line"><strong>Latest release:</strong> <a href={`${REPO}/releases/tag/v0.10.0`}>v0.10.0</a> · <a href="/download/">downloads and checksums</a></p>
+      <div class="tablewrap">
+        <table class="matrix">
+          <thead><tr><th>Platform</th><th>Formats</th><th>State</th></tr></thead>
+          <tbody>{rows.map(([platform, formats, state]) => <tr><td>{platform}</td><td>{formats}</td><td>{state}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="hint">Detailed evidence and hashes: <a href={`${REPO}/blob/main/docs/release/RELEASE_MATRIX.md`}>release matrix</a> and <a href={`${REPO}/blob/main/docs/quality/PLATFORM_MATRIX.md`}>platform matrix</a>.</p>
+    </div>
+  </section>
+  <section class="page-section alt">
+    <div class="wrap prose">
+      <h2>Known limitations</h2>
+      <ul>
+        <li>Signed Apple/Android/TV/Roku packages and store publication are not configured.</li>
+        <li>Android is arm64-v8a only; armv7 and x86_64 are not claimed.</li>
+        <li>macOS Intel has no artifact because the runner timed out installing native dependencies.</li>
+        <li>Physical devices have not validated every TV, mobile and Raspberry Pi path.</li>
+        <li>The universal structured error contract is documented and partially implemented; it is not claimed complete.</li>
+        <li>Flatpak is out of scope for this release.</li>
+      </ul>
+      <h2>What “published” means here</h2>
+      <p>Every published asset was built by CI or a validated platform workflow, uploaded to the official GitHub Release and checked against <code>SHA256SUMS.txt</code>. Unsigned artifacts are labeled as such. No store approval is claimed.</p>
+    </div>
+  </section>
+  <section class="page-cta"><div class="wrap"><h2>Choose your platform</h2><p class="sub">Only real artifacts are offered on the download page.</p><a class="btn primary" href="/download/">Go to downloads</a><a class="btn" href={`${REPO}/releases`}>All releases</a></div></section>
+</PageLayout>

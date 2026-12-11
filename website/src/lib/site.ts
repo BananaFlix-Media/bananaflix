@@ -81,9 +81,9 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: "/download/",
-    title: "Download BananaFlix for Linux, macOS & Windows",
+    title: "Download BananaFlix — Linux, Windows, macOS, Android, iOS and TV",
     description:
-      "Download the free BananaFlix media player for Linux, macOS and Windows. Get verified AppImage, DEB, RPM, DMG, MSI and portable release files.",
+      "Download the real BananaFlix release assets: Linux AppImage/DEB/RPM, Windows MSI/ZIP, macOS DMG, Android APK/AAB, iOS IPA, ARM64 and TV packages, with checksums.",
   },
   {
     path: "/faq/",
@@ -96,6 +96,42 @@ export const SITE_PAGES: SitePage[] = [
     title: "BananaFlix Privacy — Local-First Media Player With No Telemetry",
     description:
       "Learn what BananaFlix stores locally, when it connects to third-party media services, how plugins work and why the app needs no account or telemetry.",
+  },
+  {
+    path: "/docs/",
+    title: "BananaFlix Documentation — Install, Use, Build and Extend",
+    description:
+      "Original BananaFlix documentation for installation, daily use, API, SDK, plugins, architecture, security, development and release verification.",
+  },
+  {
+    path: "/architecture/",
+    title: "BananaFlix Architecture — Native Core, Universal Services and Clients",
+    description:
+      "How BananaFlix separates the OpalPlayer native core, the product layer, universal media services and desktop, mobile, web and TV clients.",
+  },
+  {
+    path: "/ecosystem/",
+    title: "BananaFlix Ecosystem — Sources, Plugins, SDK and Registry",
+    description:
+      "The BananaFlix extension model: source manifests, permissions, bounded execution, Python SDK, registry schemas and signed distribution.",
+  },
+  {
+    path: "/community/",
+    title: "BananaFlix Community — Contribute, Report Bugs and Improve Docs",
+    description:
+      "The confirmed ways to participate in BananaFlix: GitHub issues, pull requests, documentation, translation and private security reports.",
+  },
+  {
+    path: "/about/",
+    title: "About BananaFlix — Independent GPL-3.0 Media Ecosystem",
+    description:
+      "BananaFlix is an independent local-first media ecosystem built on the OpalPlayer core, with preserved upstream credit, copyright and GPL-3.0 licensing.",
+  },
+  {
+    path: "/status/",
+    title: "BananaFlix Status — Platforms, Releases and Known Limitations",
+    description:
+      "A transparent view of BananaFlix 0.10.0: published platforms, formats, unsigned artifacts, macOS Intel status and known validation limits.",
   },
 ];
 

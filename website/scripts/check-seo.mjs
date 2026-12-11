@@ -16,6 +16,12 @@ const expected = [
   "/changelog/",
   "/faq/",
   "/privacy/",
+  "/docs/",
+  "/architecture/",
+  "/ecosystem/",
+  "/community/",
+  "/about/",
+  "/status/",
 ];
 const requiredAssets = ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest", "robots.txt", "sitemap.xml", "llms.txt"];
 const errors = [];
@@ -94,6 +100,12 @@ for (const route of builtRoutes) {
 
   for (const match of matches(html, /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { JSON.parse(match[1]); } catch { errors.push(`${route}: invalid JSON-LD`); }
+  }
+
+  for (const [, href] of matches(html, /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/gi)) {
+    if (!href.startsWith("/bananaflix/_astro/")) continue;
+    const asset = new URL(`.${href.slice("/bananaflix".length)}`, dist);
+    if (!existsSync(asset) || statSync(asset).size === 0) errors.push(`${route}: stylesheet is missing: ${href}`);
   }
 
   for (const [tag] of matches(html, /<img\b[^>]*>/gi)) {

@@ -14,7 +14,7 @@
 | SDK | `sdk/python/` | Manifest/runtime/registry tooling | New |
 | Registry | `registry/` | Schemas, index, policy | New |
 | Mobile | `mobile/` | Android/iOS host projects | Inherited preview |
-| Site | `site/` | Marketing site and docs | Inherited, pending rebrand |
+| Site | `website/` | Astro institutional site, docs hub, downloads and status | Rebranded; GitHub Pages live |
 | Packaging | `packaging/` | DEB/RPM/AppImage/snap/MSI/bundle | Inherited, rebranded |
 | CI | `.github/workflows/` | Build, test, package, release | Inherited, rebranded |
 

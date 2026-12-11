@@ -1167,15 +1167,15 @@ def test_site_hero_backdrop():
     The page is also meant to carry no rules: the nav sits on the photograph
     rather than in a bar, and sections change tone instead of being divided.
     """
-    page = _src("site/src/pages/index.astro")
-    nav = _src("site/src/components/SiteNav.astro")
-    css = _src("site/src/styles/global.css")
+    page = _src("website/src/pages/index.astro")
+    nav = _src("website/src/components/SiteNav.astro")
+    css = _src("website/src/styles/global.css")
 
-    photo = os.path.join(PROJECT_DIR, "site/public/assets/bananaflix.jpg")
+    photo = os.path.join(PROJECT_DIR, "website/public/assets/bananaflix.jpg")
     # Every url() in the stylesheet has to resolve to a file that is actually
     # here — a dangling reference is invisible until someone loads the page.
     refs = re.findall(r'url\("(/assets/[^"]+)"\)', css)
-    paths = {r: os.path.join(PROJECT_DIR, "site/public", r.lstrip("/")) for r in refs}
+    paths = {r: os.path.join(PROJECT_DIR, "website/public", r.lstrip("/")) for r in refs}
     dangling = [r for r, p in paths.items() if not os.path.exists(p)]
     # These are the page's only large assets and they are deliberately high
     # quality — dark, detailed stones fall apart under hard compression. The
@@ -1235,9 +1235,9 @@ def test_site_download_grid():
     file. Download counts come from the whole release history: a total taken
     from the newest tag alone resets to nearly zero every release day.
     """
-    grid = _src("site/src/components/DownloadGrid.tsx")
-    menu = _src("site/src/components/DownloadMenu.tsx")
-    lib = _src("site/src/lib/releases.ts")
+    grid = _src("website/src/components/DownloadGrid.tsx")
+    menu = _src("website/src/components/DownloadMenu.tsx")
+    lib = _src("website/src/lib/releases.ts")
     wf = _src(".github/workflows/release.yml")
 
     # What the release actually uploads, so the tiles can't drift from it.
@@ -1257,10 +1257,10 @@ def test_site_download_grid():
         # screenshot that explains them — same table, different placement, and
         # the download section must not list them twice.
         "the extension buttons read that table too":
-            "PLATFORMS" in _src("site/src/components/ExtensionDownloads.tsx"),
+            "PLATFORMS" in _src("website/src/components/ExtensionDownloads.tsx"),
         "the download section leaves the extension to that section":
             'p.id !== "chrome"' in grid
-            and "<ExtensionDownloads client:visible />" in _src("site/src/pages/index.astro"),
+            and "<ExtensionDownloads client:visible />" in _src("website/src/pages/index.astro"),
         # A release ships several files per platform — .dmg AND .app.zip AND a
         # tarball, AppImage AND .deb AND .rpm. Offering only the first sent
         # anyone who wanted a .deb off to the releases page to dig for it.
@@ -1275,7 +1275,7 @@ def test_site_download_grid():
         "one shared fetch for the whole page": "getReleases" in lib and "inflight" in lib,
         # Every island reads it; each one hitting api.github.com separately
         # burns the 60/hour an unauthenticated IP gets.
-        "the badge shares that fetch": "getReleases" in _src("site/src/components/ReleaseBadge.tsx"),
+        "the badge shares that fetch": "getReleases" in _src("website/src/components/ReleaseBadge.tsx"),
     }
     missing = [k for k, v in checks.items() if not v]
     if missing:
@@ -1294,15 +1294,15 @@ def test_site_download_flow():
     as a dead-end page, and `?os=` interpolated instead of matched against the
     platform table.
     """
-    page = _src("site/src/pages/index.astro")
-    thanks_page = _src("site/src/pages/thanks.astro")
-    nav = _src("site/src/components/SiteNav.astro")
-    seo = _src("site/src/components/SeoHead.astro")
-    panel = _src("site/src/components/ThanksPanel.tsx")
-    menu = _src("site/src/components/DownloadMenu.tsx")
-    star = _src("site/src/components/StarButton.tsx")
-    lib = _src("site/src/lib/releases.ts")
-    css = _src("site/src/styles/global.css")
+    page = _src("website/src/pages/index.astro")
+    thanks_page = _src("website/src/pages/thanks.astro")
+    nav = _src("website/src/components/SiteNav.astro")
+    seo = _src("website/src/components/SeoHead.astro")
+    panel = _src("website/src/components/ThanksPanel.tsx")
+    menu = _src("website/src/components/DownloadMenu.tsx")
+    star = _src("website/src/components/StarButton.tsx")
+    lib = _src("website/src/lib/releases.ts")
+    css = _src("website/src/styles/global.css")
 
     checks = {
         "the hero and the nav both mount the menu":
@@ -1325,11 +1325,11 @@ def test_site_download_flow():
             "getRepoMeta" in lib and "stargazers_count" in star,
         # GitHub's own button is an iframe on every visit; this is a link.
         "the star button is not a third-party iframe": "iframe" not in star,
-        "the site links the project repository": "REPO" in page and "BananaFlix-Media/bananaflix" in _src("site/src/lib/site.ts"),
+        "the site links the project repository": "REPO" in page and "BananaFlix-Media/bananaflix" in _src("website/src/lib/site.ts"),
         "the nav menus need no javascript": "<details" in nav and ".menu summary" in css,
         "the project profile is linked":
             "AUTHOR_URL" in nav and 'rel="me"' in nav
-            and "github.com/BananaFlix-Media/bananaflix" in _src("site/src/lib/site.ts"),
+            and "github.com/BananaFlix-Media/bananaflix" in _src("website/src/lib/site.ts"),
     }
     missing = [k for k, v in checks.items() if not v]
     if missing:
@@ -1345,17 +1345,17 @@ def test_site_compare_and_seo():
     pulled — and a JSON-LD blob that fails to parse is silently ignored by every
     crawler while looking perfectly fine in the browser.
 
-    Read from site/dist when it exists and from the .astro source when it does
+    Read from website/dist when it exists and from the .astro source when it does
     not — see the fallback below for why insisting on the build was wrong.
     """
-    page = _src("site/src/pages/index.astro")
-    robots = _src("site/public/robots.txt")
-    sitemap = _src("site/src/pages/sitemap.xml.ts")
-    seo = _src("site/src/components/SeoHead.astro")
-    site_meta = _src("site/src/lib/site.ts")
-    seo_check = _src("site/scripts/check-seo.mjs")
-    package = _src("site/package.json")
-    built = os.path.join(PROJECT_DIR, "site/dist/index.html")
+    page = _src("website/src/pages/index.astro")
+    robots = _src("website/public/robots.txt")
+    sitemap = _src("website/src/pages/sitemap.xml.ts")
+    seo = _src("website/src/components/SeoHead.astro")
+    site_meta = _src("website/src/lib/site.ts")
+    seo_check = _src("website/scripts/check-seo.mjs")
+    package = _src("website/package.json")
+    built = os.path.join(PROJECT_DIR, "website/dist/index.html")
 
     rivals = ["Jellyfin", "Plex", "qBittorrent", "Stremio", "Kodi"]
     # The rendered page is what a crawler sees; parse the JSON-LD out of it.
@@ -1375,7 +1375,7 @@ def test_site_compare_and_seo():
         types = [n.get("@type") for n in ld.get("@graph", []) if isinstance(n, dict)]
 
     if not os.path.exists(built):
-        # site/dist is a gitignored build artifact and NO job produces it, so
+        # website/dist is a gitignored build artifact and NO job produces it, so
         # demanding it made this test unpassable on CI while passing on a dev
         # box that happened to have a stale build lying around. Fall back to
         # the source, where the two things that can actually go wrong live:

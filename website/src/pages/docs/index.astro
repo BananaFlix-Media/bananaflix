@@ -1,0 +1,114 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import { REPO, breadcrumbSchema, pageFor } from "../../lib/site";
+
+const page = pageFor("/docs/");
+const base = `${REPO}/blob/main`;
+const docs = [
+  { category: "Comece aqui", title: "Índice da documentação", body: "Mapa completo dos guias institucionais, técnicos e de distribuição.", href: `${base}/docs/index.md`, tags: "inicio indice mapa" },
+  { category: "Comece aqui", title: "Introdução e primeira execução", body: "Instalação, configuração inicial, fontes, privacidade e solução de problemas.", href: `${base}/docs/getting-started/README.md`, tags: "introducao primeiro inicio" },
+  { category: "Usuário", title: "Guia do usuário", body: "Navegação, pesquisa universal, reprodução, leitura, áudio e perfis.", href: `${base}/docs/user-guide/README.md`, tags: "usuario guia player leitura" },
+  { category: "Usuário", title: "Recursos por categoria", body: "Filmes, séries, anime, TV, música, podcasts, audiolivros, livros e comics.", href: `${base}/docs/user-guide/features.md`, tags: "recursos categorias" },
+  { category: "Instalação", title: "Windows", body: "MSI, ZIP portátil, requisitos e limitações de assinatura.", href: `${base}/docs/installation/windows/README.md`, tags: "windows msi zip" },
+  { category: "Instalação", title: "Linux", body: "AppImage, DEB, RPM, tar e ARM64.", href: `${base}/docs/installation/linux/README.md`, tags: "linux appimage deb rpm arm64" },
+  { category: "Instalação", title: "macOS", body: "Apple Silicon, DMG, ZIP e notarização pendente.", href: `${base}/docs/installation/macos/README.md`, tags: "macos dmg apple" },
+  { category: "Instalação", title: "Android", body: "APK, AAB, Android TV e Fire TV; arm64-v8a.", href: `${base}/docs/installation/android/README.md`, tags: "android apk aab tv fire" },
+  { category: "Instalação", title: "iOS e iPadOS", body: "IPA unsigned, sideload e requisitos Apple.", href: `${base}/docs/installation/ios/README.md`, tags: "ios ipad ipa" },
+  { category: "Instalação", title: "TVs", body: "Tizen, webOS, Roku, tvOS e Android TV.", href: `${base}/docs/installation/tv/README.md`, tags: "tv tizen webos roku tvos" },
+  { category: "API e SDK", title: "API local", body: "Bearer token, /api/v1, erros, limites, OpenAPI e MCP.", href: `${base}/docs/api/README.md`, tags: "api v1 token openapi mcp" },
+  { category: "API e SDK", title: "SDK Python", body: "Manifestos, digests, registro, assinatura Ed25519 e CLI bfx.", href: `${base}/docs/sdk/README.md`, tags: "sdk python bfx plugin" },
+  { category: "API e SDK", title: "Plugins e fontes", body: "Contratos, permissões, isolamento e publicação.", href: `${base}/docs/plugins/README.md`, tags: "plugins fontes registry" },
+  { category: "Desenvolvimento", title: "Ambiente e build", body: "Zig 0.17, dependências, build desktop e headless.", href: `${base}/docs/development/README.md`, tags: "build zig desenvolvimento" },
+  { category: "Desenvolvimento", title: "Testes", body: "Suítes Zig, features, nativos, extensão e plataformas.", href: `${base}/docs/development/TESTING.md`, tags: "testes ci qualidade" },
+  { category: "Desenvolvimento", title: "GitHub Actions", body: "Workflows, runners, gates de release e artefatos.", href: `${base}/docs/development/GITHUB_ACTIONS.md`, tags: "ci github actions release" },
+  { category: "Segurança", title: "Segurança e privacidade", body: "Modelo de segurança, ameaças, permissões e dados locais.", href: `${base}/docs/security/SECURITY_MODEL.md`, tags: "seguranca privacidade" },
+  { category: "Distribuição", title: "Matriz de release", body: "Estado real de cada plataforma, artefatos, assinaturas e bloqueios.", href: `${base}/docs/release/RELEASE_MATRIX.md`, tags: "release matriz downloads" },
+  { category: "Distribuição", title: "Licenciamento", body: "GPL-3.0, OpalPlayer, terceiros e obrigações de atribuição.", href: `${base}/docs/licensing/README.md`, tags: "licenca gpl creditos" },
+];
+const categories = [...new Set(docs.map((doc) => doc.category))];
+---
+
+<PageLayout
+  path={page.path}
+  title={page.title}
+  description={page.description}
+  eyebrow="Documentation"
+  heading="Everything you need to understand BananaFlix"
+  lead="Guias de uso, instalação, API, SDK, arquitetura, segurança e distribuição — escritos para este projeto."
+  jsonLd={breadcrumbSchema("Documentation", page.path)}
+>
+  <section class="page-section">
+    <div class="wrap docs-hub">
+      <div class="docs-search">
+        <label for="doc-search">Search the documentation</label>
+        <input id="doc-search" type="search" placeholder="Try: Android, API, plugin, build, security…" autocomplete="off" />
+        <div class="doc-filters" role="group" aria-label="Filter documentation by category">
+          <button type="button" class="doc-chip active" data-category="all">All</button>
+          {categories.map((category) => <button type="button" class="doc-chip" data-category={category}>{category}</button>)}
+        </div>
+        <p class="hint" id="doc-count">{docs.length} documents</p>
+      </div>
+      <div class="docs-grid" id="docs-grid">
+        {docs.map((doc) => (
+          <article class="doc-card" data-doc data-category={doc.category} data-search={`${doc.title} ${doc.body} ${doc.tags}`.toLowerCase()}>
+            <p class="eyebrow">{doc.category}</p>
+            <h2><a href={doc.href}>{doc.title}</a></h2>
+            <p>{doc.body}</p>
+            <a class="text-link" href={doc.href}>Open on GitHub →</a>
+          </article>
+        ))}
+      </div>
+      <p class="hint docs-empty" id="docs-empty" hidden>No document matches that search. Try a broader term.</p>
+    </div>
+  </section>
+  <section class="page-cta">
+    <div class="wrap">
+      <h2>Need the source-level details?</h2>
+      <p class="sub">The repository contains the complete technical documentation, schemas and examples.</p>
+      <a class="btn primary" href={`${REPO}/tree/main/docs`}>Browse docs/ on GitHub</a>
+      <a class="btn" href="/architecture/">Architecture overview</a>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .docs-search { max-width: 760px; margin: 0 auto 28px; }
+  .docs-search label { display: block; font-weight: 750; margin-bottom: 8px; }
+  .docs-search input { width: 100%; padding: 13px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font: inherit; }
+  .doc-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .doc-chip { border: 1px solid var(--border); background: transparent; color: var(--fg); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  .doc-chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+  .docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .doc-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; background: var(--surface); }
+  .doc-card h2 { font-size: 18px; margin: 4px 0 8px; }
+  .doc-card h2 a { text-decoration: none; }
+  .doc-card p { color: var(--muted); }
+  .docs-empty { text-align: center; margin-top: 24px; }
+</style>
+<script is:inline>
+  const input = document.getElementById("doc-search");
+  const cards = [...document.querySelectorAll("[data-doc]")];
+  const chips = [...document.querySelectorAll(".doc-chip")];
+  const count = document.getElementById("doc-count");
+  const empty = document.getElementById("docs-empty");
+  let category = "all";
+  function apply() {
+    const query = (input?.value || "").trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const matchCategory = category === "all" || card.dataset.category === category;
+      const matchQuery = !query || (card.dataset.search || "").includes(query);
+      const show = matchCategory && matchQuery;
+      card.hidden = !show;
+      if (show) visible++;
+    }
+    if (count) count.textContent = `${visible} document${visible === 1 ? "" : "s"}`;
+    if (empty) empty.hidden = visible !== 0;
+  }
+  input?.addEventListener("input", apply);
+  for (const chip of chips) chip.addEventListener("click", () => {
+    category = chip.dataset.category || "all";
+    for (const other of chips) other.classList.toggle("active", other === chip);
+    apply();
+  });
+</script>

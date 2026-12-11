@@ -1,0 +1,37 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { REPO, breadcrumbSchema, pageFor } from "../lib/site";
+const page = pageFor("/about/");
+---
+
+<PageLayout
+  path={page.path}
+  title={page.title}
+  description={page.description}
+  eyebrow="About"
+  heading="A universal media ecosystem with a native core"
+  lead="BananaFlix is an independent GPL-3.0 project built on the OpalPlayer playback core. It is not a rebranded storefront or a content service."
+  jsonLd={breadcrumbSchema("About", page.path)}
+>
+  <section class="page-section">
+    <div class="wrap prose">
+      <h2>The product</h2>
+      <p>Films, series, anime, live TV, music, radio, podcasts, audiobooks, books, manga, comics and personal libraries belong in one coherent experience. BananaFlix provides universal search, catalogues, playback, reading, downloads, integrations and an extensible source model without requiring a BananaFlix account.</p>
+      <h2>The origin</h2>
+      <p>The native playback core, catalogue and platform host come from <a href="https://github.com/OpalPlayer/OpalPlayer">OpalPlayer</a>, created by Palash Deb and contributors. BananaFlix preserves that upstream history, copyright and license. The product layer, identity, documentation, API facade, SDK and clients are maintained in the BananaFlix repository.</p>
+      <h2>Principles</h2>
+      <ul>
+        <li><strong>Local-first:</strong> history, profiles and settings are yours, stored locally in SQLite.</li>
+        <li><strong>No account required:</strong> optional integrations use their own accounts; BananaFlix does not require one.</li>
+        <li><strong>Explicit trust:</strong> sources and plugins require approval and permissions.</li>
+        <li><strong>Transparent state:</strong> implemented, tested and validated are different words.</li>
+        <li><strong>GPL-3.0:</strong> the same copyleft commitment as the core it builds on.</li>
+      </ul>
+      <h2>Official identity</h2>
+      <p>The icon and mascot are preserved in the repository as official project assets. The mascot’s cinema chair, popcorn, 3D glasses and neon ring are part of the identity; they are not stock art to be replaced casually.</p>
+      <h2>Credits and license</h2>
+      <p>See <a href={`${REPO}/blob/main/NOTICE`}>NOTICE</a>, <a href={`${REPO}/blob/main/THIRD_PARTY_NOTICES.md`}>third-party notices</a>, <a href={`${REPO}/blob/main/docs/licensing/LICENSING_AND_ATTRIBUTION.md`}>licensing and attribution</a> and the <a href={`${REPO}/blob/main/LICENSE`}>GPL-3.0 license</a>.</p>
+    </div>
+  </section>
+  <section class="page-cta"><div class="wrap"><h2>Read the source of truth</h2><p class="sub">The repository contains the code, audits and release evidence.</p><a class="btn primary" href={REPO}>Open BananaFlix-Media/bananaflix</a><a class="btn" href="/docs/">Documentation</a></div></section>
+</PageLayout>

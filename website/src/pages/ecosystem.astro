@@ -1,0 +1,56 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { REPO, breadcrumbSchema, pageFor } from "../lib/site";
+const page = pageFor("/ecosystem/");
+const layers = [
+  ["Source SDK", "Manifest validation, deterministic digests, stdio runtime, registry index and Ed25519 envelopes.", `${REPO}/tree/main/sdk/python`, "Implemented"],
+  ["Plugin engine", "Executable sources plus a Lua path, with content approval and explicit permission grants.", `${REPO}/blob/main/docs/plugins/README.md`, "Implemented; OS sandbox is a documented limitation"],
+  ["Registry", "Versioned JSON schemas, publishing policy and a deliberately empty development index.", `${REPO}/tree/main/registry`, "Implemented; production key external"],
+  ["Integrated store", "The store is a surface over the real registry and permission model, not a separate catalogue.", `${REPO}/blob/main/docs/STORE_ARCHITECTURE.md`, "Partial; no public catalogue yet"],
+  ["Source protocol", "JSON request/response over a bounded child process, with timeouts and normalized results.", `${REPO}/blob/main/docs/PLUGIN_SOURCE_SDK.md`, "Implemented"],
+  ["APIs and MCP", "Local API v1 and MCP operations with tier policy, audit log and permission checks.", `${REPO}/blob/main/docs/api/README.md`, "Implemented and tested"],
+];
+---
+
+<PageLayout
+  path={page.path}
+  title={page.title}
+  description={page.description}
+  eyebrow="Ecosystem"
+  heading="Extensible by design, cautious by default"
+  lead="BananaFlix is a player and a platform for sources, providers and tools. Extensions are powerful, so discovery never means automatic trust."
+  jsonLd={breadcrumbSchema("Ecosystem", page.path)}
+>
+  <section class="page-section">
+    <div class="wrap">
+      <div class="grid">
+        {layers.map(([title, body, href, state]) => (
+          <article class="card">
+            <p class="eyebrow">{state}</p>
+            <h2>{title}</h2>
+            <p>{body}</p>
+            <a class="text-link" href={href}>Read the contract →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="page-section alt">
+    <div class="wrap prose">
+      <h2>What a source must declare</h2>
+      <p>Identifier, name, version, category, description, capabilities, formats, dependencies, permissions, compatibility, provenance and update policy. A source that cannot be validated does not run.</p>
+      <h2>What the host enforces</h2>
+      <ul>
+        <li>Manifest and path validation before execution.</li>
+        <li>Content approval and explicit permission grants.</li>
+        <li>Bounded stdout, deadlines, cancellation and failure isolation.</li>
+        <li>Signed repository envelopes for distribution; a listing is not an endorsement.</li>
+        <li>No silent installation and no unrestricted filesystem/network access.</li>
+      </ul>
+      <h2>Build a source</h2>
+      <p>The Python SDK and working example are the fastest path. Start with <a href={`${REPO}/blob/main/docs/sdk/README.md`}>the SDK guide</a>, validate the manifest with <code>bfx validate</code>, and test the executable contract before publishing.</p>
+      <p class="hint">A public extension catalogue is not claimed yet. The site will only list extensions backed by a real registry response.</p>
+    </div>
+  </section>
+  <section class="page-cta"><div class="wrap"><h2>Build for BananaFlix</h2><p class="sub">Contracts, schemas and examples live in the repository.</p><a class="btn primary" href={`${REPO}/blob/main/docs/PLUGIN_SOURCE_SDK.md`}>Read the source contract</a><a class="btn" href={`${REPO}/tree/main/examples/plugins`}>See the example plugin</a></div></section>
+</PageLayout>

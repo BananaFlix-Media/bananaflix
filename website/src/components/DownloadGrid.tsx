@@ -73,6 +73,14 @@ export default function DownloadGrid() {
             <div className="files">
               {p.files.map((f) => {
                 const a: Asset | null = releases ? fileFor(releases, f) : null;
+                if (releases !== null && !a) {
+                  return (
+                    <span key={f.label} className="file unavailable" aria-disabled="true" title="This package is not present in the current release">
+                      <b>{f.label}</b>
+                      <span className="hint">not in this release</span>
+                    </span>
+                  );
+                }
                 return (
                   <a
                     key={f.label}

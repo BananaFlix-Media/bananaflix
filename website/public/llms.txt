@@ -16,6 +16,12 @@ BananaFlix ships with no content sources enabled and hosts no content.
 - [BananaFlix vs Kodi](https://bananaflix-media.github.io/bananaflix/compare/kodi/)
 - [BananaFlix vs qBittorrent](https://bananaflix-media.github.io/bananaflix/compare/qbittorrent/)
 - [BananaFlix Connect extension](https://bananaflix-media.github.io/bananaflix/extension/): browser extension for Chrome, Edge and Firefox
+- [Documentation](https://bananaflix-media.github.io/bananaflix/docs/): searchable install, user, API, SDK and development guides
+- [Architecture](https://bananaflix-media.github.io/bananaflix/architecture/): OpalPlayer core, services and clients
+- [Ecosystem](https://bananaflix-media.github.io/bananaflix/ecosystem/): sources, plugins, SDK and registry
+- [Status](https://bananaflix-media.github.io/bananaflix/status/): platforms, release state and known limitations
+- [Community](https://bananaflix-media.github.io/bananaflix/community/): GitHub contribution paths
+- [About](https://bananaflix-media.github.io/bananaflix/about/): origin, credit and license
 - [Download](https://bananaflix-media.github.io/bananaflix/download/): AppImage, DEB, RPM, DMG, MSI and portable builds
 - [Changelog](https://bananaflix-media.github.io/bananaflix/changelog/): release notes and version history
 - [FAQ](https://bananaflix-media.github.io/bananaflix/faq/)

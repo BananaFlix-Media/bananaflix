@@ -135,10 +135,10 @@ data/config/
 data/cache/
 data/media/
 
-# Astro landing page (site/) — build output + deps
-site/dist/
-site/.astro/
-site/node_modules/
+# Astro landing page (website/) — build output + deps
+website/dist/
+website/.astro/
+website/node_modules/
 
 # wrangler local state
 .wrangler/

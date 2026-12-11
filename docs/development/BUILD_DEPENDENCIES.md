@@ -15,7 +15,7 @@
 | FFmpeg/libass | sistema | mídia/legendas |
 | ONNX Runtime | opcional | OCR/AI |
 | Python 3.10+ | runtime | engines/SDK |
-| Node 22 | site/extensão | web tooling |
+| Node 22 | website/extensão | web tooling |
 | XcodeGen/Xcode | macOS/iOS/tvOS | projetos Apple |
 | Android SDK/NDK | 27.1.12297006 | Android |
 | WiX 3 | Windows | MSI |

@@ -35,5 +35,5 @@ docker-compose.override.yml
 compat-artifacts
 opal-*-linux-compat-sources.tar.gz
 
-site/node_modules
+website/node_modules
 extension/node_modules
