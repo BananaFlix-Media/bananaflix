@@ -53,6 +53,10 @@ SDK and registry without inventing a catalogue.
 | `npm ci --ignore-scripts` (Node 22.14) | pass |
 | `npm test` (Astro build + SEO/link/stylesheet checks) | pass |
 | `npm run check` | 0 errors, 0 warnings, 0 hints |
+| Lighthouse live — Performance | **98** |
+| Lighthouse live — Accessibility | **100** |
+| Lighthouse live — Best Practices | **100** |
+| Lighthouse live — SEO | **100** |
 | 20 indexable routes | canonical, description, JSON-LD and sitemap verified |
 | Public asset URLs | 35/35 HTTP 200 |
 | Desktop visual check | 1440px screenshot reviewed |
@@ -64,12 +68,14 @@ SDK and registry without inventing a catalogue.
 The site is static HTML/CSS with isolated React islands; no analytics, external
 fonts or heavy animation library was added. The existing skip link, semantic
 landmarks, focus-visible styles, `prefers-reduced-motion` handling and labelled
-controls were retained. A Lighthouse/axe run was not available in this environment;
-no score is claimed.
+controls were retained. Lighthouse was executed against the live site; an
+automated axe report was not available.
 
 ## Limitations
 
-- The local checkout path contains `#`, which triggers a Vite CSS emission issue;
+- The site directory is now `website/` (renamed from `site/`); the GitHub Pages
+workflow and all package paths follow it. The local checkout path contains `#`,
+which triggers a Vite CSS emission issue;
   the production build was verified from a path without `#` (the CI runner has no
   such character). The stylesheet-existence check was added to catch this class of
   failure.
