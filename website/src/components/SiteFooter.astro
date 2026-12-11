@@ -1,8 +1,6 @@
 ---
 import { REPO } from "../lib/site";
 
-const asciiLogo = "  ___              _ \n / _ \\ _ __   __ _| |\n| | | | '_ \\ / _` | |\n| |_| | |_) | (_| | |\n \\___/| .__/ \\__,_|_|\n      |_|            ";
-
 const columns: [string, [string, string][]][] = [
   [
     "Product",
@@ -42,7 +40,7 @@ const columns: [string, [string, string][]][] = [
   <div class="wrap">
     <div class="cols">
       <div class="about">
-        <a class="ascii-brand" href="/" aria-label="BananaFlix home"><pre aria-hidden="true">{asciiLogo}</pre></a>
+        <a class="footer-brand" href="/" aria-label="BananaFlix home"><img src="/favicon.svg" alt="" width="40" height="40" /><span>BananaFlix</span></a>
         <p>A free, open-source, local-first media player. One app for movies, TV, anime, live TV, torrents, manga — and your Jellyfin &amp; Plex.</p>
         <p class="follow"><a href={REPO}>Star on GitHub</a> · <a href={`${REPO}/issues`}>Report a bug</a></p>
       </div>
@@ -65,22 +63,18 @@ const columns: [string, [string, string][]][] = [
 </footer>
 
 <style>
-  .ascii-brand {
-    display: inline-block;
-    max-width: 100%;
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
     color: var(--fg);
     text-decoration: none;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.04em;
     border-radius: 4px;
   }
-  .ascii-brand pre {
-    margin: 0;
-    padding: 0;
-    background: none;
-    color: inherit;
-    font: 500 clamp(14px, 1.4vw, 18px) / 1.1 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-    letter-spacing: -0.035em;
-    white-space: pre;
-  }
-  .ascii-brand:hover { color: var(--accent, var(--fg)); }
-  .ascii-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 8px; }
+  .footer-brand img { width: 40px; height: 40px; }
+  .footer-brand:hover { color: var(--accent-2); }
+  .footer-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 8px; }
 </style>
