@@ -16,6 +16,16 @@ match the tag exactly.
 
 ## Unreleased
 
+## v0.10.1 — 2026-12-11
+
+- **A quieter first screen.** The site now uses the official mascot exactly once, as the homepage hero. The header, footer and download-confirmation page use the BananaFlix wordmark without repeating the icon as decoration.
+- **Downloads that match reality.** Platform selectors now separate x86_64 from ARM64, Windows from macOS, DEB compatibility packages and TV/mobile builds; unavailable macOS Intel is labelled instead of linked.
+- **No dead release links.** The published AUR/Homebrew entries that did not exist were removed, and the remaining internal and external links were checked.
+- **Security checks in CI.** A dedicated workflow runs npm audits for the site and extension, generates CycloneDX SBOMs and publishes the results without blocking on transitive moderate findings that have no compatible fix yet.
+- **Release evidence in one place.** The execution ledger, website audit and integration-compliance audit record the verified workflow runs, live Lighthouse scores and the legal boundary for third-party sources.
+
+This is a patch release: it rebuilds the existing player at 0.10.1 with the site, documentation and CI corrections made after 0.10.0. No playback functionality was removed. Signing, store approval and physical-device validation remain external dependencies.
+
 ## v0.10.0 — 2026-12-10
 
 - **The BananaFlix identity.** New product name, official banana-with-3D-glasses icon, mascot, window title, About page, web companion, desktop entry and package identity. OpalPlayer remains the credited playback core.

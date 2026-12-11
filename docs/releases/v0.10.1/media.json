@@ -1,0 +1,10 @@
+{
+  "tag": "v0.10.1",
+  "items": [
+    {
+      "path": "assets/releases/v0.10.1/site-home.png",
+      "alt": "BananaFlix homepage with the official mascot in the cinema chair as the only brand artwork",
+      "caption": "The 0.10.1 site: one intentional mascot presentation, a text wordmark in the header and footer, and a quieter responsive layout."
+    }
+  ]
+}

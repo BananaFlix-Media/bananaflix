@@ -131,7 +131,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "/status/",
     title: "BananaFlix Status — Platforms, Releases and Known Limitations",
     description:
-      "A transparent view of BananaFlix 0.10.0: published platforms, formats, unsigned artifacts, macOS Intel status and known validation limits.",
+      "A transparent view of BananaFlix 0.10.1: published platforms, formats, unsigned artifacts, macOS Intel status and known validation limits.",
   },
 ];
 

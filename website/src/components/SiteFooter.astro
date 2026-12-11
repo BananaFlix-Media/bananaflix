@@ -40,7 +40,7 @@ const columns: [string, [string, string][]][] = [
   <div class="wrap">
     <div class="cols">
       <div class="about">
-        <a class="footer-brand" href="/" aria-label="BananaFlix home"><img src="/favicon.svg" alt="" width="40" height="40" /><span>BananaFlix</span></a>
+        <a class="footer-brand" href="/" aria-label="BananaFlix home"><span>BananaFlix</span></a>
         <p>A free, open-source, local-first media player. One app for movies, TV, anime, live TV, torrents, manga — and your Jellyfin &amp; Plex.</p>
         <p class="follow"><a href={REPO}>Star on GitHub</a> · <a href={`${REPO}/issues`}>Report a bug</a></p>
       </div>
@@ -74,7 +74,6 @@ const columns: [string, [string, string][]][] = [
     letter-spacing: -0.04em;
     border-radius: 4px;
   }
-  .footer-brand img { width: 40px; height: 40px; }
   .footer-brand:hover { color: var(--accent-2); }
   .footer-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 8px; }
 </style>

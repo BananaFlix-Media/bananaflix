@@ -1161,6 +1161,8 @@ def test_site_hero_backdrop():
     """
     page = _src("website/src/pages/index.astro")
     nav = _src("website/src/components/SiteNav.astro")
+    footer = _src("website/src/components/SiteFooter.astro")
+    thanks = _src("website/src/pages/thanks.astro")
     css = _src("website/src/styles/global.css")
 
     photo = os.path.join(PROJECT_DIR, "website/public/assets/bananaflix.jpg")
@@ -1184,6 +1186,14 @@ def test_site_hero_backdrop():
         "the mascot is not duplicated in sections":
             "bananaflix2" not in page and "bananaflix2" not in css
             and page.count('src="/assets/bananaflix.jpg"') == 0,
+        # The official artwork appears once, as the hero backdrop. The header
+        # and footer identify the product with the wordmark alone, and the
+        # download confirmation does not repeat the icon as decoration.
+        "brand artwork is not repeated in chrome":
+            "<img" not in nav and "<img" not in footer
+            and 'src="/assets/logo.svg"' not in page
+            and 'src="/assets/logo.svg"' not in thanks
+            and css.count('url("/assets/bananaflix.jpg")') == 1,
         "the download band is a dark gradient":
             'section class="cta" id="download"' in page and "section.cta" in css
             and "radial-gradient" in css,

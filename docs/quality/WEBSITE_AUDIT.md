@@ -22,6 +22,13 @@ passes **20 indexable routes**.
 
 - Official icon and mascot preserved; platform favicons/PWA icons regenerated
   from the official icon.
+- **v0.10.1 unique-artwork pass:** the homepage hero is the only presentation of
+  the official mascot. The header, footer and download-confirmation page now use
+  the BananaFlix wordmark without repeating the image. Browser/PWA favicons
+  remain technical assets; they are not rendered as interface decoration.
+- The release badge starts from the version in the repository's `CHANGELOG.md`
+  and only accepts a newer GitHub release, so a lagging API cannot make a fresh
+  site advertise an older build.
 - Design tokens already existed in `global.css`; dark bands now keep readable
   dark scrims in light mode, and the mobile navigation hides the star button at
   narrow widths to prevent clipping.
@@ -34,9 +41,10 @@ passes **20 indexable routes**.
 
 `src/lib/releases.ts` reads the official GitHub Releases API and maps real assets
 by platform/format. It does not hardcode a version. Missing packages are shown as
-“not in this release” instead of a fake download. The public v0.10.0 release has
-35 assets and a public `SHA256SUMS.txt`; all 35 asset URLs returned HTTP 200.
-macOS Intel is correctly shown as unavailable.
+“not in this release” instead of a fake download. The historical v0.10.0 release
+has 35 assets and a public `SHA256SUMS.txt`; all 35 asset URLs returned HTTP 200.
+macOS Intel is correctly shown as unavailable. The v0.10.1 download copy points
+at the same verified asset families rather than carrying stale hardcoded names.
 
 ## Documentation
 
@@ -61,6 +69,9 @@ SDK and registry without inventing a catalogue.
 | Public asset URLs | 35/35 HTTP 200 |
 | Desktop visual check | 1440px screenshot reviewed |
 | Mobile visual check | 390px screenshot reviewed; nav no longer clips |
+| v0.10.1 local build | 20 indexable routes; SEO/link/stylesheet gates pass |
+| v0.10.1 unique artwork | mascot once in the hero; no header/footer/thanks repetition |
+| v0.10.1 mobile (390px) | reviewed; no horizontal overflow or clipped controls |
 | Cloudflare Pages | external configuration not accessible; GitHub Pages workflow is live |
 
 ## Performance and accessibility

@@ -3,7 +3,7 @@
 # push-to-aur.sh replaces pkgver from the release tag before publication and
 # updpkgsums fills the checksum once that tag is public.
 pkgname=bananaflix
-pkgver=0.10.0
+pkgver=0.10.1
 pkgrel=1
 pkgdesc="Universal local-first media ecosystem: films, series, anime, live TV, music, podcasts, books, comics"
 arch=('x86_64')

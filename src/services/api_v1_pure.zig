@@ -114,9 +114,9 @@ test "unknown and legacy paths are not silently rewritten" {
 
 test "meta advertises its version" {
     var buf: [2048]u8 = undefined;
-    const json = try metaJson(&buf, "0.10.0");
+    const json = try metaJson(&buf, "0.10.1");
     try std.testing.expect(std.mem.indexOf(u8, json, "\"apiVersion\":\"1\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"appVersion\":\"0.10.0\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"appVersion\":\"0.10.1\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"name\":\"BananaFlix\"") != null);
 }
 
