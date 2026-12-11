@@ -13,8 +13,8 @@ const page = pageFor("/download/");
   title={page.title}
   description={page.description}
   eyebrow="Download"
-  heading="Install BananaFlix on your computer"
-  lead="Choose Linux, macOS or Windows. Release files and checksums come directly from the project's GitHub releases."
+  heading="Install BananaFlix on your device"
+  lead="Choose your platform, architecture and format. Every file and checksum comes from the official GitHub release; unsupported targets say so."
   jsonLd={breadcrumbSchema("Download", page.path)}
 >
   <Fragment slot="hero"><div class="hero-command"><InstallCommand client:visible /></div></Fragment>
@@ -39,7 +39,11 @@ const page = pageFor("/download/");
       <h3>macOS</h3>
       <p>BananaFlix is not notarized. If Gatekeeper reports that the app is damaged, clear quarantine after moving it to Applications with <code>xattr -cr /Applications/BananaFlix.app</code>.</p>
       <h3>Windows</h3>
-      <p>Windows support is alpha and unsigned builds can trigger SmartScreen. Verify the checksum before continuing, or use the portable archive.</p>
+      <p>Windows x86_64 ships MSI and portable ZIP; Windows ARM64 is an experimental portable ZIP. Unsigned builds can trigger SmartScreen. Verify the checksum before continuing.</p>
+      <h3>Android, iOS and TV</h3>
+      <p>Android is arm64-v8a; Android TV/Google TV/Fire TV use the leanback APK. The iOS IPA is unsigned and requires your own Apple signing. Tizen, webOS, Roku and tvOS packages are unsigned; store publication is separate.</p>
+      <h3>macOS Intel</h3>
+      <p>No Intel artifact is included in v0.10.0 because the runner timed out installing native dependencies. The source build remains documented; the download page marks it as unavailable rather than linking a missing file.</p>
     </div>
   </section>
 
