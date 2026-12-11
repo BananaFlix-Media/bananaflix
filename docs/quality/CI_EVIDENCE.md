@@ -146,11 +146,11 @@ These hashes are evidence for validation, not a published Release. The official 
 - Bundle id `app.bananaflix.ios`, version `0.10.0`, unsigned.
 
 
-## Published v0.10.0 pre-release
+## Published v0.10.0 release
 
 - Tag: `v0.10.0` on commit `4f50aaab`.
 - Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
-- Mode: **pre-release**, 35 uploaded assets.
+- Mode: **published release**, 35 uploaded assets.
 - Public `SHA256SUMS.txt` SHA-256:
   `022139ed02e68cf439746b1b97fa57624795dbb56ab9cbb7de317d7c1e80fefb`.
 - Every public asset URL returned HTTP 200 in the download check.

@@ -4,7 +4,7 @@ Last updated: 2026-12-10 22:37 UTC
 Repository: `https://github.com/BananaFlix-Media/bananaflix`
 Branch: `main`
 Latest pushed commit: `9262fc37` (release evidence/docs)
-Product version: `0.10.0` (pre-release)
+Product version: `0.10.0`
 
 ## Mission
 
@@ -33,7 +33,7 @@ simulated.
 | W7 | macOS | Apple Silicon | Testado | release run `48605740408` macos-arm64 success | release/tag rebuild |
 | W8 | macOS | Intel | Bloqueado de ambiente | run `48616622878` cancelled after 90 min in native dependency install; no artifact claimed | owner/runner follow-up |
 | W9 | Site | GitHub Pages | Testado | run `48612747366` success; https://bananaflix-media.github.io/bananaflix/ | dynamic downloads use release API |
-| R1 | Release | Tag and GitHub Release | Concluído | tag `v0.10.0`; pre-release with 35 assets; all URLs HTTP 200 | verify site/checksums |
+| R1 | Release | Tag and GitHub Release | Concluído | tag `v0.10.0`; published release with 35 assets; all URLs HTTP 200 | verify site/checksums |
 | S1 | Signing | Apple/Android/TV/Roku certificates | Bloqueado externo | no secrets/certs | owner action |
 | S2 | Stores | Store publication | Bloqueado externo | accounts/approvals absent | owner action |
 
@@ -77,7 +77,7 @@ without recording its provenance.
 
 - Tag: `v0.10.0` at `4f50aaab`.
 - Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
-- Pre-release, 35 assets, all public URLs HTTP 200.
+- Published release (Latest), 35 assets, all public URLs HTTP 200.
 - Public SHA256SUMS manifest verified byte-for-byte against the local manifest.
 - Android APK, macOS DMG, iOS IPA and Roku zip hashes verified after public
   download.

@@ -1,6 +1,6 @@
 # Implementation report
 
-Date: 2026-12-10 · Version: 0.10.0 (pre-release)
+Date: 2026-12-10 · Version: 0.10.0
 
 ## What was built
 

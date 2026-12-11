@@ -36,7 +36,7 @@ Data: 2026-12-10 · Versão: 0.10.0 (pré-release) · Repositório:
 ## Veredito
 
 **PUBLICAÇÃO CONCLUÍDA COM LIMITAÇÕES EXTERNAS / PRE-RELEASE.** A v0.10.0 foi
-publicada como pre-release com 35 assets reais e downloads verificados. Ela não é
+publicada como release com 35 assets reais e downloads verificados. Ela não é
 uma release estável assinada: Apple/Android/Tizen/webOS/Roku exigem credenciais e
 aprovações externas, macOS Intel não foi produzido por timeout do runner, e a
 validação física de dispositivos permanece pendente.

@@ -8,7 +8,7 @@ proveniência upstream. A release oficial do BananaFlix será publicada em
 
 ## Estado
 
-- **v0.10.0** foi publicada como **pre-release de validação** em
+- **v0.10.0** foi publicada como **release** em
   <https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0>.
 - 35 assets reais, incluindo desktop, Android/iOS, TVs, ARM64, checksums e
   extensão; macOS Intel não foi incluído porque o runner expirou ao instalar

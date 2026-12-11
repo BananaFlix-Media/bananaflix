@@ -74,7 +74,7 @@ commit diferente sem declarar a proveniência.
 
 - Tag: `v0.10.0` (commit `4f50aaab`).
 - Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
-- Estado: **pre-release** (unsigned validation release), 35 assets.
+- Estado: **release publicada** (unsigned, com limitações externas), 35 assets.
 - `SHA256SUMS.txt` publicado e verificado: hash do manifesto
   `022139ed02e68cf439746b1b97fa57624795dbb56ab9cbb7de317d7c1e80fefb`.
 - Todos os 35 assets responderam HTTP 200 no teste de download público.
