@@ -77,6 +77,7 @@ Guias específicos: [Windows](platforms/windows.md), [Linux](platforms/linux.md)
 ## Segurança, licenças e distribuição
 
 - [Modelo de segurança](security/SECURITY_MODEL.md)
+- [Integrações e conformidade](security/INTEGRATIONS_COMPLIANCE_AUDIT.md)
 - [Modelo de ameaças](security/THREAT_MODEL.md)
 - [Política de privacidade](security/PRIVACY_POLICY.md)
 - [Licenciamento e atribuição](licensing/LICENSING_AND_ATTRIBUTION.md)

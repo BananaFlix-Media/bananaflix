@@ -329,7 +329,7 @@ section#features {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, rgba(5, 5, 10, 0.86), rgba(5, 5, 10, 0.76)), url("/assets/bananaflix2.jpg") center / cover no-repeat;
+  background: radial-gradient(80% 80% at 18% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 62%), radial-gradient(70% 80% at 92% 100%, color-mix(in srgb, var(--accent-3) 12%, transparent), transparent 64%), #05050a;
   --fg: #f4f2ec;
   color: var(--fg);
   --muted: #b3b3c2;
@@ -362,7 +362,7 @@ section.cta {
   overflow: hidden;
   isolation: isolate;
   padding: 104px 0 min(48vh, 420px);
-  background: #05050a url("/assets/bananaflix2.jpg") center bottom / cover no-repeat;
+  background: radial-gradient(75% 90% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 64%), #05050a;
   --fg: #f4f2ec;
   color: var(--fg);
   --muted: #b3b3c2;
@@ -614,7 +614,7 @@ section.support {
   overflow: hidden;
   isolation: isolate;
   padding: 96px 0;
-  background: #05050a url("/assets/bananaflix.jpg") right center / cover no-repeat;
+  background: radial-gradient(70% 90% at 88% 50%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 64%), #05050a;
   --fg: #f4f2ec;
   color: var(--fg);
   --muted: #b3b3c2;
@@ -862,3 +862,35 @@ header.page-hero {
   nav .star { display: none; }
   .dlmenu.nav .btn { padding: 9px 12px; }
 }
+
+/* Conceptual interface panels: no invented screenshots, no repeated mascot. */
+.concept-panel {
+  min-height: 250px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(80% 90% at 12% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
+    var(--surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.concept-label { margin: 0 0 4px; font-size: 10px; letter-spacing: .14em; color: var(--muted); font-weight: 800; }
+.concept-search { display: flex; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--muted); font-size: 14px; }
+.concept-key { color: var(--accent-2); font-weight: 800; }
+.concept-result { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 5%, transparent); font-size: 13px; }
+.concept-result b { flex: 1; font-size: 13.5px; }
+.concept-result > span:last-child { color: var(--muted); }
+.concept-tag { color: var(--accent-2); font-size: 9.5px; font-weight: 800; letter-spacing: .08em; }
+.concept-screen { flex: 1; min-height: 150px; border-radius: 9px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 32%, transparent), #08080d 62%); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .2em; }
+.concept-controls { display: flex; align-items: center; gap: 7px; }
+.concept-controls i { width: 9px; height: 9px; border-radius: 50%; background: var(--fg); opacity: .8; }
+.concept-time { margin-left: auto; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.concept-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.concept-chips span, .concept-actions span { border: 1px solid var(--border); border-radius: 999px; padding: 5px 9px; color: var(--muted); font-size: 11px; }
+.concept-bubble { margin: 0; padding: 11px 13px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 6%, transparent); font-size: 13px; }
+.concept-reply { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.concept-actions { display: flex; gap: 7px; margin-top: auto; }
+@media (max-width: 820px) { .concept-panel { min-height: 210px; } }

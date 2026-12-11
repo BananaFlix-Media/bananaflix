@@ -1,0 +1,64 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            website/package-lock.json
+            extension/package-lock.json
+      - name: Audit website production dependencies
+        working-directory: website
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high --omit=dev
+      - name: Audit extension dependencies
+        working-directory: extension
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high --omit=dev
+
+  sbom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            website/package-lock.json
+            extension/package-lock.json
+      - name: Generate website SBOM
+        working-directory: website
+        run: |
+          npm ci --ignore-scripts
+          npm sbom --sbom-format=cyclonedx > bananaflix-website.cdx.json
+      - name: Generate extension SBOM
+        working-directory: extension
+        run: |
+          npm ci --ignore-scripts
+          npm sbom --sbom-format=cyclonedx > bananaflix-extension.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: |
+            website/bananaflix-website.cdx.json
+            extension/bananaflix-extension.cdx.json
+          if-no-files-found: error

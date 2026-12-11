@@ -85,7 +85,6 @@ const jsonld = {
     <!-- The hero backdrop is a CSS background, so the browser only finds it
          after the stylesheet parses. Preloading pulls that forward. -->
     <link rel="preload" as="image" href="/assets/bananaflix.jpg" />
-    <link rel="preload" as="image" href="/assets/bananaflix2.jpg" fetchpriority="high" />
 
   </head>
 
@@ -143,32 +142,21 @@ const jsonld = {
               back ranked — local files, swarms, your servers, the web.
             </p>
           </div>
-          <div class="shot" data-bg="glow">
-            <img
-              src="/assets/bananaflix2.jpg"
-              srcset="/assets/bananaflix2-900.jpg 900w, /assets/bananaflix2.jpg 1600w"
-              sizes="(max-width: 720px) 90vw, 500px"
-              alt="BananaFlix official mascot artwork"
-              width="1600"
-              height="700"
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="concept-panel search-concept" aria-hidden="true">
+            <p class="concept-label">UNIVERSAL SEARCH · CONCEPT</p>
+            <div class="concept-search"><span>bunny</span><span class="concept-key">↵</span></div>
+            <div class="concept-result"><span class="concept-tag">FILM</span><b>Big Buck Bunny</b><span>4K</span></div>
+            <div class="concept-result"><span class="concept-tag">SERIES</span><b>The Invite</b><span>1080p</span></div>
+            <div class="concept-result"><span class="concept-tag">TORRENT</span><b>Sintel</b><span>seeds 42</span></div>
           </div>
         </div>
 
         <div class="split flip">
-          <div class="shot" data-bg="glow">
-            <img
-              src="/assets/bananaflix.jpg"
-              srcset="/assets/bananaflix-900.jpg 900w, /assets/bananaflix.jpg 1600w"
-              sizes="(max-width: 720px) 90vw, 500px"
-              alt="BananaFlix official mascot artwork"
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="concept-panel player-concept" aria-hidden="true">
+            <p class="concept-label">PLAYER · CONCEPT</p>
+            <div class="concept-screen"><span>PLAY</span></div>
+            <div class="concept-controls"><i></i><i></i><i></i><span class="concept-time">01:24 / 02:10</span></div>
+            <div class="concept-chips"><span>Subtitles</span><span>Audio</span><span>Quality</span></div>
           </div>
           <div>
             <p class="eyebrow">Player</p>
@@ -189,15 +177,11 @@ const jsonld = {
               Your history is a SQLite file on your disk.
             </p>
           </div>
-          <div class="shot" data-bg="glow">
-            <img
-              src="/assets/bananaflix2.jpg"
-              alt="BananaFlix official mascot artwork"
-              width="840"
-              height="542"
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="concept-panel ai-concept" aria-hidden="true">
+            <p class="concept-label">LOCAL COPILOT · CONCEPT</p>
+            <p class="concept-bubble">What should I watch tonight?</p>
+            <p class="concept-bubble concept-reply">Three picks from your library, based on what you finished.</p>
+            <div class="concept-chips"><span>Play</span><span>Queue</span><span>Why?</span></div>
           </div>
         </div>
 
@@ -216,15 +200,11 @@ const jsonld = {
             <p class="aside"><a href="/extension/">BananaFlix Connect setup and details →</a></p>
             <ExtensionDownloads client:visible />
           </div>
-          <div class="shot" data-bg="glow">
-            <img
-              src="/assets/extension-icon.png"
-              alt="BananaFlix Connect icon"
-              width="128"
-              height="128"
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="concept-panel ext-concept" aria-hidden="true">
+            <p class="concept-label">BANANAFLIX CONNECT · CONCEPT</p>
+            <div class="concept-chips"><span>Chrome</span><span>Edge</span><span>Firefox</span></div>
+            <p class="concept-bubble">Send this tab to BananaFlix</p>
+            <div class="concept-actions"><span>Search</span><span>Play</span><span>Queue</span></div>
           </div>
         </div>
       </div>

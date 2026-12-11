@@ -1150,22 +1150,14 @@ def no_ai_coauthor_trailers():
         return "skip", f"git unavailable: {exc}"
 
 
-@test("The landing page's photographic bands are static and present", "Packaging")
+@test("The landing page keeps one mascot and readable dark bands", "Packaging")
 def test_site_hero_backdrop():
-    """Two photographs drawn by CSS — a tray of bananaflixs behind the hero, a single
-    lit one behind the download band. They replaced a WebGL island (ogl / React
-    Bits) that could fail to hydrate on a machine without a GL context, and then
-    a grain overlay the film stock made redundant.
+    """One official mascot photograph in the hero; all other visual panels are
+    CSS concepts, never repeated mascot art or invented screenshots.
 
-    What breaks silently here: a CSS `url()` whose file was never committed
-    (blank hero, build still green), a `url()` left pointing at a file that was
-    deleted (same), a full-resolution photo dropped in unoptimised (megabytes on
-    the critical path, and nothing warns), the scrim going missing (light type on
-    a bright sky), the hero losing its dark token overrides (unreadable in light
-    mode), or the shader creeping back in.
-
-    The page is also meant to carry no rules: the nav sits on the photograph
-    rather than in a bar, and sections change tone instead of being divided.
+    What breaks silently here: a CSS `url()` whose file was never committed, a
+    second mascot copy in a section, a lighter band losing its text contrast, or
+    a missing preload for the single hero image.
     """
     page = _src("website/src/pages/index.astro")
     nav = _src("website/src/components/SiteNav.astro")
@@ -1188,15 +1180,15 @@ def test_site_hero_backdrop():
         "no dangling asset reference": not dangling,
         "every backdrop is under 800KB": not heavy,
         "the CSS points at the photo": "/assets/bananaflix.jpg" in css,
-        # Two more photographic bands, both carrying dark tokens on a
-        # light-mode page and both fading to var(--bg) instead of ending on an
-        # edge.
-        "the download band has its backdrop":
-            "/assets/bananaflix2.jpg" in css and 'section class="cta" id="download"' in page,
-        "the support band has its backdrop":
-            "/assets/bananaflix.jpg" in css and 'section class="support"' in page,
-        # A CSS background is discovered late; the preload has to name the same
-        # file, or it is a second download instead of a head start.
+        # One mascot, one hero. The other bands are gradients/concept panels.
+        "the mascot is not duplicated in sections":
+            "bananaflix2" not in page and "bananaflix2" not in css
+            and page.count('src="/assets/bananaflix.jpg"') == 0,
+        "the download band is a dark gradient":
+            'section class="cta" id="download"' in page and "section.cta" in css
+            and "radial-gradient" in css,
+        "the support band is a dark gradient":
+            'section class="support"' in page and "section.support" in css,
         "the photo is preloaded":
             'rel="preload" as="image" href="/assets/bananaflix.jpg"' in page,
         "the page mounts the scrim": '<div class="veil"></div>' in page,
