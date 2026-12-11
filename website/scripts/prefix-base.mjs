@@ -12,6 +12,9 @@ function walk(dir) {
     else if (path.endsWith(".html")) {
       let html = readFileSync(path, "utf8");
       html = html.replace(/(href|src)="\/(?!\/|bananaflix\/)/g, `$1="${prefix}/`);
+      html = html.replace(/srcset="([^"]*)"/g, (_match, value) =>
+        `srcset="${value.replace(/(^|,\s*)\/(?!\/|bananaflix\/)/g, `$1${prefix}/`)}"`
+      );
       html = html.replace(/url\(\s*["']?\/assets\/([^"')]+)["']?\s*\)/g, `url(${prefix}/assets/$1)`);
       writeFileSync(path, html);
     }

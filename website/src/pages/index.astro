@@ -85,6 +85,7 @@ const jsonld = {
     <!-- The hero backdrop is a CSS background, so the browser only finds it
          after the stylesheet parses. Preloading pulls that forward. -->
     <link rel="preload" as="image" href="/assets/bananaflix.jpg" />
+    <link rel="preload" as="image" href="/assets/bananaflix2.jpg" fetchpriority="high" />
 
   </head>
 
@@ -145,9 +146,11 @@ const jsonld = {
           <div class="shot" data-bg="glow">
             <img
               src="/assets/bananaflix2.jpg"
+              srcset="/assets/bananaflix2-900.jpg 900w, /assets/bananaflix2.jpg 1600w"
+              sizes="(max-width: 720px) 90vw, 500px"
               alt="BananaFlix official mascot artwork"
-              width="2400"
-              height="1324"
+              width="1600"
+              height="700"
               loading="lazy"
               decoding="async"
             />
@@ -158,9 +161,11 @@ const jsonld = {
           <div class="shot" data-bg="glow">
             <img
               src="/assets/bananaflix.jpg"
+              srcset="/assets/bananaflix-900.jpg 900w, /assets/bananaflix.jpg 1600w"
+              sizes="(max-width: 720px) 90vw, 500px"
               alt="BananaFlix official mascot artwork"
-              width="2400"
-              height="1324"
+              width="1600"
+              height="900"
               loading="lazy"
               decoding="async"
             />
@@ -215,8 +220,8 @@ const jsonld = {
             <img
               src="/assets/extension-icon.png"
               alt="BananaFlix Connect icon"
-              width="1280"
-              height="720"
+              width="128"
+              height="128"
               loading="lazy"
               decoding="async"
             />

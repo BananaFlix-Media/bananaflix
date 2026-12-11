@@ -499,7 +499,7 @@ td:first-child { color: var(--muted); width: 42%; }
 .matrix th, .matrix td { padding: 12px 14px; white-space: nowrap; }
 .matrix td:first-child, .matrix th:first-child { white-space: normal; width: 25%; }
 .matrix .me { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--fg); font-weight: 700; }
-.matrix th.me { color: var(--accent-2); }
+.matrix th.me { color: var(--fg); }
 .matrix td.no { color: color-mix(in srgb, var(--muted) 60%, transparent); }
 .foot { margin: 16px 0 0; font-size: 13px; color: var(--muted); max-width: 640px; }
 .foot a { color: var(--accent-2); font-weight: 650; }
@@ -661,7 +661,7 @@ footer .col-title {
   letter-spacing: 1.2px;
   font-size: 11px;
   font-weight: 800;
-  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  color: var(--fg);
 }
 footer nav a { display: block; margin-top: 9px; font-size: 13.5px; }
 footer a { color: var(--muted); text-decoration: none; font-weight: 600; }
