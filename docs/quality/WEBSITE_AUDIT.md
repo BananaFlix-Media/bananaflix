@@ -75,7 +75,7 @@ SDK and registry without inventing a catalogue.
 | v0.10.1 local build | 22 pages built; 20 indexable routes; SEO/link/stylesheet gates pass |
 | v0.10.1 TypeScript/Astro | 41 files checked, 0 errors, 0 warnings, 0 hints |
 | v0.10.1 unique artwork | mascot once in the hero; no header/footer/thanks repetition |
-| v0.10.1 mobile (390px) | reviewed; no horizontal overflow or clipped controls |
+| v0.10.1 widths | 360, 390, 768, 1440 and 2560 px reviewed; no horizontal overflow or clipped primary controls |
 | v0.10.1 live deploy | Site run `48883280369`, success |
 | Cloudflare Pages | external configuration not accessible; GitHub Pages workflow is live |
 
