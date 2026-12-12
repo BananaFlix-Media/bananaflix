@@ -831,18 +831,22 @@ jobs:
         working-directory: website
         run: |
           npm ci --ignore-scripts
-          npm sbom --sbom-format=cyclonedx > bananaflix-website.cdx.json
+          npm sbom --sbom-format=cyclonedx > ../bananaflix-website.cdx.json
       - name: Generate extension SBOM
         working-directory: extension
         run: |
           npm ci --ignore-scripts
-          npm sbom --sbom-format=cyclonedx > bananaflix-extension.cdx.json
+          npm sbom --sbom-format=cyclonedx > ../bananaflix-extension.cdx.json
       - uses: actions/upload-artifact@v4
         with:
+          # Keep both manifests at the artifact root. The publish job merges
+          # artifacts into one flat directory before running `sha256sum *`;
+          # retaining website/ and extension/ subdirectories makes that step
+          # fail on directories and would omit the SBOMs from the release.
           name: sbom
           path: |
-            website/bananaflix-website.cdx.json
-            extension/bananaflix-extension.cdx.json
+            bananaflix-website.cdx.json
+            bananaflix-extension.cdx.json
           if-no-files-found: error
 
   linux-compat:
