@@ -1,6 +1,43 @@
 # CI and artifact evidence
 
-Date: 2026-12-10
+Date: 2026-12-12
+
+## v0.10.1 — published maintenance release
+
+- **CI:** run `48891793697` on `d77ffd9f` — **success, 13/13 jobs**.
+  `native-linux` crashed once in the GPU fixture (`signal ILL` while loading
+  `libcuda.so.1` on a runner without CUDA); the failed job was rerun and passed.
+- **Security:** run `48891793701` on `d77ffd9f` — dependency audit and SBOM jobs
+  success.
+- **Site:** run `48883280369` on `7cb34093` — build/deploy success; production
+  shows `v0.10.1`.
+- **Release build:** run `48901315453` on tag `v0.10.1` — every build job
+  succeeded (macOS arm64, Linux x86_64/compat/ARM64, Windows x86_64/ARM64,
+  extension, Tizen/webOS/Roku/tvOS, SBOM).
+- **Publish step:** failed before creating the release because the SBOM job
+  uploaded its manifests under `website/` and `extension/` subdirectories and
+  `sha256sum *` rejected those directories. The release was assembled from the
+  CI artifacts of the same tag, with a flat `SHA256SUMS.txt`; the workflow was
+  fixed in `ee7d3835` by emitting both manifests at the artifact root.
+- **Release:** https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.1
+  — public, not draft, not prerelease, Latest.
+- **Integrity:** 37 final assets (desktop, ARM64, TV, extension, SBOM, iOS,
+  Android, checksums); every public asset URL returned HTTP 200 and every GitHub
+  asset digest matched the published manifest. Final `SHA256SUMS.txt` SHA-256:
+  `4a9c373dc4ef2c861f524fb47ec2e2e112d654a584303539f1fa103a83d3042b`.
+- **iOS:** manual run `48911558703` success; IPA attached and included in the
+  manifest.
+- **Android:** manual run `48911563105` failed once on Maven Central HTTP 429,
+  was rerun, and succeeded; APK, AAB, Android TV and Fire TV copies attached.
+  Public APK/AAB hashes were re-downloaded and matched.
+- **SBOM:** CycloneDX 1.5 for website (432 components, SHA-256
+  `dee2b51bb73aa319170d91b92fe5d562f31f95174a7ea462a602f46250297e2e`) and
+  extension (354 components, SHA-256
+  `c5b2970ff67235cd0ea53ff75d2975014852379fe667483ecb00ac07284bd8a1`).
+- **Lighthouse live v0.10.1:** Performance 98, Accessibility 100, Best
+  Practices 100, SEO 100.
+- **Follow-up CI:** run `48911059086` on `ee7d3835` (workflow-only SBOM path
+  fix) — **success, 13/13 jobs**.
 
 ## Final green run
 

@@ -1,7 +1,7 @@
 # Website audit — BananaFlix-Media
 
-Date: 2026-12-10 · Site directory: `website/` · Production:
-https://bananaflix-media.github.io/bananaflix/
+Date: 2026-12-12 · Release audited: **v0.10.1** · Site directory: `website/` ·
+Production: https://bananaflix-media.github.io/bananaflix/
 
 ## Stack and structure
 
@@ -43,8 +43,10 @@ passes **20 indexable routes**.
 by platform/format. It does not hardcode a version. Missing packages are shown as
 “not in this release” instead of a fake download. The historical v0.10.0 release
 has 35 assets and a public `SHA256SUMS.txt`; all 35 asset URLs returned HTTP 200.
-macOS Intel is correctly shown as unavailable. The v0.10.1 download copy points
-at the same verified asset families rather than carrying stale hardcoded names.
+macOS Intel is correctly shown as unavailable. The v0.10.1 release has 37
+assets, including iOS, Android, TV, desktop, ARM64, extension and two SBOMs; all
+public URLs and digests were verified. The download copy points at those verified
+asset families rather than stale hardcoded names.
 
 ## Documentation
 
@@ -61,17 +63,20 @@ SDK and registry without inventing a catalogue.
 | `npm ci --ignore-scripts` (Node 22.14) | pass |
 | `npm test` (Astro build + SEO/link/stylesheet checks) | pass |
 | `npm run check` | 0 errors, 0 warnings, 0 hints |
-| Lighthouse live — Performance | **98** |
-| Lighthouse live — Accessibility | **100** |
-| Lighthouse live — Best Practices | **100** |
-| Lighthouse live — SEO | **100** |
+| Lighthouse live v0.10.1 — Performance | **98** |
+| Lighthouse live v0.10.1 — Accessibility | **100** |
+| Lighthouse live v0.10.1 — Best Practices | **100** |
+| Lighthouse live v0.10.1 — SEO | **100** |
+| Live v0.10.1 homepage | `v0.10.1` badge, zero rendered `<img>` elements, one CSS mascot |
 | 20 indexable routes | canonical, description, JSON-LD and sitemap verified |
 | Public asset URLs | 35/35 HTTP 200 |
 | Desktop visual check | 1440px screenshot reviewed |
 | Mobile visual check | 390px screenshot reviewed; nav no longer clips |
-| v0.10.1 local build | 20 indexable routes; SEO/link/stylesheet gates pass |
+| v0.10.1 local build | 22 pages built; 20 indexable routes; SEO/link/stylesheet gates pass |
+| v0.10.1 TypeScript/Astro | 41 files checked, 0 errors, 0 warnings, 0 hints |
 | v0.10.1 unique artwork | mascot once in the hero; no header/footer/thanks repetition |
 | v0.10.1 mobile (390px) | reviewed; no horizontal overflow or clipped controls |
+| v0.10.1 live deploy | Site run `48883280369`, success |
 | Cloudflare Pages | external configuration not accessible; GitHub Pages workflow is live |
 
 ## Performance and accessibility

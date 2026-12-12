@@ -1,10 +1,10 @@
 # Execution ledger — BananaFlix release
 
-Last updated: 2026-12-10 22:37 UTC
+Last updated: 2026-12-12 02:00 UTC
 Repository: `https://github.com/BananaFlix-Media/bananaflix`
 Branch: `main`
-Latest pushed commit: `9262fc37` (release evidence/docs)
-Product version: `0.10.0`
+Latest pushed commit: `ee7d3835` (flatten release SBOM artifact paths)
+Product version: `0.10.1`
 
 ## Mission
 
@@ -24,16 +24,17 @@ simulated.
 | B2 | Branding | Official icon/mascot | Concluído | SHA-256 recorded | — |
 | D1 | Docs | Institutional docs and README | Concluído | `docs/index.md` and guides | keep synchronized |
 | D2 | Docs | Original/rebranding audits | Concluído | `COMPLETE_SOFTWARE_REBRANDING_AUDIT.md`, `ORIGINAL_DOCUMENTATION_AUDIT.md` | final link check |
-| W1 | CI | General CI | Testado | run `48655346591` (9262fc37) success; all jobs terminal | — |
-| W2 | Linux | ARM64 packages | Testado | run `48598528418` success | release rebuild |
-| W3 | Windows | ARM64 portable | Testado | run `48598554158` success; no system DLLs | release rebuild |
-| W4 | Android | APK/AAB + TV/Fire copies | Parcial | run `48598507317` APK/AAB/TV success; Fire copy glob fixed | release/tag rebuild |
-| W5 | iOS | Unsigned IPA | Testado | run `48616616313` success; SHA-256 recorded | release/tag rebuild |
-| W6 | TV | Tizen/webOS/Roku/tvOS | Testado | run `48598536744` success | release/tag rebuild |
-| W7 | macOS | Apple Silicon | Testado | release run `48605740408` macos-arm64 success | release/tag rebuild |
-| W8 | macOS | Intel | Bloqueado de ambiente | run `48616622878` cancelled after 90 min in native dependency install; no artifact claimed | owner/runner follow-up |
-| W9 | Site | GitHub Pages | Testado | run `48612747366` success; https://bananaflix-media.github.io/bananaflix/ | dynamic downloads use release API |
-| R1 | Release | Tag and GitHub Release | Concluído | tag `v0.10.0`; published release with 35 assets; all URLs HTTP 200 | verify site/checksums |
+| W1 | CI | General CI | Testado | run `48891793697` (d77ffd9f) success 13/13; one native-linux GPU crash reran green | — |
+| W2 | Linux | x86_64 + compat + ARM64 packages | Testado | release run `48901315453`: all Linux jobs success | — |
+| W3 | Windows | x86_64 MSI/ZIP + ARM64 ZIP | Testado | release run `48901315453`: both jobs success | hardware pending |
+| W4 | Android | APK/AAB + TV/Fire copies | Testado | manual run `48911563105` hit Maven Central HTTP 429, reran green; attached to v0.10.1 | signing external |
+| W5 | iOS | Unsigned IPA | Testado | manual run `48911558703` success; attached to v0.10.1 | signing external |
+| W6 | TV | Tizen/webOS/Roku/tvOS | Testado | release run `48901315453`: all TV packages success | device/store pending |
+| W7 | macOS | Apple Silicon | Testado | release run `48901315453`: macos-arm64 success | — |
+| W8 | macOS | Intel | Bloqueado de ambiente | runner timeout in native dependency install; no artifact claimed | owner/runner follow-up |
+| W9 | Site | GitHub Pages | Testado | run `48883280369` (7cb34093) success; live `v0.10.1`, zero `<img>` elements | — |
+| R1 | Release | Tag and GitHub Release | Concluído | tag `v0.10.1` (d77ffd9f); public Latest release; 37 assets; all URLs and digests verified | — |
+| R2 | Release | SBOM | Concluído | website/extension CycloneDX attached and checksummed | native Zig SBOM pending |
 | S1 | Signing | Apple/Android/TV/Roku certificates | Bloqueado externo | no secrets/certs | owner action |
 | S2 | Stores | Store publication | Bloqueado externo | accounts/approvals absent | owner action |
 
@@ -41,7 +42,14 @@ simulated.
 
 | Workflow | Run | Commit | State | Note |
 | --- | --- | --- | --- | --- |
-| CI | 48655346591 | 9262fc37 | success | final CI |
+| CI | 48891793697 | d77ffd9f | success | 13/13 after rerunning a GPU-fixture crash |
+| Security | 48891793701 | d77ffd9f | success | dependency audits + SBOM artifacts |
+| Site | 48883280369 | 7cb34093 | success | GitHub Pages live with v0.10.1 |
+| Release | 48901315453 | v0.10.1 | build success / publish fail | SBOM subdirectories broke `sha256sum`; release assembled from same-tag CI artifacts |
+| iOS IPA | 48911558703 | v0.10.1 | success | unsigned IPA attached |
+| Android APK | 48911563105 | v0.10.1 | success | rerun after Maven Central HTTP 429; four APKs/AAB attached |
+| CI | 48911059086 | ee7d3835 | success | 13/13 after the workflow-only SBOM path fix |
+| CI | 48655346591 | 9262fc37 | success | final CI for v0.10.0 |
 | CI | 48635898773 | 4f50aaab | success | release commit CI |
 | macOS Intel | 48616622878 | db01a29f | cancelled | 90-minute timeout in native deps |
 | iOS IPA | 48616616313 | db01a29f | success | unsigned IPA |
@@ -57,7 +65,12 @@ simulated.
 - macOS Intel runner dependency installation is slow/stuck; no terminal result yet.
 - Apple signing/notarization, Android release keystore, Tizen/webOS/Roku
   certificates, store accounts and physical devices are external.
-- No release environment approval has been exercised yet.
+- The v0.10.1 release environment was approved and exercised for the first time.
+- Android build retry depends on Maven Central rate limiting (HTTP 429), not on
+  project code.
+- Native Zig SBOM and signed build provenance still require additional tooling.
+- Four moderate npm advisories remain in transitive `svgo`/`css-select`; no
+  compatible upstream fix was available when audited.
 
 ## Resume procedure
 
@@ -73,16 +86,31 @@ Do not force-push, reset, clean, or reuse an artifact from a different commit
 without recording its provenance.
 
 
-## Final release checkpoint
+## Final release checkpoint — v0.10.1
 
-- Tag: `v0.10.0` at `4f50aaab`.
-- Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
-- Published release (Latest), 35 assets, all public URLs HTTP 200.
-- Public SHA256SUMS manifest verified byte-for-byte against the local manifest.
-- Android APK, macOS DMG, iOS IPA and Roku zip hashes verified after public
-  download.
+- Tag: `v0.10.1` at `d77ffd9f`.
+- Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.1
+- Published release (Latest), not draft, not prerelease.
+- Built from the tag by release run `48901315453`; every platform build succeeded.
+- The workflow's publish step failed only while flattening SBOM artifact paths.
+  The public release was assembled from that run's CI artifacts and the same
+  tag. The workflow bug is fixed on `main` in `ee7d3835`.
+- Final public integrity: 37 assets (desktop, ARM64, TV, extension, two
+  CycloneDX SBOMs, iOS, Android and checksums), all URLs HTTP 200. Every GitHub
+  asset digest matched the final `SHA256SUMS.txt`; final manifest SHA-256:
+  `4a9c373dc4ef2c861f524fb47ec2e2e112d654a584303539f1fa103a83d3042b`.
+- iOS IPA attached by run `48911558703`; Android APK/AAB/TV/Fire copies attached
+  by run `48911563105` after a Maven Central 429 retry.
 - macOS Intel absent; documented as environment blocker.
-- Final CI run `48655346591` on `9262fc37`: **success** (all jobs terminal).
+- Live site: https://bananaflix-media.github.io/bananaflix/ — `v0.10.1`, one
+  mascot image, Lighthouse 98/100/100/100.
 - External blockers: signing/notarization, Android keystore, TV/Roku certificates,
-  store accounts, physical devices, SBOM/provenance and the universal error
-  contract's remaining module coverage.
+  store accounts, physical devices, native SBOM/provenance and the universal
+  error contract's remaining module coverage.
+
+## Historical checkpoint — v0.10.0
+
+- Tag: `v0.10.0` at `4f50aaab`;
+  https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
+- Published (Latest at the time), 35 assets, all public URLs HTTP 200.
+- Final CI run `48655346591` on `9262fc37`: success.

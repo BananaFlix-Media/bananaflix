@@ -1,11 +1,15 @@
 # Matriz de release
 
-Versão de referência: **0.10.0 (pré-release)** · Commit de migração:
-`18554a43` · Commit de documentação: `03163e3a` · Atualizado em 2026-12-10.
+Versão de referência: **0.10.1 (publicada)** · Tag: `v0.10.1` ·
+Commit: `d77ffd9f` · Atualizado em 2026-12-12.
 
 Legenda: **IMP** implementado, **CMP** compilado, **PKG** pacote gerado,
 **TST** teste automatizado, **VAL** validado no dispositivo, **BLK** bloqueado,
 **NS** não suportado.
+
+> A tabela abaixo preserva a validação por plataforma feita antes da tag. Os
+> pacotes públicos da v0.10.1 foram reconstruídos pela run `48901315453`; os
+> hashes publicados são a autoridade desta release.
 
 | Plataforma | Arch | Código | Build | Pacote | Assinatura | Teste | Validação | Workflow | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,13 +74,31 @@ partir da tag final e ter seus próprios checksums; não reutilize hashes de um
 commit diferente sem declarar a proveniência.
 
 
-## Publicação v0.10.0
+## Publicação v0.10.1
+
+- Tag: `v0.10.1` (commit `d77ffd9f`), criada depois do CI verde
+  `48891793697`.
+- Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.1
+- Estado: **release publicada e Latest** (unsigned, com limitações externas).
+- Build: release run `48901315453`; todos os jobs de plataforma passaram.
+- Publicação: o passo automático de publish falhou ao gerar checksums porque os
+  SBOMs estavam em subdiretórios. A release foi montada a partir dos artefatos CI
+  da mesma tag e o workflow foi corrigido em `ee7d3835`.
+- 37 assets finais; iOS pela run `48911558703`; Android (APK/AAB/TV/Fire) pela
+  run `48911563105`, reexecutada com sucesso após HTTP 429 do Maven Central.
+- `SHA256SUMS.txt` final: 36 arquivos, hash do manifesto
+  `4a9c373dc4ef2c861f524fb47ec2e2e112d654a584303539f1fa103a83d3042b`.
+- Todos os 37 assets responderam HTTP 200 e os digests da API coincidem com o
+  manifesto; APK e AAB foram baixados novamente e conferidos.
+- `bananaflix-website.cdx.json` e `bananaflix-extension.cdx.json` anexados e
+  incluídos no manifesto.
+- macOS Intel ausente e documentado; Android/iOS/TVs continuam unsigned e sem
+  publicação em lojas.
+
+## Publicação v0.10.0 (histórico)
 
 - Tag: `v0.10.0` (commit `4f50aaab`).
 - Release: https://github.com/BananaFlix-Media/bananaflix/releases/tag/v0.10.0
-- Estado: **release publicada** (unsigned, com limitações externas), 35 assets.
-- `SHA256SUMS.txt` publicado e verificado: hash do manifesto
+- Estado: release histórica, 35 assets, todos HTTP 200.
+- `SHA256SUMS.txt`: hash
   `022139ed02e68cf439746b1b97fa57624795dbb56ab9cbb7de317d7c1e80fefb`.
-- Todos os 35 assets responderam HTTP 200 no teste de download público.
-- macOS Intel ausente e documentado; o workflow experimental permanece.
-- Android/iOS/TVs continuam unsigned; lojas não publicadas.
